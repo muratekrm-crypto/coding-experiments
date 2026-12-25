@@ -29,6 +29,9 @@ export interface GoalView {
   /** Who and what waits there, by id. */
   kinds: readonly string[];
   parts: readonly string[];
+  /** What they are called: the first of each. */
+  who?: string;
+  what?: string;
   /** There is no number to reach: the sign shows the open road. */
   open?: boolean;
 }
@@ -53,6 +56,8 @@ export interface HudModel {
   count: number;
   /** 0 = at ease, 1 = it screams. */
   strain: number;
+  /** How much of the room is taken, 0..1 and a little more. */
+  fill: number;
   scream: boolean;
   /** Air in the lungs of the crowd: -1 empty .. 1 full. */
   air: number;
@@ -78,7 +83,7 @@ export interface HudModel {
 }
 
 export function emptyModel(): HudModel {
-  return { count: 0, strain: 0, scream: false, air: 0, money: 0, boarding: true, worth: 0, cram: 1, mayPullAway: false, invite: 0, goal: null, offers: [], next: null, nextAt: null, above: [], callsUp: 0, horn: null };
+  return { count: 0, strain: 0, fill: 0, scream: false, air: 0, money: 0, boarding: true, worth: 0, cram: 1, mayPullAway: false, invite: 0, goal: null, offers: [], next: null, nextAt: null, above: [], callsUp: 0, horn: null };
 }
 
 /** Where something is going on at the stop, there is a moment to go: the cord knows it. */
@@ -96,6 +101,7 @@ export function modelOf(game: Game): HudModel {
   return {
     count: game.live().people,
     strain: Math.min(1, game.strain()),
+    fill: game.live().fill,
     scream: bus.scream !== null,
     air: game.breath.air,
     money: game.state.money,
@@ -104,7 +110,7 @@ export function modelOf(game: Game): HudModel {
     cram: worth.cram,
     mayPullAway: game.mayPullAway,
     invite: game.mayPullAway ? Math.min(1, Math.max(calls(game.mood), (worth.cram - 1.15) / 1.1)) : 0,
-    goal: goal && { id: goal.milestone.id, at: goal.milestone.at, name: goal.milestone.name, best: goal.best, share: goal.share, kinds: goal.kinds, parts: goal.parts },
+    goal: goal && { id: goal.milestone.id, at: goal.milestone.at, name: goal.milestone.name, best: goal.best, share: goal.share, kinds: goal.kinds, parts: goal.parts, who: game.book.kinds.get(goal.kinds[0] ?? '')?.name, what: game.book.parts.get(goal.parts[0] ?? '')?.name },
     offers: wall.offers.map((o) => ({ id: o.part.id, name: o.part.name, about: o.part.about, hook: o.hook, price: o.price, full: o.full, affordable: o.affordable, trips: o.trips, owned: o.owned })),
     next: wall.next?.id ?? null,
     nextAt: (wall.next?.shown?.best ?? 0) > game.state.best ? wall.next!.shown!.best! : null,

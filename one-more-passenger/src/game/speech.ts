@@ -3,7 +3,7 @@ import { FEEL } from '../core/data/feel.ts';
 import { AIR_TALK, DOUGH_BARKS, DOUGH_SAID, DOUGH_WHY_TIP, PFFT } from '../core/data/text2.ts';
 import { INSIDE_SAID, INSIDE_WHY_TIP } from '../core/data/text3.ts';
 import { CITY_WHY_TIP } from '../core/data/text4.ts';
-import { BARKS, DRIVER, HAGGLE, KIND_BARKS, NO, NOPE, SOLD, TIRED, WHY, WHY_TIP } from '../core/data/text.ts';
+import { BARKS, DRIVER, FOUND, HAGGLE, KIND_BARKS, NO, NOPE, ROOMY, SOLD, TIRED, WHY, WHY_TIP, WIDE } from '../core/data/text.ts';
 import type { Game, GameEvent, MoodId, Refusal } from '../core/index.ts';
 import { Rng } from '../engine/rng.ts';
 import type { Hud } from '../ui/index.ts';
@@ -89,6 +89,14 @@ export class Speech {
   /** The prices have come down since the last part was sold. */
   private soft = false;
   private windy = 0;
+  /** The most people that the driver has seen aboard, and how wide those are who are aboard now: 1 = nobody but regular ones. */
+  private most = 0;
+  private wide = 1;
+  /** Coins that lie in the street since the last burst. */
+  private lying = 0;
+  /** How often each of the things that only a beginner has to hear has been said. */
+  private readonly told = new Map<readonly string[], number>();
+
   /** What the seller has yet to say: they wait for the bus to stand still. */
   private offer: string | null = null;
 
@@ -102,6 +110,13 @@ export class Speech {
     this.level = 'easy';
     this.crowdRest = 5;
     this.driverRest = 2;
+  }
+
+  /** The next of these lines, each of them once in a game; then nothing. */
+  private once(lines: readonly string[]): string {
+    const n = this.told.get(lines) ?? 0;
+    this.told.set(lines, n + 1);
+    return lines[n] ?? '';
   }
 
   /** Nobody has said anything for a while, and somebody may. */
@@ -259,7 +274,11 @@ export class Speech {
         const lines = WHYS[e.cause.tip] ?? WHY[e.cause.reason];
         const told = this.reasons.get(lines) ?? 0;
         this.reasons.set(lines, told + 1);
-        const why = lines[told % lines.length]!;
+        // Fewer have fitted than before, and that is not the player's fault: some of them were wide.
+        const fewer = e.cause.reason === 'full' && e.people < this.most && this.wide > 1.12;
+        const why = (fewer && this.once(WIDE)) || lines[told % lines.length]!;
+        this.most = Math.max(this.most, e.people);
+        this.lying = e.coins;
         // First it is quiet for a moment. Then the driver says why, and then those in the street have something to say.
         this.after(0.75, () => this.driver(why, { hold: 2.6 }));
         for (const [i, at] of [1.5, 1.95].entries()) {
@@ -273,6 +292,7 @@ export class Speech {
       }
       case 'paid':
         this.level = 'easy';
+        this.most = Math.max(this.most, e.receipt.people);
         // Nobody has lost anything by what went on there: the driver only has something to say about it, and not every time.
         if (this.rng.next() < (e.receipt.mood > 0 ? 1 : 0.5)) {
           const own = here ? (e.receipt.mood > 0 ? here.won : here.missed) : [];
@@ -293,8 +313,21 @@ export class Speech {
           this.after(0.7, () => this.sell());
         }
         this.soft = false;
+        // The same people pay less in a larger bus: better that the driver says what it wants than that the cloud shrinks and nobody says why.
+        if (this.game.book.parts.get(e.part)?.effects.some((f) => f.type === 'mod' && f.stat === 'room')) {
+          const line = this.once(ROOMY);
+          if (line) this.after(1.1, () => this.driver(line, { hold: 2.6 }));
+        }
         break;
       case 'phase':
+        if (e.phase === 'recover' && this.lying > 0) {
+          this.lying = 0;
+          const line = this.once(FOUND);
+          if (line) this.after(0.7, () => {
+            const p = this.anyone((q) => q.role === 'queue');
+            if (p) this.speak(p, line, { hold: 2.2 });
+          });
+        }
         if (e.phase === 'board') {
           this.level = 'easy';
           this.after(0.9, () => this.sell());
@@ -339,6 +372,7 @@ export class Speech {
     this.crowdRest -= dt;
     this.driverRest -= dt;
     const { bus } = this.game;
+    if (bus.phase === 'board' && bus.riders.length) this.wide = bus.riders.reduce((n, q) => n + q.load, 0) / Math.max(1, bus.riders.reduce((n, q) => n + q.people, 0));
     if (this.quiet || bus.phase !== 'board' || bus.scream !== null) return;
     const strain = this.game.strain();
     const level: Level = strain < 0.6 ? 'easy' : strain < 0.85 ? 'tight' : 'alarm';

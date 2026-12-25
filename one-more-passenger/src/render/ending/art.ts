@@ -1,4 +1,5 @@
 import { CanvasSource, type TextureSource } from 'pixi.js';
+import { strips } from '../../engine/strips.ts';
 import { MY_STOP } from '../../core/data/stops.ts';
 import { TITLE } from '../../core/data/text.ts';
 import { CITY_ROAD, CITY_SHOUT, CREDITS, CREDITS_NONE, END_SKIP, END_TALK, LAST_WORDS } from '../../core/data/text4.ts';
@@ -56,7 +57,7 @@ export interface Art {
   pics: Record<string, Pic>;
 }
 
-/** Orders a sheet; call `work` until it says true, then the picture is on its way to the GPU with the first use. */
+/** Orders a sheet; call `work` until it says true, then the picture is on the GPU. */
 export class Sheet implements Art {
   readonly source: CanvasSource;
   readonly pics: Record<string, Pic>;
@@ -69,13 +70,13 @@ export class Sheet implements Art {
     this.pics = at.pics;
     this.jobs = jobs;
     this.source = new CanvasSource({ resource: made, resolution: 1, scaleMode: 'linear', autoGenerateMipmaps: true });
+    this.jobs.push(...strips(this.source));
   }
   /** Paint for so many milliseconds, but at least one thing. True = all is painted. */
   work(ms: number): boolean {
     if (this.jobs.length === 0) return true;
     const till = performance.now() + ms;
     do this.jobs.shift()!(); while (this.jobs.length > 0 && performance.now() < till);
-    if (this.jobs.length === 0) this.source.update();
     return this.jobs.length === 0;
   }
   get left(): number {

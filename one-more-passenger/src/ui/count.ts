@@ -1,6 +1,7 @@
 import { approach, Spring } from '../engine/spring.ts';
 import { BIG, BIG_CAP, BIG_STEP, DRAWINGS } from './art.ts';
-import { clamp01, hash, ramp, type Desk, type Rect } from './kit.ts';
+import { clamp01, hash, ramp, sliceX, type Desk, type Rect } from './kit.ts';
+import { HEADS } from '../core/data/text.ts';
 import { commas, type HudModel } from './model.ts';
 import { PAPER, SUNFLOWER } from '../render/palette.ts';
 
@@ -34,6 +35,8 @@ export class Count {
   private value = 0;
   private strain = 0;
   private air = 0;
+  /** How full the bus is, as the red stroke under the number shows it. */
+  private fill = 0;
   private scream = false;
   private size = 1;
   /** From right to left: units first, so that a place stays the same place. */
@@ -50,6 +53,7 @@ export class Count {
   update(dt: number, m: HudModel): void {
     this.air = m.air;
     this.scream = m.scream;
+    this.fill = approach(this.fill, clamp01(m.fill), 0.09, dt);
     this.strain = approach(this.strain, m.boarding ? m.strain : Math.min(m.strain, 0.3), 0.08, dt);
     const text = [...commas(m.count)].reverse();
     if (!m.boarding || this.best === Infinity) this.best = m.goal?.best ?? Infinity;
@@ -136,11 +140,14 @@ export class Count {
     this.rect.y = this.at.y - BIG_CAP * k * tall - 30;
     this.rect.height = BIG_CAP * k * tall + 80;
 
-    const stroke = art.pic.stroke!;
-    b.pic(stroke, { x: this.at.x + 3, y: this.at.y + 38 * this.at.scale, sx: this.at.scale * 0.82, sy: this.at.scale * 0.92 });
+    // The stroke under it is painted red as far as the bus is full: two places at once for an auntie, and back again when the bus gets longer.
+    const { fill } = this;
+    const under = { x: this.at.x + 3, y: this.at.y + 38 * this.at.scale, sx: this.at.scale * 0.94, sy: this.at.scale };
+    b.pic(art.pic.trough!, under);
+    if (fill > 0.01) b.pic(sliceX(art.pic.stroke!, 0, 0.04 + 0.92 * fill), under);
     // More than ever before: the sign under it says so, and every one on top gives it a knock.
-    const word = this.within ? 'IN HERE' : this.ahead ? 'NEW RECORD!' : 'ON BOARD';
-    const label = desk.prints.get(word, [-150, -34, 150, 18], (p) => void p.text(word, 0, 0, 33, word === 'NEW RECORD!' ? SUNFLOWER : PAPER, { shadow: 2.4 }));
+    const word = this.within ? HEADS.inside : this.fill > 0.965 ? HEADS.full : this.ahead ? HEADS.record : HEADS.aboard;
+    const label = desk.prints.get(word, [-150, -34, 150, 18], (p) => void p.text(word, 0, 0, 33, word === HEADS.record ? SUNFLOWER : PAPER, { shadow: 2.4 }));
     desk.backPrint.pic(label, { x: this.at.x, y: this.at.y + 50 * this.at.scale, rot: 0.03 * this.cheer.value, sx: this.at.scale * (1 + 0.12 * this.cheer.value) });
 
     // Drawn from the right; the ones on the left lie on top, as if they leaned back against the pushing.

@@ -38,7 +38,14 @@ export class Dream {
   private torn = { t: 99, worth: 0 };
   /** For somebody who does not know yet what the number is: a sign under it says so. */
   tell = false;
+  /** As long as there is no star, the sign says what would bring one. */
+  coax = false;
   private told = 0;
+  private words: string = MONEY.go;
+  /** What it was worth before the scream: in there people fall out, and the number that somebody has seen is this one. */
+  private before = 0;
+  /** For the star. */
+  private explained = 0;
 
   update(dt: number, m: HudModel): void {
     const on = m.boarding && m.worth > 0;
@@ -47,6 +54,7 @@ export class Dream {
       if (m.cram > this.cram + 0.04) this.star.kick(3);
       this.worth = m.worth;
       this.cram = m.cram;
+      if (!m.scream) this.before = m.worth;
     } else this.worth = Math.min(this.worth, m.worth);
     this.greed = approach(this.greed, clamp01((m.cram - 1) / 2), 0.1, dt);
     this.there = approach(this.there, on ? 1 : 0, on ? 0.12 : 0.05, dt);
@@ -57,7 +65,12 @@ export class Dream {
     this.strain = m.strain;
     this.gone += dt;
     this.torn.t += dt;
-    this.told = approach(this.told, this.tell && on && m.mayPullAway ? 1 : 0, 0.08, dt);
+    const loose = this.coax && m.cram < 1.06;
+    const words = loose ? MONEY.fuller : MONEY.go;
+    // One board makes way for the other.
+    this.told = approach(this.told, (this.tell || loose) && on && m.mayPullAway && words === this.words ? 1 : 0, 0.08, dt);
+    if (this.told < 0.03) this.words = words;
+    this.explained = approach(this.explained, (this.tell || this.coax) && on && m.cram >= 1.06 ? 1 : 0, 0.08, dt);
     if (this.fall) {
       this.there = 1;
       this.fall.t += dt;
@@ -78,7 +91,7 @@ export class Dream {
   }
   /** The bus has burst: this will not be paid. Returns how much it would have been. */
   tear(): number {
-    const worth = this.there > 0.3 ? this.shown : 0;
+    const worth = this.there > 0.3 ? Math.round(this.before) : 0;
     if (worth > 0) this.torn = { t: 0, worth };
     this.pop(this.at);
     return worth;
@@ -153,6 +166,11 @@ export class Dream {
       const times = `×${this.cram.toFixed(1)}`;
       const w = numberWidth(art, times, 37 * big);
       printNumber(desk, 'n', times, sx - (w / 2) * Math.cos(rot) - 9 * big * Math.sin(-rot), sy - (w / 2) * Math.sin(rot) + 13 * big, 37 * big, s, { rot });
+      if (this.explained > 0.05) {
+        const half = widthOf(MONEY.tight, 26, 'Tabela Display') / 2 + 11;
+        const pic = desk.prints.get('tight', [-half - 8, -24, half + 10, 24], (p) => void p.solid(poly(-half, -16, half, -17, half + 1, 16, -half + 1, 15), PAPER, 4.4, { shade: 0 }).text(MONEY.tight, 0, 9, 26, TOMATO));
+        desk.backPrint.pic(pic, { x: sx + 14 * big, y: sy + 47 * big, rot, sx: s * outBack(this.explained, 1.4) });
+      }
     }
     if (this.told > 0.02 && !goal) this.sign(desk, x - 18 * s, y + (84 * this.size.value + 10) * s, s);
   }
@@ -160,9 +178,10 @@ export class Dream {
   /** What it is: said on a small board that hangs from it. */
   private sign(desk: Desk, x: number, y: number, s: number): void {
     const size = 29;
-    const half = widthOf(MONEY.go, size, 'Tabela Display') / 2 + 16;
-    const pic = desk.prints.get('if you go', [-half - 8, -30, half + 10, 28], (p) => {
-      p.solid(poly(-half, -22, half, -23, half + 1, 19, -half + 1, 20), TURQUOISE, 5, { shade: 0 }).text(MONEY.go, 0, 9, size, PAPER);
+    const { words } = this;
+    const half = widthOf(words, size, 'Tabela Display') / 2 + 16;
+    const pic = desk.prints.get(`dream ${words}`, [-half - 8, -30, half + 10, 28], (p) => {
+      p.solid(poly(-half, -22, half, -23, half + 1, 19, -half + 1, 20), TURQUOISE, 5, { shade: 0 }).text(words, 0, 9, size, PAPER);
     });
     const k = outBack(this.told, 1.4);
     for (const dx of [-0.6, 0.6]) desk.back.ribbon([x + half * dx * s, y - 34 * s, x + half * dx * s, y - 14 * s], 2 * s * this.told, INK);

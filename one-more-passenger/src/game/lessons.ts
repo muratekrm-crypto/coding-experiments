@@ -2,9 +2,13 @@ import { ERROR, PROMPT, SHOP } from '../core/data/text.ts';
 import { DOUGH_PROMPT } from '../core/data/text2.ts';
 import type { Game, GameEvent } from '../core/index.ts';
 import { Spring } from '../engine/spring.ts';
+import { Chalk, type ChalkOpts } from '../ui/chalk.ts';
+import type { Rect } from '../ui/kit.ts';
 import { HUD_PIECES, type Hud, type HudModel, type HudPiece } from '../ui/index.ts';
 import type { Air } from './air.ts';
+import { BREATHES } from './coach.ts';
 import type { Hand } from './hand.ts';
+import { SCALE } from './camera.ts';
 import type { Stage } from './stage.ts';
 import { TITLE, Title } from './title.ts';
 
@@ -39,6 +43,10 @@ export class Lessons {
   private deaf = 0;
   private well = 0;
   private waited = 0;
+  /** The bus has left, or burst, while the two lines about the breath were there. */
+  private unread = false;
+  /** Where they stand: they do not wander about. */
+  private spot: { x: number; y: number; for: string } | null = null;
   /** How often each line has been written: nobody is told anything a third time. */
   private readonly told: Partial<Record<Lesson, number>> = {};
 
@@ -72,6 +80,8 @@ export class Lessons {
     this.deaf = 0;
     this.well = 0;
     this.waited = 0;
+    this.unread = false;
+    this.spot = null;
     this.done.clear();
     for (const k in this.age) delete this.age[k];
     for (const k in this.told) delete this.told[k as Lesson];
@@ -101,12 +111,14 @@ export class Lessons {
       const dull = e.shove.grade === 'dull';
       this.deaf = dull ? this.deaf + 1 : 0;
       this.well = dull ? 0 : this.well + 1;
-      // One that goes well may be luck. Two: understood.
-      if (this.well > 1 && this.line === 'exhale') this.finish('exhale');
+      // One that goes well may be luck, and so may two. Three, after it has been said: understood.
+      if (this.well > 2 && this.line === 'exhale') this.finish('exhale');
       this.wipe('hold');
       this.wipe('let go');
     } else if (e.type === 'phase' && e.phase !== 'board') {
       this.wipe('cord');
+      // It is not learnt yet: at the next stop it comes back.
+      if (this.line === 'exhale') this.unread = true;
       this.wipe('exhale');
       this.wipe('knead');
       this.wipe('place');
@@ -140,9 +152,9 @@ export class Lessons {
   get teaches(): boolean {
     return this.line === 'knead' || this.line === 'place';
   }
-  /** There is a line on the road. */
+  /** There is a line on the road. (The two about the breath hang in the sky, and are in nobody's way.) */
   get writes(): boolean {
-    return this.line !== null || this.hud.chalk.has('store');
+    return (this.line !== null && this.line !== 'exhale') || this.hud.chalk.has('store');
   }
 
   /** The board is in its place, or on its way there. */
@@ -165,7 +177,7 @@ export class Lessons {
 
   // ------------------------------------------------------------------------------------------------------------------- the chalk
 
-  private write(id: Lesson, text: string, x: number, y: number, to: { x: number; y: number }, bow = 0.2, size = 46): void {
+  private write(id: Lesson, text: string, x: number, y: number, to: { x: number; y: number }, bow = 0.2, size = 46, more: Partial<ChalkOpts> = {}): void {
     if (this.line !== id) {
       if (this.line) this.wipe(this.line);
       this.line = id;
@@ -173,7 +185,7 @@ export class Lessons {
       this.told[id] = (this.told[id] ?? 0) + 1;
       this.waited = 0;
     }
-    this.hud.chalk.write(id, text, x, y, { size: size * this.hud.scale, to, bow });
+    this.hud.chalk.write(id, text, x, y, { size: size * this.hud.scale, to, bow, ...more });
   }
   private finish(id: Lesson): void {
     this.done.add(id);
@@ -182,6 +194,49 @@ export class Lessons {
   private wipe(id: Lesson): void {
     if (this.line === id) this.line = null;
     this.hud.chalk.wipe(id);
+    if (id === 'exhale') this.hud.chalk.wipe('inhale');
+  }
+
+  /** The faces in the picture, on the screen: nothing is written on them if there is another place. */
+  private faces(): Rect[] {
+    const { stage } = this;
+    const out: Rect[] = [];
+    for (const p of stage.crowd.people.values()) {
+      if (p.role !== 'queue') continue;
+      const b = p.bean;
+      const at = stage.seeStreet(b.x, b.y);
+      const r = b.a * 1.15 * SCALE * stage.zoom;
+      out.push({ x: at.x - r, y: at.y - r, width: 2 * r, height: 2 * r });
+    }
+    // The bus, down to its wheels.
+    const { body } = stage.crowd;
+    const a = stage.see(body.rear, -body.h - 260);
+    const c = stage.see(420, 0);
+    out.push({ x: a.x, y: a.y, width: c.x - a.x, height: c.y - a.y });
+    return out;
+  }
+
+  /** They breathe in: wait. They breathe out: now! Two lines beside the door, each with a face, and the one that is true at this moment is lit. */
+  private breathe(lip: { x: number; y: number }, patient = true): void {
+    const { hud, stage, game } = this;
+    const s = hud.scale;
+    const size = 40 * s;
+    const [a, b] = [`[full] ${PROMPT.inhale}`, `[blow] ${PROMPT.exhale}`];
+    const wide = Math.max(Chalk.width(a, size), Chalk.width(b, size)) * 1.07;
+    const key = `${Math.round(stage.app.visible.width)}:${Math.round(stage.app.visible.height)}`;
+    if (this.line !== 'exhale' || this.spot?.for !== key) {
+      hud.chalk.wipe('exhale');
+      hud.chalk.wipe('inhale');
+      const at = hud.free(wide + 20 * s, size * 3, { x: lip.x - 400 * s, y: lip.y - 330 * s }, this.faces(), patient);
+      // In the sky beside the door, always there: rather a moment later than anywhere else.
+      if (at.busy && patient) return;
+      this.spot = { x: at.x + 10 * s, y: at.y + size * 1.25, for: key };
+    }
+    const { x, y } = this.spot;
+    const { phase, exhale } = game.breath;
+    const out = phase >= exhale - 0.02 ? Math.min(1, (phase - exhale + 0.02) / 0.03) : Math.max(0, 1 - phase / 0.04);
+    this.write('exhale', b, x, y + size * 1.45, { x: lip.x - 6 * s, y: lip.y }, -0.18, 40, { align: 'left', lit: out });
+    hud.chalk.write('inhale', a, x, y, { size, align: 'left', lit: 1 - out });
   }
   /** For how long this has been so. */
   private since(name: string, on: boolean, dt: number): number {
@@ -222,6 +277,7 @@ export class Lessons {
     const lip = stage.seeStreet(door.cx - 10, door.cy + door.gap / 2 + 40);
     const guest = stage.crowd.guest ?? hand.guest;
     const there = guest ? stage.seeStreet(guest.bean.x - 20, guest.bean.y + guest.bean.a + 46) : lip;
+    const mouth = stage.seeStreet(door.cx - 26, door.cy - door.gap / 2 + 6);
     const left = Math.max(v.x + 250 * hud.scale, there.x - 300);
 
     // Hold.
@@ -230,13 +286,22 @@ export class Lessons {
     // Let go. Only for those who keep holding.
     const holds = this.since('holds', board && hand.held && game.charge > 0.5 && !done.has('let go') && this.novice, dt);
     if (holds > 0.25) this.write('let go', '[let-go] Let go.', left, foot, there);
-    // The exhale: for those who shove against the breath. It stays until one shove has gone well.
+    // The breath, on which everything hangs: as soon as the first one is in, or later for whoever loses the beat again. It stays until three in a row have
+    // gone well, and comes back at the next stop if that has not happened.
     const { stats } = game.state;
+    const often = this.told.exhale ?? 0;
+    const shoves = stats.perfect + stats.good + stats.dull;
     if (this.line === 'exhale' && board) {
-      if (this.waited > 14) this.finish('exhale');
-      else this.write('exhale', PROMPT.exhale, left + 40, foot, lip);
-    } else if (board && this.line === null && !done.has('exhale') && this.deaf >= ((this.told.exhale ?? 0) > 0 ? 7 : 2) && stats.trips < 3 && !game.night && bus.scream === null) {
-      if ((this.told.exhale ?? 0) < 2) this.write('exhale', PROMPT.exhale, left + 40, foot, lip);
+      if (this.waited > 40) this.finish('exhale');
+      else this.breathe(mouth);
+    } else if (board && this.line === null && !done.has('exhale') && stats.trips + stats.bursts < 6 && often < 4 && !game.belly && !game.night && bus.scream === null) {
+      // Somebody new is being introduced in that place: one thing after the other.
+      const due = hud.chalk.has('debut') ? false : often === 0 ? shoves >= 1 && stats.perfect + stats.good < BREATHES : this.unread || this.deaf >= 3;
+      const long = this.since('breath', due, dt);
+      if (long > 0.35) {
+        this.breathe(mouth, long < 10);
+        if (this.line === 'exhale') this.unread = false;
+      }
     }
     // The cord: when it is time to go, and nobody has ever pulled it. It stays until the bus is gone, one way or the other.
     const strain = game.strain();
@@ -265,6 +330,8 @@ export class Lessons {
     const { bought } = this;
     // What the cloud means, as long as nobody has seen it come true a few times and spent it.
     hud.dream.tell = !game.night && (stats.trips < 4 || bought < 2);
+    // From the second trip on the sign says what makes it grow, until a star does. After a purchase the bus is less full, and that is when one has to know.
+    hud.dream.coax = !game.night && stats.trips > 0 && (stats.trips < 9 || bought < 4) && !game.belly;
     if (game.night || bought >= BUYER) {
       shelf.guide = -1;
       return;
@@ -292,7 +359,7 @@ export class Lessons {
   /** The two of Act II, in the sky: the belly is full of faces, and the road is not where one has to look. */
   private dough(dt: number, board: boolean): void {
     const { hud, hand, stage, done, game } = this;
-    const at = board && !hand.held && game.bus.scream === null ? (this.air?.lesson() ?? null) : null;
+    const at = board && (!hand.held || this.line === 'knead') && game.bus.scream === null ? (this.air?.lesson() ?? null) : null;
     const v = stage.app.visible;
     const s = hud.scale;
     const spot = (to: { x: number; y: number }): { x: number; y: number } => ({ x: Math.max(v.x + 720 * s, Math.min(v.x + v.width - 700 * s, to.x - 40 * s)), y: v.y + 150 * s });
@@ -300,7 +367,7 @@ export class Lessons {
     // Whoever has let air out before, in this game or another day, knows.
     const big = at !== null && at.size > 0.045 && (this.air?.out ?? 0) === 0 && pffts < 12;
     const waits = this.since('knead', big && !done.has('knead') && (this.line === null || this.line === 'knead'), dt);
-    if (at && waits > 0.8 && (this.told.knead ?? 0) < 2) {
+    if (at && waits > 0.8 && (this.told.knead ?? 0) < 3) {
       const p = spot(at.pocket);
       this.write('knead', DOUGH_PROMPT.knead, p.x, p.y, { x: at.pocket.x, y: at.pocket.y - 26 * s }, 0.2, 50);
       if (this.waited > 16) this.finish('knead');

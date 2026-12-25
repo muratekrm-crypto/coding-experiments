@@ -49,7 +49,8 @@ async function played() {
     game.tamper(change);
     return game.save();
   };
-  saves.ring = soon('three', (s) => void (s.layers.inside.clock = { id: s.layers.inside.clock?.id ?? s.layers.inside.roof[0], until: s.breath.bar + 5 }));
+  const { pile } = Game.load(saves.three).game.inside.roof;
+  saves.ring = soon('three', (s) => void (s.layers.inside.clock = { id: pile.at(-1), until: s.breath.bar + 5 }));
   saves.ringin = soon('clockin', (s) => void (s.layers.inside.clock.until = s.breath.bar + 4));
   return saves;
 }
@@ -66,7 +67,8 @@ export default async (page, h) => {
   let s;
   /** Loaded, and every room that the hand may go to is painted. */
   const load = async (name) => {
-    await h.do('load', saves[name]);
+    const why = await h.do('load', saves[name]);
+    expect(why === null, `the game "${name}" can be loaded: ${why}`);
     for (let i = 0; i < 240; i++) {
       s = await h.state();
       if (s.dive.ready[0] && s.below.floors[1] && !s.dive.flying && s.game.phase === 'board') return s;
@@ -202,13 +204,20 @@ export default async (page, h) => {
     s = await h.state();
     const stood = T(s).roof.pieces.length;
     const g = T(s).roof.goal;
+    const before = T(s).roof.thrown;
     let p = await parcel();
     await drag(p, g[0], g[1] + 60, { look: () => breath(0.7, 0.76) });
-    await h.step(400);
-    await shot('slide-0-knock');
-    await h.step(800);
-    s = await h.state();
-    expect(T(s).roof.pieces.length === stood + 1 || s.game.phase !== 'board' || s.game.scream !== null, `against the breath it goes up too, with a knock: ${JSON.stringify(T(s).roof)}`);
+    let screamed = s.game.scream !== null || T(s).roof.pieces.some((q) => q.mode === 'slides');
+    for (let i = 0; i < 12; i++) {
+      await h.step(100);
+      s = await h.state();
+      screamed ||= s.game.scream !== null || s.game.phase !== 'board';
+      if (i === 3) await shot('slide-0-knock');
+    }
+    // A scream meanwhile may take the one below it off, or this one: that is the bus, and not the hand.
+    const knock = T(s).roof;
+    expect(knock.thrown === before + 1 && (screamed || knock.pieces.length === stood + 1), `against the breath it goes up too, with a knock: ${JSON.stringify(knock)}`);
+    expect(screamed || knock.pieces.some((q) => q.id === p.id), 'and it is this one that stands there');
     // And one too many: whoever reaches for another one is told, and nothing happens.
     for (let i = 0; i < 3 && T(s).roof.pieces.length < 3 && T(s).roof.pile.length > 0 && s.game.phase === 'board'; i++) {
       await breath(0.1, 0.3);

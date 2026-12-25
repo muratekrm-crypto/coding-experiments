@@ -90,7 +90,7 @@ export type StampId = (typeof STAMPS)[number]['id'];
 /** What the book itself says. */
 export const ALBUM = {
   /** Under the stamps while none is pointed at. */
-  idle: 'Every one of them was earned. More or less.',
+  idle: 'Point at a stamp: it tells how you get it.',
   empty: 'Nothing here yet. Push somebody.',
   /** Pages of an act that has not begun. */
   shut: 'These pages are stuck together',

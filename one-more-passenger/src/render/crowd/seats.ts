@@ -67,6 +67,7 @@ export class Seater {
     this.stale = true;
   }
 
+  private small: TextureSource | null = null;
   /** Which of them can be seen, and are they more than dots? Before the crowd is drawn. True: `base` or `source` has changed. */
   choose(r: Renderer, net: Net, view: { getGlobalTransform(m: Matrix, skip: boolean): Matrix }, total: number): boolean {
     const [was, old] = [this.base, this.source];
@@ -94,7 +95,7 @@ export class Seater {
     if (to <= from) return was !== -1;
     const rows = ROOMS.find((n) => n >= to - from) ?? ROOMS[ROOMS.length - 1]!;
     if (!this.source || this.source.pixelHeight < rows) {
-      this.source?.destroy();
+      this.small = this.source;
       this.source = new TextureSource({ width: WIDE, height: rows, format: 'rgba32float', alphaMode: 'no-premultiply-alpha', scaleMode: 'nearest', addressMode: 'clamp-to-edge', autoGenerateMipmaps: false, label: 'crowd seats' });
       this.stale = true;
     }
@@ -103,6 +104,12 @@ export class Seater {
     this.to = to;
     this.base = from;
     return was !== from || old !== this.source;
+  }
+
+  /** The sheet that has become too small. Call it once nobody draws with that one any more. */
+  clear(): void {
+    this.small?.destroy();
+    this.small = null;
   }
 
   /** And paint them, if anything has moved. The uniforms have to be up to date. */

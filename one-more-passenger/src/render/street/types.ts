@@ -1,5 +1,5 @@
 import type { Rng } from '../../engine/rng.ts';
-import type { Container, TextureSource } from 'pixi.js';
+import type { Container } from 'pixi.js';
 import type { InkBatch, Pic, PicAtlas } from '../ink.ts';
 import type { Look, PersonDraw } from '../people.ts';
 import type { CityLight } from './dusk/light.ts';
@@ -118,8 +118,8 @@ export interface Extra {
   houses?(place: number): { id: string; x: number } | null;
   /** Views of its own, with pictures of its own: over the row, on the pavement, before the actors. */
   readonly views?: { row: Container; lane: Container; front: Container };
-  /** Pictures that it has ordered since it was last asked. */
-  fresh?(): TextureSource[];
+  /** Has it ordered pictures since it was last asked? */
+  fresh?(): boolean;
   destroy?(): void;
 }
 

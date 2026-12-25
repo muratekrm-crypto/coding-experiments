@@ -5,7 +5,8 @@ npm run build              src/main.ts → dist/index.html, one self-contained f
 npm run build -- proto     src/<name>/main.ts → dist/<name>.html
 npm run dev                rebuild on change (readable code); also `-- proto`
 npm run check              types + unit tests; `npm test -- rng` runs only matching files
-npm run verify             smoke test of the built page: errors, CSP, sandbox, same bytes twice, holds, sizes, lost GPU
+npm run verify             smoke test of the built page: errors, CSP, sandbox, licences, same bytes twice, holds, sizes, lost GPU, and in real time on a fine
+                           screen: a window that changes while the page loads and in the middle of play (ONLY="part of a name" for one of them)
 npm run play               plays the built game by mouse and keyboard; `-- rough keep` runs only these
 npm run shot -- --help     pictures
 ```
@@ -13,6 +14,8 @@ npm run shot -- --help     pictures
 Tests are `*.test.ts` next to the code, on `node:test`; they run in Node, so do not import Pixi in them.
 
 ## Pictures
+
+Whoever works beside others builds a page of their own: `node tools/build.mjs --out /tmp/mine.html`, and `GAME=/tmp/mine.html` for `shot`, `verify` and `play`; `dist/` is then left alone.
 
 Build first. No GPU here: a drawn frame costs up to a second once shaders are heavy, so ask only for frames you will look at.
 
@@ -44,7 +47,8 @@ Share one `launch()` browser between pages: starting it is the slow part.
 
 ## Playing: `tools/play`
 
-`npm run play [-- names]`, or one with its variables: `SEED=5 SECONDS=90 npm run shot -- --scenario tools/play/newcomer.mjs`.
+`npm run play [-- names]` plays several side by side (`JOBS=3`), the long ones in pieces, and ends with a table of results and times; `act3:burst,chain` is these parts of one, and `LOGS=dir`
+keeps what each says while it plays. Or one with its variables: `SEED=5 SECONDS=90 npm run shot -- --scenario tools/play/newcomer.mjs`.
 Pictures go to `shots/t17/play/`.
 
 | Scenario | Who plays | Fails when |
@@ -58,7 +62,7 @@ Pictures go to `shots/t17/play/`.
 | `rough` | new window sizes mid-shove, lost focus, let go outside, hidden tab | a hand is stuck; something is outside of the picture |
 | `menu` | turns every knob, lever and paper on the visor | a setting does not arrive; a bad save is taken, a good one is not; the bus before does not come back |
 | `act1` | a bot of `tools/bots` plays the whole act at 8x (BOT, SEED, UNTIL, FROM, SPEED) | picture and rules differ in any frame; refused commands; things pile up |
-| `act2` | over the hundred by mouse and arrow keys: air, a vent, conductors, groups, a burst; then the average bot to 2,000 (FROM, SHORT) | the same; the dough does not answer the hand |
+| `act2` | over the hundred by mouse and arrow keys: air, the chalk about it (soon, and long enough to be read), a vent, conductors, groups, a burst; then the average bot to 2,000 (FROM, SHORT) | the same; the dough does not answer the hand |
 | `act3` | through the glass, folds, stacks, calls from inside, loads in every phase and depth; then the average bot from four sizes to 50,000 (PARTS, LEGS, MINUTES) | a level is lost, picture and rules differ, no fifty thousand |
 | `tricks` | a parcel up on the roof, one rope for two cords, the parcel that ticks: by mouse, right and wrong, from games that the average bot has played to that place; each loaded again half way (PARTS=roof,slide,rope,clock,keep, TAG for the pictures in `shots/t59/play`, SAVES=file keeps the games) | the hand does not feel or loses a parcel, a wrong move costs anything, a trick does not work, something is lost by loading |
 | `act4` | over the city limits; the whole Waterfront by mouse and keys; the next district by the map; a jam by hand; a burst; the last district, 999,999, the last one, the credits, the last picture; ten districts by bot; loads in every district and every stage of the end; other games begun from there. About 25 minutes: `PARTS=enter,pier,jam,burst,end,ten,keep,keepend,jumps` picks some, `DISTRICTS=pier,campus` and `MINUTES=2` are for `ten`. Pictures in `shots/t54/play/` | a rule cannot be followed by watching the lips; a refused command; something is lost by loading; something of one game stays in the next |
@@ -68,8 +72,13 @@ Pictures go to `shots/t17/play/`.
 | `album` | the booklet by mouse and keys, a stamp while somebody is in the hand, start over; its corner in every act at four window sizes (SIZES). About 11 minutes; pictures in `shots/t58/album/` | a stamp takes somebody out of the hand; the street goes on behind it; stamps are lost; the corner is not free |
 | `night` | out of the last picture into Night Shift: stops by hand, the cards by mouse and number, dawn, the certificate and its copy button, another night, the page loaded again in the dark, home and on with it by the visor; then five nights by bot (PARTS=hand,bot, NIGHTS). Pictures in `shots/t58/night/` | the story's save changes by a letter other than for stamps; a night is lost by loading; a card goes somewhere else |
 
-Two more only measure, and are not in `npm run play`: `cost` (ms of a frame by section, mean and worst, at SIZES aboard, or at the giants of Act IV: `DISTRICTS=all`, or seen from inside: `INSIDE=1`; every frame over 40 ms is named; and draw calls, triangles, new data and pixels for the graphics card) and `listen`
-(the real game's sound, rendered in step with the clock into a WAV and a picture, with the loudness of every part of a trip; MIX, KNOBS).
+**The whole evening**, not in `npm run play` either: `whole` goes from a new save to the last picture, one bot by the handles of the player, without a jump. `FILE=/tmp/e.json MINUTES=25` plays a leg of 25 minutes on the
+wall and keeps the game in the file; the same command goes on from there, with the page loaded anew from that save. It fails when nothing happens for 90 s, when picture and rules differ, or at any error. Its log has the
+time of each act, district and mark, and every ten minutes the memory (BOT, SEED, SPEED; pictures in `shots/t66/whole/`).
+
+Four more only measure: `cost` (ms of a frame by section, mean and worst, at SIZES aboard, or at the giants of Act IV: `DISTRICTS=all`, or seen from inside: `INSIDE=1`; every frame over 40 ms is named; and draw calls, triangles, new data and pixels for the graphics card) and `listen`
+(the real game's sound, rendered in step with the clock into a WAV and a picture, with the loudness of every part of a trip; MIX, KNOBS), `heap` (what there is more of after ten minutes: REACH, WARM, MINUTES; a small `--size` saves an hour), and `hitch` (which frames take long, and the functions in which the time went: WHERE=credits, night, act4, reach:12500). Build with
+`--names` to be able to read the last two.
 
 `lib.mjs` has the hands (`shove`, `mash`, `pull`, `buy`) and `sameBus`; `bots.mjs` brings any bot into the page. `core.mjs` has the rules without a picture, and
 `citySave({ at: 'stadium', aboard: 20000, parts, money, seed, change })`: a save at the open door of any district, those before it empty; `do('load', text)` takes it.
@@ -81,7 +90,10 @@ these sounds from now on), `ending(part, t)` (the end once more: `empty walk que
 ## Bots: `tools/bots`
 
 `node tools/bots/report.mjs --seeds 12` plays from the first shove to the end of the last act that has rules, without a picture, and prints a table for
-each act: how long, how many trips, what they lived on (`--act 1` stops after Act I; `--help` for the rest). `--moods all` or `--moods rain,photo`
+each act: how long, how many trips, what they lived on (`--act 1` stops after Act I; `--help` for the rest). `--all` puts the acts together to whole evenings: how long they are, act by
+act, and where in them nothing is new, nothing is bought, or the wall is empty. `--from 3` begins with the evenings in `tools/bots/evenings`, which the average bot has
+played to that act, and is much quicker; the tests begin with them, too, so after a change of prices play them anew with `--evenings`. `--pay all` shows what each district of Act IV pays when it is hammered, shoved on the
+breath, and played by its rule: that one has to pay best. `--moods all` or `--moods rain,photo`
 tells instead what such a stop pays against a plain one, at three sizes of that act, to those who mind it and to those who do not. Change a price or
 a mood, and run both. `dry` never kneads, `masseur` never shoves: neither may be stuck.
 

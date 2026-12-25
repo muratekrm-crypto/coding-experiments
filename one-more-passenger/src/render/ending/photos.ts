@@ -1,4 +1,5 @@
 import { Container, Sprite } from 'pixi.js';
+import { strips } from '../../engine/strips.ts';
 import { farGiants, type GiantKind } from '../giants/index.ts';
 import { InkBatch, printShop } from '../ink.ts';
 import { PeopleView } from '../people.ts';
@@ -44,7 +45,7 @@ export class Photos {
   work(ms: number): boolean {
     if (this.jobs === null) {
       const { made, jobs } = printShop.apart(() => farGiants());
-      this.jobs = jobs;
+      this.jobs = jobs.length > 0 ? [...jobs, ...strips(made.ferry.source)] : jobs;
       for (const { id } of HOMES) if (id !== 'town') {
         const s = new Sprite(made[PORTRAIT[id]]);
         // Not by its foot, but by its middle.
@@ -57,7 +58,6 @@ export class Photos {
     const till = performance.now() + ms;
     while (this.jobs.length > 0) {
       this.jobs.shift()!();
-      if (this.jobs.length === 0) this.giants.get('pier')!.texture.source.update();
       if (performance.now() >= till) break;
     }
     return this.jobs.length === 0;

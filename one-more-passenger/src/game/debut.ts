@@ -289,12 +289,23 @@ const ENTRANCES: Partial<Record<Star, Entrance>> = {
   },
 };
 
-/** Seconds that the note on the road stays, at least and at most. */
-const NOTE = [3.6, 7.5] as const;
+/** Seconds that the note stays, at least and at most. */
+const NOTE = [4.2, 8] as const;
+/** One line for each sentence, three at most; a long one by itself on two. */
+function sentences(text: string): string[] {
+  const out = text.match(/[^.!]+[.!]+/g)?.map((t) => t.trim()) ?? [text];
+  while (out.length > 3) out.splice(1, 2, `${out[1]} ${out[2]}`);
+  if (out.length === 1 && text.length > 24) {
+    const cut = text.indexOf(' ', text.length / 2 - 2);
+    return cut > 0 ? [text.slice(0, cut), text.slice(cut + 1)] : out;
+  }
+  return out;
+}
 
 /**
- * Somebody of a new kind is in the line for the first time: they make an entrance, and one line of chalk under their feet says what they
- * do. It never holds the game up: whoever takes them out of the act has them in the hand.
+ * Somebody of a new kind is in the line for the first time: they make an entrance, and a name with a
+ * line or two of chalk, over their heads or wherever there is room, says what they do. It never holds
+ * the game up: whoever takes them out of the act has them in the hand.
  */
 export class Debut {
   /** The kind that is due. */
@@ -303,7 +314,7 @@ export class Debut {
   private cast: Cast | null = null;
   private on = false;
   private times = new Map<string, number>();
-  private line: { kind: Star; who: Person; age: number; x?: number; to?: { x: number; y: number } } | null = null;
+  private line: { kind: Star; who: Person; age: number; at?: { x: number; y: number }; lines?: string[] } | null = null;
   private time = 0;
   /** Entrances so far: for tests. */
   played = 0;
@@ -342,6 +353,7 @@ export class Debut {
     this.hud.chalk.wipe('debut');
     this.hud.chalk.wipe('about');
     this.hud.chalk.wipe('about2');
+    this.hud.chalk.wipe('about3');
   }
   private finish(): void {
     const { crowd } = this.stage;
@@ -469,25 +481,34 @@ export class Debut {
     }
     if (!free) return this.wipe();
     const s = hud.scale;
-    const { x0, x1, foot } = hud.road;
-    // Beside their feet, or under them; never under the board.
-    const about = NOTES[n.kind] ?? '';
-    if (n.x === undefined) {
-      const feet = stage.seeStreet(n.who.place, 0).x;
-      const most = x1 - widthOf(about, 28 * s, 'Tabela Display');
-      n.x = Math.max(x0, Math.min(most, feet + 104 * s));
-      n.to = n.x > feet + 60 * s ? { x: feet + 14 * s, y: stage.seeStreet(0, 8).y } : undefined;
+    const name = game.book.kinds.get(n.kind)!.name;
+    const [big, small] = [44 * s, 31 * s];
+    if (!n.at) {
+      // Near them, where nothing else hangs or stands: over their heads, mostly. On as many lines as there are sentences.
+      const lines = sentences(NOTES[n.kind] ?? '');
+      const wide = Math.max(widthOf(name, big, 'Tabela Display'), ...lines.map((l) => widthOf(l, small, 'Tabela Display'))) + 24 * s;
+      const high = big * 1.35 + lines.length * small * 1.22 + 10 * s;
+      const face = stage.seeStreet(n.who.place, -150);
+      const at = hud.free(wide, high, { x: face.x, y: face.y - 330 * s }, this.faces());
+      n.at = { x: at.x + 12 * s, y: at.y + big * 1.02 };
+      n.lines = lines;
     }
-    // What does not fit beside the board goes on two lines, broken after a full stop if there is one.
-    const room = x1 - n.x;
-    const wide = widthOf(about, 28 * s, 'Tabela Display') > room;
-    const stop = wide ? about.indexOf('. ') + 1 || about.lastIndexOf(' ', about.length / 2 + 4) : about.length;
-    const [first, rest] = [about.slice(0, stop), about.slice(stop).trim()];
-    const size = wide ? Math.min(26 * s, (26 * s * room) / Math.max(widthOf(first, 26 * s, 'Tabela Display'), widthOf(rest, 26 * s, 'Tabela Display'))) : 28 * s;
-    const lift = wide ? 25 * s : 0;
-    hud.chalk.write('debut', game.book.kinds.get(n.kind)!.name, n.x, foot - 56 * s - lift, { size: 42 * s, align: 'left', rot: -0.012, to: n.to, bow: 0.3 });
-    if (rest) hud.chalk.write('about2', rest, n.x + 2 * s, foot - 14 * s, { size, align: 'left', rot: -0.012 });
-    hud.chalk.write('about', first, n.x + 2 * s, foot - 17 * s - lift, { size, align: 'left', rot: -0.012 });
+    const { x, y } = n.at;
+    // To the crown of their head, as long as they stand in the line.
+    const b = n.who.bean;
+    const crown = n.who.role === 'queue' ? stage.seeStreet(b.x, b.y - b.a * 1.5) : undefined;
+    const last = n.lines!.length;
+    n.lines!.forEach((l, i) => hud.chalk.write(i ? `about${i + 1}` : 'about', l, x + 2 * s, y + small * (1.18 + 1.22 * i), { size: small, align: 'left', rot: -0.012, to: i === last - 1 && crown && crown.y > y ? crown : undefined, bow: 0.14 }));
+    hud.chalk.write('debut', name, x, y, { size: big, align: 'left', rot: -0.012 });
+  }
+  /** The heads in the line. */
+  private faces(): { x: number; y: number; width: number; height: number }[] {
+    const { stage } = this;
+    return [...stage.crowd.people.values()].filter((p) => p.role === 'queue').map(({ bean: b }) => {
+      const at = stage.seeStreet(b.x, b.y);
+      const r = b.a * 1.2 * SCALE * stage.zoom;
+      return { x: at.x - r, y: at.y - 1.3 * r, width: 2 * r, height: 2.3 * r };
+    });
   }
 
   state(): Record<string, unknown> {

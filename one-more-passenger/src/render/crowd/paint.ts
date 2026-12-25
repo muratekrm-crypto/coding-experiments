@@ -41,6 +41,9 @@ const cover = (v: number): number => {
   return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
 };
 
+/** The drawings at half their size, and how many rows are done: the same for all brushes, however many wait for it. 6 MB. */
+const halves = new WeakMap<Uint8Array, { px: Uint8Array<ArrayBuffer>; rows: number }>();
+
 export class Brush {
   /** The pixel under the brush. */
   r = 0;
@@ -56,14 +59,17 @@ export class Brush {
   /** Takes the drawings half as large as they are, or fine lines would be lost between two pixels. */
   *load(d: Drawings): Generator<void, void> {
     const [w, h] = [d.width >> 1, d.height >> 1];
-    const px = new Uint8Array(w * h * 4);
+    let half = halves.get(d.px);
+    if (!half) halves.set(d.px, (half = { px: new Uint8Array(w * h * 4), rows: 0 }));
+    const { px } = half;
     const s = d.width * 4;
     const src = d.px;
-    for (let y = 0; y < h; y++) {
-      if (y % 32 === 31) yield;
+    while (half.rows < h) {
+      const y = half.rows++;
       for (let x = 0, o = y * w * 4, q = y * 2 * s; x < w; x++, q += 8) for (let c = 0; c < 4; c++, o++) {
         px[o] = (src[q + c]! + src[q + c + 4]! + src[q + c + s]! + src[q + c + s + 4]! + 2) >> 2;
       }
+      if (y % 32 === 31) yield;
     }
     [this.drawings, this.px, this.w, this.h] = [d, px, w, h];
   }

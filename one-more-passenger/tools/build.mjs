@@ -2,6 +2,8 @@
 //   node tools/build.mjs            src/main.ts       -> dist/index.html
 //   node tools/build.mjs proto      src/proto/main.ts -> dist/proto.html
 //   --watch   build again on every change      --dev   readable code with an inline source map
+//   --names  as small as ever, but functions keep their names: for `tools/play/hitch.mjs`
+//   --out f.html   write there instead: a copy to test, while others build into dist/
 // Both write to dist/index.dev.html (dist/proto.dev.html …), so that the file to be shared is only ever written by a plain build.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -32,8 +34,9 @@ function page(js) {
   return template.replace('<!--SCRIPT-->', () => `<script>\n${safe}</script>`);
 }
 
-function options(name, dev) {
-  const { entry, out } = entryOf(name, dev);
+function options(name, dev, to, names) {
+  const { entry, out: usual } = entryOf(name, dev);
+  const out = to ? resolve(to) : usual;
   return {
     absWorkingDir: ROOT,
     entryPoints: [entry],
@@ -44,7 +47,8 @@ function options(name, dev) {
     platform: 'browser',
     target: ['es2022', 'chrome109', 'firefox115', 'safari16.4'],
     charset: 'utf8',
-    minify: !dev,
+    minify: !dev && !names,
+    minifyWhitespace: !dev,
     sourcemap: dev ? 'inline' : false,
     legalComments: 'none',
     banner: { js: NOTICE },
@@ -73,13 +77,15 @@ function options(name, dev) {
   };
 }
 
-export async function build(name = 'index', { dev = false } = {}) {
-  await esbuild.build(options(name, dev));
-  return entryOf(name, dev).out;
+export async function build(name = 'index', { dev = false, out, names = false } = {}) {
+  await esbuild.build(options(name, dev, out, names));
+  return out ? resolve(out) : entryOf(name, dev).out;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
+  const at = args.indexOf('--out');
+  const [, out] = at < 0 ? [] : args.splice(at, 2);
   const names = args.filter((a) => !a.startsWith('-'));
   const dev = args.includes('--dev') || args.includes('--watch');
   try {
@@ -88,7 +94,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         const ctx = await esbuild.context(options(name, dev));
         await ctx.watch();
         console.log(`Watching ${relative(ROOT, entryOf(name).entry)}, writing ${relative(ROOT, entryOf(name, dev).out)}`);
-      } else await build(name, { dev });
+      } else await build(name, { dev, out, names: args.includes('--names') });
     }
   } catch (e) {
     if (!e.errors) console.error(e.message); // esbuild has printed its own

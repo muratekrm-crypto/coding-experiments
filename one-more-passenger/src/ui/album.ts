@@ -1,6 +1,7 @@
 import { Container } from 'pixi.js';
 import type { AlbumGlance, PageGlance, StampGlance } from '../core/album.ts';
 import { ALBUM, type StampId } from '../core/data/stamps.ts';
+import { SLIP as SLIP_WORDS } from '../core/data/text.ts';
 import type { GameApp } from '../engine/app.ts';
 import { approach, Spring } from '../engine/spring.ts';
 import { InkBatch, printShop, type Painter } from '../render/ink.ts';
@@ -500,7 +501,11 @@ export class Album {
     }
     const ring = (t - COME - 0.2) / 0.26;
     if (ring > 0 && ring < 1) top.art.pic(art.pic.thump!, { x: x + 62, y: y + 6, sx: 0.78 + 0.34 * ring }, 1 - ring * ring);
-    if (shown > 0) top.words.pic(this.prints.get(`slip ${id}`, [0, -44, 212, 44], (p) => lines.forEach((l, i) => void p.text(l, 2, (i - (lines.length - 1) / 2) * 34 + 10, 30, INK, { align: 'left' })), 1), { x: x + 122, y: y + 2 }, shown);
+    if (shown > 0) top.words.pic(this.prints.get(`slip ${id}`, [0, -50, 212, 52], (p) => {
+      // What has just happened, for somebody who has never seen a stamp; and which one.
+      p.text(SLIP_WORDS, 2, -22, 25, TOMATO, { align: 'left' });
+      lines.forEach((l, i) => void p.text(l, 2, (lines.length > 1 ? 7 : 16) + i * 31, 30, INK, { align: 'left' }));
+    }, 1), { x: x + 122, y: y + 2 }, shown);
   }
   private names: Map<string, string> | null = null;
   private name(id: StampId): string {

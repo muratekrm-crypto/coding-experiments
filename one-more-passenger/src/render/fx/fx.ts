@@ -27,6 +27,7 @@ export const WORDS: Readonly<Record<string, WordStyle>> = {
   'SARDINES!': { color: PAPER, size: 150, plate: 'tin' },
   'ONE PERSON!': { color: TOMATO, size: 158, plate: 'star' },
   'POP!': { color: TOMATO, size: 104, plate: 'none' },
+  'PERFECT!': { color: TOMATO, size: 90, plate: 'none' },
   'PFFFT!': { color: PAPER, size: 118, plate: 'none' },
   'PLOP!': { color: TURQUOISE, size: 92, plate: 'none' },
   // The three tricks of Act III: `TRICK_SHOUT` in core/data/text3.ts.
@@ -374,6 +375,28 @@ export class FxLayer {
   /** One puff of air out of every vent, now: a beat that can be seen. */
   huffs(vents: readonly Vent[], strength = 1): void {
     for (const v of vents) this.huff(v.x, v.y, v.angle, (v.size ?? 1) * strength);
+  }
+  /**
+   * Haaa: a whole bus breathes out through this hole. A white cloud rolls out along `angle`, the first billow large and quick, the others behind it, and hangs in
+   * the air for as long as there is room. Whoever sees nothing else sees this, with a full bus, too.
+   */
+  haa(x: number, y: number, angle: number, size = 1): void {
+    const { rng } = this;
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+    for (let i = 0; i < 6; i++) {
+      const side = (i % 2 ? 1 : -1) * (i / 6) * 0.42;
+      const b = this.puff(this.near, 'paper', x + c * 14, y + s * 14, (i === 0 ? 1.15 : rng.range(0.5, 0.85)) * size, rng.range(0.62, 0.8));
+      const v = (i === 0 ? 620 : 860 - 95 * i) * (0.55 + 0.45 * size);
+      b.vx = Math.cos(angle + side) * v;
+      b.vy = Math.sin(angle + side) * v;
+      b.drag = 3.1;
+      b.gravity = -120;
+      b.delay = i * 0.045;
+      b.grow = 0.16;
+      b.swell = 1.35;
+      b.z = 1;
+    }
   }
   /** Three short strokes at each lip of a hole, now. `half` = half the length of the hole, `angle` points out of it. */
   tick(x: number, y: number, angle: number, half: number, strength = 1): void {

@@ -168,10 +168,13 @@ function place(w: World, s: Dough, vent: number, x: number): Refusal | null {
 /** Acts in which the conductors may take over the bus. In the third one they also do it for somebody who has fallen asleep inside. */
 const TAKEN_OVER: readonly string[] = ['dough', 'inside'];
 
+/** A newcomer has been asked for something and is on the way there, or still looking for it. */
+const waited = (w: World, bus: Bus): boolean => w.acts.some((act) => act.waits?.(w, w.layer(act), bus));
+
 /** The conductors pull away by themselves when nobody else does anything. They are careful, and leave early. */
 function relieve(w: World, s: Dough, bus: Bus): void {
   const x = reliefOf(w, bus);
-  if (!x || s.idle < x.effect.after || bus.phase !== 'board' || bus.hand || w.focus.hand || !TAKEN_OVER.includes(w.act.id)) return;
+  if (!x || s.idle < x.effect.after || bus.phase !== 'board' || bus.hand || w.focus.hand || !TAKEN_OVER.includes(w.act.id) || waited(w, bus)) return;
   const late = bus.since > AWAY.patience;
   if (!mayPullAway(w, bus)) return void (late && oneOfThem(w, bus));
   const { people } = w.live(bus);
@@ -314,12 +317,12 @@ export interface Belly {
   air: number;
   /** The conductors, and in how many bars each of them shoves again. null = has nothing to do. */
   crew: { who: number; inBars: number | null }[];
-  /** With a cord of their own: seconds until the conductors take over, 0 = the bus is theirs until the player does something. null = they have none. */
+  /** With a cord of their own: seconds until the conductors take over, 0 = the bus is theirs until the player does something. null = they have none, or wait for somebody who is asked in for the first time. */
   relief: number | null;
 }
 
 function reliefIn(w: World, bus: Bus, s: Dough): number | null {
-  const x = TAKEN_OVER.includes(w.act.id) ? reliefOf(w, bus) : undefined;
+  const x = TAKEN_OVER.includes(w.act.id) && !waited(w, bus) ? reliefOf(w, bus) : undefined;
   return x ? Math.max(0, x.effect.after - s.idle) : null;
 }
 

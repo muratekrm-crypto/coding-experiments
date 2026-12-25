@@ -9,7 +9,7 @@ export const PAGE = { w: 770, h: 880, edge: 24 } as const;
 export const GRID = { x: 144, y: -204, dx: 236, dy: 280, size: 0.93 } as const;
 export const LEAF = mix(PAPER, SUNFLOWER, 0.2);
 export const COVER = mix(TOMATO, INK, 0.3);
-export const MUTED = mix(LEAF, INK, 0.68);
+export const MUTED = mix(LEAF, INK, 0.82);
 /** One colour for each chapter: its index tab and its headline. */
 export const CHAPTER = [TOMATO, mix(PINK, TOMATO, 0.2), TURQUOISE, SUNFLOWER, mix(INK, PINK, 0.24)] as const;
 export const TAB = { w: 214, h: 58 } as const;

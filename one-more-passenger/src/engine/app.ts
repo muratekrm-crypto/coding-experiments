@@ -4,6 +4,7 @@ import { Bus } from './bus.ts';
 import { browserClock, type Clock } from './clock.ts';
 import { Input } from './input.ts';
 import { finest, pixelsFor, type Step } from './quality.ts';
+import { stripsFor } from './strips.ts';
 
 /** Design space: always fully on screen. Put everything the player must see inside it. */
 export const DESIGN_W = 1920;
@@ -147,6 +148,7 @@ export class GameApp {
       // Tab belongs to the game; Pixi would answer it with an overlay of DOM buttons.
       accessibilityOptions: { activateOnTab: false },
     });
+    stripsFor(renderer);
     return new GameApp(renderer, opts.parent, opts.background);
   }
 

@@ -1,11 +1,11 @@
-import { InkBatch, noise1, type Painter } from '../render/ink.ts';
+import { ell, InkBatch, noise1, type Painter } from '../render/ink.ts';
 import { css, INK, PAPER } from '../render/palette.ts';
 import { clamp01, sliceX, type Rect } from './kit.ts';
 import type { Prints } from './prints.ts';
 import { widthOf } from './prints.ts';
 
 /** Small drawings between the words of a prompt: write them as '[hold]'. */
-export const SIGNS = ['hold', 'let-go', 'space', 'enter', 'arrow'] as const;
+export const SIGNS = ['hold', 'let-go', 'space', 'enter', 'arrow', 'full', 'blow'] as const;
 type Sign = (typeof SIGNS)[number];
 
 export interface ChalkOpts {
@@ -20,6 +20,8 @@ export interface ChalkOpts {
   /** An arrow is drawn from the writing to here, with a bow (default 0.2; < 0 bends the other way). */
   to?: { x: number; y: number };
   bow?: number;
+  /** Now is its moment, 0..1: it is full white and a little larger. At 0 it steps back. Without this a line is as it is. */
+  lit?: number;
 }
 
 interface Line {
@@ -68,7 +70,7 @@ export class Chalk {
       have.x = x;
       have.y = y;
       // What it points at may have moved, too.
-      if (o.to) have.o = o;
+      if (o.to || o.lit !== undefined) have.o = o;
       return;
     }
     this.wipe(id);
@@ -83,6 +85,17 @@ export class Chalk {
   }
   wipeAll(): void {
     for (const id of [...this.lines.keys()]) this.wipe(id);
+  }
+  /** What is written there now, without the arrows: nobody else puts anything on it. */
+  boxes(): Rect[] {
+    return [...this.lines.values()].map((l) => {
+      const { wide, size, px, py } = this.lay(l);
+      return { x: px + (l.o.align === 'left' ? 0 : -wide / 2) - 8, y: py - size, width: wide + 16, height: size * 1.4 };
+    });
+  }
+  /** How wide this will be. */
+  static width(text: string, size: number): number {
+    return parse(text).reduce((w, c) => w + width(c, size), 0);
   }
   has(id: string): boolean {
     return this.lines.has(id);
@@ -106,23 +119,29 @@ export class Chalk {
     this.batch.destroy();
   }
 
-  private line(l: Line): void {
+  /** It never runs out of the window. */
+  private lay(l: Line): { size: number; wide: number; px: number; py: number } {
     const size = Math.max(26, l.o.size ?? 44);
-    const color = l.o.color ?? PAPER;
-    const bits = parse(l.text);
-    const wide = bits.reduce((w, c) => w + width(c, size), 0);
-    const x0 = l.o.align === 'left' ? 0 : -wide / 2;
-    const edge = color === PAPER && !l.o.bare ? size * 0.2 : 0;
-    // It never runs out of the window.
+    const wide = Chalk.width(l.text, size);
     const v = this.visible;
     const left = l.o.align === 'left' ? 0 : -wide / 2;
-    const px = Math.max(v.x + 24 - left, Math.min(v.x + v.width - 24 - wide - left, l.x));
-    const py = Math.max(v.y + size + 20, Math.min(v.y + v.height - size * 0.4, l.y));
-    const pic = this.prints.get(`chalk:${l.text}:${size}:${color}:${edge}`, [x0 - 8, -size - 6, x0 + wide + 10, size * 0.42], (p) => {
+    return {
+      size, wide, px: Math.max(v.x + 24 - left, Math.min(v.x + v.width - 24 - wide - left, l.x)), py: Math.max(v.y + size + 20, Math.min(v.y + v.height - size * 0.4, l.y)),
+    };
+  }
+
+  private line(l: Line): void {
+    const { size, wide, px, py } = this.lay(l);
+    const color = l.o.color ?? PAPER;
+    const bits = parse(l.text);
+    const x0 = l.o.align === 'left' ? 0 : -wide / 2;
+    const edge = color === PAPER && !l.o.bare ? size * 0.2 : 0;
+    const paint = (color: number) => this.prints.get(`chalk:${l.text}:${size}:${color}:${edge}`, [x0 - 8, -size - 6, x0 + wide + 10, size * 0.42], (p) => {
       for (const under of edge ? [true, false] : [false]) {
         let x = x0;
         for (const c of bits) {
-          if (c.sign) paintSign(p, c.sign, x, size, under ? INK : color, under ? edge : 0);
+          if (c.sign === 'full' || c.sign === 'blow') under || paintFace(p, c.sign, x, size, color);
+          else if (c.sign) paintSign(p, c.sign, x, size, under ? INK : color, under ? edge : 0);
           else if (!under) p.text(c.text, x, 0, size, color, { align: 'left', outline: edge / 2 });
           x += width(c, size);
         }
@@ -133,7 +152,12 @@ export class Chalk {
     const till = clamp01(l.age / WRITE);
     if (till <= from) return;
     const rot = l.o.rot ?? -0.02;
-    this.batch.pic(sliceX(pic, from, till), { x: px, y: py, rot }, edge ? 1 : 0.94);
+    const { lit } = l.o;
+    if (lit === undefined) this.batch.pic(sliceX(paint(color), from, till), { x: px, y: py, rot }, edge ? 1 : 0.94);
+    else {
+      const sx = 1 + 0.07 * lit;
+      this.batch.pic(sliceX(paint(color), from, till), { x: px, y: py, rot, sx }, 0.42 + 0.58 * lit);
+    }
 
     const { to } = l.o;
     if (!to) return;
@@ -190,7 +214,7 @@ function parse(text: string): Bit[] {
     return s.startsWith('[') && SIGNS.includes(name) ? { text: '', sign: name } : { text: s, sign: null };
   });
 }
-const width = (b: Bit, size: number): number => (b.sign ? { hold: 0.95, 'let-go': 0.95, space: 2.9, enter: 2.3, arrow: 1.4 }[b.sign] * size : widthOf(b.text, size, 'Tabela Display'));
+const width = (b: Bit, size: number): number => (b.sign ? { hold: 0.95, 'let-go': 0.95, space: 2.9, enter: 2.3, arrow: 1.4, full: 1.35, blow: 1.7 }[b.sign] * size : widthOf(b.text, size, 'Tabela Display'));
 
 function paintSign(p: Painter, sign: Sign, x: number, size: number, color: number, fat: number): void {
   const k = size / 44;
@@ -216,6 +240,32 @@ function paintSign(p: Painter, sign: Sign, x: number, size: number, color: numbe
     const [long, word] = sign === 'space' ? [118, 'Space'] : [92, 'Enter'];
     p.line(X([5, -34, 5, -34, long, -36, long, -36, long + 1, 6, long + 1, 6, 6, 8, 6, 8]), w, { ...o, closed: true, press: 0 });
     p.text(word, x + ((long + 6) / 2) * k, -6 * k, 30 * k, color, { font: 'Tabela Text', outline: fat / 2 });
+  }
+}
+
+/** Somebody with their cheeks full of air, or blowing it all out: what the words beside it say, for whoever does not read them. */
+function paintFace(p: Painter, sign: 'full' | 'blow', x: number, size: number, color: number): void {
+  const k = size / 44;
+  const X = (v: readonly number[]): number[] => v.map((n, i) => (i % 2 ? n * k : x + n * k));
+  const o = { shade: 0, slip: 0 } as const;
+  const [cx, cy] = [27, -16];
+  if (sign === 'full') {
+    // Wide as a balloon, lips shut.
+    p.solid(X([cx, cy - 25, cx + 17, cy - 20, cx + 27, cy + 2, cx + 22, cy + 20, cx, cy + 25, cx - 22, cy + 20, cx - 27, cy + 2, cx - 17, cy - 20]), color, 5 * k, o);
+    for (const s of [-1, 1]) {
+      p.blot(X(ell(cx + s * 8, cy - 7, 3, 4.4)));
+      p.line(X([cx + s * 10, cy + 3, cx + s * 19, cy + 6, cx + s * 19, cy + 15, cx + s * 11, cy + 18]), 3 * k, { ends: [0.4, 0.4] });
+    }
+    p.line(X([cx - 4, cy + 11, cx, cy + 9, cx + 4, cy + 11]), 3.6 * k);
+    return;
+  }
+  // Thin, eyes shut, and a long breath out to the right.
+  p.solid(X([cx - 5, cy - 25, cx + 9, cy - 21, cx + 13, cy - 4, cx + 15, cy + 12, cx + 6, cy + 25, cx - 9, cy + 24, cx - 18, cy + 8, cx - 17, cy - 14]), color, 5 * k, o);
+  p.line(X([cx - 11, cy - 6, cx - 7, cy - 4, cx - 3, cy - 7]), 3 * k).line(X([cx + 2, cy - 7, cx + 6, cy - 4, cx + 10, cy - 7]), 3 * k);
+  p.blot(X(ell(cx + 10, cy + 9, 4.6, 5.4)));
+  for (const [y, from, to] of [[-3, 24, 38], [8, 22, 44], [19, 24, 36]] as const) {
+    const s = X([cx + from, cy + y, cx + (from + to) / 2, cy + y + (y - 8) * 0.18 - 1, cx + to, cy + y + (y - 8) * 0.35]);
+    p.line(s, 9 * k, { ends: [0.7, 0.4] }).line(s, 4.4 * k, { color, ends: [0.6, 0.2] });
   }
 }
 

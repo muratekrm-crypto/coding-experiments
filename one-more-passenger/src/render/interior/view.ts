@@ -1,6 +1,7 @@
-import { Container, Texture, type Renderer } from 'pixi.js';
+import { Container, Texture } from 'pixi.js';
 import type { GameApp } from '../../engine/app.ts';
 import { Rng } from '../../engine/rng.ts';
+import { strips } from '../../engine/strips.ts';
 import { InkBatch, PicAtlas, printShop } from '../ink.ts';
 import { PAPER, SUNFLOWER, TURQUOISE } from '../palette.ts';
 import { PeopleView, type PersonDraw } from '../people.ts';
@@ -100,7 +101,7 @@ export class InteriorView {
   private readonly people: PeopleView;
   private readonly batches: Record<'outside' | 'far' | 'town' | 'row' | 'rails' | 'things' | 'near' | 'passing', InkBatch>;
   private readonly textures: Texture[] = [];
-  private readonly uploads: Texture['source'][] = [];
+  private readonly uploads: (() => void)[] = [];
   private readonly cityPics: Pics;
   private readonly pics: Pics;
   private readonly rng: Rng;
@@ -136,7 +137,7 @@ export class InteriorView {
     } finally {
       printShop.patient = was;
     }
-    if (opts.patient) this.uploads.push(...this.textures.map((t) => t.source));
+    if (opts.patient) this.uploads.push(...this.textures.flatMap((t) => strips(t.source)));
     this.cityPics = city.pics;
     this.pics = street.pics;
     this.lining = realm.lining();
@@ -176,11 +177,11 @@ export class InteriorView {
 
   // ----------------------------------------------------------------------------------------------------- painting ahead
 
-  /** Paint for about `ms`, or bring one finished picture to the GPU. True = the world can be shown. */
+  /** Paint for about `ms`, or bring a strip of a finished picture to the GPU. True = the world can be shown. */
   work(ms = 3): boolean {
     if (this.uploads.length === 0) return true;
     if (printShop.jobs.length > 0) printShop.work(ms);
-    else (this.app.renderer as Renderer & { texture: { initSource(s: unknown): void } }).texture.initSource(this.uploads.shift()!);
+    else this.uploads.shift()!();
     if (this.uploads.length === 0) this.view.visible = true;
     return this.uploads.length === 0;
   }

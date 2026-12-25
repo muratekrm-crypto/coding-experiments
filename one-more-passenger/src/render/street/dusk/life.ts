@@ -1,4 +1,4 @@
-import { Container, type TextureSource } from 'pixi.js';
+import { Container } from 'pixi.js';
 import type { Rng } from '../../../engine/rng.ts';
 import type { PersonDraw } from '../../people.ts';
 import { printShop, type InkBatch } from '../../ink.ts';
@@ -66,7 +66,7 @@ export class DuskLife implements Extra {
   }
   private readonly places = new Map<number, Ground>();
   private readonly quarters = new Map<PlaceId, Quarter>();
-  private readonly orders: TextureSource[] = [];
+  private ordered = false;
   private readonly poke = { pop: 0, honk: 0, burst: 0, pay: 0 };
   private readonly stops = new Map<number, Stop>();
   private light: CityLight | null = null;
@@ -124,13 +124,15 @@ export class DuskLife implements Extra {
       } finally {
         printShop.patient = patient;
       }
-      this.orders.push(q.texture.source);
+      this.ordered = true;
     }
     q.used = this.frame;
     return q;
   }
-  fresh(): TextureSource[] {
-    return this.orders.splice(0);
+  fresh(): boolean {
+    const { ordered } = this;
+    this.ordered = false;
+    return ordered;
   }
   /** For the lab: what is there, and how large. */
   cost(): { districts: string[]; megabytes: number } {

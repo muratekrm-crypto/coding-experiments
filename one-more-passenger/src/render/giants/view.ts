@@ -1,5 +1,6 @@
 import { Container, Texture } from 'pixi.js';
 import { approach, Spring } from '../../engine/spring.ts';
+import { strips } from '../../engine/strips.ts';
 import { curve, InkBatch, noise1, PicAtlas, printShop, LIGHT, type Pic } from '../ink.ts';
 import { INK, mix, PAPER, PINK, SUNFLOWER } from '../palette.ts';
 import { artOf } from './art/index.ts';
@@ -173,8 +174,12 @@ export class GiantView {
       if (performance.now() >= till) break;
     }
     if (this.jobs.length > 0) return false;
-    this.texture = Texture.from(this.canvas);
-    this.texture.source.autoGenerateMipmaps = true;
+    if (!this.texture) {
+      this.texture = Texture.from(this.canvas);
+      this.texture.source.autoGenerateMipmaps = true;
+      this.jobs = strips(this.texture.source);
+      if (this.jobs.length > 0) return this.work(till - performance.now());
+    }
     this.batch = new InkBatch(this.texture.source, `giant ${this.kind}`);
     this.batch.boil = this.boil;
     this.view.addChild(this.batch.view);

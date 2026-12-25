@@ -113,8 +113,8 @@ export function installTests(hook: Hook, play: OnTheRoad): void {
     [dough.pockets, dough.leaving, dough.palm] = [[{ id: s.nextId++, x, y, vx: 0, vy: 0, size: share * w.live(s.bus).sheet.room, mine: false, fly: 0 }], [], null];
     w.touch();
   }));
-  /** This night, by its name, at once and without the shutter. */
-  hook.action('night', (name: string | number) => play.night.now(nightSeed(name)));
+  /** This night, by its name, at once and without the shutter; or the next one, as from the visor. */
+  hook.action('night', (name?: string | number) => (name === undefined ? play.night.start() : play.night.now(nightSeed(name))));
   /** So many seconds are left of the night. */
   hook.action('dawn', (left: number) => play.game.tamper((s) => void ((s.layers['city'] as unknown as { night: { left: number } }).night.left = left)));
   /** What is in the drawer, by the names in `KEYS`. */

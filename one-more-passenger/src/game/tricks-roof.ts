@@ -54,6 +54,9 @@ interface Held extends Placed {
   back: Placed | null;
 }
 
+/** So far round a pocket of air, in belly heights, the hand is for the air and not for a parcel that lies there. */
+const RIM = 0.05;
+
 /**
  * Trick one: a parcel off the pile and up on the roof. There it takes no room; and if the bus screams the topmost comes down again, into the street.
  * The one in the hand is on the glass, the tower stands on the bus and rocks with it.
@@ -108,7 +111,9 @@ export class Roof {
     if (id === null || !insight.pile.includes(id)) return null;
     const r = home.toRoom(x, y);
     if (home.crowd.pick(r.x, r.y, 10)?.role === 'queue') return null;
-    if (home.dough.pockets.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < q.r * 0.92)) return null;
+    // One presses behind a bubble, at its rim: that is still the air's.
+    const rim = RIM * Math.abs(home.dough.spot(0.5, 1).y - home.dough.spot(0.5, 0).y);
+    if (home.dough.pockets.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < q.r + rim)) return null;
     return id;
   }
   grab(x: number, y: number): void {

@@ -69,6 +69,8 @@ export interface Act<S extends object = object> {
   roams?(w: World, s: S, bus: Bus): boolean;
   /** True = the bus stays where it is, whoever pulls the cord. */
   holds?(w: World, s: S, bus: Bus): boolean;
+  /** True = somebody is being asked to do something for the first time: the conductors do not pull the cord meanwhile. The player still may. */
+  waits?(w: World, s: S, bus: Bus): boolean;
   /** The bus is about to pull away or to burst, and nothing has been counted yet: whoever is in a bus inside it rides, pays and falls like all the others. */
   leaves?(w: World, s: S, bus: Bus, why: 'away' | 'burst'): void;
   /** All its riders, and those people among them as they would ride along if it left now. Changes nothing: it is asked beforehand. */

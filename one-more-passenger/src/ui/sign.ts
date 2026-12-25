@@ -1,10 +1,11 @@
 import { approach, Spring } from '../engine/spring.ts';
 import { arc, ell, poly, type Painter } from '../render/ink.ts';
-import { INK, mix, PAPER, SUNFLOWER, TURQUOISE } from '../render/palette.ts';
+import { INK, mix, PAPER, SUNFLOWER, TOMATO, TURQUOISE } from '../render/palette.ts';
 import { KINDS, makeLook, PeopleView, restRing, type Kind, type Look, type PersonDraw } from '../render/people.ts';
 import { oneOf } from '../render/gang.ts';
+import { GOAL } from '../core/data/text.ts';
 import { widthOf } from './prints.ts';
-import { clamp01, lerp, outBack, type Desk } from './kit.ts';
+import { clamp01, lerp, numberWidth, outBack, printNumber, type Desk } from './kit.ts';
 import { commas, type GoalView, type HudModel } from './model.ts';
 
 /** The board: origin in its middle. */
@@ -12,10 +13,13 @@ const W = 272;
 const H = 148;
 const FLIP = 0.95;
 const ROAD = 50;
+/** Seconds that it shows what has come with the goal that has just been reached. */
+const GOT = 3.8;
 
 /**
- * The next goal, on a road sign that hangs in from the edge: the number, the name of the place, how many are missing. A tin bus rolls
- * along its foot towards the point of the arrow. Whoever waits there looks over the top; a part shows only its outline.
+ * The next goal, on a road sign that hangs in from the edge: the number, the name of the place, how many are missing now, with those who are aboard. A tin bus
+ * rolls along its foot with every one of them towards the point of the arrow. Whoever waits there looks over the top; a part shows only its outline. When it has
+ * been reached the board turns over and says who or what is new, in colour; and then it turns to the next goal.
  */
 export class Sign {
   readonly at = { x: 1764, y: 206, top: 0, scale: 1 };
@@ -27,6 +31,11 @@ export class Sign {
   private next: GoalView | null = null;
   /** The flourish: 0 at rest, else seconds of it. */
   private flip = 0;
+  /** What has just been reached is shown, for so long still. */
+  private got = 0;
+  /** It has turned over to that side. */
+  private turned = false;
+  private aboard = -1;
   private share = 0;
   private readonly swing = new Spring(0, { freq: 1.1, damping: 0.13 });
   private readonly bounce = new Spring(0, { freq: 3.2, damping: 0.25 });
@@ -42,29 +51,31 @@ export class Sign {
     const g = m.goal;
     this.glance.x = lookAt.x;
     this.glance.y = lookAt.y;
-    if (g?.id !== this.goal?.id && this.flip === 0) {
+    this.aboard = m.count;
+    // Whoever goes into the bus has no eyes for it.
+    if (!g) this.got = 0;
+    if (this.got > 0 && this.flip === 0 && (this.got -= dt) <= 0) this.turnTo(g);
+    else if (g?.id !== this.goal?.id && this.flip === 0 && this.got <= 0) {
       if (!this.goal) this.show(g);
       else {
-        this.next = g;
-        this.flip = 1e-6;
-        this.swing.kick(2.6);
-        this.bounce.kick(-7);
-        this.peek.target = 0;
-        this.share = 1;
+        // With nobody and nothing to show for it, it goes on at once.
+        if ((this.goal.who || this.goal.what) && g && g.best >= this.goal.at) this.got = GOT;
+        this.turnTo(this.got > 0 ? this.goal : g);
       }
-    } else if (g && this.goal && g.id === this.goal.id) {
+    } else if (g && this.goal && g.id === this.goal.id && this.got <= 0) {
       if (g.best > this.goal.best) {
         this.bounce.kick(-2.2);
         this.bus = 1;
       }
       this.goal = g;
-      this.share = g.share;
+      this.share = g.open ? g.share : clamp01(m.count / g.at);
     }
     if (this.flip > 0) {
       const before = this.flip;
       this.flip += dt;
       if (before < FLIP * 0.6 && this.flip >= FLIP * 0.6) {
         this.show(this.next);
+        this.turned = this.got > 0;
         this.rolled = 0;
       }
       if (this.flip >= FLIP) this.flip = 0;
@@ -79,6 +90,16 @@ export class Sign {
     this.pose(dt);
   }
   private rolled = 0;
+
+  /** The board turns over, and then this is on it. */
+  private turnTo(g: GoalView | null): void {
+    this.next = g;
+    this.flip = 1e-6;
+    this.swing.kick(2.6);
+    this.bounce.kick(-7);
+    this.peek.target = 0;
+    this.share = 1;
+  }
 
   private show(g: GoalView | null): void {
     this.goal = g;
@@ -121,7 +142,7 @@ export class Sign {
     p.x = top.x;
     p.y = top.y + lerp(60, -16, up) * s;
     p.tilt = this.turn() + 0.05 * Math.sin(this.bounce.value);
-    this.person.mood = up < 0.8 ? 'shocked' : this.share > 0.72 ? 'paying' : 'calm';
+    this.person.mood = this.turned ? 'paying' : up < 0.8 ? 'shocked' : this.share > 0.72 ? 'paying' : 'calm';
     // While the board turns, nobody is behind it.
     this.people.update(this.flip > 0 && this.flip < FLIP * 0.86 && this.flip > FLIP * 0.2 ? [] : [this.person], dt);
   }
@@ -164,7 +185,8 @@ export class Sign {
     const part = g.parts[0];
     if (part && !(this.flip > FLIP * 0.2 && this.flip < FLIP * 0.86)) {
       const [px, py] = P(this.look ? -66 : 0, -H / 2 + lerp(10, -78, this.peek.value));
-      b.pic(art.pic[`dark:${part}`] ?? art.pic['dark:']!, { x: px, y: py, rot: a, sx: s * 0.74 });
+      const shows = this.turned;
+      b.pic(art.pic[`${shows ? 'hang' : 'dark'}:${part}`] ?? art.pic['dark:']!, { x: px, y: py, rot: a, sx: s * 0.74 });
     }
     // The board turns over three times and is another one.
     let sx = 1;
@@ -181,10 +203,12 @@ export class Sign {
         desk.front.pic(art.pic.glint!, { x: X + Math.cos(w2) * r * s, y: Y + Math.sin(w2) * r * 0.72 * s, rot: u * 2, sx: 0.95 * k * s });
       }
     }
-    const left = Math.max(1, g.at - g.best);
     const box = [-W / 2 - 14, -H / 2 - 14, W / 2 + 34, H / 2 + 16] as const;
-    const print = g.open ? desk.prints.get(`goal:${g.id}`, box, (p) => paintOpen(p, g.name)) : desk.prints.get(`goal:${g.id}:${left}`, box, (p) => paintBoard(p, g, left));
+    const got = this.turned;
+    const print = desk.prints.get(`goal:${g.id}:${got}`, box, (p) => (g.open ? paintOpen(p, g.name) : got ? paintGot(p, g) : paintBoard(p, g)));
     t.pic(print, { x: X, y: Y, rot: a, sx: s * sx * zoom, sy: s * zoom });
+
+    if (!g.open && !got && sx > 0.9) this.drawLeft(desk, P, a, s * zoom, g);
 
     // Hands over the edge. The board is a print and lies over this batch, so they go in front.
     if (this.look && this.peek.value > 0.6 && this.flip === 0) {
@@ -199,12 +223,27 @@ export class Sign {
       }
     }
     // The tin bus.
-    if (sx > 0.9) {
+    if (sx > 0.9 && !got) {
       const r = clamp01(this.rolled);
       const [bx, by] = P(lerp(-W / 2 + 40, W / 2 - 40, r), ROAD + 9 - Math.abs(Math.sin(desk.time * 22)) * 3 * this.bus);
       desk.front.pic(art.pic.toy!, { x: bx, y: by, rot: a + 0.02 * Math.sin(desk.time * 3), sx: s * 0.92 * (g.open ? clamp01(Math.min(r, 1 - r) * 9) : 1) });
     }
     this.drawPause(desk, P(W / 2 - 26, H / 2 - 4), 48);
+  }
+
+  /** How many are missing, with those who are aboard: with each one that gets in it is one less. */
+  private drawLeft(desk: Desk, P: (x: number, y: number) => [number, number], rot: number, s: number, g: GoalView): void {
+    const left = Math.max(1, g.at - Math.max(0, this.aboard));
+    const text = left < 1e4 ? commas(left) : `${Math.round(left / 1000)}K`;
+    const { at } = numberOf(g);
+    const room = W / 2 - 24 - at;
+    const word = widthOf(GOAL.more, 27, 'Tabela Display');
+    const k = Math.min(1, room / (numberWidth(desk.art, text, 32) + 6 + word));
+    const y = -14;
+    const [x0, y0] = P(at, y);
+    printNumber(desk, 'n', text, x0, y0, 32 * k * s, s, { rot, color: SUNFLOWER });
+    const [x1, y1] = P(at + (numberWidth(desk.art, text, 32) + 6) * k, y);
+    desk.backPrint.pic(desk.prints.get('more', [-6, -30, word + 8, 12], (p) => void p.text(GOAL.more, 0, 0, 27, SUNFLOWER, { align: 'left', shadow: 2.2 })), { x: x1, y: y1, rot, sx: s * k });
   }
 
   private drawPause(desk: Desk, [x0, y0]: readonly [number, number], cord: number): void {
@@ -244,32 +283,51 @@ function paintOpen(p: Painter, name: string): void {
   p.flecks(-W / 2, y0, W, H, 0.7);
 }
 
-function paintBoard(p: Painter, g: GoalView, left: number): void {
+/** The number on the board, and where what is written beside it begins: that keeps its size as long as it can, the number gives way. */
+function numberOf(g: GoalView): { text: string; size: number; at: number } {
+  const text = commas(g.at);
+  const least = widthOf(`${g.at < 1e4 ? commas(g.at) : `${Math.round(g.at / 1000)}K`} ${GOAL.more}`, 25, 'Tabela Display');
+  const size = 78 * Math.min(1, (W - 58 - least) / widthOf(text, 78, 'Tabela Display'));
+  return { text, size, at: -W / 2 + 34 + widthOf(text, size, 'Tabela Display') };
+}
+
+function paintBoard(p: Painter, g: GoalView): void {
   const [x0, x1, y0] = [-W / 2, W / 2, -H / 2];
   paintTin(p);
-  // The number, and how many are missing.
-  const number = commas(g.at);
-  const more = `${left < 1e4 ? commas(left) : `${Math.round(left / 1000)}K`} more`;
-  // The small words keep their size, the number gives way.
-  const least = widthOf(more, 25, 'Tabela Display');
-  let size = 78;
-  size *= Math.min(1, (W - 58 - least) / widthOf(number, size, 'Tabela Display'));
-  p.text(number, x0 + 22, -14 + (size - 78) * 0.36, size, PAPER, { align: 'left', shadow: 3.6 });
-  const at = x0 + 30 + widthOf(number, size, 'Tabela Display');
-  const wide = Math.min(1, (x1 - 24 - at) / widthOf(more, 29, 'Tabela Display'));
-  p.text(more, at + 4, -14, 29 * wide, SUNFLOWER, { align: 'left', shadow: 2.2 });
+  const { text, size } = numberOf(g);
+  p.text(text, x0 + 22, -14 + (size - 78) * 0.36, size, PAPER, { align: 'left', shadow: 3.6 });
   const name = 26 * Math.min(1, (W - 46) / widthOf(g.name, 26));
   p.text(g.name, x0 + 22, 19, Math.max(20, name), PAPER, { font: 'Tabela Text', align: 'left' });
   for (const [x, y] of [[x0 + 18, y0 + 20], [x1 - 36, y0 + 18]] as const) p.blot(ell(x, y, 3));
   p.flecks(x0, y0, W, H, 0.7);
 }
 
+/** The other side: who gets in from now on, or what hangs in the shop. */
+function paintGot(p: Painter, g: GoalView): void {
+  const [x0, y0] = [-W / 2, -H / 2];
+  paintTin(p, SUNFLOWER);
+  const lines: [string, number, boolean][] = [];
+  if (g.who) lines.push([g.who, 36, true]);
+  if (g.what) lines.push([g.who ? `${g.what} ${GOAL.shop}` : g.what, g.who ? 24 : 34, !g.who]);
+  if (g.what && !g.who) lines.push([GOAL.shop, 25, false]);
+  p.text(GOAL.got, x0 + 22, y0 + 48, 40, TOMATO, { align: 'left', shadow: 0 });
+  let y = y0 + 48;
+  for (const [text, most, head] of lines) {
+    const font = head ? 'Tabela Display' : 'Tabela Text';
+    const size = Math.min(most, (most * (W - 44)) / widthOf(text, most, font));
+    y += head ? 42 : 32;
+    p.text(text, x0 + 22, y, size, INK, { font, align: 'left' });
+  }
+  p.flecks(x0, y0, W, H, 0.7);
+}
+
 /** The tin itself, with the road along its foot. */
-function paintTin(p: Painter): void {
+function paintTin(p: Painter, color = TURQUOISE): void {
   const [x0, x1, y0, y1] = [-W / 2, W / 2, -H / 2, H / 2];
   const shape = poly(x0, y0 + 2, x1 - 20, y0, x1 + 16, 4, x1 - 22, y1, x0 + 2, y1 - 2);
-  p.solid(shape, TURQUOISE, 7.5, { shade: 0.4 });
+  p.solid(shape, color, 7.5, { shade: 0.4 });
   p.line(poly(x0 + 10, y0 + 12, x1 - 25, y0 + 10, x1 + 3, 4, x1 - 27, y1 - 11, x0 + 12, y1 - 12), 3.6, { closed: true, press: 0, color: PAPER });
+  if (color !== TURQUOISE) return;
   // Road for the tin bus.
   const road = poly(x0 + 14, ROAD - 15, x1 - 4, ROAD - 15, x1 - 25, y1 - 13, x0 + 14, y1 - 14);
   p.fill(road, mix(TURQUOISE, INK, 0.5), { slip: 0, under: null });

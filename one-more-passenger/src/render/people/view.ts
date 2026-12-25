@@ -303,8 +303,7 @@ export class PeopleView {
     const add = (row: number, look: Look, from: number, to: number): void => {
       const base = row * this.perPerson;
       const layers = dressOf(look);
-      for (let l = from; l <= to; l++) {
-        const indices = layers[l]!;
+      for (let l = from; l <= to; l++) for (const indices of layers[l]!) {
         if (m + indices.length > out.length) {
           const bigger = new Uint32Array(Math.max(65536, out.length * 2));
           bigger.set(out);
@@ -826,11 +825,11 @@ function rnd(seed: number, n: number): number {
   return x - Math.floor(x);
 }
 
-/** The corners of what somebody wears, layer by layer, for the first person of a view. */
-const dresses = new WeakMap<Look, Uint16Array[]>();
-function dressOf(look: Look): Uint16Array[] {
+/** The corners of what somebody wears, layer by layer, for the first person of a view: the lists are those of `LAYERS`. A copy for each of a thousand looks was 10 MB. */
+const dresses = new WeakMap<Look, Uint16Array[][]>();
+function dressOf(look: Look): Uint16Array[][] {
   let all = dresses.get(look);
-  if (!all) dresses.set(look, (all = LAYERS.map((layer) => Uint16Array.from(layer.filter(([part]) => part < 0 || worn(look, part)).flatMap(([, indices]) => indices)))));
+  if (!all) dresses.set(look, (all = LAYERS.map((layer) => layer.filter(([part]) => part < 0 || worn(look, part)).map(([, indices]) => indices))));
   return all;
 }
 
@@ -854,7 +853,7 @@ function worn(l: Look, part: number): boolean {
 }
 
 /** Layer → list of [part or -1, corner numbers]. Layers: behind, shadow, fill, line, worn round the head, face and hands. */
-const LAYERS: [number, number[]][][] = [[], [], [], [], [], []];
+const LAYERS: [number, Uint16Array][][] = [[], [], [], [], [], []];
 
 /** The corners of `max` people; fills LAYERS with the indices for one of them. */
 function corners(max: number): { vertices: Float32Array; count: number } {
@@ -862,7 +861,7 @@ function corners(max: number): { vertices: Float32Array; count: number } {
   const put = (kind: number, part: number, x: number, y: number): number => v.push(kind, part, x, y) / 4 - 1;
   const first = LAYERS[1]!.length === 0;
   const add = (layer: number, part: number, idx: number[]): void => {
-    if (first) LAYERS[layer]!.push([part, idx]);
+    if (first) LAYERS[layer]!.push([part, Uint16Array.from(idx)]);
   };
   const grid = (kind: number, part: number, nx: number, ny: number, y0 = 0, y1 = 1): number[] => {
     const idx: number[] = [];

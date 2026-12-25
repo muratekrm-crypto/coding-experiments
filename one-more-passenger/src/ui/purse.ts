@@ -1,13 +1,18 @@
 import { MONEY } from '../core/data/text.ts';
 import { approach, Spring } from '../engine/spring.ts';
-import { INK, PAPER, SUNFLOWER, TOMATO } from '../render/palette.ts';
-import { clamp01, hash, lerp, numberWidth, outBack, printNumber, smooth, type Desk } from './kit.ts';
+import { poly } from '../render/ink.ts';
+import { INK, mix, PAPER, SUNFLOWER, TOMATO, TURQUOISE } from '../render/palette.ts';
+import { clamp01, hash, lerp, numberWidth, outBack, printNumber, sliceX, smooth, type Desk } from './kit.ts';
 import { short, type HudModel } from './model.ts';
+import { widthOf } from './prints.ts';
 
 /** Seconds that spent coins are in the air. */
 const SPEND = 0.34;
 /** Seconds that it shows how much has just come in, after the last coin. */
 const GAINS = 1.5;
+/** After a burst: seconds until the slip says what is lost, and that it stays once the last coin has been found. */
+const SAD = 0.55;
+const READ = 3.2;
 
 /**
  * The fares: a dotted purse that snaps at coins, and what is in it. The rules book money at once; here it counts only when it has
@@ -31,8 +36,13 @@ export class Purse {
   /** What has come in just now, and how long that is still to be seen. */
   private gain = 0;
   private gainFor = 0;
+  /** The slip of a burst: what would have been paid, what has been picked up so far, since when it is there, and for how long it stays. */
   private lost = 0;
-  private lostFor = 0;
+  private found = 0;
+  private slip = -1;
+  private slipFor = 0;
+  /** How far it is out. */
+  private out = 0;
   private readonly gainHop = new Spring(0, { freq: 4, damping: 0.3 });
   private readonly tilt = new Spring(0, { freq: 2.6, damping: 0.35 });
   private readonly spent: { x: number; y: number; t: number; s: number }[] = [];
@@ -41,20 +51,25 @@ export class Purse {
   /** So much is on its way: it is in the model already, but not in the purse. */
   expect(total: number): void {
     if (this.coming <= 0) this.gain = 0;
-    if (this.lostFor <= 0) this.lost = 0;
     this.coming += total;
     this.openFor = Math.max(this.openFor, 0.8);
   }
-  /** So much would have been paid, and will not be: it is shown struck out beside the little that is left of it. Before `expect`. */
+  /** The bus has burst: so much, as the cloud has said, will not be paid. A slip over the purse says it, and under it what of it has been found. Before `expect`. */
   lose(total: number): void {
     this.lost = Math.round(total);
-    this.lostFor = 6;
+    this.found = 0;
+    this.slip = 0;
+    this.slipFor = 9;
   }
   land(amount: number): void {
     this.coming = Math.max(0, this.coming - amount);
     if (this.gainFor <= 0) this.gain = 0;
     this.gain += amount;
     this.gainFor = GAINS;
+    if (this.slip >= 0) {
+      this.found += amount;
+      this.slipFor = READ;
+    }
     this.gainHop.kick(9);
     this.openFor = 0.5;
     this.squash.kick(6);
@@ -78,6 +93,10 @@ export class Purse {
   }
   settle(): void {
     this.gain += this.coming;
+    if (this.slip >= 0 && this.coming > 0) {
+      this.found += this.coming;
+      this.slipFor = READ;
+    }
     this.coming = 0;
   }
   /** Coins jump from the purse to a price tag. */
@@ -98,7 +117,11 @@ export class Purse {
     this.open.target = this.openFor > 0 ? 1 : 0;
     this.leanFor -= dt;
     this.gainFor -= dt;
-    this.lostFor -= dt;
+    if (this.slip >= 0) {
+      this.slip += dt;
+      if ((this.slipFor -= dt) <= 0) this.slip = -1;
+    }
+    this.out = clamp01(this.out + (this.slip > SAD && this.lost > 0 ? dt : -dt) / 0.22);
     this.gainHop.step(dt);
     this.tilt.target = this.leanFor > 0 ? 1 : 0;
     this.tilt.step(dt);
@@ -150,20 +173,11 @@ export class Purse {
     this.width = numberWidth(art, text, size);
     // How much has come in, as long as it comes in.
     const gain = Math.round(this.gain);
-    if (this.gainFor > 0 && gain > 0) {
+    if (this.out > 0) this.drawSlip(desk);
+    else if (this.gainFor > 0 && gain > 0) {
       const k = clamp01(this.gainFor / 0.25);
-      const more = `+${short(gain)}`;
       const big = 56 * scale * (1 + 0.1 * this.gainHop.value) * outBack(k, 1.2);
-      const up = y - 112 * scale - (1 - k) * 20 * scale;
-      printNumber(desk, 'n', more, from + 6 * scale, up, big, scale, { rot: -0.05, color: SUNFLOWER });
-      if (this.lost > gain && this.lostFor > 0) {
-        const was = short(this.lost);
-        const w = numberWidth(art, was, big);
-        printNumber(desk, 'n', was, from + 6 * scale, up - 62 * scale, big, scale, { rot: -0.05 });
-        const strike = [from - 8 * scale, up - 66 * scale, from + w + 20 * scale, up - 98 * scale - w * 0.08];
-        desk.front.ribbon(strike, 8 * scale * k, INK);
-        desk.front.ribbon(strike, 4.6 * scale * k, TOMATO);
-      }
+      printNumber(desk, 'n', `+${short(gain)}`, from + 6 * scale, y - 112 * scale - (1 - k) * 20 * scale, big, scale, { rot: -0.05, color: SUNFLOWER });
     }
     // On their way to the tag.
     for (const c of this.spent) {
@@ -176,6 +190,42 @@ export class Purse {
       });
     }
   }
+  /** LOST, and struck out what the cloud has promised; FOUND, and what the neighbours bring: a slip of paper that comes up behind the purse. */
+  private drawSlip(desk: Desk): void {
+    const { scale: s } = this.at;
+    const [w, h, row] = [262, 116, 50];
+    const up = outBack(this.out, 1.3);
+    const x = this.at.x + 92 * s;
+    const y = this.at.y - (128 + 40 * up - 40) * s;
+    const place = { x, y, rot: -0.02, sx: s, sy: s * Math.max(0.03, up) };
+    const paper = desk.prints.get('lost and found', [-w / 2 - 10, -h - 10, w / 2 + 14, 12], (p) => {
+      const [x0, x1] = [-w / 2, w / 2];
+      const edge: number[] = [];
+      // Torn off below.
+      for (let i = 0; i <= 12; i++) edge.push(x1 - (i / 12) * w, i % 2 ? 6 : -2);
+      p.solid([...poly(x0, -h, x1, -h - 2), ...edge.flatMap((v, i) => (i % 2 ? [] : [v, edge[i + 1]!, v, edge[i + 1]!]))], PAPER, 5.5, { shade: 0 });
+      p.text(MONEY.lost, x0 + 16, -h + 40, 31, TOMATO, { align: 'left' }).text(MONEY.found, x0 + 16, -h + 40 + row, 31, mix(TURQUOISE, INK, 0.35), { align: 'left' });
+      p.line([x0 + 14, -h + 52, x1 - 14, -h + 51], 2.6, { color: mix(PAPER, INK, 0.3), press: 0 });
+    });
+    desk.frontPrint.pic(paper, place);
+    if (this.out < 1) return;
+    const put = (text: string, line: number, color: number, k = 1): number => {
+      const size = Math.min(42, (42 * 128) / Math.max(1, numberWidth(desk.art, text, 42))) * k;
+      const wide = numberWidth(desk.art, text, size);
+      printNumber(desk, 'i', text, x + (w / 2 - 18 - wide) * s, y + (-h + 41 + row * line) * s, size * s, s, { front: true, color, rot: -0.02 });
+      return wide;
+    };
+    const wide = put(short(this.lost), 0, INK);
+    const strike = clamp01((this.slip - SAD - 0.35) / 0.16);
+    if (strike > 0) {
+      const long = Math.round(wide / 16) * 16 + 18;
+      const pic = desk.prints.get(`struck ${long}`, [-8, -26, long + 8, 14], (p) => void p.line([0, 4, long, -14], 6.5, { color: TOMATO, ends: [0.8, 0.5] }));
+      desk.frontPrint.pic(sliceX(pic, 0, strike), { x: x + (w / 2 - 9 - long) * s, y: y + (-h + 31) * s, sx: s });
+    }
+    const found = Math.round(this.found);
+    if (found > 0) put(`+${short(found)}`, 1, mix(TURQUOISE, INK, 0.35), 1 + 0.08 * this.gainHop.value);
+  }
+
   width = 0;
   /** From the first figure to the edge of the window. */
   room = 260;

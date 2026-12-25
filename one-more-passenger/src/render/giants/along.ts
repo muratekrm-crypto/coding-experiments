@@ -1,6 +1,7 @@
 import { Container, Texture } from 'pixi.js';
 import type { RuleId } from '../../core/acts/cityrules.ts';
 import { approach } from '../../engine/spring.ts';
+import { strips } from '../../engine/strips.ts';
 import { arc, curve, ell, InkBatch, type Painter, type Pic, PicAtlas, poly, printShop, rrect } from '../ink.ts';
 import { INK, mix, PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE } from '../palette.ts';
 import type { GiantPose } from './types.ts';
@@ -107,10 +108,10 @@ export class Along {
   constructor() {
     const { made, jobs } = printShop.apart(() => paint());
     this.pics = made.pics;
-    this.jobs = jobs;
-    this.count = jobs.length;
     this.texture = Texture.from(made.canvas, true);
     this.texture.source.autoGenerateMipmaps = true;
+    this.jobs = [...jobs, ...strips(this.texture.source)];
+    this.count = this.jobs.length;
     this.batch = new InkBatch(this.texture.source, 'guests');
     this.view.addChild(this.batch.view);
   }
@@ -125,7 +126,6 @@ export class Along {
     const till = performance.now() + ms;
     while (this.jobs.length > 0 && performance.now() < till) this.jobs.shift()!();
     this.done = this.jobs.length === 0;
-    if (this.done) this.texture.source.update();
     return this.done ? 1 : 1 - this.jobs.length / this.count;
   }
 

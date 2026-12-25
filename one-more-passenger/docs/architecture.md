@@ -56,6 +56,16 @@ Save on the `save` event. `tamper()` is for tests and the test hook. `KindId`, `
 | `save/` | Text with checksum and version; `state-shape.ts` reads it, `faults.ts` refuses what cannot be; `old/` saves as older versions wrote them |
 | `play/` | `Player` (`think(see) → command`), `play()`, and an example, `SteadyHand`; `moods.ts`, `dough.ts`, `inside.ts` and `city.ts` what a sensible person does at a stop, with the dough, when they go in or come out, and in each district |
 
+## The mechanic, and news in good time
+
+**Haggling** (`shop.ts`, `FEEL.haggle`). `state.waited` counts *breaths with a shove of the player in them* since the last purchase, one a bar however many shoves there were (`heard`): patience
+softens the mechanic, noise does not. After 26 of them the tags go down by a tenth, and by another for every 6 more, to 40 % at the least; a burst counts as 26, a parcel that is folded as one.
+It only counts while the purse cannot pay for anything on the wall: whoever saves up on purpose waits for nothing. Each step is `haggled {share}`; `Offer.full` is the price before.
+
+**The drought guard** (`comes` in `goals.ts`, `FEEL.early`). Whoever has seen nothing new for 200 s of play (the last entry of `state.news`) meets what waits at up to 1.6 times as many people as they
+have had. Only for what is new once and then stays: kinds, stops with a mood, tricks, the third level. Never for what hangs on the wall or for milestones. So `at`, `meet` and `third` in
+the data are the *latest* time, and a view must take the event or the glance as its sign, never `best`. Who adds something that is new for the player asks `comes(w, at)`, and tells `news`.
+
 ## How to add
 
 **A part.** An entry in `parts` of the act's data: price of each level (`more`: endless, each time that much dearer), `needs`, `shown` (when it
@@ -135,7 +145,7 @@ sound take them as they are):
 `shoved` may also come from `by: 'tunnel'` (the echo; it takes somebody from the queue).
 
 **Nobody there.** The part `cord` (Second cord) lets the conductors pull away after 20 s without a hand, at a safe load, and sell every ticket twice; a
-trip that the player has begun pays as ever. `here` says that somebody is there: the picture sends it when the mouse or a key moves, at most now and then.
+trip that the player has begun pays as ever. While somebody is asked inside for the first time (`waits` of the act) they keep their hands off it, and `belly.relief` is null. `here` says that somebody is there: the picture sends it when the mouse or a key moves, at most now and then.
 `away {seconds}` comes once, after the page was closed or hidden for that long; `AWAY` (`data/act2.ts`) says what the sack holds, about 6 usual trips
 at most. Seconds come from the picture, for the core has no clock of the wall. Neither makes a record, and neither works in Acts III and IV.
 
@@ -165,7 +175,7 @@ parcel: it takes 40 to 70 % of the room that its people took, pays several fares
 loose crowd is dense, so one is better off outside while there is room and inside when there is none; whoever comes late has to fold in a hurry.
 Parcels pile up until the trip has to end, and they pay only as the *outer* bus leaves.
 
-**Levels.** 0 is the street, 1 the bus in the belly, 2 (from 11,000 people on) the one in that. `game.bus` is where the hand is; `level` in **every**
+**Levels.** 0 is the street, 1 the bus in the belly, 2 (from 9,500 people on) the one in that. `game.bus` is where the hand is; `level` in **every**
 event says which bus it is about. A view that knows Acts I and II must look at it everywhere: `phase`, `shoved`, `burst`, `scream`, `mood` come from
 inside, too. Only `paid` never does: in there it is `folding`. `game.live(bus)`, `game.strain(bus)` and `strainParts(bus)` answer for any of them.
 
@@ -188,18 +198,21 @@ commands go there; the hand can take hold after `seconds` (0.9 in, 0.7 out, half
 not wait for it. Refused: `not-now`, in a burst, or where there is no bus. Whoever is in the hand goes back to the queue. `by: 'burst'` = thrown
 out, with no time at all.
 
+**Neatness.** How tight a load was counts in full only if it was shoved in on the breath: the share of perfect shoves (`trip.perfect / trip.shoves`) decides about the last 45 % of it
+(`FOLD.untidy`), in the room that the parcel takes and in what it pays. The apprentice ties his "by the book", as if 60 % were perfect. So hammering in there sends thick, cheap parcels.
+
 **A load.** `pullAway` with the hand inside → `folding` with the receipt (how tight, tips; paid now) and `phase: 'pull'` of that level → after
 `FOLD.pop` = 1.222 s `folded`: `parcel`, `size` 0..1, `flat` (how thin), `room` (share of the bus around that is free now), `coins` for the stamps.
 That is `FOLD_SECONDS * POP` of `render/interior/fold.ts`, and a test holds the two together. The next small bus comes 2.2 s later, with a new queue.
 At `folded` the strain outside falls in one step: it must be seen and heard from in there, and it is what the whole act is about.
 
-**Three tricks** (T48): things to *do* between the levels, from 16,000, 25,000 and 36,000 people on (`TRICK` in `data/act3.ts`). **They are only there while
+**Three tricks** (T48): things to *do* between the levels, from 15,500, 25,000 and 33,000 people on (`TRICK` in `data/act3.ts`). **They are only there while
 `TRICK.on` is true.** It is true: the picture shows them; bots and tests put it on (`--plain` leaves them out). None is a part, and none adds a
 percentage for nothing: each is a choice between the levels.
 
 | | What one does | What it is good for |
 |---|---|---|
-| The roof | Outside, take a parcel off the pile in the belly and throw it up: `hoist {parcel}` | Up there it takes no room, and pays 1.5 times. While they breathe in it goes easily, against the breath out it knocks. Two places, three from 43,000 on. At each scream the topmost slides off, with all its people |
+| The roof | Outside, take a parcel off the pile in the belly and throw it up: `hoist {parcel}` | Up there it takes no room, and pays 1.5 times. While they breathe in it goes easily, against the breath out it knocks. Two places, three from 47,000 on. At each scream the topmost slides off, with all its people |
 | The rope | Two cords, one rope: fill level 2 to half and leave it standing, `dive {to: 1}`, and pull that cord on the breath out | Both leave in one parcel, folded twice: all of it twice as flat, at twice the fare. Off the beat the rope slips, and it is an ordinary load. The bus that waits holds its breath |
 | The parcel that ticks | Leave with the street bus before it rings, 12 bars later | Its fare × 2.5. Too late, and it springs open to twice its room, and everybody jumps (`shock`). On the roof it falls off instead. So: leave now, one more load, or up with it |
 
@@ -243,6 +256,9 @@ it is, the pile, the apprentice's bus at work, and a small pop for `shaken`. Lin
 **People.** A parcel lies among the riders of the bus around it, with the kind `parcel` and `people` as many as are in it: draw a parcel, not a
 person. `game.live(state.bus).people` is everybody, wherever they are. An apprentice sends `took`, `shoved` with `by: 'apprentice'`, and pulls away
 by himself. With the conveyor belt somebody falls into the small bus after a shove of `crew`.
+
+**The first time.** From the first `calls` on, for 24 breaths, and as long again once the hand is in there, the conductors do not pull the cord by themselves (`waits` in `acts/inside.ts`): the
+small bus can only stand in there while the big one stands. Whoever has come out with a parcel (`guide` null) has learnt it, and all is as in Act II.
 
 **Stops inside** (`game.mood` with the hand in there): lost property has `pick` as long as something lies in the door (`use {part: 'lost-property'}`);
 the cat has `taken`, the opening where she lies; the blackout has `dark`. Antics: `drops`, `found`, `trips`, `lies`, `wakes`, `purrs`, `light`.
@@ -300,26 +316,29 @@ has tried for a minute and still does the wrong thing.
 | District, kind | What the hand does | `rule.` | `gesture` | Picture (T54) | Sound (T53) |
 |---|---|---|---|---|---|
 | `pier` ferry | Lets go in the breath out in which they lean to the door; every other one. Three in a row and it swings | `lean` -1..1 (1 = door), `sway` 0..1 | `sways`, `rolls` | `slosh` = lean. The lean must be seen half a bar ahead | Water and tea glasses roll from left to right |
-| `bazaar` market | Two quick ones: the first lays the carpet, the second rides in on it. A third one, too late, falls | `carpet` 1..0, below 0 = it is pulled away | `laid`, `glides`, `rug` | `carpet`; the hand gets something to jump on | A zip, a slide whistle; a thud for `rug` |
-| `wedding-street` wedding-hall | Keeps the beat, though it gets faster; two bars of rest and the band slows down | `band` 0..1 | `faster`, `stumbles` | `band`, `beat` = phase | The band of this district *is* the music; the tempo is that of the core |
-| `campus` | Only taps, quietly. The breath out is twice as long. Dull ones and pffffts make noise | `noise` 0..1, `awake` bars | `stirs`, `wakes`, `dozes` | `awake`; mood `asleep`; noise as eyelids that lift | Snoring by the breath, everything else muffled; a bell when they wake |
+| `bazaar` market | Two quick ones: a good one that has leant on them lays the carpet, the second rides in on it, and may be a tap. A third one, too late, falls | `carpet` 1..0, below 0 = it is pulled away | `laid`, `glides`, `rug` | `carpet`; the hand gets something to jump on | A zip, a slide whistle; a thud for `rug` |
+| `wedding-street` wedding-hall | One shove on each drum, at the long beat and nothing in between: one step faster each time, half as fast after one beside it or two bars of rest. As a guest the band takes any good shove | `band` 0..1 | `faster`, `stumbles` | `band`, `beat` = phase | The band of this district *is* the music; the tempo is that of the core |
+| `campus` | Only taps, quietly, while they breathe out, which takes twice as long; and lets 0.6 s go by between two (`listens`: another one now would be loud). Pushes, early ones and pffffts make noise. Awake they want a real push, and give little | `noise` 0..1, `listens`, `awake` bars | `stirs`, `wakes`, `dozes` | `awake`; mood `asleep`; noise as eyelids that lift | Snoring by the breath, everything else muffled; a bell when they wake |
 | `bathhouse` hamam | Takes hold before they breathe out, and lets go only when they are full of air again | `dry` 0..1, `sticks` = let go now | `held`, `slipped` | `soap` = 1 - dry; `sticks` as a squeak of the hand | A wet squeak that rises until it holds; a plop |
 | `stadium` | Holds on while the wave goes round, once a bar, and lets go as it passes the door. 10 bites after four laps, 0.5 after one | `laps` 0..4, `wave` 0..1 round the ring, 0 = door | `lap`, `crest`, `breaks` | `wave` {at, high = laps / 4}; in the pose `at` goes from left to right, here 0 and 1 are the door | The roar goes round and grows; `lap` is a pitch higher each time |
-| `factory` | Loads the doorway as fast as it can, up to ten times. On the long beat of every third bar all go in | `stack` 0..1, `stacked` people, `whistle` bars | `stacks`, `crowded`, `whistle` | They stand in the doorway, higher and higher; the lever, and steam before it blows | A clock ticks; the whistle, with n = how many |
-| `ministry` | Stamps: `stamp`. On the three short beats it counts twice. Then shoves on the long one | `stamps` 0..9, `ink` = ready | `unstamped`, `clerk` | `stamps`: `u, v` of `stamped` until the next `shoved` by you. The stamp lies beside the hand, and wobbles after `unstamped` | Thump on the beat, dry off it; paper |
-| `airport` airliner | Lets go on *their* long beat. Every good one brings their clock an hour or two nearer to ours; at 0 the bites are large | `lag` hours 0..12, `phase` of their breath | `nearer`, `later` | `breath` from `phase`, not from the bus; mood `jetlag`; a clock | Their breath against ours: two pulses that come together |
+| `factory` | Loads the doorway up to ten times, leaning on each; every load is worth a little more than the one before. An eleventh pushes two loads out into the street again. On the long beat of every third bar all go in | `stack` 0..1, `stacked` people, `whistle` bars | `stacks`, `crowded`, `whistle` | They stand in the doorway, higher and higher; the lever, and steam before it blows | A clock ticks; the whistle, with n = how many |
+| `ministry` | Stamps: `stamp`. On the three short beats it counts twice. With three or more it shoves on the long one; with fewer they come back, stamps and all | `stamps` 0..9, `needs` = 3, `ink` = ready | `unstamped`, `clerk` | `stamps`: `u, v` of `stamped` until the next `shoved` by you. The stamp lies beside the hand, and wobbles after `unstamped` | Thump on the beat, dry off it; paper |
+| `airport` airliner | Lets go on *their* long beat. Every good one that has leant on them brings their clock an hour or two nearer to ours; at 0 the bites are large. By our own beat they go in, too, but come no nearer | `lag` hours 0..12, `phase` of their breath | `nearer`, `later` | `breath` from `phase`, not from the bus; mood `jetlag`; a clock | Their breath against ours: two pulses that come together |
 | `high-rise` tower | `fold`, up to seven times while they breathe out, then shoves. Seven floors are 7.2 bites. The eighth springs all | `floors` 0..7, `loose` = the next can be folded | `folds`, `puffs`, `springs`, `opens` | `folds` = floors. The folds must be plain to grab | An accordion, a note for each floor; boing |
 
-`RULE` in `data/act4.ts` has the numbers. Whoever ignores the rule gets everywhere, more slowly. `cityHint` in `play/city.ts` is the simple right answer to each, in code.
+`RULE` in `data/act4.ts` has the numbers. A bite wants a hand that leans on them: a quick tap moves an eighth of it (`CITY.tap`, `lean`: full after a quarter of a second), but where a tap is the
+right thing (`light`: asleep, or on the carpet). Parts that take bites of their own (crane, ball, windmill, soap, tow rope) never take the last five of the last giant in the city (`spared`):
+the end of it all belongs to the hand. Whoever ignores the rule gets everywhere, more slowly. `cityHint` in `play/city.ts` is the simple right answer to each, in code.
 
 ### Folding, jams, bursts
 
 `swallowed` (a giant is in; `coins` at once, `whole`, `last`) → after 0.35 s `packed` (`parcel`, `room` that has become free, `size` 0..1): the biggest sigh of the game, each time.
-After every fifth, or after a crooked last shove, there is `jam` instead: nothing is folded until somebody `dive`s and drives one short load in there (or bursts the small bus:
+After the third, then after every fifth, or after a crooked last shove, there is `jam` instead: nothing is folded until somebody `dive`s and drives one short load in there (or bursts the small bus:
 `bang`), or the bus leaves (`road`). `unjammed` → the hand comes up by itself (`dived` to 0), and 1.3 s later all of it is folded: the camera must be up by then.
 Lines: `JAMMED`, `PACKED`. Somebody who is folded in the middle of the scream has saved the bus: `rescued` with `part: 'city'`.
 
-A burst: `spatOut` (`people` are outside, `back` will return), then `walkedBack` as the doors open again: `SPAT`. Whoever was settled from earlier trips comes back in any
+A burst: `spatOut` (`people` are outside, `back` will return), then `walkedBack` as the doors open again: `SPAT`. `city.back` is how many are on their way back meanwhile; the number
+in the corner and the one on the plate count them in. Whoever was settled from earlier trips comes back in any
 case. `cause.tip` is `city` when the wave went round too often and `springs` when the tower did: `CITY_WHY_TIP`. `emptied` comes on the road, when the last bus of a
 district has got away with everybody; its street stays empty from then on. `gesture` of the parts, with `people`: `lifts` (crane), `knocks` (ball), `winds` (windmill, once a bar at most),
 `slides` (soap), `tows`, `pops` (air bag).
@@ -383,7 +402,7 @@ Its act has the id `city` and state, events, commands and glance of Act IV; what
 4. **People get home.** Event `homeward {people, all}` while driving; `city.outside` is not a countdown here: hide the plate, show `night.home` and `night.score`.
 5. **Clock and wishes.** `night.clock` (0..6), events `hour`, `dawn {seconds}` (then `night.last` counts), `wish {index, granted, coins}`; three lines with `now / n`.
 6. **The end.** Event `nightOver {result}`, `city.stage === 'over'`; there is no `ending` event and nothing of the finale may start. A certificate: score, title, wishes, record.
-7. **Light.** The dusk world with darker inks; all windows are lit since nobody is taken away for good. Jams do not occur.
+7. **Light.** The dusk world with darker inks; all windows are lit since nobody is taken away for good. Jams do not occur. With the same parts the bus has `NIGHT.room` = 1.3 times the space that it had in the city.
 8. **Not there:** milestones, leap, moods of the city's story, the counter to a million.
 
 Stamps can be won at night: copy `night.state.album.won` into the story's `state.album.won` when a night is left (union, the story's times win). Bots: `node tools/bots/report.mjs --nights 16`.
@@ -402,19 +421,29 @@ or loaded game, without a word about how it came to be), `note(event)`, `frame(d
 | `show.ts`, `sound.ts` | What happens, for eye and ear. `show.air` finds a place for words that covers nothing |
 | `gadgets.ts`, `habits.ts`, `debut.ts` | Parts at work; what special people do all the time; the entrance of each kind |
 | `moods.ts`, `ride.ts`, `letgo.ts` | What goes on at a stop, its name and its pot; what comes up on the way; people let go where there is no way in |
-| `speech.ts`, `lessons.ts`, `title.ts` | Bubbles, the five lines of chalk, and when each sign comes in |
+| `speech.ts`, `lessons.ts`, `title.ts` | Bubbles, the six lines of chalk, what the mechanic says at the stall, and when each sign comes in |
 | `finale.ts`, `cloth.ts` | The hundredth, and the open road after it |
+| `stamps.ts` | The one place where the game and the stamp album meet: it orders the book's pictures after the start (`prepare`), paints a little in every frame, passes on `stamp` and keeps what is won while no book is there yet or nothing hangs in the picture. While the book is open the street waits (`waits`) |
+| `night.ts` | The one place where the game and Night Shift meet. While a night is on, `play.game` is the night, and the story waits in `night.story`, which is what is saved as the story and handed over. It has the shutter, the signs of the night, the certificate, the drawer of its own (`omp.night`, `omp.night.on`, `omp.nights`), and brings the stamps home. `start()` is called by `city.last.onDone` and by the visor, `leave()` goes home |
 | `pause.ts`, `settings.ts`, `store.ts`, `placard.ts` | The menu's place, the knobs, the drawer, the loading picture |
 | `before.ts` | The bus before: what the drawer still has of a save that broke (`omp.save.before`), or of the last that was whole (`omp.save.good`, written at each start of the page), and whether `Game.mend` can read it. The pause menu shows it on a tag; whoever takes it back puts the present bus into the drawer instead. `omp.left` is when the page was left, for the sack |
 
-In a step of the clock: pilot, core, hand, crowd, bodies. In a frame: stage, show and speech, signs, hand, effects, sound. While the menu is
-open no time passes for any of them. `stage.warp` alone makes time slow or stand still; the core never knows.
+In a step of the clock: pilot, core, hand, crowd, bodies. In a frame: the night (behind its shutter another game may take the place of this one), pause, album, stage, show and speech, signs, hand, effects, sound. While the menu is
+or the album is open no time passes for any of them. `stage.warp` alone makes time slow or stand still; the core never knows.
 
 **How a frame gets to the screen** (`src/engine/app.ts`). Two sheets and a press: the world (`app.scene`) with as many pixels as the step of `src/engine/quality.ts` allows, 4.7 million
 at the best one; before it the glass (`app.hud`: signs, words, the hand) with all pixels of the screen; and `PrintFilter` makes one picture of both. So `renderer.resolution` is that of the
 glass; whoever draws in the world and wants to know how large a pixel is asks `sharpOf(renderer)`. `quality.ts` measures the real frames, goes down after four slow seconds and up only after
 a clean minute in a quiet moment, never twice where it failed; `care` tells the views how much they may spend. By hand (`?test=1`) it is always at the best step. `state().quality` says what it did.
+Pictures are painted on canvases, a little in each frame, and go to the card once: whoever draws one before it is finished leaves it half empty for ever. A canvas only notes down what it is
+told, and draws when somebody looks. So a sheet that had been painted in fifty frames used to be drawn in one, together with its upload: 26 to 51 ms for each district of the credits, and three times that on a busy machine.
+Two things in `src/engine/strips.ts` help: `dry(canvas)` after each picture that is painted in passing (`PicAtlas.print` does it) makes the browser draw that one now, and `strips(source)` gives jobs that
+bring the finished sheet over half a million pixels at a time. Whoever paints while somebody plays appends these jobs to its own list and is `ready` after the last. Nothing is
+rendered before the first frame of the clock (`layout` in `app.ts`), and `npm run verify` loads the page in real time on a fine screen, changes the window meanwhile, and compares the
+picture with the one after the card has read everything again.
 Whatever is filled anew in every frame uploads only what is in use: `InkBatch.end`, `PeopleView`, `CrowdView.hand`.
+What is made for one shape, one person or one place must go again: the sheets of large faces behind the glass (`sheetFor` in `render/crowd/view.ts`, 4 MB each, a new one every time the bus has grown
+by a third) are kept for three shapes that nobody shows, districts for three stops. The JavaScript heap does not show such arrays: `tools/play/heap.mjs` does. It grows from 25 to 47 MB in an evening.
 
 **The next act** begins at the `ATTACH` note in `finale.ts`. **A new part** needs its look in `render/bus.ts`, its picture in `ui/parts`, and,
 if it does something, a case in `gadgets.ts` or `show.cue`. **A new kind** needs an entry in `debut.ts`, and in `habits.ts` if it never rests.

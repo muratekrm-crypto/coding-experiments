@@ -1,5 +1,6 @@
-import { Container, type Renderer } from 'pixi.js';
+import { Container } from 'pixi.js';
 import type { GameApp } from '../engine/app.ts';
+import { strips } from '../engine/strips.ts';
 import { printShop } from './ink.ts';
 import { dusk } from './street/dusk/index.ts';
 import type { CityLight } from './street/dusk/light.ts';
@@ -101,8 +102,10 @@ export class SceneView {
   private readonly front = new Container({ label: 'before the actors' });
   private world: World;
   private next: World | null = null;
-  /** Pictures that are painted, but not yet on the GPU. */
-  private readonly uploads: World['sources'] = [];
+  /** The next setting on its way to the GPU, strip by strip, once it is painted. */
+  private readonly uploads: (() => void)[] = [];
+  /** The world has ordered something for later from the shop, and it brings that to the GPU itself. */
+  private ordered = false;
   private time = 0;
   private place = 0;
   /** `distance` when the setting's stop number `since` was reached. */
@@ -156,7 +159,7 @@ export class SceneView {
       printShop.patient = patient;
     }
     SceneView.reveal(this.next, false);
-    this.uploads.push(...this.next.sources);
+    this.uploads.push(...this.next.sources.flatMap(strips));
   }
   /** `cross` would start without a pause. */
   get prepared(): boolean {
@@ -170,7 +173,7 @@ export class SceneView {
     if (this.crossing !== null || this.world.setting === to) return;
     if (this.next && this.next.setting !== to) this.drop();
     this.prepare(to);
-    while (!printShop.work(1000));
+    this.finish();
     this.crossing = 0;
     this.arrival = this.place + 1;
     SceneView.reveal(this.next!, true);
@@ -181,8 +184,13 @@ export class SceneView {
     if (this.next && this.next.setting !== to) this.drop();
     if (this.world.setting === to) return;
     this.prepare(to);
-    while (!printShop.work(1000));
+    this.finish();
     this.settle();
+  }
+  /** Now, whatever it takes. */
+  private finish(): void {
+    while (!printShop.work(1000));
+    while (this.uploads.length > 0) this.uploads.shift()!();
   }
   private drop(): void {
     // Orders that are still in the shop paint on a canvas that nobody will see.
@@ -268,14 +276,12 @@ export class SceneView {
 
   update(dt: number, state: SceneState): void {
     this.time += dt;
-    // One step at a time: paint, or bring one picture to the GPU.
-    this.uploads.push(...this.world.fresh());
-    if (this.uploads.length > 0) {
+    // One step at a time: paint, or bring a strip of a picture to the GPU.
+    this.ordered = this.world.fresh() || this.ordered;
+    if (this.uploads.length > 0 || this.ordered) {
       if (printShop.jobs.length > 0) printShop.work(this.world.setting === dusk && this.trip.speed > 0 ? HURRY_MS : PAINT_MS);
-      else {
-        const source = this.uploads.shift()!;
-        if (!source.destroyed) (this.app.renderer as Renderer & { texture: { initSource(s: unknown): void } }).texture.initSource(source);
-      }
+      else if (this.uploads.length > 0) this.uploads.shift()!();
+      else this.ordered = false;
     }
     if (this.crossing !== null) {
       this.crossing += dt / CROSSING_SECONDS;

@@ -1,8 +1,8 @@
 # Credits and licences
 
-Checked on 2026-12-24 at commit `ba9591f`. The search for outside assets was repeated on the uncommitted working tree the same day.
+Checked on 2026-12-24 at commit `ba9591f`. The search for outside assets was repeated on the uncommitted working tree the same day; the packages in the build, their versions, the imported files and the addresses in the built file again on 2026-12-25.
 
-**To do before the game is shared or sold:** the built `dist/index.html` carries none of the licence notices of the libraries inside it. See [The notice in the built file](#the-notice-in-the-built-file).
+The licence notices of the libraries stand at the top of the script in the built `dist/index.html`. See [The notice in the built file](#the-notice-in-the-built-file).
 
 ## Assets
 
@@ -46,18 +46,7 @@ Installed along with PixiJS but with no bytes in the build, so nothing of theirs
 
 ### The notice in the built file
 
-The MIT and ISC licences ask that the copyright and permission notice go with every copy. Today the built file has neither.
-
-`legalComments: 'none'` in `tools/build.mjs` is not the cause, and changing it does not help: the library files in the bundle have no `/*!`, `//!`, `@license` or `@preserve` comments for esbuild to keep (tried). A [banner](https://esbuild.github.io/api/#banner) does it. The lines below were tried on a temporary copy, not committed: the six licence texts appear at the top of the script, the file grows by about 6 KB, and `npm run verify` passed.
-
-```js
-// tools/build.mjs, after ROOT is defined
-const NOTICE = '/*! Third-party software built into this file.\n\n' + ['pixi.js/LICENSE', 'colord/LICENSE.md', 'earcut/LICENSE', 'eventemitter3/LICENSE', 'ismobilejs/LICENSE', 'parse-svg-path/LICENSE']
-  .map((file) => `== ${file.split('/')[0]} ==\n${readFileSync(join(ROOT, 'node_modules', file), 'utf8').trim()}`).join('\n\n') + '\n*/';
-
-// in options(), next to legalComments
-banner: { js: NOTICE },
-```
+The MIT and ISC licences ask that the copyright and permission notice go with every copy. The built file carries them: `NOTICE` in `tools/build.mjs` puts the six licence texts, copied from `node_modules` at build time, into one comment at the top of the script (about 6 KB), as an esbuild [banner](https://esbuild.github.io/api/#banner). `legalComments` would not do it, because the library files have no `/*!`, `//!`, `@license` or `@preserve` comments to keep. `npm run verify` checks that all six are there.
 
 The list is written by hand: change it when the table above changes. A desktop package needs more than these; see [desktop.md](desktop.md#licences-that-must-ship).
 

@@ -1,6 +1,7 @@
-import { Container, Texture, type Renderer } from 'pixi.js';
+import { Container, Texture } from 'pixi.js';
 import type { GameApp } from '../../../engine/app.ts';
 import { Rng } from '../../../engine/rng.ts';
+import { strips } from '../../../engine/strips.ts';
 import { InkBatch, type Pic, PicAtlas, printShop } from '../../ink.ts';
 import { INK, mix, PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE } from '../../palette.ts';
 import { ell, Hand, poly, quad, rrect } from '../../street/kit.ts';
@@ -76,7 +77,7 @@ export class SpeckView {
   private readonly texture: Texture;
   private readonly body = new Body();
   private readonly rng: Rng;
-  private upload: Texture['source'] | null;
+  private readonly uploads: (() => void)[];
   private time = 0;
   private blink = 1.4;
   private seen = 0;
@@ -97,23 +98,20 @@ export class SpeckView {
     }
     this.texture.source.autoGenerateMipmaps = true;
     this.pics = at.pics;
-    this.upload = opts.patient ? this.texture.source : null;
+    this.uploads = opts.patient ? strips(this.texture.source) : [];
     this.batch = new InkBatch(this.texture.source, 'speck');
     this.batch.boil = 0.8;
     this.view = new Container({ label: 'inside: speck', children: [this.room.view, this.batch.view], visible: !opts.patient });
   }
   work(ms = 3): boolean {
-    if (!this.upload) return true;
+    if (this.ready) return true;
     if (printShop.jobs.length > 0) printShop.work(ms);
-    else {
-      (this.app.renderer as Renderer & { texture: { initSource(s: unknown): void } }).texture.initSource(this.upload);
-      this.upload = null;
-      this.view.visible = true;
-    }
-    return !this.upload;
+    else this.uploads.shift()!();
+    if (this.ready) this.view.visible = true;
+    return this.ready;
   }
   get ready(): boolean {
-    return !this.upload;
+    return this.uploads.length === 0;
   }
 
   /** From now on it takes a moment until you are noticed. */

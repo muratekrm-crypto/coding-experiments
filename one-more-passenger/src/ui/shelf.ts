@@ -88,6 +88,12 @@ export class Shelf {
   readonly till = { x: 0, y: 0 };
   /** Hook of what somebody wanted in vain. */
   asked = 0;
+  /** Where a card lies open, and the board that says that there is a sale: no words go there. */
+  card: Rect | null = null;
+  sale: Rect | null = null;
+  private sales = 0;
+  /** The card shakes its head, too. */
+  private readonly jolt = new Spring(0, { freq: 6, damping: 0.16 });
   private taught = 0;
   private hand = 0;
   private handAt = 0;
@@ -137,6 +143,7 @@ export class Shelf {
     slot.swing.kick(15);
     slot.tag.kick(-46);
     slot.hop.kick(120);
+    this.jolt.kick(9);
     this.asked = i;
     if (slot.offer && !slot.offer.affordable) this.onShort(slot.offer.price - this.money);
   }
@@ -256,6 +263,9 @@ export class Shelf {
       s.hop.step(dt);
     });
     this.fresh = false;
+    this.jolt.step(dt);
+    const cheap = this.slots.some((o) => o.offer && !o.gone && o.offer.full > o.offer.price);
+    this.sales = clamp01(this.sales + (cheap ? dt : -dt) / 0.3);
     const shows = this.guide >= 0 && !!this.slots[this.guide]?.can && !this.slots[this.guide]!.gone && this.hover < 0;
     if (shows) this.handAt = this.guide;
     this.hand = clamp01(this.hand + (shows ? dt : -dt) / 0.25);
@@ -351,7 +361,9 @@ export class Shelf {
         t.pic(prints.get(`off:${off}`, [-34, -26, 36, 12], (p) => void p.text(off, 0, 0, off === SHOP.fresh ? 21 : 19, PAPER, { outline: 2.6 }), this.crisp), { x: ox, y: oy + 7 * s, rot, sx: big });
       }
     });
+    this.drawSale(desk);
     this.drawHand(desk);
+    this.card = null;
     this.slots.forEach((slot, i) => {
       if (slot.turn > 0.5 && (slot.offer || i === LAST)) this.drawCard(desk, slot.offer, i, smooth((slot.turn - 0.5) * 2));
     });
@@ -427,6 +439,23 @@ export class Shelf {
     b.pic(art.pic.finger!, { x: tx + far * 0.5 * s, y: ty - far * s, rot: Math.PI + 0.42, sx: 0.92 * s * this.hand });
   }
 
+  /** Why all prices are down, and until when: a board on the rail, as long as it is so. */
+  private drawSale(desk: Desk): void {
+    this.sale = null;
+    if (this.sales <= 0) return;
+    const { back: b, backPrint: t, prints } = desk;
+    const s = this.at.scale;
+    const half = widthOf(SHOP.sale, 27, 'Tabela Display') / 2 + 16;
+    const up = outBack(this.sales, 1.5);
+    const x = this.at.x + (WALL.w / 2 - half - 12) * s;
+    const y = this.at.y - (WALL.h + 26 * up - 20 * (1 - up)) * s;
+    for (const dx of [-0.6, 0.6]) b.ribbon([x + half * dx * s, y, x + half * dx * s, this.at.y - (WALL.h - 8) * s], 7 * s, INK);
+    t.pic(prints.get('sale', [-half - 8, -30, half + 12, 28], (p) => {
+      p.solid(poly(-half, -20, half, -21, half + 2, 19, -half - 1, 20), TOMATO, 5, { shade: 0 }).text(SHOP.sale, 0, 9.5, 27, PAPER);
+    }, this.crisp), { x, y, rot: 0.012 * Math.sin(desk.time * 2.1), sx: s });
+    this.sale = { x: x - (half + 8) * s, y: y - 24 * s, width: (2 * half + 16) * s, height: 48 * s };
+  }
+
   /** Behind the rail: eyebrows up, and down again when it has been said. */
   private drawSeller(desk: Desk): void {
     const { t, x } = this.seller;
@@ -448,10 +477,11 @@ export class Shelf {
     const hx = this.at.x + (hookX(i) + (offer ? 50 : 0)) * s;
     const x = Math.max(this.view.x + half + 14 * s, this.at.x - (WALL.w / 2 + 40) * s + half, Math.min(this.at.x + (WALL.w / 2 + 40) * s - half, hx));
     const y = this.at.y - (WALL.h + 16) * s;
+    this.card = { x: x - half - 8 * s, y: y - (high + 8) * s, width: 2 * half + 20 * s, height: (high + 16) * s };
     // Its string goes down to the hook.
     desk.front.ribbon([x + (hx - x) * 0.6, y - 12 * s, hx, this.at.y - (WALL.h - 6) * s], 2.2 * s, INK);
     const k = outBack(u, 1.4);
-    desk.frontPrint.pic(pic, { x: lerp(hx, x, u), y: y + 30 * (1 - u) * s, rot: 0.006 * Math.sin(desk.time * 2.3) + 0.12 * (1 - u), sx: s * Math.max(0.03, k), sy: s * lerp(0.6, 1, k) });
+    desk.frontPrint.pic(pic, { x: lerp(hx, x, u), y: y + 30 * (1 - u) * s, rot: 0.006 * Math.sin(desk.time * 2.3) + 0.12 * (1 - u) + 0.03 * this.jolt.value, sx: s * Math.max(0.03, k), sy: s * lerp(0.6, 1, k) });
   }
 
   /** Where it has been bolted on hangs for a moment what it is good for. */
@@ -560,16 +590,20 @@ function cardOf(o: OfferView, i: number, can: boolean, money: number): Card {
   const [head, body] = [38, 29];
   // Low and wide: it lies over the skirt of the bus and leaves the people alone.
   const lines = wrap(o.about, 600, body);
+  const off = o.full > o.price;
+  const rows = lines.length + (off ? 1 : 0);
   // The price again, because the hand lies over the tag.
   const num = (n: number): string => (n < 1e6 ? commas(n) : short(n));
   const price = num(o.price);
   const missing = Math.max(1, Math.ceil(o.price - money));
   const last = can ? SHOP.click : SHOP.need(num(missing));
-  const wide = Math.max(widthOf(o.name, head, 'Tabela Display') + widthOf(price, 42, 'Tabela Display') + 84 + 13 * Math.min(8, o.owned), widthOf(last, 30, 'Tabela Display') + 140, ...lines.map((l) => widthOf(l, body))) + 48;
+  const full = off ? num(o.full) : '';
+  const was = off ? widthOf(full, 30, 'Tabela Display') + 22 : 0;
+  const wide = Math.max(widthOf(o.name, head, 'Tabela Display') + widthOf(price, 42, 'Tabela Display') + was + 84 + 13 * Math.min(8, o.owned), widthOf(last, 30, 'Tabela Display') + 140, off ? widthOf(SHOP.why, body) : 0, ...lines.map((l) => widthOf(l, body))) + 48;
   const step = body * 1.2;
-  const high = 58 + lines.length * step + 50;
+  const high = 58 + rows * step + 50;
   return {
-    key: `card:${o.id}:${o.owned}:${price}:${last}`, wide, high,
+    key: `card:${o.id}:${o.owned}:${full}:${price}:${last}`, wide, high,
     paint: (p) => {
       const x = wide / 2;
       const s = [-x, -high + 20, -x + 16, -high, -x + 16, -high, x - 16, -high - 2, x - 16, -high - 2, x, -high + 18, x, -high + 18, x - 2, 2, x - 2, 2, -x + 1, 0, -x + 1, 0];
@@ -577,8 +611,15 @@ function cardOf(o: OfferView, i: number, can: boolean, money: number): Card {
       p.text(o.name, -x + 22, -high + 44, head, INK, { align: 'left' }).text(price, x - 52, -high + 46, 42, INK, { align: 'right' });
       paintCoin(p, x - 32, -high + 31, 15);
       lines.forEach((l, n) => p.text(l, -x + 22, -high + 80 + n * step, body, INK, { font: 'Tabela Text', align: 'left' }));
+      if (off) {
+        // What it cost before, and why it does not any more.
+        const at = x - 64 - widthOf(price, 42, 'Tabela Display');
+        const w = widthOf(full, 30, 'Tabela Display');
+        p.text(full, at, -high + 43, 30, INK, { align: 'right' }).line([at - w - 6, -high + 40, at + 5, -high + 26], 5, { color: TOMATO, ends: [0.8, 0.5] });
+        p.text(SHOP.why, -x + 22, -high + 80 + lines.length * step, body, TOMATO, { font: 'Tabela Text', align: 'left' });
+      }
       // One dot for each one that is on the bus already.
-      const from = x - 70 - widthOf(price, 42, 'Tabela Display');
+      const from = x - 70 - widthOf(price, 42, 'Tabela Display') - was;
       for (let n = 0; n < Math.min(8, o.owned); n++) p.solid(ell(from - n * 13, -high + 32, 5), TOMATO, 3, { shade: 0, slip: 0 });
       // What to do now.
       p.fill(poly(-x + 6, -46, x - 6, -46, x - 6, -4, -x + 5, -5), can ? TOMATO : DARK, { slip: 0, under: null });

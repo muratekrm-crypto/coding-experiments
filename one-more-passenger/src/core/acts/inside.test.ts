@@ -83,6 +83,21 @@ test('the first time: go in, shove, pull away, watch, come out; and the conducto
   assert.ok(!lost.inside!.resting && lost.inside!.depth === 1, 'whoever stays in there does not stop the world');
 });
 
+test('the first time somebody calls, the conductors do not leave under the hand of whoever is still looking for the window; after a while they do', () => {
+  const game = insideScene({ guide: true, fill: 0.6, parts: { cord: 1, crew: 3 } });
+  const events = record(game);
+  const { bar } = game.breath;
+  while (game.breath.bar < bar + 20) game.step(DT);
+  assert.equal(game.state.bus.phase, 'board', 'nobody has touched anything for a minute, and the bus still stands');
+  assert.equal(game.belly!.relief, null);
+  dive(game);
+  assert.deepEqual([game.bus.level, game.bus.phase, only(events, 'relief').length], [1, 'board', 0], 'so there is a bus in there');
+  const alone = insideScene({ guide: true, fill: 0.6, parts: { cord: 1, crew: 3 } });
+  const told = record(alone);
+  steps(alone, 120);
+  assert.ok(only(told, 'relief').length > 0, 'whoever never comes does not stop the world');
+});
+
 test('coming out again: the load goes on without a driver, or is given back; whoever is in the hand goes back to the queue', () => {
   const game = insideScene();
   dive(game);

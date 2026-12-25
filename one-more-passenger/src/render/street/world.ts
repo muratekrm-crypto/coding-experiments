@@ -135,9 +135,9 @@ export class World {
     const { setting: s } = this;
     return { sky: 0, far: s.far.depth, town: s.town.depth, row: s.rowDepth, lane: 1, passing: s.passing.depth }[name];
   }
-  /** Pictures that were ordered meanwhile. */
-  fresh(): Texture['source'][] {
-    return this.extra?.fresh?.() ?? [];
+  /** True once after pictures were ordered: somebody has to work off what is in the shop. */
+  fresh(): boolean {
+    return this.extra?.fresh?.() ?? false;
   }
   /** All pictures, for the GPU. */
   get sources(): Texture['source'][] {

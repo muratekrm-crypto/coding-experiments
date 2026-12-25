@@ -8,6 +8,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
+/** The page that is played when nobody names one: GAME=/tmp/mine.html leaves dist/ to somebody who builds meanwhile. */
+export const GAME = resolve(process.env.GAME ?? join(ROOT, 'dist/index.html'));
+
 /** What a strict host allows. `openGame({ csp: true })` puts this on the page. */
 export const STRICT_CSP =
   "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; " +
@@ -25,7 +28,7 @@ export function launch() {
 
 /**
  * Open a page and wait until the game is ready.
- *   file      built HTML, default dist/index.html
+ *   file      built HTML, default dist/index.html, or what GAME says
  *   size      [width, height] of the window, default [1920, 1080]
  *   dpr       device scale factor, default 1
  *   query     extra address parameters, 'seed=2' or { seed: 2 }
@@ -33,14 +36,15 @@ export function launch() {
  *   csp       true = STRICT_CSP, or your own policy text
  *   sandbox   run inside <iframe sandbox="allow-scripts">, as the real host does
  *   browser   a browser from launch(), to share one between several pages
+ *   during    async (page) => {}: something that happens while it loads
  *   outDir    where helpers write pictures, default shots/
  *   allowErrors   do not throw on console errors; read them from `game.errors`
  * Returns the helpers described in tools/README.md. Every helper throws if the page has reported an error.
  */
 export async function openGame(opts = {}) {
   const {
-    file = join(ROOT, 'dist/index.html'), size = [1920, 1080], dpr = 1, query = {}, manual = true, csp = false,
-    sandbox = false, outDir = join(ROOT, 'shots'), allowErrors = false, timeout = 30000,
+    file = GAME, size = [1920, 1080], dpr = 1, query = {}, manual = true, csp = false,
+    sandbox = false, outDir = join(ROOT, 'shots'), allowErrors = false, timeout = 30000, during = null,
   } = opts;
   const browser = opts.browser ?? (await launch());
   const temps = [];
@@ -97,10 +101,12 @@ export async function openGame(opts = {}) {
     }
     await page.goto(`${pathToFileURL(path)}?${params}`, { waitUntil: 'load' });
     const game = sandbox ? await (await page.waitForSelector('iframe')).contentFrame() : page;
+    const meanwhile = during?.(page);
     await game.waitForFunction(() => window.__omp?.ready === true, null, { timeout, polling: 30 }).catch((e) => {
       check();
       throw e;
     });
+    await meanwhile;
     check();
     await game.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => {
       window.__ompDeaf = false;
@@ -322,7 +328,7 @@ async function cli(argv) {
   const out = o.out ?? (/[./]/.test(page) ? 'shot' : page);
   const t = performance.now();
   await withGame({
-    file: /[./]/.test(page) ? page : join(ROOT, 'dist', `${page}.html`),
+    file: /[./]/.test(page) ? page : page === 'index' ? GAME : join(ROOT, 'dist', `${page}.html`),
     size: o.size ? nums(o.size, 'x') : undefined, dpr: o.dpr ? Number(o.dpr) : undefined,
     query: o.query, csp: o.csp, sandbox: o.sandbox,
   }, async (g) => {

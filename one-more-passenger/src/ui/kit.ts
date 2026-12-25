@@ -3,7 +3,7 @@ import { INK, PAPER } from '../render/palette.ts';
 import { NUMBER, type UiArt } from './art.ts';
 import type { Prints } from './prints.ts';
 
-/** What each element draws with. `back` and `front` take pictures of the atlas, `backPrint` and `frontPrint` those of the prints. */
+/** What each element draws with. `back` and `front` take pictures of the atlas, `backPrint` and `frontPrint` those of the prints; `words` lie over all, the hand too. */
 export interface Desk {
   art: UiArt;
   prints: Prints;
@@ -11,6 +11,7 @@ export interface Desk {
   backPrint: InkBatch;
   front: InkBatch;
   frontPrint: InkBatch;
+  words: InkBatch;
   /** Seconds since the start. */
   time: number;
 }

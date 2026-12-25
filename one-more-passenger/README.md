@@ -6,9 +6,10 @@ You stand at the door of a dolmuş, a shared minibus. Soft, bean-shaped people q
 
 ## Where the build stands
 
-2026-12-24. Change this section when it is no longer true.
+2026-12-25. Change this section when it is no longer true.
 
 - The game can be played from the first passenger to the last: Acts I to IV, the ending and its credits, the stamp album, and Night Shift after the ending.
+- A bot has played it in one go from a new save to the last picture, by the handles that the player has and without a jump: 3 h 10 min of game (Act I 27 min, II 48, III 49, IV 64, the end 3), 239 trips, 25 bursts, no command refused, no error. A bot does not hesitate and does not look around; people will need longer.
 - It has been played by scripts with real mouse and key events, and by bots, in headless Chromium without a graphics card. How it feels in the hand, how it sounds to an ear, how long people take, and how fast it runs on ordinary computers has still to be found out by people.
 
 ## Run it
@@ -67,9 +68,9 @@ The pause menu has volume for music and effects, screen shake, flashes, paper gr
 | `npm run dev` | rebuilds on change, readable code, to `dist/index.dev.html`; `dist/index.html` is only written by `npm run build` |
 | `npm run check` | type check and all tests |
 | `npm test -- rng` | only the test files whose names match |
-| `npm run verify` | smoke test of the built page: opens from disk without errors, same pictures on a second run and under a strict content security policy in a sandbox, input, window sizes, lost GPU context |
+| `npm run verify` | smoke test of the built page: opens from disk without errors, same pictures on a second run and under a strict content security policy in a sandbox, input, window sizes, lost GPU context, the licence notices, and that nothing is half painted on a fine screen in real time |
 | `npm run shot -- --help` | screenshots of the built page |
-| `npm run play` | plays the built game by mouse and keyboard; `npm run play -- start menu keep` runs only those. All of them take a long time without a GPU |
+| `npm run play` | plays the built game by mouse and keyboard; `npm run play -- start menu keep` runs only those, and `whole` plays an entire evening. All of them take a long time without a GPU |
 | `node tools/bots/report.mjs --seeds 12` | bots play the rules without a picture and report times; `--help` for options |
 | `node tools/audio/check.mjs` | renders and checks the sound |
 
@@ -82,7 +83,7 @@ The pause menu has volume for music and effects, screen shake, flashes, paper gr
 | Folder | What is in it |
 |---|---|
 | `src/core/` | the rules: plain TypeScript, no DOM and no PixiJS, with tests |
-| `src/engine/` | app, clock, input, random numbers, springs |
+| `src/engine/` | app, clock, input, random numbers, springs, how much care the picture takes, painted sheets on their way to the graphics card |
 | `src/game/` | the game as played: input, what happens when, sound and speech, keeping the save |
 | `src/render/` | the pictures: bus, people, crowd, street, belly, dive, city, ending |
 | `src/ui/` | signs, horn cord, shop, menu, map, album |
@@ -107,6 +108,6 @@ The licence notices of the libraries in it stand at the top of the script, put t
 - [docs/design.md](docs/design.md): the game
 - [docs/architecture.md](docs/architecture.md): how the code fits together
 - [docs/plan.md](docs/plan.md): tasks and where they stand
-- [docs/reviews-1.md](docs/reviews-1.md), [docs/reviews-2.md](docs/reviews-2.md): reviews
+- [docs/reviews-1.md](docs/reviews-1.md), [2](docs/reviews-2.md), [3](docs/reviews-3.md), [4](docs/reviews-4.md): reviews
 - [docs/credits.md](docs/credits.md): sources and licences
 - [docs/desktop.md](docs/desktop.md): packaging for Steam later

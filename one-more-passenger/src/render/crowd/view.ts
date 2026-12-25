@@ -170,24 +170,41 @@ interface Sheet {
   source: BufferImageSource;
   /** What is left to paint; null = it is ready. */
   work: Iterator<void> | null;
+  /** So many views show it, or wait for it. */
+  users: number;
 }
+/** The one that was wanted last is the last. */
 const sheets = new Map<number, Sheet>();
+/** So many are kept that nobody shows just now. A bus that grows goes through a dozen shapes, and each of them is 4 MB here and 5 on the card. */
+const SPARE = 3;
 const STEP = Math.log(1.35);
+/** For one view more. Give it back with `leave`. */
 function sheetFor(step: number): Sheet {
   let s = sheets.get(step);
-  if (!s) {
+  if (s) sheets.delete(step);
+  else {
     const { atlas, source } = peopleAtlas();
     const drawings: Drawings = { px: source.resource as Uint8Array, width: source.width, height: source.height, cell: (n) => atlas.get(n) };
     const px = new Uint8Array(SHEET * SHEET * 4);
     s = {
-      px, work: paintGiants(px, drawings, SHAPE * Math.exp(step * STEP)),
+      px, users: 0, work: paintGiants(px, drawings, SHAPE * Math.exp(step * STEP)),
       source: new BufferImageSource({
         resource: px, width: SHEET, height: SHEET, format: 'rgba8unorm', alphaMode: 'no-premultiply-alpha', scaleMode: 'linear', addressMode: 'clamp-to-edge', autoGenerateMipmaps: true,
       }),
     };
-    sheets.set(step, s);
   }
+  sheets.set(step, s);
+  s.users++;
   return s;
+}
+function leave(s: Sheet | null): void {
+  if (!s) return;
+  s.users--;
+  let idle = 0;
+  for (const [step, { users, source }] of [...sheets].reverse()) if (users === 0 && ++idle > SPARE) {
+    sheets.delete(step);
+    source.destroy();
+  }
 }
 /** Milliseconds per frame for painting them, while nobody needs them yet. */
 const PAINT = 1.5;
@@ -344,6 +361,7 @@ export class CrowdView {
       }
       this.uniforms.update();
     }
+    seater.clear();
     seater.paint(r);
   }
   /** What the camera sees, and a little more on every side, for it may move until the picture is drawn. */
@@ -383,6 +401,9 @@ export class CrowdView {
     this.view.destroy();
     geometry.destroy(true);
     shader?.destroy();
+    leave(this.sheet);
+    leave(this.coming);
+    this.sheet = this.coming = null;
     this.feelSource.destroy();
     this.netSource.destroy();
     for (const s of [...this.seatSources, ...this.tableSources]) s.destroy();
@@ -504,7 +525,9 @@ export class CrowdView {
     const wide = Math.log((floor.hi - floor.lo) ** 2 / floor.area / SHAPE) / STEP;
     if (!this.sheet || Math.abs(wide - this.step) > 0.65) {
       this.step = Math.round(wide);
+      const before = this.coming;
       this.coming = sheetFor(this.step);
+      leave(before);
     }
     const { coming } = this;
     if (coming) {
@@ -520,6 +543,7 @@ export class CrowdView {
         }
         // The first one comes up softly, if somebody has seen them without.
         if (wanted && dt > 0 && care.patient) this.lift = 0;
+        leave(this.sheet);
         this.sheet = coming;
         this.coming = null;
         CrowdView.busy = false;

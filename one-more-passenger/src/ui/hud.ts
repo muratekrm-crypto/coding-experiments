@@ -11,6 +11,7 @@ import { Cord } from './cord.ts';
 import { Count } from './count.ts';
 import { Dream } from './dream.ts';
 import { Horn } from './horn.ts';
+import { overlapOf, placeFor } from './place.ts';
 import { inRect, type Desk, type Rect } from './kit.ts';
 import { short, type HudModel } from './model.ts';
 import { PartsOnBus } from './parts/index.ts';
@@ -75,6 +76,11 @@ export type HudPiece = (typeof HUD_PIECES)[number];
 export class Hud {
   /** For `app.hud`. Children from back to front; the hand of the player may go on top. */
   readonly view = new Container({ label: 'hud', eventMode: 'none' });
+  /**
+   * What somebody has to read: bubbles and chalk. It hangs in `view`; the game hangs it over hand and coins (`Show`), for words that lie under a glove
+   * teach nobody anything.
+   */
+  readonly words = new Container({ label: 'hud words', eventMode: 'none' });
   readonly count = new Count();
   readonly sign = new Sign();
   readonly purse = new Purse();
@@ -123,18 +129,20 @@ export class Hud {
     const { source } = this.art;
     const desk: Desk = (this.desk = {
       art: this.art, prints: this.prints, time: 0,
-      back: new InkBatch(source, 'hud'), backPrint: new InkBatch(this.prints.source, 'hud prints'), front: new InkBatch(source, 'hud front'), frontPrint: new InkBatch(this.prints.source, 'hud front prints'),
+      back: new InkBatch(source, 'hud'), backPrint: new InkBatch(this.prints.source, 'hud prints'), front: new InkBatch(source, 'hud front'), frontPrint: new InkBatch(this.prints.source, 'hud front prints'), words: new InkBatch(this.prints.source, 'hud words'),
     });
     desk.back.boil = desk.front.boil = 0.35;
-    desk.backPrint.boil = desk.frontPrint.boil = 0;
+    desk.backPrint.boil = desk.frontPrint.boil = desk.words.boil = 0;
     this.chalk = new Chalk(this.prints);
     this.bolted = new PartsOnBus(this.art);
-    this.view.addChild(this.chalk.view, this.sign.people.view, desk.back.view, desk.backPrint.view, desk.front.view, desk.frontPrint.view);
+    this.words.addChild(this.chalk.view, desk.words.view);
+    this.view.addChild(this.sign.people.view, desk.back.view, desk.backPrint.view, desk.front.view, desk.frontPrint.view, this.words);
     this.cord.onPull = () => this.calls.pullAway?.();
     this.shelf.onBuy = (id) => this.calls.buy?.(id);
     this.shelf.onShort = (missing) => {
       this.purse.short();
-      this.sell(SHOP.short(short(Math.max(1, Math.ceil(missing)))), this.shelf.asked);
+      // While the card lies open it says the same, and shakes its head.
+      if (!this.shelf.card) this.sell(SHOP.need(short(Math.max(1, Math.ceil(missing)))), this.shelf.asked);
     };
     this.shelf.onLit = () => {
       this.purse.lean();
@@ -146,12 +154,17 @@ export class Hud {
 
   destroy(): void {
     this.off();
-    for (const b of [this.desk.back, this.desk.backPrint, this.desk.front, this.desk.frontPrint]) b.destroy();
+    for (const b of this.batches) b.destroy();
     this.chalk.destroy();
     this.sign.people.destroy();
     this.prints.destroy();
     this.art.texture.destroy(true);
     this.view.destroy();
+    if (!this.words.destroyed) this.words.destroy();
+  }
+  private get batches(): InkBatch[] {
+    const { back, backPrint, front, frontPrint, words } = this.desk;
+    return [back, backPrint, front, frontPrint, words];
   }
 
   // ------------------------------------------------------------------------------------------------------------- places
@@ -208,7 +221,7 @@ export class Hud {
     });
     dream.at.scale = s;
     dream.left = this.tall;
-    dream.at.x = this.tall ? cordX + 236 * s : Math.min(places.driver.x - 40, sign.at.x - 292 * s);
+    dream.at.x = this.tall ? cordX + 236 * s : Math.min(places.driver.x - 40, sign.at.x - 312 * s);
     const under = this.tall && dream.at.x + 172 * s > right - this.corner.w * s ? this.corner.h : 0;
     dream.at.y = top + ((this.tall ? 104 : 112) + under) * s + spare * 0.42 - 300 * s * out('dream');
 
@@ -318,6 +331,8 @@ export class Hud {
   /** The seller comes up behind what hangs on `hook`, or the first thing there is, and speaks. */
   sell(words: string, hook?: number): void {
     this.shelf.sell(() => {
+      // Over an open card nobody speaks: the seller would talk across it.
+      if (this.shelf.card) return;
       const { x, y } = this.shelf.mouth;
       this.say(words, x, y, { who: 'seller', hold: 2.4, head: 60 * this.scale });
     }, hook);
@@ -346,17 +361,49 @@ export class Hud {
     if (shown.count > 0.1) out.push(this.count.rect);
     if (shown.dream > 0.1) out.push(this.dream.rect);
     if (shown.shelf > 0.1) out.push(this.shelf.rect);
+    if (shown.shelf > 0.1 && this.shelf.sale) out.push(this.shelf.sale);
     if (shown.cord > 0.1) out.push({ x: cord.grip.x - 60 * s, y: cord.grip.y - 200 * s, width: 120 * s, height: 270 * s });
     if (this.horn.there) out.push({ x: this.horn.at.x - 130 * s, y: this.horn.at.y - 90 * s, width: 260 * s, height: 210 * s });
     if (shown.sign > 0.1) out.push({ x: this.sign.at.x - 160 * s, y: this.sign.at.y - 200 * s, width: 320 * s, height: 370 * s });
     return out;
+  }
+  /** The corners at the foot of the window: the booklet of the album, and the purse with what is written beside it. */
+  private corners(): Rect[] {
+    const { purse, shown, scale: s } = this;
+    const v = this.app.visible;
+    const foot = v.y + v.height;
+    const out: Rect[] = [{ x: v.x, y: foot - BOOKLET - 8, width: BOOKLET + 8, height: BOOKLET + 8 }];
+    if (shown.purse > 0.1) out.push({ x: purse.at.x - 84 * s, y: foot - 190 * s, width: v.x + v.width - purse.at.x + 84 * s, height: 190 * s });
+    return out;
+  }
+  /**
+   * A place for something that teaches, so large and as near as possible to (x, y): not under or over anything that hangs here, nor at the door, nor under the
+   * hand where it is now, nor on what somebody says. `faces`: rather not on these either. Returns its upper left corner. `patient`: it can wait until the hand
+   * has gone and the others have said what they say, so it takes the best place whatever is there now; `busy` says whether something is.
+   */
+  free(w: number, h: number, near: { x: number; y: number }, faces: readonly Rect[] = [], patient = false): { x: number; y: number; covers: number; busy: boolean } {
+    // The number, the cord and the cloud may come only while it stands there.
+    const { cord, count, scale: s } = this;
+    const { y: top } = this.app.visible;
+    const soon = [
+      { x: count.at.x - 190 * s, y: top, width: 380 * s, height: 270 * s },
+      { x: cord.at.x - 70 * s, y: top, width: 140 * s, height: (cord.at.length + 130) * s },
+      this.dream.rect,
+    ];
+    const { door } = this.places;
+    const words = [...this.keepOff, ...this.bubbles.boxes(), ...this.chalk.boxes()];
+    // The upper half of the door is sky over their heads.
+    const walls = [{ ...door, y: door.y + door.height * 0.5, height: door.height * 0.5 }, ...soon, ...this.fixed(), ...this.corners()];
+    const at = placeFor(w, h, near, this.app.visible, patient ? walls : [...walls, ...words], faces);
+    return { ...at, busy: words.some((r) => overlapOf({ x: at.x, y: at.y, width: w, height: h }, r) > 0) };
   }
   /** Where bubbles must not go. */
   private fence(): void {
     this.bubbles.visible = this.app.visible;
     const { clear } = this.bubbles;
     clear.length = 0;
-    clear.push(this.places.door, ...this.keepOff, ...this.fixed());
+    clear.push(this.places.door, ...this.keepOff, ...this.fixed(), ...this.corners(), ...this.chalk.boxes());
+    if (this.shelf.card) clear.push(this.shelf.card);
   }
 
   // ------------------------------------------------------------------------------------------------------------- update
@@ -384,12 +431,14 @@ export class Hud {
     this.shelf.till.y = this.purse.mouth.y;
     this.shelf.update(dt, m, this.purse.landed);
     this.horn.update(dt, m);
+    if (this.shelf.card) this.bubbles.hush('seller');
     this.bubbles.update(dt);
     this.chalk.update(dt);
     this.bolted.update(dt);
+    const { batches } = this;
     this.prints.draw(() => {
       const t = desk.time;
-      for (const b of [desk.back, desk.backPrint, desk.front, desk.frontPrint]) b.begin();
+      for (const b of batches) b.begin();
       if (shown.shelf > 0.01) this.shelf.draw(desk);
       if (shown.purse > 0.01) this.purse.draw(desk);
       if (shown.sign > 0.01) this.sign.draw(desk);
@@ -399,7 +448,7 @@ export class Hud {
       this.horn.draw(desk);
       if (shown.count > 0.01) this.count.draw(desk);
       this.bubbles.draw(desk);
-      for (const b of [desk.back, desk.backPrint, desk.front, desk.frontPrint]) b.end(t);
+      for (const b of batches) b.end(t);
       this.chalk.draw(t);
     });
   }
@@ -407,7 +456,7 @@ export class Hud {
   /** For the test hook. */
   state(): Record<string, unknown> {
     const { desk } = this;
-    const views = [this.chalk.view, this.sign.people.view, desk.back.view, desk.backPrint.view, desk.front.view, desk.frontPrint.view];
+    const views = [this.chalk.view, this.sign.people.view, ...this.batches.map((b) => b.view)];
     const at = (p: { x: number; y: number }): { x: number; y: number } => ({ x: Math.round(p.x), y: Math.round(p.y) });
     return {
       draws: views.filter((v) => v.visible).length, uploads: this.prints.uploads, wipes: this.prints.wipes, scale: this.scale, atlas: `${this.art.source.width}x${this.art.source.height}`,

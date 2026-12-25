@@ -188,6 +188,11 @@ export class OnTheRoad {
     // Much is built now, and says nothing about how fast this machine is.
     this.quality.busy(3000);
     this.city.last.leave();
+    // Saved while somebody was being pressed in: no finger is on the button now, and none would ever let go. They are first in line again.
+    if (game.bus.hand?.down) {
+      game.do({ type: 'aim', opening: null });
+      game.do({ type: 'endShove' });
+    }
     this.game = game;
     const outer = (this.outer = viewOf(game, 0));
     this.stage.open(outer);
@@ -534,7 +539,9 @@ export class OnTheRoad {
     const inside = below.depth > 0;
     stage.pointer = inside ? { x: -900, y: -420 } : stage.toRoom(hand.at.x, hand.at.y);
     // At a stop the number runs down as they get off; the new ones are in there somewhere already.
-    let count = Math.max(outer.live().people + stage.dough.leaving, this.crowd.leaving);
+    // And most of a district that has been spat out turns round at once: neither the sign nor the plate shows the fright.
+    const { people } = outer.live();
+    let count = Math.max(people + stage.dough.leaving, people + (outer.city?.back ?? 0), this.crowd.leaving);
     // Between two acts nobody is aboard by the rules, and they sit there still.
     if (bus.phase === 'change') count = Math.max(count, this.heads);
     this.heads = count;

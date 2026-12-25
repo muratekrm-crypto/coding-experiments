@@ -3,6 +3,7 @@ import type { Command, Game, GameEvent, Refusal } from '../core/index.ts';
 import { HandView, type HandPose } from '../render/hand.ts';
 import { INSIDE, LOOSE, OUTSIDE, type Opening, type Pusher } from '../squeeze/index.ts';
 import { FEEL } from '../core/data/feel.ts';
+import { coachOf } from './coach.ts';
 import type { Person } from './crowd.ts';
 import type { Ground, Spot, Stage } from './stage.ts';
 
@@ -419,6 +420,13 @@ export class Hand {
     const effort = this.mode === 'press' ? charge * (0.25 + 0.75 * Math.min(1, this.game.live().fill)) : 0;
     const { tired } = this;
     const shake = 20 * tired * tired * size;
+    // As they breathe out they give, and the hand feels it: it sinks in at once. For whoever is new it does so as clearly as an elbow.
+    const { phase, exhale, period } = this.game.breath;
+    const since = (phase - exhale) * period;
+    const gives = this.mode !== 'press' ? 0 : since < 0 ? -0.25 * Math.min(1, charge) : Math.exp(-since * 3.2) * Math.min(1, since * 14);
+    const nudge = (10 + 26 * coachOf(this.game)) * gives * size;
+    s.x += c * nudge;
+    s.y += n * nudge;
     return {
       x: s.x + shake * Math.sin(this.t * 61), y: s.y + shake * Math.sin(this.t * 47 + 1), gesture: effort > 0.45 || tired > 0.2 ? 'strain' : 'push',
       press: this.mode === 'press' ? 0.35 + 0.6 * charge : 0.2, strain: Math.max(effort, 1.4 * tired), angle: push.angle + 0.05 + tired * (0.3 + 0.2 * Math.sin(this.t * 23)), scale: 0.86 * size,
@@ -449,8 +457,10 @@ export class Hand {
     const { x, y } = this.at;
     // It points from below, so that the arm does not lie on the words.
     if (this.points) return { x, y, gesture: 'point', angle: -0.95, scale: SMALL };
-    if (this.pulls) return { x, y, gesture: 'pull', angle: -0.5, scale: size };
-    if (this.over === 'cord' || this.over === 'horn' || this.over === 'vent') return { x, y, gesture: 'grab', angle: -0.5, scale: size };
+    // At the cord it is small and comes from below: what is written on the ball stays in sight before, while and after it is pulled.
+    if (this.pulls) return { x: x + 16, y: y + 58, gesture: 'pull', angle: -0.5, scale: SMALL * 1.1 };
+    if (this.over === 'cord') return { x: x + 6, y: y + (this.game.bus.phase === 'board' ? 34 : 62), gesture: 'point', angle: -1.25, scale: SMALL };
+    if (this.over === 'horn' || this.over === 'vent') return { x, y, gesture: 'grab', angle: -0.5, scale: size };
     // Small, and from under the part: neither its picture nor its price lies under the hand.
     if (this.over === 'part') return { x, y: Math.max(y, stage.app.visible.y + stage.app.visible.height - 22), gesture: 'point', angle: -1.3, scale: SMALL };
     // Off with you!

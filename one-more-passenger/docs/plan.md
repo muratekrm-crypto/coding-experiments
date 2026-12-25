@@ -105,6 +105,6 @@ Review 4 (2026-12-24, Act IV and ending): 8.5/10, recommended, nothing serious; 
 | T61 | 3 | Balance to design §7 on all three bots | `src/core/data/` | T56 | Bot report | done |
 | T62 | 3 | Performance and quality steps | `src/engine/quality.ts` | T56 | Frame cost by section; 10 min without growth | done |
 | T63 | 1 | `credits.md`, `README.md`, desktop packaging notes | `docs/`, `README.md` | T56 | Lead reads | done |
-| T65 | 3 | Newcomer 1: the tip about breathing hides under the shop, what is left after a burst, why the same people pay less in a bigger bus, falling prices, small words | `src/ui/`, `src/game/{lessons,show,debut}.ts`, `src/core/data/text.ts` | T49 | A second newcomer | doing |
-| T66 | 3 | All plays green on the new balance (act2 air lesson, act3 waiting bus), a real-clock 2x picture check in verify, credits hitches, docs | `tools/`, `src/game/`, `docs/` | T61, T62 | Every play passes | doing |
-| T64 | – | Final critics (two, fresh), fixes, final report | – | all | Nothing serious left | todo |
+| T65 | 3 | Newcomer 1: the tip about breathing hides under the shop, what is left after a burst, why the same people pay less in a bigger bus, falling prices, small words | `src/ui/`, `src/game/{lessons,show,debut}.ts`, `src/core/data/text.ts` | T49 | A second newcomer | done |
+| T66 | 3 | All plays green on the new balance (act2 air lesson, act3 waiting bus), a real-clock 2x picture check in verify, credits hitches, docs | `tools/`, `src/game/`, `docs/` | T61, T62 | Every play passes | done |
+| T64 | – | Final critics (two, fresh), fixes, final report | – | all | Nothing serious left | doing |

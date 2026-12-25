@@ -1,5 +1,6 @@
-import { Container, Graphics, Texture, type Renderer } from 'pixi.js';
+import { Container, Graphics, Texture } from 'pixi.js';
 import type { GameApp } from '../../engine/app.ts';
+import { strips } from '../../engine/strips.ts';
 import { InkBatch, type Pic, PicAtlas, printShop, toned } from '../ink.ts';
 import { INK, mix, PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE } from '../palette.ts';
 import { CAST, PeopleView, restRing, type Look, type PersonDraw } from '../people.ts';
@@ -123,7 +124,7 @@ export class DiveWindow {
   private readonly draws: PersonDraw[];
   private readonly pics: Record<string, Pic>;
   private readonly texture: Texture;
-  private upload: Texture['source'] | null;
+  private readonly uploads: (() => void)[];
   private time = 0;
 
   constructor(
@@ -140,7 +141,7 @@ export class DiveWindow {
       printShop.patient = was;
     }
     this.texture.source.autoGenerateMipmaps = true;
-    this.upload = opts.patient ? this.texture.source : null;
+    this.uploads = opts.patient ? strips(this.texture.source) : [];
     this.pics = at.pics;
     const batch = (name: string): InkBatch => new InkBatch(this.texture.source, `window ${name}`);
     this.batches = { frame: batch('frame'), glass: batch('glass'), curtain: batch('curtain'), crowd: batch('crowd') };
@@ -156,16 +157,13 @@ export class DiveWindow {
     });
   }
   work(ms = 3): boolean {
-    if (!this.upload) return true;
+    if (this.ready) return true;
     if (printShop.jobs.length > 0) printShop.work(ms);
-    else {
-      (this.app.renderer as Renderer & { texture: { initSource(s: unknown): void } }).texture.initSource(this.upload);
-      this.upload = null;
-    }
-    return !this.upload;
+    else this.uploads.shift()!();
+    return this.ready;
   }
   get ready(): boolean {
-    return !this.upload;
+    return this.uploads.length === 0;
   }
   cost(): { draws: number; textureMB: number } {
     const { pixelWidth: w, pixelHeight: h } = this.texture.source;

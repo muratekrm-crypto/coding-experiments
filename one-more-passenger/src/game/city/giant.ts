@@ -52,9 +52,10 @@ export class Colossus {
 
   constructor(private readonly stage: Stage, private readonly shots: Shots) {}
 
-  /** `patient`: nobody sees it yet, so it is painted bit by bit (`paint`). The first frame puts it to the door. */
+  /** `patient`: nobody sees it yet, so it is painted bit by bit (`paint`). The first frame after that puts it to the door. */
   reset(game: Game, patient = false): void {
     this.clear();
+    this.hidden = false;
     this.next?.destroy();
     this.next = null;
     if (!game.night) {
@@ -69,6 +70,7 @@ export class Colossus {
     const kind = giantOf(giant.kind);
     this.place = game.bus.place;
     this.shots.fit = FITS[kind];
+    this.hidden = patient;
     if (patient) return void this.prepare(kind, 0);
     this.take(kind, Infinity);
     this.index = giant.index;
@@ -76,6 +78,8 @@ export class Colossus {
     this.fresh = true;
   }
   private fresh = false;
+  /** Behind a shutter, and not painted yet: the frames that go on there do not wait for it. */
+  private hidden = false;
   private clear(): void {
     this.view?.destroy();
     this.view = null;
@@ -99,7 +103,9 @@ export class Colossus {
   /** What has been ordered, for `ms` now. Returns how much of it is there, 0..1. */
   paint(ms: number): number {
     if (this.along && this.along.paint(ms / 2) < 1) return 0.05;
-    return !this.next || this.next.work(ms) ? 1 : this.next.painted;
+    if (this.next && !this.next.work(ms)) return this.next.painted;
+    this.hidden = false;
+    return 1;
   }
   get painting(): GiantKind | null {
     return this.next?.kind ?? null;
@@ -295,6 +301,7 @@ export class Colossus {
   /** The next one: from the left if one can see it come. */
   private bring(game: Game, { giant }: CityGlance): void {
     if (!giant || (this.state === 'sinks')) return void (this.index = -1);
+    if (this.hidden) return;
     const same = this.kind === giantOf(giant.kind);
     if (!this.take(giantOf(giant.kind), game.bus.phase === 'board' || game.bus.phase === 'arrive' ? Infinity : 7)) return;
     this.index = giant.index;

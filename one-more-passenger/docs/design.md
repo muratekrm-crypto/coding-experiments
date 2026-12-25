@@ -139,9 +139,17 @@ comfortably full to ×3 at the edge, so nerve is worth more than grinding, thoug
 A burst returns 30% of the plain fares as dropped coins and leaves a **patch** on the bus: +3% room, up to five per body. Careless play is its
 own catch-up.
 
-**The parts wall.** Upgrades hang as real parts on hooks at the roadside garage, with painted price tags. Buying one bolts it on
-to the bus, where it stays visible. Always on view: three or four parts that you can nearly afford, plus one silhouette of
-what follows. No web of nodes (R9). About 70 parts:
+**What it looks like.** The cloud over the driver says what the bus is worth *if you GO now*; its star is the cram bonus and is labelled TIGHT until
+that has been understood, and while there is no star yet the board under the cloud says "Full pays more". The stroke under the big number fills with
+red as the bus fills up (an auntie takes two places of it, a new part makes it shorter again), up to FULL! After a burst a paper slip beside the purse
+says LOST, with the number that the cloud showed a moment ago, struck out, and FOUND, which counts up with the coins that are picked up.
+
+**The shelf.** Upgrades hang as real parts on a low rail at the foot of the window: four hooks, and a silhouette of what comes next. On the rail stand
+the key and two to four words for what the part does ("+3 places", "First 4 slide in"); the price tag has a tube that fills with coins and becomes a
+red BUY when there is enough. The name, a sentence and the price are on a card that opens under the pointer. Buying a part bolts it on to the bus,
+where it stays visible, and the first few times that this makes the bus larger the driver says "Room for more. Fill it!", because the same people pay
+less in it. Whoever buys nothing for a while is haggled with: all prices come down step by step, a board says "SALE until you buy", and the seller
+says why. On view are three or four parts that you can nearly afford. No web of nodes (R9). About 70 parts:
 
 - **Body:** roof rack, bench removal, accordion joint, rubber panels, suspenders, corset, second belly
 - **Door:** wider door, greased sill, shoehorn, revolving door, funnel
@@ -153,8 +161,8 @@ what follows. No web of nodes (R9). About 70 parts:
 At most a fifth are plain percentages. Costs grow so that the next part is 1–3 trips away in Act I and 3–6 trips later;
 nobody waits more than about 5 minutes.
 
-**Next goal, always visible:** the number plate shows how many are aboard. A painted road sign shows the next milestone and
-what waits there.
+**Next goal, always visible:** the number plate shows how many are aboard. A painted road sign shows the next milestone, how
+many are still missing on this trip, and who waits there. When it is reached the sign turns round and says NEW! with the name of who or what has come.
 
 ## 7. Pace
 

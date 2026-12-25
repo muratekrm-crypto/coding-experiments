@@ -67,9 +67,14 @@ export class Bubbles {
     this.list.push(b);
   }
 
-  /** Nobody says anything any more. */
-  hush(): void {
-    for (const b of this.list) b.age = Math.max(b.age, b.hold);
+  /** Where somebody is speaking now. */
+  boxes(): Rect[] {
+    return this.list.filter((b) => b.age < b.hold).map((b) => ({ x: b.x - (b.w * b.s) / 2, y: b.y - (b.h * b.s) / 2, width: b.w * b.s, height: b.h * b.s }));
+  }
+
+  /** Nobody says anything any more; or only this one does not. */
+  hush(who?: string): void {
+    for (const b of this.list) if (who === undefined || b.who === who) b.age = Math.max(b.age, b.hold);
   }
 
   private settle(b: Bubble, lean: number): void {
@@ -139,7 +144,7 @@ export class Bubbles {
       const out = clamp01((b.age - b.hold) / LEAVE);
       const k = b.s * b.size.value * (1 - out * out);
       // It grows out of the mouth.
-      desk.frontPrint.pic(pic, { x: b.mx + (b.x - b.mx) * (k / b.s), y: b.my + (b.y - b.my) * (k / b.s), rot: 0.012 * Math.sin(desk.time * 3 + b.n) + (loud ? 0.02 * Math.sin(desk.time * 34) * Math.exp(-b.age * 4) : 0), sx: k });
+      desk.words.pic(pic, { x: b.mx + (b.x - b.mx) * (k / b.s), y: b.my + (b.y - b.my) * (k / b.s), rot: 0.012 * Math.sin(desk.time * 3 + b.n) + (loud ? 0.02 * Math.sin(desk.time * 34) * Math.exp(-b.age * 4) : 0), sx: k });
     }
   }
 }

@@ -89,6 +89,18 @@ export default async (page, h) => {
     await strict.close();
   }
 
+  // The browser has crashed while somebody was being pressed in: nothing but the last save is left, and no button is down. They stand in line again, and the hand works.
+  await h.until("(s) => s.game.phase === 'board' && s.game.next <= 0.02 && !s.game.hand", { max: 60000, every: 16 });
+  await h.key.down('Space');
+  await h.until('(s) => s.game.hand && s.game.hand.held > 0.1', { max: 9000, every: 16 });
+  const pressed = await h.do('save');
+  await h.key.up('Space');
+  expect((await h.do('load', pressed)) === null && !(await h.state()).game.hand, 'nobody is held by a hand that is not there');
+  await h.key.down('Space');
+  await h.step(300);
+  expect((await h.state()).game.hand, 'and the next press takes hold');
+  await h.key.up('Space');
+  await h.step(600);
   // The page is published again while somebody plays: the old one hands its state to the new one.
   const text = await h.do('save');
   await page.addInitScript((save) => {

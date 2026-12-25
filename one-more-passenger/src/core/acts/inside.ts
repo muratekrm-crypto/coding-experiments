@@ -585,6 +585,9 @@ export const inside: Act<Inside> = {
     return { people: n, load: load / sizeAt(s, bus.level) };
   },
 
+  // The first time: whoever is still looking for the window, or has just gone through it, must find a bus in there, and that needs this one to stand.
+  waits: (w, s, bus) => bus.level === 0 && STEPS[s.guide] !== null && (s.depth > 0 ? s.resting : w.state.breath.bar < (bus.trip.used[CALLED] ?? -DIVE.mind) + DIVE.mind),
+
   // Whoever waits at the other end of the rope holds their breath: there is nobody who could do anything for them.
   strain: (w, s, bus) => (bus.level === 2 && towed(w, s) ? 0 : pressOn(w, s, bus.level)),
 
@@ -762,10 +765,10 @@ function listen(w: World, s: Inside): void {
         w.touch();
         calls(1, true);
         w.emit({ type: 'guide', step: 'dive' });
-        bus.trip.used[CALLED] = 1;
+        bus.trip.used[CALLED] = breath.bar + 1;
       }
     } else if (s.depth === 0 && !bus.trip.used[CALLED] && fill >= CALLS.again && (s.guide === 0 || s.idle >= CALLS.after)) {
-      bus.trip.used[CALLED] = 1;
+      bus.trip.used[CALLED] = breath.bar + 1;
       calls(1, false);
     }
     const small = s.decks[0];
@@ -787,6 +790,7 @@ function listen(w: World, s: Inside): void {
     w.touch(bus);
   }
 }
+/** The bar after the one in which somebody has called on this trip. */
 const CALLED = 'inside.called';
 
 /** What the view shows and a player sees of all this. Null before Act III. */

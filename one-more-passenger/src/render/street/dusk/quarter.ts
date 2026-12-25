@@ -1,5 +1,6 @@
 import { Texture, type Container } from 'pixi.js';
 import { InkBatch, PicAtlas, printShop, type Pic } from '../../ink.ts';
+import { strips } from '../../../engine/strips.ts';
 import { ranks } from './skyline.ts';
 import { PLACES } from './places/index.ts';
 import type { PlaceId } from './light.ts';
@@ -37,7 +38,7 @@ export class Quarter {
   readonly row: InkBatch;
   readonly walk: InkBatch;
   readonly front: InkBatch;
-  /** All of it is painted. */
+  /** All of it is painted, and on the graphics card. */
   ready = false;
   /** Its own list; the shop only gets the turns. Whoever clears the shop's list (the dive does) costs time, not pictures. */
   private readonly jobs: (() => void)[];
@@ -54,11 +55,11 @@ export class Quarter {
     }
     paintPanes(at);
     const { made: canvas, jobs } = printShop.apart(() => at.print(Math.ceil((WIDTH * detail) / 64) * 64, SCALE * detail * (this.place.scale ?? 1)));
-    this.jobs = jobs;
-    printShop.order(...jobs.map(() => () => this.step()));
     this.pics = at.pics;
     this.texture = Texture.from(canvas, true);
     this.texture.source.autoGenerateMipmaps = true;
+    this.jobs = [...jobs, ...strips(this.texture.source)];
+    printShop.order(...this.jobs.map(() => () => this.step()));
     const batch = (label: string, boil: number): InkBatch => {
       const b = new InkBatch(this.texture.source, `${id} ${label}`);
       b.boil = boil;

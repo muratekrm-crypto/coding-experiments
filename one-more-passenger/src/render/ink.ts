@@ -11,6 +11,7 @@
  * in a shader for things that change colour or shape every frame (people).
  */
 import { Bounds, Buffer, BufferImageSource, BufferUsage, Geometry, Mesh, Shader, Texture, type TextureSource } from 'pixi.js';
+import { dry } from '../engine/strips.ts';
 import { css, INK, mix, PAPER, rgb, TOMATO } from './palette.ts';
 
 /** How far the colour plates slip against the ink, in design units. */
@@ -965,6 +966,7 @@ export class PicAtlas<K extends string> {
     canvas.width = width;
     canvas.height = Math.ceil(bottom / 64) * 64;
     const g = canvas.getContext('2d')!;
+    const { patient } = printShop;
     list.forEach(({ o, w, h }, i) => {
       const s = spots[i]!;
       const k = scale * o.scale;
@@ -978,6 +980,7 @@ export class PicAtlas<K extends string> {
         g.scale(k, k);
         draw(new Painter(g, k));
         g.restore();
+        if (patient) dry(canvas);
       });
     });
     return canvas;

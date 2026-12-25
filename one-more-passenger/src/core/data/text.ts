@@ -13,7 +13,7 @@ import type { Reason } from '../state.ts';
 /** Why it burst, in the driver's words. The first line says it plainly; the others are for the times after that, and name the cause, too. */
 export const WHY: Readonly<Record<Reason, readonly string[]>> = {
   full: ['One too many. It happens.', 'No room left. Not even for air.', 'Full is full. The roof told me.', 'We were over by one elbow.'],
-  inhale: ['Shoved while they were full of air.', 'They breathed in. You shoved.', 'First they breathe out. Then you shove.'],
+  inhale: ['They breathed in, and you shoved.', 'First they breathe out. Then you shove.', 'Shoved while they were full of air.'],
   hurry: ['Too soon. The last one was still wobbling.', 'Too fast. Let them settle first.', 'One after the other. Not one into the other.'],
   lean: ['Pressed too long. The door gave in.', 'You leaned on it until it popped.'],
   jolt: ['Something shook the bus.', 'One jolt, and off went the lid.'],
@@ -26,6 +26,15 @@ export const WHY_TIP: Readonly<Partial<Record<string, readonly string[]>>> = {
   hiccupper: ['The hiccupper hiccupped. That did it.', 'Hic. And that was the bus.'],
   traffic: ['They honked us apart.', 'One honk, and everybody jumped.'],
 };
+
+/** It burst with fewer people than before: some of them take the room of two. */
+export const WIDE: readonly string[] = ['Big people! They fill two places.', 'Fewer people, but wider ones.'];
+
+/** After a burst somebody in the street says where the coins in the purse come from. */
+export const FOUND: readonly string[] = ['We found some of the coins!', 'Here. This fell on the road.', 'The rest rolled away. Sorry.'];
+
+/** The driver, when the bus has just become larger: the same people pay less now, until it is full again. */
+export const ROOMY: readonly string[] = ['Room for more. Fill it!', 'Bigger bus. Needs more people.', 'More room. Tight pays more!'];
 
 /** What the driver says when a command cannot be done. Empty = says nothing. */
 export const NO: Readonly<Record<Refusal, string>> = {
@@ -164,19 +173,19 @@ export const CRAM: Readonly<Record<1 | 2 | 3, readonly string[]>> = {
 /** Perfect shoves in a row: the first word is for two of them, the last stays for as long as it goes on. */
 export const STREAK: readonly string[] = ['NEAT!', 'SMOOTH!', 'SHOW-OFF!', 'AFERİN!', 'OH, STOP IT!'];
 
-/** What else is stamped: the charm has held the bus, a hundred are in. */
-export const SHOUT = { saved: 'NOT TODAY!', hundred: 'ONE HUNDRED!' } as const;
+/** What else is stamped: the charm has held the bus, a hundred are in, and a shove was on the beat (the same word as on the cards of the shop). */
+export const SHOUT = { saved: 'NOT TODAY!', hundred: 'ONE HUNDRED!', perfect: 'PERFECT!' } as const;
 
 /**
  * What each part does, in two or three plain words. They stand on the board over the part, for whoever does not read the card, and on the bus when the
  * part has been bolted on. Easy English, and the same words for the same thing: nobody should have to guess twice.
  */
 export const DOES: Readonly<Record<string, string>> = {
-  benches: 'More room', shoehorn: 'Easy shoves', sill: 'Easy start', 'roof-rack': 'More room', 'front-door': 'More room', 'evil-eye': 'Saves the bus', 'change-tray': 'More tips',
-  'open-window': 'More room', 'mint-gum': 'Longer breath', 'second-hand': 'Two at a time', 'running-board': 'More room', megaphone: 'Breathe out!', goat: 'Calm crowd', hatch: 'New door',
-  'tip-jar': 'More tips', bathtub: 'More room', cologne: 'Longer breath', 'wide-door': 'Faster door', whistle: 'Easy timing', accordion: 'More room', horn: 'More money', tea: 'Calm crowd',
-  wardrobe: 'More room', plunger: '+1 each shove', 'disco-ball': 'More tips', suspenders: 'Steady bus', funnel: 'Better hatch', dish: 'More tips', chandelier: 'Calm crowd', piano: 'More money',
-  weld: 'More room',
+  benches: '+3 places', shoehorn: 'Easy shoves', sill: 'First 4 slide in', 'roof-rack': '+2 places', 'front-door': '+2 places', 'evil-eye': 'Saves the bus', 'change-tray': 'More tips',
+  'open-window': '+2 places', 'mint-gum': 'Longer breath', 'second-hand': 'Two at a time', 'running-board': '+4 places', megaphone: 'Breathe out!', goat: 'Calm crowd', hatch: 'New door',
+  'tip-jar': 'More tips', bathtub: '+4 places', cologne: 'Longer breath', 'wide-door': 'Faster door', whistle: 'Easy timing', accordion: 'Longer bus', horn: 'More money', tea: 'Calm crowd',
+  wardrobe: '+4 places', plunger: '+1 each shove', 'disco-ball': 'More tips', suspenders: 'Steady bus', funnel: 'Better hatch', dish: 'More tips', chandelier: 'Calm crowd', piano: 'More money',
+  weld: '+3 places',
   crew: 'Shoves for you', vent: 'Lets air out', panels: 'More room', snorkels: 'Less air', revolving: 'More at once', cord: 'Drives for you', pin: 'Wider push', yoga: 'Longer breath',
   pea: 'Crew on beat', corset: 'Steady bus', 'group-ticket': 'More money', foot: '+1 each shove', 'second-belly': 'New door', bellows: 'Lets air out', 'safety-pin': 'Saves the bus',
   cork: 'More money', organ: 'Air pays', net: 'Lose fewer', hose: 'Easy start', skirt: 'Easy shoves', foghorn: 'All shove', piston: 'Moves the air', glove: 'Push any time', siphon: 'Air pays',
@@ -196,18 +205,32 @@ export const SHOP = {
   fresh: 'NEW',
   hello: 'New parts for your bus!',
   now: ['You can buy this one!', 'Click it. I bolt it on.', 'Your money is enough!'],
-  /** Somebody wants what they cannot pay for: so much is missing, and what to do about it. */
-  short: (missing: string): string => `${missing} more. Fill the bus!`,
+  /** The prices are down, on a board over the rail: until when. And on the card: why. */
+  sale: 'SALE until you buy',
+  why: 'You did not buy, so: cheaper!',
   /** On the card. */
   click: 'Click to buy',
-  need: (missing: string): string => `You need ${missing} more`,
+  /** Somebody wants what they cannot pay for: so much is missing, and what to do about it. */
+  need: (missing: string): string => `${missing} more. Fill the bus!`,
   /** Over the last hook: so many people at once make it come; or nobody knows. */
   at: (people: string): string => `Get ${people} people on board!`,
   later: 'It comes later.',
 } as const;
 
-/** What the money is about: under the purse, under the cloud, and in the star on it. */
-export const MONEY = { purse: 'MONEY', go: 'if you GO now', tight: 'TIGHT' } as const;
+/**
+ * What the money is about: under the purse; under the cloud, what it is and, while the bus is half empty, what makes it grow; on its star; and after a burst what
+ * would have been paid, and what the neighbours have picked up.
+ */
+export const MONEY = { purse: 'MONEY', go: 'if you GO now', fuller: 'Full pays more', tight: 'TIGHT', lost: 'LOST', found: 'FOUND' } as const;
+
+/** Under the number of people: how full the bus is. */
+export const HEADS = { aboard: 'ON BOARD', full: 'FULL!', record: 'NEW RECORD!', inside: 'IN HERE' } as const;
+
+/** On the road sign: how many are missing, and what has come because they are not missing any more. */
+export const GOAL = { more: 'more', got: 'NEW!', shop: 'in the shop' } as const;
+
+/** On the slip on which a new stamp of the album lands. */
+export const SLIP = 'New stamp:';
 
 /** One page behind the pause: four pictures, and under each of them a few words. */
 export const HOW = {
@@ -216,9 +239,9 @@ export const HOW = {
 } as const;
 
 /** What the mechanic says when the prices come down. */
-export const HAGGLE: readonly string[] = ['Nobody buying? Ten off.', 'Fine. For you, a bit less.', 'I have children, you know.', 'My hand shakes. Less.', 'Half. My very last price.'];
+export const HAGGLE: readonly string[] = ['You buy nothing? Cheaper!', 'Still nothing? Even cheaper!', 'Please buy. Cheaper again!', 'Cheaper! I have children.', 'My last price! Buy, please.'];
 /** And when it is sold at such a price: from now on the next one costs what it says. */
-export const SOLD = 'Sold! Now full price again.';
+export const SOLD = 'Sold! The sale is over.';
 
 /** The driver, about somebody who was let go over the cab, the side of the bus, or the sky. */
 export const NOPE = {
@@ -306,7 +329,9 @@ export const ERROR: Readonly<Record<SaveError | 'copy' | 'store' | 'broken' | 'g
 /** The first minute: each one when it is first of use. */
 export const PROMPT = {
   shove: 'Hold. Let go.',
-  exhale: 'Wait for the exhale.',
+  /** The two halves of the breath, always together, and the one that is now is lit. */
+  inhale: 'They breathe in: wait.',
+  exhale: 'They breathe out: now!',
   pullAway: 'Pull the cord.',
   burst: 'Leave before it bursts.',
 } as const;

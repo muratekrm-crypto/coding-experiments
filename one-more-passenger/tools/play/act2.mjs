@@ -22,18 +22,33 @@ export default async (page, h) => {
   expect(s.air.out === 0, 'nobody has let any air out yet');
   await shot('first-stop');
 
-  // Shoves by mouse; a pocket grows; chalk says what to do about it, once.
-  let chalk = false;
-  for (let i = 0; i < 30 && !chalk; i++) {
+  // Shoves by mouse; a pocket grows, and chalk says what to do about it: soon, and for long enough to be read by somebody who goes on shoving.
+  await h.eval(() => {
+    const o = window.__omp;
+    const { step } = o;
+    window.__chalk = { first: null, read: 0, from: o.state().game.time };
+    o.step = (...a) => {
+      const was = o.state().game.time;
+      step(...a);
+      const { game, lessons } = o.state();
+      if (lessons.line !== 'knead') return;
+      window.__chalk.first ??= game.time - window.__chalk.from;
+      window.__chalk.read += game.time - was;
+    };
+  });
+  let chalk;
+  for (let i = 0; i < 30; i++) {
     s = await shove(h);
     if (s.game.phase !== 'board') await h.until(board, { max: 12000 });
-    for (let t = 0; t < 900 && !chalk; t += 150) {
-      await h.step(150);
-      s = await h.state();
-      chalk = s.lessons.line === 'knead';
-    }
+    for (let t = 0; t < 900; t += 150) await h.step(150);
+    chalk = await h.eval(() => window.__chalk);
+    if (chalk.read > 4) break;
   }
-  expect(chalk, `chalk about the air within thirty shoves (${s.game.people} aboard, ${s.air.pockets.length} pockets)`);
+  s = await h.state();
+  expect(chalk.first !== null && chalk.first < 30, `chalk about the air within half a minute of the first stop: ${JSON.stringify(chalk)} (${s.game.people} aboard, ${s.air.pockets.length} pockets)`);
+  expect(chalk.read > 4, `and it can be read: ${chalk.read.toFixed(1)} s`);
+  expect(s.air.out === 0, 'nobody has pressed any out meanwhile');
+  console.log(`chalk about the air after ${chalk.first.toFixed(1)} s, there for ${chalk.read.toFixed(1)} s so far`);
   await h.step(700);
   await shot('chalk');
   // Out with it. A beginner needs a few strokes to the door.

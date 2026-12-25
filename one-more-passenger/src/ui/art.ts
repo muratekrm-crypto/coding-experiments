@@ -320,6 +320,11 @@ function small(at: PicAtlas<string>): void {
     p.fill(s, TOMATO, { slip: 0 }).tone(s, toned(TOMATO), (x) => 0.5 * Math.max(0, x / 140), { slip: 0 });
     for (const [x, y, l] of [[-140, -4, 22], [118, -8, 24], [104, 8, 36], [-120, 11, 26]] as const) p.line([x, y, x + l, y - 1], 3, { color: PAPER, ends: [0.2, 0.2] });
   }, 0.9);
+  // And what of it is not painted yet: the bus has room.
+  at.add('trough', [-154, -32, 154, 32], (p) => {
+    const s = [-140, -11, -90, -20, 20, -21, 134, -17, 144, -2, 136, 14, 60, 19, -60, 20, -132, 17, -145, 4];
+    p.solid(s, DEEP, 5, { shade: 0, slip: 0 });
+  }, 0.9);
   at.add('drop', [-13, -22, 14, 16], (p) => void p.solid([0, -16, 5, -5, 8, 3, 0, 10, -8, 3, -5, -5], mix(TURQUOISE, PAPER, 0.62), 4, { shade: 0.3, slip: 0.3 }).line([-3, 0, -3, 4], 2.4, { color: PAPER, ends: [0.4, 0.4] }));
   at.add('glint', [-28, -28, 28, 28], (p) => {
     const s = [0, -22, 0, -22, 5, -5, 22, 0, 22, 0, 5, 5, 0, 22, 0, 22, -5, 5, -22, 0, -22, 0, -5, -5];

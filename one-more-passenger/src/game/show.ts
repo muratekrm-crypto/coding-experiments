@@ -9,11 +9,12 @@ import type { Hud } from '../ui/index.ts';
 import { commas } from '../ui/model.ts';
 import { hash } from '../ui/kit.ts';
 import { JOINT, SCALE } from './camera.ts';
+import { coachOf } from './coach.ts';
 import type { Person } from './crowd.ts';
 import { FLOOR } from './shape.ts';
 import type { Sound } from './sound.ts';
 import type { Speech } from './speech.ts';
-import type { Ground, Spot, Stage } from './stage.ts';
+import { beat, type Ground, type Spot, type Stage } from './stage.ts';
 
 /** What flies out of a burst, and what goes wrong on top. No two in a row are alike. */
 interface Mishap {
@@ -71,6 +72,8 @@ export class Show {
     seed = 21,
   ) {
     this.rng = new Rng(seed);
+    // Words lie over the hand and over what flies about.
+    if (stage.level === 0) stage.fx.over.addChild(hud.words);
   }
 
   /** Bolt on what is there already. */
@@ -172,7 +175,7 @@ export class Show {
         this.thump(shove.opening, shove.quality, you ? 1 : 0.6);
         street.pop();
         let word: string | undefined;
-        if (perfect && you) word = n < 2 ? 'POP!' : n <= STREAK.length + 1 || n % 3 === 0 ? STREAK[Math.min(STREAK.length - 1, n - 2)] : undefined;
+        if (perfect && you) word = n < 2 ? SHOUT.perfect : n <= STREAK.length + 1 || n % 3 === 0 ? STREAK[Math.min(STREAK.length - 1, n - 2)] : undefined;
         const air = this.air(h, word, 0.74 + 0.03 * Math.min(8, n));
         fx.pop(h.x, h.y, shove.grade, { angle: h.angle, word, size: perfect ? 1 + 0.03 * Math.min(8, n) : 1, wordSize: air.size, at: air.word });
         if (you) {
@@ -668,6 +671,15 @@ export class Show {
       const flow = phase > 6 / 9 ? Math.max(0, 1 - (phase - 6 / 9) / 0.16) : phase < 4 / 9 ? -0.7 * Math.sin((phase / (4 / 9)) * Math.PI) : 0;
       // At the size of the city it comes out in clouds: see `Bangs`.
       if (!game.city) fx.breathe(this.vents, flow * (0.35 + 0.65 * fill));
+      const coach = coachOf(game);
+      // The lips say it, too: for whoever is new they stay lit as long as there is room, not only on the beat.
+      if (!game.city) stage.light = coach > 0 ? Math.max(coach * game.moment.quality * 0.9, beat(phase, game.state.options.window) * (0.45 + 0.55 * Math.min(1, fill * 2))) : null;
+      if (eighth !== this.beat && eighth === 6 && !game.city) {
+        // From the door, and from the windows as they fill up: the less one sees of the faces, the more of this.
+        for (const v of this.vents) fx.haa(v.x, v.y, v.angle, (v.size ?? 1) * Math.max(0.95 * coach, 0.34 + 0.4 * fill));
+        // One sees it in the crowd as well, all at once.
+        if (coach > 0.3) crowd.acting.happen(crowd.inside, -crowd.body.w / 2, FLOOR - crowd.body.h / 2, 2600, 'exhale', 0.62);
+      }
       if (eighth !== this.beat && (eighth === 6 || eighth === 8)) {
         const strong = eighth === 6 ? 1 : 0.7;
         this.puff((0.55 + 0.45 * fill) * strong);
