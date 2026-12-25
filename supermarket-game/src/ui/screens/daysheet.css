@@ -107,6 +107,10 @@
   max-width: 100%;
   text-align: right;
 }
+/* What they went without belongs to the line above it. */
+.sheet-miss {
+  padding-left: var(--s4);
+}
 .daysheet .rule {
   margin: var(--s2) 0;
 }

@@ -1,5 +1,5 @@
 /** One look round: what somebody has in sight from where they stand, and how much each thing draws the eye. */
-import { eyes as rules, height, nearness as nearRules } from '../../data/attention';
+import { eyes as rules, height, nearness as nearRules, points } from '../../data/attention';
 import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import { keep } from '../nav/floor';
@@ -67,8 +67,8 @@ function lookFrom(world: World, from: Point, y: number): InSight[] {
   return [...rows.values()];
 }
 
-/** Told about one slot: `draw` is the product of all factors but appetite and doorway, `near` the part of it that is distance and angle. */
-type See = (shelf: Shelf, face: Face | null, draw: number, near: number) => void;
+/** Told about one slot: `draw` is the product of all factors but appetite and doorway, `near` the part of it that is distance and angle, `light` another. */
+type See = (shelf: Shelf, face: Face | null, draw: number, near: number, light: number) => void;
 
 /**
  * Calls `see` for everything that is in sight for somebody who stands here and faces this way. Empty places are passed
@@ -93,7 +93,8 @@ export function lookRound(world: World, at: Point & { heading: number }, eyes: E
       if (ahead < rules.wide || front <= 0) continue;
       const face = faces[shelf.at] ?? null;
       const near = nearFactor(metres, ahead, front);
-      see(shelf, face, face ? drawOf(shelf, face, eyes, lightOn(shelf)) * near : 0, near);
+      const light = face ? lightOn(shelf) : 1;
+      see(shelf, face, face ? drawOf(shelf, face, eyes, light) * near : 0, near, light);
     }
   }
 }
@@ -116,4 +117,13 @@ export function nearFactor(metres: number, ahead: number, front: number): number
   const { half, along, least } = nearRules;
   const part = metres / half;
   return Math.max(least, (ahead * (along + (1 - along) * front)) / (1 + part * part));
+}
+
+/** How much is seen of goods one stands right before. */
+export const BEFORE_IT = nearFactor(0.95, 1, 1);
+
+/** How much more than in passing somebody sees of the goods they stand before and look for: these have so many `facings` and so much `light`. */
+export function closerLook(facings: number, light: number): number {
+  const { times, row, lamp } = points.closer;
+  return (times * exact.pow(facings, row) * exact.pow(Math.min(1, light), lamp)) / (facings * light);
 }

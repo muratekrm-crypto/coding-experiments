@@ -5,16 +5,17 @@ import * as exact from '../../src/shared/exact';
 import { rotate, type Point } from '../../src/shared/grid';
 import { roundTo5 } from '../../src/shared/money';
 import { chance } from '../../src/shared/rng';
+import { mainMisses } from '../../src/sim/look/report';
 import { shelvesOf, type Shelf } from '../../src/sim/look/shelves';
 import { fairPriceOf, priceOf } from '../../src/sim/state/prices';
 import { cartonsInRacks, frontOf, slotId, type Carton, type Piece } from '../../src/sim/state/shop';
 import { servedAt, standAt, type TillState } from '../../src/sim/state/tills';
 import { carriedBy, landingOf, middleOf, onTopOf } from '../../src/sim/systems/cartons';
 import { nextMove } from '../../src/sim/till/clerk';
-import { createBody, type Body, type Job, type World } from './body';
+import { createBody, routeTo, type Body, type Job, type World } from './body';
 import type { Character } from './characters';
 import { atDesk, type Desk } from './desk';
-import { capacityOf, contentOf, planShelves, slotsFor, type Plan } from './places';
+import { capacityOf, contentOf, moveFor, planShelves, slotsFor, type Plan } from './places';
 
 /** Seconds each thing takes besides walking, looking and aiming: src/render/goods/pace.ts and the verbs of the game. */
 const TAKES = { open: 0.35, take: 0.22, put: 0.13, store: 0.24, flatten: 0.66, sweep: 0.34, faceSlot: 0.12, putBack: 0.2, sign: 0.3, bed: 0.8, tap: 0.1 };
@@ -47,6 +48,8 @@ export function createKeeper(world: World, character: Character, seed: number): 
   const { state } = world;
   /** Cartons that nobody gets at, or that find no place: not tried again today. */
   const hopeless = new Set<number>();
+  /** What has been given a better place because the day sheet asked for it. */
+  const moved = new Set<ProductId>();
 
   const keeper: Keeper = { body, character, plan: new Map(), goal: null, empties, day };
   const desk: Desk = atDesk(keeper);
@@ -134,7 +137,9 @@ export function createKeeper(world: World, character: Character, seed: number): 
       if (!(yield* body.reach(spot, { x: 0, z: spot.out }))) continue;
       if (act({ type: 'carton.put', x: spot.x, z: spot.z, heading: 0 }).ok) {
         yield* body.wait(TAKES.put, true);
-        return;
+        // Not where it closes the last way out.
+        if (routeTo(world, world.state.player, KERB) || !act({ type: 'carton.take', carton: carton.id }).ok) return;
+        yield* body.wait(TAKES.take, true);
       }
     }
     // No room anywhere: in front of the feet, wherever that is.
@@ -254,6 +259,26 @@ export function createKeeper(world: World, character: Character, seed: number): 
     }
   }
 
+  /** Takes what most people went without to where they would have found it, as the first line of the day sheet asks for. */
+  function* followSheet(): Job {
+    const move = moveFor(world, mainMisses(world), moved);
+    const product = move && contentOf(world, move.from)?.product;
+    if (!move || !product || carried()) return;
+    const { from, to } = move;
+    if (!(yield* body.reach(from, outOf(from))) || !act({ type: 'slot.sweep', slot: from.place.id }).ok) return;
+    yield* body.wait(TAKES.sweep, true);
+    if (yield* body.reach(to, outOf(to))) {
+      const isEmpty = (contentOf(world, to)?.count ?? 0) === 0;
+      if (act(isEmpty ? { type: 'slot.pour', slot: to.place.id } : { type: 'slot.exchange', slot: to.place.id }).ok) yield* body.wait(TAKES.sweep, true);
+      moved.add(product);
+    }
+    // What stood there, or what found no place, goes to where the first thing was.
+    if (carried() && (yield* body.reach(from, outOf(from))) && act({ type: 'slot.pour', slot: from.place.id }).ok) yield* body.wait(TAKES.sweep, true);
+    // Or the next carton of it would be poured where nobody has found it.
+    if (contentOf(world, from)?.count === 0) act({ type: 'slot.reserve', slot: from.place.id, product: null });
+    yield* putAway();
+  }
+
   /* ---------------------------------------------------------------- the till */
 
   const tills = (): TillState[] => Object.values(world.state.tills);
@@ -293,6 +318,7 @@ export function createKeeper(world: World, character: Character, seed: number): 
         const before = till.visits.length;
         yield* body.wait(0.1, true);
         idle = someoneWaits() ? 0 : idle + 0.1;
+        if (till.visits.length === 0 && isAskedToMove()) return;
         if (till.visits.length < before && chance(dice, character.wanders)) {
           act({ type: 'till.leave' });
           yield* body.goTo(DESK, 0.6);
@@ -302,6 +328,21 @@ export function createKeeper(world: World, character: Character, seed: number): 
       }
       if (till.operator !== 0) return;
     }
+  }
+
+  /** Somebody next to them has just said excuse me, and still does not get past. */
+  function isAskedToMove(): boolean {
+    const { player, bodies, walking, tick } = world.state;
+    return Object.entries(walking.walks).some(([id, walk]) => {
+      const one = bodies[Number(id)];
+      return one !== undefined && tick - walk.trouble.excused < 30 && one.speed < 0.1 && exact.length(one.x - player.x, one.z - player.z) < one.radius + 0.7;
+    });
+  }
+
+  /** Behind the counter there is no room for two. Out of there, and back when they have passed. */
+  function* makeWay(): Job {
+    leaveTill();
+    yield* body.goTo(DESK, 0.6);
   }
 
   function leaveTill(): void {
@@ -375,6 +416,7 @@ export function createKeeper(world: World, character: Character, seed: number): 
 
   function* trade(): Job {
     while (isTrading()) {
+      if (isAskedToMove()) yield* makeWay();
       if (someoneWaits()) {
         yield* serve();
         continue;
@@ -405,6 +447,7 @@ export function createKeeper(world: World, character: Character, seed: number): 
     const { day: today } = state.clock;
     if (phase() === 'morning') {
       if (character.places === 'plan') yield* tidy();
+      if (character.readsSheet) yield* followSheet();
       yield* fillShelves(0.05, character.leaves);
       if (character.places !== 'anywhere' || chance(dice, 0.5)) yield* bringIn();
       if (character.places !== 'anywhere') yield* clearBoxes();

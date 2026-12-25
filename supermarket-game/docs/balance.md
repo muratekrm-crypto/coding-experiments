@@ -18,37 +18,58 @@ An average player at the till; the goal is that of `design.md` 9.
 
 | Shop | People | Takings a day | Goal | Found of the list | Score |
 | --- | --- | --- | --- | --- | --- |
-| day 1, cartons emptied anywhere | 10 | ƒ24 | ƒ40 | 40 % | 70 |
-| day 1, the same goods arranged with care | 10 | ƒ44 | ƒ40 | 85 % | 87 |
-| day 2 | 12 | ƒ58 | ƒ50 | 91 % | 91 |
-| day 12 | 40 | ƒ263 | ƒ210 | 83 % | 85 |
-| 54 products, a good name | 59 | ƒ378 | ƒ430 | 78 % | 77 |
+| day 1, cartons emptied anywhere | 10 | ƒ28 | ƒ40 | 54 % | 76 |
+| day 1, the same goods arranged with care | 10 | ƒ46 | ƒ40 | 90 % | 91 |
+| day 2 | 12 | ƒ59 | ƒ50 | 88 % | 91 |
+| day 12 | 40 | ƒ263 | ƒ210 | 85 % | 86 |
+| 54 products, a good name | 59 | ƒ371 | ƒ430 | 73 % | 75 |
 
-A careless layout earns ƒ180 a day, a thoughtful one with the same goods ƒ316: 1.76 times as much. A player who serves badly loses more than one who arranges badly (ƒ81): people put everything down and go.
+What becomes of somebody who wants a thing, by where its one slot of eight packets stands (grown-ups, twelve second days; `--only places`, held by `tests/sim/minds-places.test.ts`):
+
+| It stands | Find it, first shop and the one after | As it should be | What the others say first |
+| --- | --- | --- | --- |
+| on the floor | 1 and 1 % | 0 to 5 | too low |
+| at the knees | 20 and 22 % | 15 to 35 | too low |
+| at the hips | 79 and 78 % | 60 to 80 | too few left |
+| at eye level | 91 and 92 % | 85 to 100 | too few left |
+| on the top board | 41 and 43 % | 30 to 50 | too high |
+| at eye level in the darkest corner | 31 and 40 % | 0 to 45 | too dark |
+| a single packet at eye level | 15 and 12 % | 0 to 45 | sold out |
+
+Before, only a quarter to a third found it at eye level, because most people went on to the next shelf before they had looked along this one.
+
+A careless layout earns ƒ144 a day, a thoughtful one with the same goods ƒ303: 2.1 times as much (goal 1.6 to 2.2). A player who serves badly loses more than one who arranges badly (ƒ84): people put everything down and go.
 
 ### What each number does
 
 | Turn this | And this happens | Measured |
 | --- | --- | --- |
-| `height` | tea by board, from the floor up; children see the other way round | 29, 78, 110, 126, 89 sold; chews to children 18, 16, 3, 1 |
-| `lightSteps` | goods without a lamp are overlooked | no lamp 0.36, a lamp 2 m away 0.8 |
-| `order` | gaps and goods at the back | half full, front rows gone 0.82; a few left 0.39, at the back 0.21 |
-| `facings` | one slot, two, four | 0.77, 1, 1.1 |
-| `displays` | the end of an aisle against its long side | 2.1 |
+| `height` | tea by board, from the floor up; children see the other way round | 1, 1.65, 2.6, 2.7, 2 times as much sold as on the floor; chews to children 63, 49, 11, 10 |
+| `lightSteps` | goods without a lamp are overlooked | no lamp 0.54, a lamp 2 m away 0.89 |
+| `order` | gaps and goods at the back | half full, front rows gone 0.75; a few left 0.52, at the back 0.46 |
+| `facings` | one slot, two, four | 0.79, 1, 1.06 |
+| `displays` | the end of an aisle against its long side | 1.9 |
 | `doorway` | tempting goods right behind the door, and two metres further in | 1 and 1.4 over 36 days (six are not enough here: 0.96 to 1.5) |
-| `pairing` | biscuits with the tea in another corner, and right above them | 1 and 1.27; "because of the tea" 52 and 112 |
-| `appetite.jumble` | tea among coffee and cereal, and among crisps, fish and soup | 1 and 0.85 |
+| `pairing` | biscuits with the tea in another corner, and right above them | 1 and 1.42; "because of the tea" 117 and 314 in 18 days |
+| `appetite.jumble` | tea among coffee and cereal, and among crisps, fish and soup | 1 and 0.93 |
 | `points.notice`, `points.sought` | how strict eyes are. Lower: everything is found anywhere. Higher: even good places fail | 5.8 and 3 |
-| `willing` | how fast sales fall with the price | at 0.8, 1, 1.15, 1.3, 1.5 of the fair price 146, 125, 85, 39, 15 sold. Tea earns about the same from 1 to 1.2, but people carry the price out into the town |
-| `lists`, `whims` | what they come for, and what they take besides | in the second week 5.9 things for ƒ6.53, ƒ1.97 of it not planned |
+| `points.closer` | how much more somebody sees who stands there and looks for just this: the first number lifts all places, `row` and `lamp` say how much a long row and good light still matter to them | 1.66, 0.25 and 0.95 |
+| `seconds.looksOn` | how long they look on when they have fetched something: at 0.6 two looks fitted in instead of three, and one or two in a hundred left a glance too early | 1.5 |
+| `lastSearches`, `lastWay` | what is still allowed after the closing hour: more, and the player stands at the till for half a minute with nobody there | 1 shelf, 1.5 m |
+| `willing` | how fast sales fall with the price | at 0.8, 1, 1.15, 1.3, 1.5 of the fair price 430, 342, 257, 132, 48 sold in 18 days. Tea earns about the same from 1 to 1.2, but people carry the price out into the town |
+| `lists`, `whims` | what they come for, and what they take besides | in the second week 5.9 things for ƒ6.72, ƒ1.91 of it not planned |
 | `arrivals` | how many come: range × name × window × day of the week, never the date | see above |
 | `arrivals.early`, `quiet`, `wave` | when they come: who waits before the sign is turned, how long the shop may stand empty, how close together a wave is. Longer `quiet.gap`: more time to stock shelves, and soon boredom. Shorter `wave.apart`: a queue, and people who give up | 8 s to the first bell, 30 s empty at most |
 
 ### Rules that are not the obvious ones
 
-- **Points fade.** Otherwise everybody who stands long enough finds everything. Whoever searches gets three good looks at a shelf, not more.
+- **Points fade.** Otherwise everybody who stands long enough finds everything. For what somebody looks for right before them they do not fade, but three good looks add up and no more.
+- **People look along a shelf to its end.** Whoever found one thing went off to fetch it, and the rest of the look was lost; now they come back to it, for at least three looks. Nice things that turn up meanwhile have to wait. Together with the closer look it brought those who find a thing at eye level from a third to nine in ten.
+- **The reason is what would have helped,** not the weakest number. The weakest number may be the light, and a lamp there still change nothing. So one thing after another is put right in thought, and the reason is the one with which this person would have found it. If only two together would have done, it is the bigger one.
+- **At eye level nothing is too low or too high** for a grown-up. It is the best board there is, and nobody should be told to move goods away from it.
+- **A look counts only when they have found it** or have seen it in passing. Otherwise the same sheet says that many looked at the tea and that many looked for it in vain.
 - **People know what a shelf is for from 8 m away,** and walk past if hardly any of it is what they want. Without that, a shop sorted into aisles did worse than a jumble.
-- **Whoever stops looks along the whole shelf and those beside it.** Before, tea that had been moved to eye level was found by one of 24; now by all.
+- **Whoever stops looks along the whole shelf and those beside it.**
 - **Nobody calls a fair price dear.** Whoever would not pay it for a treat walks past. Before, one in three took things down and put them back at a fair price, and no player could have known why.
 - **Things that belong to something they have or want** are worth a little more to people. That is what makes a pair visible within a day.
 - **A place that is taken:** something else first, then back, then `crowded`. **An aisle too narrow for a pram:** they come up to it, look in, and say so.
@@ -58,7 +79,8 @@ A careless layout earns ƒ180 a day, a thoughtful one with the same goods ƒ316:
 - **Nobody tries the door for ever.** Whoever did not get through it in five tries walks on, or pays for what they have. For a player who stands about there nobody steps back.
 - **Which door, which till:** the one where it will be over soonest, with everybody counted who is on the way there. Everybody at the nearest one meant 17 people at one till, and nobody at the next.
 - **A visit gets longer by fuller baskets, not longer lists.** With long lists people spent half the day in the shop.
-- **After the bell** they fetch what they know the place of and look along two more shelves. The last one is out after 75 to 90 s, on the worst day after 137, and all but five to eight seconds of that somebody stands at the till.
+- **After the bell** whoever has something takes what is right before them and goes to pay; whoever has nothing has one more look and goes. Nobody is pushed out, and nobody runs. In the shop of the second week the last one is out after about 95 s, and nearly all the time somebody stands at the till: over 14 days and twelve seeds nobody stood there for 4.5 s at a stretch on an ordinary evening and for 15 s on the worst one (before: 21 to 64 s on the worst). `tooQuiet()` in `tools/bots/verdicts.ts` holds it to that.
+- **Something beside the counter** moves the place of the customer a little. Then the till did not know those with a pram any more, and they stood in front of it until their patience ran out. Now they are served, and if there is no room at all they say that the aisle is too narrow, not that the line is too long.
 
 ### When the day sheet says that something helped
 
@@ -66,9 +88,10 @@ Two counts differ if the distance for each person is 1.6 times (looks) or 2 time
 
 ### Not certain
 
-- **Day 1** earns ƒ24 if the player only empties cartons. That is a strong lesson for day 2, and perhaps a poor first evening.
-- **Pairs** show less in sales (1.27) than in the event `shopper.paired`. The day sheet should count the event.
+- **Day 1** earns ƒ20 to ƒ28 if the player only empties cartons. That is a strong lesson for day 2, and perhaps a poor first evening.
 - **Week eight** was played with stand-ins for the groups that have no products yet: ƒ11 for each of 150 people, 70 to 75 % of the list found, one in ten things missed because the purse was empty. To be looked at again with the real goods.
+- **Prams in a long line.** On a Sunday with ten people in line two prams can wedge each other beside the low shelf until somebody loses patience: about one evening in five hundred. That is a matter of walking, not of minds.
+- **Too low** is still what most people say in all three kinds of shop, also in the expert's (8 % of the list): with forty products something has to stand below.
 - **Schoolchildren** bring ƒ1.50 each and fill the shop twice a day. Their number (`share`) is chosen by feeling.
 
 ## The ladder: what there is to buy, and when
@@ -100,21 +123,35 @@ What it rests on:
 
 The percentages are takings against those of `design.md` 9. Margin 32.5 % after waste, wages of up to six people, rent by floor area, and two days of goods bound for every florin that takings grow. It is arithmetic: whether a real shop earns that much is for `tools/bots.mjs` to say.
 
-**What the bots make of it** (24 December, `node tools/bots.mjs --days 21 --seeds 3`, goods of the slice only; before in brackets, from the table below):
+**What the bots make of it** (`node tools/bots.mjs --days 21 --seeds 3`, goods of the slice only; in brackets the same with people who did not look to the end of a shelf and an average player who did not read the day sheet):
 
 | | Careless | Average | Expert |
 | --- | --- | --- | --- |
 | Baking, soups and sauces | day 3 | day 2 | day 1 |
-| All eight lines of the slice | day 14 to 15 | day 13 | day 12 |
-| Tailor's shop | never | not by day 21 | day 17 or 18 (never) |
-| Day 6: people, takings | 21, ƒ30 (14, ƒ19) | 23, ƒ60 (16, ƒ35) | 29, ƒ184 (18, ƒ85) |
-| Day 13 | 31, ƒ63 (28, ƒ53) | 36, ƒ145 (38, ƒ149) | 44, ƒ258 (42, ƒ254) |
-| Day 20 | 40, ƒ69 (37, ƒ61) | 44, ƒ188 (42, ƒ177) | 46, ƒ274 (48, ƒ266) |
+| All lines of the slice | day 14 | day 13 | day 12 |
+| After that nothing new for | 3 to 5 days | 4 to 5 days | 4 days |
+| Tailor's shop | one of three, day 20 | day 18 or 19 | day 17 |
+| Day 6: people, takings | 20, ƒ38 (19, ƒ33) | 24, ƒ121 (22, ƒ56) | 28, ƒ174 (29, ƒ176) |
+| Day 13 | 29, ƒ74 (29, ƒ60) | 38, ƒ227 (38, ƒ148) | 46, ƒ269 (45, ƒ271) |
+| Day 20 | 41, ƒ69 (37, ƒ63) | 45, ƒ236 (42, ƒ163) | 48, ƒ270 (47, ƒ288) |
+| Went without, of the list | 66 % (74 %) | 21 % (54 %) | 21 % (25 %) |
+| of it because it was too low | 31 % (24 %) | 5 % (26 %) | 8 % (11 %) |
 
-- The first week has come alive: something new on five of the first six days, and twice the takings on day 6. Nobody stands before an empty page on the first evening any more.
-- Three to six quiet days follow, because the lines between (dairy on day 3, pots, produce) do not exist yet, and eight from day 14 on for the same reason. The average player has ƒ220 to ƒ265 lying idle from day 3 to day 5: that is the money for the fridge.
-- The average player earns ƒ55 to ƒ60 a day in the third week and has only ƒ75 to ƒ146 free on day 20: whoever fills every new shelf to the edge has the money in the cartons. This bot spends 60 % of what is free, and was a few florins short of the tailor's shop. After closing it had ƒ120 to ƒ260 every evening from day 7 on, before it ordered: somebody who wants the room and orders less has it in the second week. It is a decision, as it should be.
-- Two of three careless players are below nothing by ƒ1 and ƒ14 on a rent day. A shop that sells for ƒ50 a day and pays ƒ60 rent a week has no room for any mistake. That is for C18.
+- **The average player reads the day sheet** and puts the first thing right that people looked for in vain: one move a morning, if height, light or its neighbours were to blame. Without that they earn ƒ84, ƒ187 and ƒ206 on days 6, 13 and 20, and 33 % of the list is not found. So about half of the gain comes from people who look to the end, and the other half from the sheet.
+- The first week is alive: something new on five of the first six days. Nobody stands before an empty page on the first evening.
+- A few quiet days follow when all lines are there, because those between (dairy on day 3, pots, produce) do not exist yet. The average player has ƒ220 to ƒ265 lying idle from day 3 to day 5: that is the money for the fridge.
+- Four of twelve careless players are below nothing on a rent day (seven before), always with a warning in the forecast. A shop that sells for ƒ50 a day and pays ƒ60 rent a week has no room for any mistake. That is for C18.
+
+**The one till** (days 6, 13 and 20; three seeds each):
+
+| | Average | Expert |
+| --- | --- | --- |
+| Things in a basket | 5.4, 5.3, 4.7 | 5.1, 5, 4.7 |
+| Somebody at the counter, of the time the shop is open | 44, 65, 68 % | 42, 61, 66 % |
+| Longest line, those being served counted | 4, 8, 10 | 6, 8, 9 |
+| Left the line, all 21 days | 3 of 1711, none before day 14 | 1 of 1849, none before day 14 |
+
+So one player alone can serve this shop beyond day 14. It gets tight on Sundays, when as many come in half the hours: up to eleven in line, and the few who give up do it there.
 
 ## Weeks on end
 
@@ -154,4 +191,4 @@ They are only as clever as they were written: they hire nobody, and spend only a
 | 30 % | ƒ111, 23 %, 46 | ƒ340, 34 %, 48 |
 
   Ten percent more is the best for two weeks, and costs two points of the name. Whether the lost name costs more later has not been played.
-- **Layout** from careless to expert in the shop of the second week: 1.44 (goal 1.6 to 2.2), from the places of goods alone 1.10.
+- **Layout** from careless to expert in the shop of the second week: 1.70 (goal 1.6 to 2.2; 1.46 before people looked along a shelf to its end), from the places of goods alone 1.08. The lab, which compares two layouts and nothing else, says 2.1.

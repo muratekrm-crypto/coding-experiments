@@ -5,6 +5,8 @@
  *   {thing}  the goods it is about, as one says them: "plum jam"   {price}  the price, spoken: "One forty"
  *   {is} {was} {has} {it}  go with {thing}, one or many, and so do {they}, "it is", and {is that}, "are those"
  *
+ * What is to blame is called as on the day sheet and by the opera glasses: reasons.ts.
+ *
  * A line with something in braces that is not known at this moment is left out, and so is one that gets too long.
  */
 import type { Miss } from '../../sim/state/looks';
@@ -70,6 +72,7 @@ export const remarks: Readonly<Record<TextKey, readonly Line[]>> = {
     ...by('halloran', 'Twelve for supper and no {thing}.'),
     ...by('fenwick', '{thing}: none seen. I made a note.'),
     ...after('too_low',
+      '{thing}? Too low for my back.',
       "I'd have to kneel to see down there.",
       "My knees don't read labels.",
       '{is that} {thing}, down by my ankles?',
@@ -79,6 +82,7 @@ export const remarks: Readonly<Record<TextKey, readonly Line[]>> = {
       'I looked. I did not bend.',
     ),
     ...after('too_high',
+      '{thing}? Too high for me.',
       "I can't see what's up there.",
       "You'd want a ladder for that shelf.",
       'The top shelf is for giraffes.',
@@ -92,30 +96,34 @@ export const remarks: Readonly<Record<TextKey, readonly Line[]>> = {
     ),
     ...after('untidy',
       '{thing} could be anywhere in that.',
-      'That shelf wants straightening.',
+      'That shelf is not faced up.',
       "I can't tell what is what there.",
       'It looks as if it had been searched.',
     ),
     ...after('few',
       'I took that shelf for empty.',
-      'So little on it, I walked past.',
+      'Too few left. I walked past.',
       'That shelf looks nearly finished.',
     ),
     ...after('misplaced',
+      '{thing}, among all those other goods?',
       'Funny neighbours on that shelf.',
       'I looked where {thing} ought to be.',
       'Nothing there looked like {thing}.',
     ),
-    ...after('overlooked', 'I must have walked past the {thing}.', "It'll have been right in front of me."),
-    ...after('not_passed', 'I never got as far as the {thing}.', 'Where do they hide the {thing}?', "There's a corner I didn't try."),
+    ...after('overlooked', 'I must have overlooked the {thing}.', "It'll have been right in front of me."),
+    ...after('not_passed', 'The {thing}? Not on my path.', 'I never got as far as the {thing}.', 'Where do they hide the {thing}?', "There's a corner I didn't try."),
     ...after('not_carried',
+      '{thing}? Not stocked, it seems.',
       'No {thing} in the whole shop.',
       "Don't they keep {thing}?",
       "I'd buy {thing} here if I could.",
       'Perhaps they will get {thing} in.',
       "Everything but {thing}.",
     ),
-    ...after('closed', 'And the {thing}? Too late now.', 'Closing. And no {thing}.'),
+    ...after('closed', 'And the {thing}? Too late now.', 'Closing time. And no {thing}.'),
+    ...after('crowded', 'Too crowded by the {thing} for me.', 'All those backs. No {thing} for me.'),
+    ...after('narrow', 'Aisle too narrow. No {thing} for me.', "The {thing}? I'd have got stuck."),
   ],
 
   moved: any(
@@ -153,7 +161,7 @@ export const remarks: Readonly<Record<TextKey, readonly Line[]>> = {
       '{price} for {thing}?',
       "{price}. I'll think about it.",
       '{price}? It was only a thought.',
-      "That's dear for {thing}.",
+      "That's too dear for {thing}.",
       'I can wait for cheaper {thing}.',
       'I like {thing}. Not that much.',
       'Back you go.',
@@ -294,6 +302,7 @@ export const remarks: Readonly<Record<TextKey, readonly Line[]>> = {
     ...by('parent', 'Not long now, love. I hope.'),
     ...by('schoolchild', 'My feet are bored.'),
     ...by('fenwick', 'I have been counting. Never mind.'),
+    ...any('Long queue, this. Too long.'),
   ],
 
   delighted: [

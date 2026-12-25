@@ -211,13 +211,13 @@ Shoppers see only what somebody in their place could see, and what they see deci
 | Where | What |
 | --- | --- |
 | `data/attention.ts`, `minds.ts`, `wants.ts`, `kinds.ts` | every number: what catches the eye; how people decide, wait and judge, and how many come; how much each of the fifty groups is needed or tempting, and in which aisle people look for it; who comes |
-| `sim/look` | eyes without a mind: `look.ts` (`lookRound()`: every slot in sight of somebody, and how strongly it draws), `light.ts`, `why.ts` (the factors one by one), `kin.ts` (what belongs together), `pull.ts` (the window seen from the pavement), `report.ts` (what the tools show) |
+| `sim/look` | eyes without a mind: `look.ts` (`lookRound()`: every slot in sight of somebody, and how strongly it draws), `light.ts`, `why.ts` (the factors one by one, and what made the difference for somebody), `kin.ts` (what belongs together), `pull.ts` (the window seen from the pavement), `report.ts` (what the tools show) |
 | `sim/mind` | a file for each thing a mind does: `person` (makes somebody), `plan` (what next, searching, asking), `round` (at which shelf), `sides` (where one stands before it, how far that is, who fits), `thought` (noticed: go there or not), `buy` (in front of the shelf), `price`, `choose`, `pay`, `outside` (the line before the door), `doors` (which one, and is there room inside), `visit` (basket, home), `say`, `score` |
 | `systems/attention.ts`, `minds.ts`, `arrivals.ts` | points twice a second; everybody's steps; the plan of the day |
 | `mind/rhythm.ts`, `mind/early.ts` | when people come: waves with a trickle between them, and never a dead quarter of an hour. Who waits before the sign is turned |
 | `state/shoppers.ts`, `state/looks.ts` | `state.shoppers[id]`: list, money, what they are `doing`, what is in their eye. `state.looks`: floor, lists and visits of today and yesterday. `state.town`: reputation, and what people think of the prices |
 
-Everything in sight gets points: height × facings × order × display × light × distance and angle × doorway × appetite. They fade, and come again with the next look. Above a limit the goods are noticed (`shopper.noticed`); then the person thinks for a moment and decides with price, purse and list. A mind never uses what the person has not seen: `seen`, `need.known` and the yesterday of those who were `local` are all it has. All tastes and chances of a person follow from one number, `luck`: with the same numbers the same people come into another layout, so that two shops can be compared.
+Everything in sight gets points: height × facings × order × display × light × distance and angle × doorway × appetite. They fade, and come again with the next look. Above a limit the goods are noticed (`shopper.noticed`); then the person thinks for a moment and decides with price, purse and list. A mind never uses what the person has not seen: `seen`, `need.known` and the yesterday of those who were `local` are all it has. Whoever stands before a shelf and looks for something looks along it to its end: for them points do not fade, but only three looks add up (`points.sought`), and a closer look makes up for part of a short row or poor light (`closerLook`). If they find one thing before the end they fetch it, and look on where they left off (`keepRest`, `leftToLook` in `mind/plan.ts`). All tastes and chances of a person follow from one number, `luck`: with the same numbers the same people come into another layout, so that two shops can be compared.
 
 | Event | When, and what for |
 | --- | --- |
@@ -228,6 +228,8 @@ Everything in sight gets points: height × facings × order × display × light 
 | `shopper.paired { product, with, slot }` | has taken something because it goes with something else they have, want or saw |
 | `shopper.left { score, bought, cents, whims, needs, without, causes, seconds }` | out again: the whole visit. `without`: what they did not get, and why |
 | `basket.taken`, `basket.returned { piece }` | in passing, at the stack |
+
+**When the closing hour strikes** (`hurry()` in `mind/plan.ts`), whoever has something finishes the shelf before them and goes to pay, and whoever has nothing yet looks once more, at the shelf they stand at or one close by. Nobody lets go of what the hand is on. `tooQuiet()` in `tools/bots/verdicts.ts` holds it to 15 s at a stretch with nobody at a counter.
 
 **To be seen in the body.** `aim.slot` is where they are going; the hand holds the unit from the end of `reach` on.
 
@@ -243,7 +245,9 @@ Everything in sight gets points: height × facings × order × display × light 
 | no way leads to the till, or not for as long as their patience lasts: puts everything down and goes | as when the line is too long |
 | stuck on the way out: after half a minute folds the pram up and carries it, and in the end squeezes past sideways | none; `radius` goes from 0.5 to 0.28, and then to 0.14 |
 
-**For the tools of the player** everything is in `look/report.ts`, worked out from the state when it is asked for; in the evening it is about the day that is over. `reportOn(world, slot)` has the one word why these goods go as they go (`verdict`), all factors (1 is ordinary), whether there is room for prams, and the tally of the block of slots with the same product; `mostLookedAtNeverBought`, `darkestCorner`, `missedGoods`, `floorUse`, and for the glasses `views` (who looks where) and `inEyesOf(world, id)`. Counts per slot and product are in `state.stats`.
+**For the tools of the player** everything is in `look/report.ts`, worked out from the state when it is asked for; in the evening it is about the day that is over. `reportOn(world, slot)` has the one word why these goods go as they go (`verdict`), all factors (1 is ordinary), whether there is room for prams, and the tally of the block of slots with the same product; `mostLookedAtNeverBought`, `darkestCorner`, `floorUse`, and for the glasses `views` (who looks where) and `inEyesOf(world, id)`. Counts per slot and product are in `state.stats`.
+
+**Why somebody went without** is one of `misses` and is settled when they give up (`whyMissed` in `mind/plan.ts`): `reasonFor()` in `look/why.ts` puts one thing right after the other (height, light, facing up, more of it, its own kind) and names the one with which this person would have found it. `missedGoods(world)` counts them by group and reason, `mainMisses(world)` keeps the main reason of each group. The words are in `data/text/reasons.ts`, once: the day sheet, the glasses and what people say outside all take them from there, and `tests/remarks/words.test.ts` holds the remarks to them.
 
 **To add something**
 
@@ -949,7 +953,7 @@ ctx.audio.speak(samples, rate, { name, at, caption }, why);   // any other sound
 | clipboard | Tomorrow's order (`src/ui/screens/order.tsx`), at any hour with Tab. Below the list the lines of goods that are offered hang as coupons (`line.open`), four at most, and beside them what comes in the next three days. Whatever was taken on comes up in the list at once. |
 | stairs door | The hand is at the latch at once and the door gives way. The lamps go out one by one, then the house from across the street, then `day.end` and a save. |
 
-- What stands on the sheet is worked out by `sheetOf()` in `daysheet.lines.ts`, without drawing. Its lines come from `daySheet()`, `smallChanges()` and `look/report.ts`; the money lines add up from the morning to the evening. While they are printed `ctx.ui.hud.counted` runs along.
+- What stands on the sheet is worked out by `sheetOf()` in `daysheet.lines.ts`, without drawing. Its lines come from `daySheet()`, `smallChanges()` and `look/report.ts`; the money lines add up from the morning to the evening. While they are printed `ctx.ui.hud.counted` runs along. "Looked in vain for" has at most four lines, the most frequent first, each with the reason in three words that name what one could do; above it stands how many found everything. If somebody never came by, or the closing hour caught them, the reason says that and not the shelf. What was put right on the same day is left out (`isSettledBy`): it stands two lines below as a Small Change. Dot's remark is always about something on the sheet.
 - Notes and outlines are only for shops that are saved. Presets, stages and most tests see none.
 - `?test=1&keep=1&title=1` begins with the title; `__sc.day.sheet` and `__sc.day.hour` say how far the evening is. `blind=1` is enough for all that is paper.
 - `src/sim/systems/changes.ts` compares how each product stands with how people found it before, and the same hours of two days. The thresholds are in `docs/balance.md`.

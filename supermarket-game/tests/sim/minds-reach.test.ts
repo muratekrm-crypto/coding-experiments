@@ -40,10 +40,10 @@ function watchHands(seed: number) {
 }
 
 it('people go up to a shelf, stop and turn to it before they reach', () => {
-  const mornings = [1, 2].map(watchHands);
+  const mornings = [1, 2, 3, 4].map(watchHands);
   const sum = (key: keyof ReturnType<typeof watchHands>) => mornings.reduce((all, seen) => all + seen[key], 0);
-  expect(sum('hands')).toBeGreaterThan(150);
-  // Somebody has just stepped aside for others, or finds no room to turn with a pram.
+  expect(sum('hands')).toBeGreaterThan(400);
+  // Somebody has just stepped aside for others, or finds no room to turn with a pram: one or two in a hundred, over twelve mornings.
   expect(sum('behind')).toBeLessThan(sum('hands') * 0.03);
   expect(sum('inPassing')).toBeLessThan(sum('hands') * 0.03);
   // What stands further off takes a step or two first. Here somebody has been pushed away from it in the last moment.

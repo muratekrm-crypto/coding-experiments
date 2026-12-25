@@ -8,6 +8,8 @@ export interface Character {
   pace: Pace;
   /** How they choose a place for goods: see places.ts. */
   places: 'anywhere' | 'groups' | 'plan';
+  /** In the morning they do what the first line of the day sheet asks for, if that is a move: one thing a day. */
+  readsSheet?: boolean;
   /** When goods are pulled forward again. */
   facesUp: 'never' | 'mornings' | 'always';
   /** Part of a slot that is still full when they fetch more in the middle of the day. */
@@ -44,7 +46,7 @@ export const characters: Record<CharacterId, Character> = {
   },
   average: {
     id: 'average', pace: { aim: 0.75, read: 2.5, perUnit: 0.95, perPiece: 0.5 },
-    places: 'groups', facesUp: 'mornings', refillsAt: 0.35, wanders: 0.04, away: 8, forgets: 0.04, covers: 2, tries: 1,
+    places: 'groups', readsSheet: true, facesUp: 'mornings', refillsAt: 0.35, wanders: 0.04, away: 8, forgets: 0.04, covers: 2, tries: 1,
     hesitates: 1, keepsBack: 0.8, dares: 0.6, whims: 0.03, markup: 0,
   },
   expert: {

@@ -30,7 +30,7 @@ export interface Side {
 }
 
 /** Metres one likes to step back to see a whole shelf. In a narrow aisle it is less. */
-const STEP_BACK = [0.95, 0.8, 0.65, 0.5];
+const STEP_BACK = [0.95, 0.8, 0.65, 0.5] as const;
 /** Shelves whose middle is no further to the side than this are looked over in one go. */
 const BESIDE = 1.3;
 
@@ -94,6 +94,13 @@ export function sidesBeside(world: World, id: number): ReadonlySet<number> {
     known.set(id, beside);
   }
   return beside;
+}
+
+/** Stands where one looks along this side, or fetches something from it or from what is beside it. */
+export function isBefore({ x, z }: Point, side: Side): boolean {
+  const [dx, dz] = [x - side.x, z - side.z];
+  const before = dx * side.out.x + dz * side.out.z;
+  return before > 0 && before < STEP_BACK[0] + 0.4 && Math.abs(dx * side.out.z - dz * side.out.x) < BESIDE + 0.5;
 }
 
 /* ------------------------------------------------------------------ who fits where */

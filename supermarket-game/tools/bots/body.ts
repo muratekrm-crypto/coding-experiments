@@ -70,7 +70,7 @@ export interface Pace {
 const ALLOWED: ReadonlySet<CommandType> = new Set<CommandType>([
   'player.pose',
   'carton.take', 'carton.put', 'carton.store', 'carton.open', 'carton.flatten', 'cards.drop',
-  'slot.pour', 'slot.sweep', 'slot.face', 'slot.putBack', 'slot.reserve', 'goods.discard',
+  'slot.pour', 'slot.sweep', 'slot.exchange', 'slot.face', 'slot.putBack', 'slot.reserve', 'goods.discard',
   'shop.open', 'shop.close', 'day.end',
   'till.enter', 'till.leave', 'till.scan', 'till.weigh', 'till.type', 'till.putAside', 'till.give', 'till.takeBack', 'till.handOver',
   'till.layCard', 'till.pullLever', 'till.tearSlip', 'till.collect', 'till.deposit',

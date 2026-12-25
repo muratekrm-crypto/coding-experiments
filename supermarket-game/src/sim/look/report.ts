@@ -12,7 +12,7 @@ import { wants } from '../../data/wants';
 import * as exact from '../../shared/exact';
 import { nearestDoor } from '../mind/doors';
 import { isWithinReach, sideById } from '../mind/sides';
-import { cellOf, FLOOR_CELL, placeOfCell, type DayOfLooks, type Miss, type Weakness } from '../state/looks';
+import { cellOf, FLOOR_CELL, misses, placeOfCell, type DayOfLooks, type Miss, type Weakness } from '../state/looks';
 import type { Place3 } from '../state/tills';
 import { fairPriceOf, priceOf } from '../state/prices';
 import { slotAt } from '../state/displays';
@@ -150,6 +150,18 @@ export function factorsFor(world: World, shelf: Shelf, group: GroupId): { factor
   return { factors: factors && { ...factors, height: height / all, clear }, isHigh: shelf.y > best / all };
 }
 
+/** Whether children care for it more than everybody else together. */
+export function isForChildren(group: GroupId): boolean {
+  let [small, all] = [0, 0];
+  for (const { id, share, liking, others, child } of kinds.all) {
+    const own = share * (liking[group] ?? others);
+    const theirs = child ? share * (child.liking[group] ?? child.others) : 0;
+    small += theirs + (id === 'schoolchild' ? own : 0);
+    all += theirs + own;
+  }
+  return small > all / 2;
+}
+
 /** How much the two metres before a shelf are used, compared with all the floor that people have set foot on. */
 function comersBy({ walked, stood }: DayOfLooks, { x, z, outX, outZ }: Shelf): number {
   const used = (cell: number | string) => (walked[Number(cell)] ?? 0) + (stood[Number(cell)] ?? 0);
@@ -167,11 +179,11 @@ function comersBy({ walked, stood }: DayOfLooks, { x, z, outX, outZ }: Shelf): n
 
 /* ------------------------------------------------------------------ the whole shop */
 
-/** The product most people have looked at and nobody has bought, and the slot at which it was looked at most; null if there is none. */
-export function mostLookedAtNeverBought(world: World): SlotReport & { looks: number } | null {
+/** The product most people have looked at and nobody has bought, and the slot at which it was looked at most; null if there is none. `but`: not these groups. */
+export function mostLookedAtNeverBought(world: World, but: readonly GroupId[] = []): SlotReport & { looks: number } | null {
   const { stats } = dayInTalk(world);
   const [first] = Object.entries(stats.products)
-    .filter(([, { looks, sold, taken, returned }]) => looks > 0 && sold === 0 && taken === returned)
+    .filter(([product, { looks, sold, taken, returned }]) => looks > 0 && sold === 0 && taken === returned && !but.includes(products.get(product).group))
     .toSorted(([a, one], [b, other]) => other.looks - one.looks || (a < b ? -1 : 1));
   if (!first) return null;
   const [product, { looks }] = first;
@@ -213,11 +225,34 @@ export function darkestCorner(world: World): Corner | null {
   return darkest;
 }
 
+export interface Missed {
+  group: GroupId;
+  why: Miss;
+  /** So many people went without it for this reason. */
+  count: number;
+}
+
 /** What people had on their lists and did not get on that day, the most frequent first. */
-export function missedGoods(world: World): { group: GroupId; why: Miss; count: number }[] {
+export function missedGoods(world: World): Missed[] {
   return Object.entries(dayInTalk(world).looks.lists)
-    .flatMap(([group, row]) => (Object.entries(row) as ['got' | Miss, number][]).flatMap(([why, count]) => (why === 'got' ? [] : [{ group, why, count }])))
-    .toSorted((a, b) => b.count - a.count || (a.group < b.group ? -1 : 1));
+    .flatMap(([group, row]) => misses.map((why) => ({ group, why, count: row[why] ?? 0 })))
+    .filter(({ count }) => count > 0)
+    .toSorted((a, b) => b.count - a.count || (a.group < b.group ? -1 : a.group > b.group ? 1 : 0));
+}
+
+/**
+ * The same with one reason for each group: the one that kept most people from it. Who has not enough money finds it too
+ * dear like everybody else. `isSettled`: this is not true any more.
+ */
+export function mainMisses(world: World, isSettled: (missed: Missed) => boolean = () => false): Missed[] {
+  const all = missedGoods(world);
+  const short = (group: GroupId) => all.find((one) => one.group === group && one.why === 'purse')?.count ?? 0;
+  const merged = all.flatMap((one): Missed[] => {
+    if (one.why === 'purse') return all.some(({ group, why }) => group === one.group && why === 'dear') ? [] : [{ ...one, why: 'dear' }];
+    return [one.why === 'dear' ? { ...one, count: one.count + short(one.group) } : one];
+  });
+  const known = new Set<GroupId>();
+  return merged.filter((one) => !isSettled(one)).toSorted((a, b) => b.count - a.count).filter(({ group }) => !known.has(group) && known.add(group));
 }
 
 /** The floor as people used it on that day, in half seconds: `size` is the side of a square, x and z its middle. */

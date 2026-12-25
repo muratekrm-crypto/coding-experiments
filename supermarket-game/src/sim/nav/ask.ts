@@ -15,7 +15,7 @@ interface World {
   derived: Derived;
 }
 
-/** How near to its point one stands at a till. The till itself is content with 0.45 m. */
+/** How near to its point one stands at a till. The till itself is content with 0.46 m. */
 const AT_TILL = 0.25;
 
 /** Where the walker would stand for this goal if nobody else were there, or null if it cannot get there from `from`. */

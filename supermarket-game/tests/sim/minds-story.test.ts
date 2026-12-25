@@ -308,7 +308,7 @@ describe('hands and time', () => {
 describe('waiting', () => {
   it('nobody serves: they look at the watch, fold their arms, sigh, and in the end leave everything on the counter', () => {
     const sim = openShop(shopOf([wall(2.5, board(3, TEA, 20))]), { clerk: false });
-    const people = [1, 2, 3, 4, 5].map((luck) => send(sim, { kind: 'commuter', luck, needs: wants('tea') }));
+    const people = [1, 2, 3, 4, 5, 6, 7].map((luck) => send(sim, { kind: 'commuter', luck, needs: wants('tea') }));
     const signs: Record<number, string[]> = {};
     const isOver = (events: SimEvent[]) => only(events, 'shopper.left').length === people.length;
     const events = playUntil(sim, isOver, 3000, () => {

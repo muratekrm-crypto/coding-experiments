@@ -12,7 +12,7 @@ import { goFor, ticks, turnToDoing } from './buy';
 import { luckOf } from './luck';
 import { limitOf } from './price';
 import { changePace } from './paces';
-import { breakOff } from './plan';
+import { breakOff, isLooking, keepRest } from './plan';
 
 /** The best view of a product in one look. */
 export interface Glimpse {
@@ -38,6 +38,8 @@ export function startThought(c: SimContext, shopper: Shopper, { product, shelf, 
     appetite: Math.round(appetite * 100) / 100, because: because === null ? null : (groups.all[because]?.id ?? null),
   };
   shopper.turn++;
+  // Whoever stands before a shelf and looks for more than this looks on afterwards: no time for that is lost.
+  if (shopper.doing === 'scans') shopper.until += ticks(seconds.ponder);
   body.gesture = { kind: 'look', start: c.state.tick, duration: ticks(seconds.ponder), target: { x: shelf.x, y: shelf.y, z: shelf.z } };
   changePace(c, shopper.id, body.pace * seconds.slower);
 }
@@ -51,6 +53,9 @@ export function decide(c: SimContext, shopper: Shopper, body: Body): void {
   if (!thought) return;
   const { product, slot, because } = thought;
   const { group } = products.get(product);
+  // Has just given up on it, and there it is.
+  const lost = shopper.doing === 'wonders' ? shopper.needs.find((one) => one.end !== 'got' && one.group === group && (one.product ?? product) === product) : undefined;
+  if (lost) lost.end = null;
   const need = needFor(shopper, group, product);
   shopper.thought = null;
   shopper.turn++;
@@ -65,12 +70,13 @@ export function decide(c: SimContext, shopper: Shopper, body: Body): void {
       shopper.passed.push(product);
       return;
     }
-    if (!ROAMS.has(shopper.doing)) {
+    if (!ROAMS.has(shopper.doing) || (shopper.doing === 'scans' && isLooking(shopper))) {
       // First this, then that.
       if (shopper.wishes.length < whims.inMind) shopper.wishes.push({ slot, product, because });
       return;
     }
   }
+  if (shopper.doing === 'scans' && isLooking(shopper)) keepRest(c, shopper);
   breakOff(shopper);
   if (wanted && shopper.doing !== 'goes') turnToDoing(c, shopper, 'thinks', 0.1);
   else goFor(c, shopper, body, { slot, product, need, because });

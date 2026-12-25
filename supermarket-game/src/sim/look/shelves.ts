@@ -130,7 +130,12 @@ export function facesIn({ state: { shop } }: World, row: Row): readonly (Face | 
   return row.faces;
 }
 
-function facesOf(shop: ShopState, shelves: readonly Shelf[]): (Face | null)[] {
+/** What it would show with everything brought to the front. */
+export function facedUp({ state: { shop } }: World, { row: { shelves }, at }: Shelf): Face | null {
+  return facesOf(shop, shelves, true)[at] ?? null;
+}
+
+function facesOf(shop: ShopState, shelves: readonly Shelf[], isFacedUp = false): (Face | null)[] {
   const faces: (Face | null)[] = [];
   /** Slots with the same product beside each other are seen as one. */
   let run: Face[] = [];
@@ -146,10 +151,11 @@ function facesOf(shop: ShopState, shelves: readonly Shelf[]): (Face | null)[] {
       faces.push(null);
       continue;
     }
-    const { product, count, pulled } = slot;
+    const { product, count } = slot;
+    const pulled = isFacedUp ? 0 : slot.pulled;
     if (run[0] && run[0].product !== product) close();
     const { columns, layers, capacity } = slotPacking(kind, place.level, product);
-    const packages = facingsOf(kind, place.level, slot);
+    const packages = facingsOf(kind, place.level, { ...slot, pulled });
     const face: Face = {
       product, group: groupNumber(products.get(product).group), packages, facings: 1,
       order: orderFactor(packages / Math.max(1, columns), pulled / Math.max(1, columns * layers), count / Math.max(1, capacity)),

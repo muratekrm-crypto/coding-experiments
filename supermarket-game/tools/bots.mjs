@@ -132,7 +132,7 @@ function tellQuiet(mine) {
   const bad = all.filter(({ faults: some }) => some.length > 0);
   const at = ({ day: { quiet: { from } } }) => `${Math.floor(from)}:${String(Math.floor((from % 1) * 60)).padStart(2, '0')}`;
   const pause = longest.day.quiet.longest > 0 ? `the longest pause ${Math.round(longest.day.quiet.longest)} s (seed ${longest.seed}, day ${longest.day.day}, ${at(longest)})` : 'never a pause';
-  console.log(`  quiet: the bell rings ${mean(bells).toFixed(1)} s after the sign, at the latest ${Math.max(...bells).toFixed(1)} s; ${pause}; nobody at a counter for up to ${Math.round(Math.max(...all.map(({ day }) => day.quiet.counter)))} s`);
+  console.log(`  quiet: the bell rings ${mean(bells).toFixed(1)} s after the sign, at the latest ${Math.max(...bells).toFixed(1)} s; ${pause}; nobody at a counter for up to ${Math.round(Math.max(...all.map(({ day }) => day.quiet.counter)))} s, after the closing hour for up to ${Math.round(Math.max(...all.map(({ day }) => day.quiet.late)))} s`);
   for (const { day: { day }, seed, faults: some } of bad.slice(0, 6)) console.log(`         seed ${seed}, day ${day}: ${some.join(', ')}`);
 }
 

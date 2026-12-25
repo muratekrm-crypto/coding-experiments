@@ -24,8 +24,11 @@ export const tillRules = {
     /** To step behind the counter, and until one counts as gone from there. */
     stepsIn: 1.2,
     stepsOut: 1.6,
-    /** From the point for the customer, and from the head of the queue, for the next one. */
-    customer: 0.45,
+    /**
+     * From the point for the customer, and from the head of the queue, for the next one. With something beside the counter
+     * the line begins a little to the side, in steps of 12.5 cm: three that way and two this way still count.
+     */
+    customer: 0.46,
     /** Metres per second: whoever is quicker does not unpack yet. */
     still: 0.1,
     /** So close to their point the hand with the money goes to the tray together with the last step. */

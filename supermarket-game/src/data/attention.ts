@@ -15,7 +15,7 @@ export const eyes = {
   /** Ticks from one look to the next: half a second. */
   every: 5,
   /** Some see at once what others walk past. From the worst to the best pair of eyes, for each group of goods anew. */
-  keen: [0.8, 1.35] as [number, number],
+  keen: [0.76, 1.32] as [number, number],
 };
 
 /**
@@ -25,8 +25,8 @@ export const eyes = {
 export const height = {
   least: 0.35,
   /** Metres above and below the best height from which on only the least is left. Looking up is harder than looking down. */
-  above: 0.8,
-  below: 0.9,
+  above: 0.71,
+  below: 0.84,
   /** Middle of the goods above their board. */
   goods: 0.12,
 };
@@ -44,7 +44,7 @@ export const nearness = {
 };
 
 /** Light, 0.4 to 1.25: from pitch dark through a lamp nearby to a lamp right above. Level of light, and what it does. */
-export const lightSteps: [level: number, factor: number][] = [[0, 0.4], [0.25, 0.55], [0.7, 1], [1.1, 1.25]];
+export const lightSteps: [level: number, factor: number][] = [[0, 0.4], [0.3, 0.45], [0.7, 1], [1.1, 1.25]];
 
 /** Where the light comes from. 1 is what an ordinary lamp gives right below it. */
 export const lightSources = {
@@ -71,13 +71,13 @@ export const lightWords = { lit: 0.7, dark: 0.25 };
 export const order = {
   least: 0.3,
   /** What it costs if only a crumb of the front is still filled, */
-  gaps: 0.65,
+  gaps: 0.45,
   /** if the first two rows are gone and one looks into a dark board, */
-  pulled: 0.45,
+  pulled: 0.65,
   rows: 2,
   /** and if the shelf is nearly sold out. From this part of a full slot on it looks full enough. */
-  scarce: 0.35,
-  full: 0.2,
+  scarce: 0.3,
+  full: 0.12,
 };
 
 /** Display, 1 to 2: some furniture is made to be looked at. Everything that is not named counts 1. */
@@ -101,8 +101,8 @@ export const appetite = {
    * down to the least that is left.
    */
   wanted: 3,
-  jumble: 0.06,
-  atLeast: 0.5,
+  jumble: 0.09,
+  atLeast: 0.35,
   /** They have seen today where it stands, and are on their way. */
   located: 1.2,
   /** They have some of it in the basket. */
@@ -129,6 +129,11 @@ export const points = {
    * have not found by then they do not find by staring at it.
    */
   sought: 3,
+  /**
+   * They see so many times as much of it as somebody who walks past. They need no long row of it, and no more light than
+   * an ordinary lamp gives: only these powers of what facings and light do are left.
+   */
+  closer: { times: 1.66, row: 0.25, lamp: 0.95 },
 };
 
 /**

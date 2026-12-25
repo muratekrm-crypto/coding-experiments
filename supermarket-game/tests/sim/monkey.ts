@@ -253,11 +253,12 @@ const tills: Tribe = {
   },
 };
 
+const EXITS: Exit[] = ['left', 'right', 'far_left', 'far_right', 'side'];
+
 /** People who are sent about, stopped, turned and taken away while others trade, build and pay. */
 const walkers: Tribe = {
   name: 'walkers',
   makers({ sim, dice, people, pieces, some, by, body, somePiece, slot, spot, grid }) {
-    const exits: Exit[] = ['left', 'right', 'far_left', 'far_right', 'side'];
     const counter = some(pieces.filter(({ id }) => sim.state.tills[id]), undefined);
     const till = () => counter?.id ?? 9999;
     const goal = (): Goal =>
@@ -269,7 +270,7 @@ const walkers: Tribe = {
         () => ({ to: 'side', piece: somePiece(), ...(chance(dice, 0.5) ? { side: toTurn(int(dice, 0, 3)) } : {}) }),
         () => ({ to: 'stand', piece: chance(dice, 0.7) ? till() : somePiece(), point: pick(dice, ['customer', 'operator', 'throne']) }),
         () => ({ to: 'door', door: pick(dice, ['shop_door', 'shop_back', 'trapdoor']), side: pick(dice, ['in', 'out']) }),
-        () => ({ to: 'away', ...(chance(dice, 0.5) ? { way: pick(dice, exits) } : {}) }),
+        () => ({ to: 'away', ...(chance(dice, 0.5) ? { way: pick(dice, EXITS) } : {}) }),
         () => ({ to: 'point', ...spot(), ...(chance(dice, 0.3) ? { pass: true } : {}), ...(chance(dice, 0.3) ? { heading: range(dice, -4, 4) } : {}) }),
         () => ({ to: 'body', body: chance(dice, 0.2) ? 0 : body() }),
       ])();
@@ -278,8 +279,8 @@ const walkers: Tribe = {
     const paying = new Set(Object.values(sim.state.tills).flatMap(({ visits }) => visits.map(({ customer }) => customer)));
     const walker = () => (chance(dice, 0.1) ? body() : some(people.filter((id) => !paying.has(id)), 9999));
     return [
-      [people.length < 12 ? 4 : 0, () => ({ type: 'test.enter', ...exitPoint(pick(dice, exits)) })],
-      [people.length < 12 ? 3 : 0, () => ({ type: 'body.place', body: { role, radius: chance(dice, 0.15) ? 0.5 : range(dice, 0.24, 0.3), ...exitPoint(pick(dice, exits)) } })],
+      [people.length < 12 ? 4 : 0, () => ({ type: 'test.enter', ...exitPoint(pick(dice, EXITS)) })],
+      [people.length < 12 ? 3 : 0, () => ({ type: 'body.place', body: { role, radius: chance(dice, 0.15) ? 0.5 : range(dice, 0.24, 0.3), ...exitPoint(pick(dice, EXITS)) } })],
       [18, () => ({ type: 'body.walk', id: walker(), goal: goal(), ...(chance(dice, 0.2) ? { pace: range(dice, -0.2, 2.5) } : {}) })],
       [1.5, () => ({ type: 'body.stop', id: walker() })],
       [1.5, () => ({ type: 'body.turn', id: walker(), heading: chance(dice, 0.05) ? Number.NaN : range(dice, -7, 7) })],
@@ -311,7 +312,11 @@ const walkers: Tribe = {
     const found: string[] = [];
     for (const { id, x, z, heading, speed } of Object.values(bodies)) {
       if (![x, z, heading, speed].every(Number.isFinite)) found.push(`${id} is nowhere: ${x}, ${z}, ${heading}, ${speed}`);
-      if (speed > 2.6) found.push(`${id} runs at ${speed} m/s`);
+      // People are put down where the street ends. Two on the very same spot are apart again after one step, however
+      // slowly they walk. Anywhere else nobody is that fast.
+      const isNew = EXITS.some((exit) => Math.hypot(exitPoint(exit).x - x, exitPoint(exit).z - z) < 0.8);
+      const isPushed = isNew && Object.values(bodies).some((other) => other.id !== id && Math.hypot(other.x - x, other.z - z) < 1.2);
+      if (speed > (isPushed ? 5.4 : 2.6)) found.push(`${id} runs at ${speed} m/s`);
     }
     for (const id in walking.walks) if (!bodies[Number(id)]) found.push(`${id} has gone, and still walks`);
     const waiting = Object.entries(walking.queues).flatMap(([piece, { line }]) => line.map(({ id }) => ({ id, piece: Number(piece) })));

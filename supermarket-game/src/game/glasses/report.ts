@@ -1,7 +1,9 @@
 /** What the slip says about a slot: how it goes, why, what would help most, and how often it was seen, picked up and bought. */
 import { slotPacking } from '../../data/fitting';
 import { products } from '../../data/index';
+import { reasons } from '../../data/text/reasons';
 import type { ProductId } from '../../data/types';
+import { capitalise } from '../../shared/text';
 import { dayInTalk, reportOn, type Verdict } from '../../sim/look/report';
 import { shelvesOf } from '../../sim/look/shelves';
 import { slotAt } from '../../sim/state/displays';
@@ -35,7 +37,7 @@ export interface SlotSlip extends Advice {
 }
 
 /** What says more than how often it was seen. */
-const TITLES: Partial<Record<Verdict, string>> = { sells_well: 'Sells well', sold_out: 'Sold out', dear: 'Too dear', not_wanted: 'Not wanted' };
+const TITLES: Partial<Record<Verdict, string>> = { sells_well: 'Sells well', sold_out: capitalise(reasons.sold_out), dear: capitalise(reasons.dear), not_wanted: 'Not wanted' };
 const WELL: ReadonlySet<string> = new Set(['Sells well', 'Seen like most', 'Too early to say']);
 
 /** `null` for a place that holds nothing. */

@@ -67,6 +67,8 @@ export interface Quiet {
   from: number;
   /** The longest with nobody at any counter, between the same two. */
   counter: number;
+  /** The same from the closing hour on, until the last one is gone. */
+  late: number;
   /** The hour at which the last guest came in, and how many were inside at most. */
   last: number;
   most: number;
@@ -87,8 +89,8 @@ export interface Watch {
 
 /** Watches who is inside, tick by tick, while the shop is open. */
 function watchQuiet({ state }: Sim): { quiet: Quiet; tick(events: readonly SimEvent[]): void } {
-  const quiet: Quiet = { bell: null, empty: 0, longest: 0, from: 0, counter: 0, last: 0, most: 0 };
-  let [open, alone, idle, since] = [0, 0, 0, 0];
+  const quiet: Quiet = { bell: null, empty: 0, longest: 0, from: 0, counter: 0, late: 0, last: 0, most: 0 };
+  let [open, alone, idle, late, since] = [0, 0, 0, 0, 0];
   return {
     quiet,
     tick(events) {
@@ -113,8 +115,12 @@ function watchQuiet({ state }: Sim): { quiet: Quiet; tick(events: readonly SimEv
       }
       if (Object.values(tills).some(({ visits }) => visits.length > 0)) {
         if (quiet.bell !== null) quiet.counter = Math.max(quiet.counter, idle);
-        idle = 0;
-      } else if (quiet.bell !== null) idle += STEP;
+        [idle, late] = [0, 0];
+        return;
+      }
+      if (quiet.bell !== null) idle += STEP;
+      if (clock.phase === 'closing' && inside > 0) late += STEP;
+      quiet.late = Math.max(quiet.late, Math.round(late * 10) / 10);
     },
   };
 }

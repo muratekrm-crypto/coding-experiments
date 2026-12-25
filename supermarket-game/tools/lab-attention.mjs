@@ -17,10 +17,10 @@ const { values } = parseArgs({
   options: { days: text('6'), only: text(''), serving: text('average'), seed: text('100'), set: { type: 'string', multiple: true, default: [] } },
 });
 const game = await importGame(
-  'tests/sim/minds-lab.ts', 'src/data/index.ts', 'src/data/attention.ts', 'src/data/minds.ts', 'src/data/kinds.ts', 'src/sim/state/prices.ts', 'src/sim/state/displays.ts',
+  'tests/sim/minds-lab.ts', 'tests/sim/minds-places.ts', 'src/data/index.ts', 'src/data/attention.ts', 'src/data/minds.ts', 'src/data/kinds.ts', 'src/sim/state/prices.ts', 'src/sim/state/displays.ts',
   'src/sim/look/light.ts', 'src/sim/look/shelves.ts', 'src/test/presets.ts',
 );
-const { CHEWS, TEA, carelessGoods, carelessLamps, labShop, products, quietGoods, salesOf, swapStands, thoughtfulGoods, tryDays, tryOut } = game;
+const { CHEWS, TEA, carelessGoods, carelessLamps, findIn, labShop, limits, places: spots, products, quietGoods, salesOf, shareOf, swapStands, thoughtfulGoods, tryDays, tryOut } = game;
 
 for (const change of values.set) {
   const [path, value] = change.split('=');
@@ -115,6 +115,23 @@ const onBoard = (shelf, from, to) => () => {
   return days(goods);
 };
 const boards = ['on the floor', 'second', 'third', 'fourth', 'top board'];
+
+const percent = (part) => Math.round(100 * part);
+
+/** Seeds for each place. */
+const PLACES = 12;
+
+for (const [shop, where] of Object.entries({ first: 'the first shop', slice: 'the one after it' })) {
+  section('places', `One slot on a tall shelf in ${where}: how many of the grown-ups who want the thing find it`, () => {
+    const rows = Object.entries(spots).map(([name, place]) => {
+      const found = findIn(shop, place, { seeds: PLACES });
+      played += PLACES;
+      const why = Object.entries(found.missed).toSorted(([, a], [, b]) => b - a).map(([reason, count]) => `${reason} ${percent(count / found.wanted)}`);
+      return [name, { 'want it': found.wanted, 'find it, %': percent(shareOf(found)), 'as it should be': limits[name].map(percent).join(' to '), 'the others': why.join(', ') }];
+    });
+    return Object.fromEntries(rows);
+  });
+}
 
 section('height', 'Tea by shelf height: 0.14, 0.52, 0.9, 1.28 and 1.66 m', () =>
   compare(Object.fromEntries(boards.map((name, i) => [i === 0 ? `${name} (usual)` : name, onBoard(MIDDLE, 3, i)])), [TEA], { of: 'adults' }));

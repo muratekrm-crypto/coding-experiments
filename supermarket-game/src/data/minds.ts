@@ -80,7 +80,7 @@ export const searching = {
    */
   kindred: 8,
   other: 12,
-  /** To turn away on the way there, because one sees what it is, costs only this part of the patience that a look along it does. */
+  /** To turn away on the way there, because one sees what it is, costs this often as much of the patience as a look along it does, and otherwise nothing. */
   passing: 0.5,
   /** Everybody who stands there already. */
   crowd: 1,
@@ -97,6 +97,11 @@ export const seconds = {
   /** Between noticing and deciding, while the step slows to this part of the pace. */
   ponder: 0.7,
   slower: 0.55,
+  /**
+   * Has fetched something from a shelf and looks on for the rest, so long at least: once more over all of its boards.
+   * As many looks as add up (`points.sought`), two in a second. With one less they left a glance before finding it.
+   */
+  looksOn: 1.5,
   /** In front of the goods, before the arm goes out. */
   compare: 0.7,
   /** From there until the hand is on them, or has put them back: without stretching or bending, on tiptoe, and on one knee. See `arms`. */
@@ -126,8 +131,12 @@ export const seconds = {
 /** Metres above the floor. What stands lower than this needs a knee on the floor, and what stands higher a long arm. */
 export const arms = { low: 0.6, high: 1.5 };
 
-/** Shelves at which people still look for something once the closing bell has rung. */
-export const lastSearches = 2;
+/**
+ * After the closing hour: shelves at which people who have nothing yet still look for something, and metres that anybody
+ * still goes on to what they were on the way to.
+ */
+export const lastSearches = 1;
+export const lastWay = 1.5;
 
 /** People who have not found something ask, if somebody of the shop is so near. In metres. */
 export const askWithin = 3;
@@ -224,13 +233,14 @@ export const arrivals = {
   },
   /**
    * No dead quarter of an hour. The day is planned so that nobody is in the shop for `planned` seconds at most; and whenever
-   * the last ones inside are about to be done, the next one sets out so that it is empty for about `gap`. `stays`: seconds a
-   * visit takes. `left`: how much of it is still to come for somebody who has goods in the basket, is in line, at the counter,
-   * on the way out; whoever has found nothing may be gone after `least`, and at any time after `nothing` more.
+   * the last ones inside are about to be done, the next one sets out so that it is empty for about `gap`. `stays`: seconds
+   * that a short visit takes: nine of ten take longer, and half of them longer than 55, 78, 82 and 44. `left`: how much
+   * of it is still to come for somebody who has goods in the basket, is in line, at the counter, on the way out; whoever
+   * has found nothing may be gone after `least`, and at any time after `nothing` more.
    */
   quiet: {
-    planned: 22, gap: [16, 25] as const, stays: { commuter: 33, pensioner: 41, parent: 39, schoolchild: 21 },
-    left: { goods: 26, queues: 19, pays: 11, leaves: 4, nothing: 6 }, least: 16,
+    planned: 22, gap: [16, 25] as const, stays: { commuter: 40, pensioner: 54, parent: 58, schoolchild: 32 },
+    left: { goods: 35, queues: 21, pays: 13, leaves: 4, nothing: 6 }, least: 22,
   },
   /**
    * People come in waves. On every day so many parties come one right after the other, `apart` seconds between them, between

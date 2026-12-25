@@ -1,7 +1,9 @@
 import { expect, test } from 'vitest';
 import { groups, products } from '../../src/data/index';
 import { feelings, remarks, spokenGroups, spokenProducts, type TextKey } from '../../src/data/text/remarks';
+import { reasons } from '../../src/data/text/reasons';
 import { remarkKeys } from '../../src/data/text/remarks.keys';
+import { misses, type Miss } from '../../src/sim/state/looks';
 import { createWords, fill, LONGEST, nameOf, spellPrice, type Occasion } from '../../src/ui/remarks/words';
 
 const lines = Object.entries(remarks).flatMap(([key, all]) => all.map((line) => ({ key: key as TextKey, ...line })));
@@ -97,6 +99,19 @@ test('what was to blame is said, and only then', () => {
     expect(unknown && low.has(unknown.line.says)).toBe(false);
   }
   expect(blamed).toBeGreaterThan(110);
+});
+
+test('people blame the same thing in the same words as the day sheet', () => {
+  // What is said on other occasions than that of a thing not found.
+  const elsewhere: Partial<Record<Miss, TextKey>> = { sold_out: 'empty', dear: 'dear', purse: 'dear', waited: 'waiting' };
+  const small = new Set(['too', 'other', 'among', 'their', 'off', 'left', 'not', 'time', 'aisle']);
+  for (const why of misses) {
+    const key = elsewhere[why];
+    const said = (key ? remarks[key] : remarks.not_found.filter(({ after }) => after?.includes(why))).map(({ says }) => says.toLowerCase());
+    const words = reasons[why].split(' ').filter((word) => !small.has(word));
+    expect(words.length, why).toBeGreaterThan(0);
+    expect(said.some((text) => words.every((word) => text.includes(word))), `${why}: ${words.join(' ')}`).toBe(true);
+  }
 });
 
 test('every feeling is one the voice knows', () => {

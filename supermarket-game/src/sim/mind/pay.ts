@@ -6,7 +6,7 @@ import type { Payer } from '../state/tills';
 import { hasRoomAt } from '../state/tills';
 import type { Body } from '../state/people';
 import type { Shopper } from '../state/shoppers';
-import { lineOf, standsAt } from '../nav/ask';
+import { hasArrived, lineOf, standsAt } from '../nav/ask';
 import { giveUpInLine } from '../till/customer';
 import { walkTo } from '../systems/movement';
 import type { SimContext, WorldState } from '../types';
@@ -73,6 +73,8 @@ export function standInLine(c: SimContext, shopper: Shopper, body: Body): void {
   const joined = c.do({ type: 'till.join', till: till.id, by: shopper.id, payer: payerOf(shopper) });
   if (joined.ok) turnToDoing(c, shopper, 'pays');
   else if (joined.reason === 'nothing_in_hands') leaveShop(c, shopper, body);
+  // First in line, and nothing moves any more: something stands where a customer should.
+  else if (joined.reason === 'out_of_reach' && hasArrived(c, shopper.id) && standsAt(c, till.id, 0) === shopper.id) leaveUnpaid(c, shopper, body, till.id, 'narrow');
 }
 
 /** Has had enough of the line, or does not get to the counter at all. What it has found stays behind there. */

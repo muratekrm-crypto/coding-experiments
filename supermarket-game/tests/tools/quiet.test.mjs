@@ -7,13 +7,14 @@ import { describeOnce, SIM } from '../lib/once.mjs';
 const SEEDS = 12;
 const DAYS = 14;
 /**
- * What twelve weeks and twelve more brought before the day had its rhythm (B25): people who came, people who bought, cents.
- * Whoever changes on purpose how many come or what they buy writes the new numbers down here: tools/bots.mjs --days 14 --seeds 12 --json.
+ * What twelve weeks and twelve more brought when people had learnt to look to the end of a shelf, and the average keeper to
+ * read the day sheet (B28): people who came, people who bought, cents. Whoever changes on purpose how many come or what
+ * they buy writes the new numbers down here: tools/bots.mjs --days 14 --seeds 12 --json <file>.
  */
 const BEFORE = {
-  careless: { customers: 3041, buyers: 2235, takings: 561_660 },
-  average: { customers: 3493, buyers: 3153, takings: 1_171_515 },
-  expert: { customers: 4048, buyers: 3989, takings: 2_409_800 },
+  careless: { customers: 3116, buyers: 2495, takings: 707_760 },
+  average: { customers: 3634, buyers: 3515, takings: 1_854_970 },
+  expert: { customers: 4091, buyers: 4013, takings: 2_423_750 },
 };
 /**
  * Part by which they may differ. What the careless one takes hangs on where things happen to be put down: twelve seeds tell

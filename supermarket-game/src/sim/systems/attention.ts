@@ -9,7 +9,7 @@ import type { ProductId } from '../../data/types';
 import * as exact from '../../shared/exact';
 import { clearFactor } from '../look/kin';
 import { lightAt } from '../look/light';
-import { lookRound, nearFactor, type Eyes } from '../look/look';
+import { BEFORE_IT, closerLook, lookRound, type Eyes } from '../look/look';
 import type { Shelf } from '../look/shelves';
 import { appetitesOf, liftOf, type Company } from '../mind/appetite';
 import { notice } from '../mind/buy';
@@ -29,8 +29,6 @@ const FREE: ReadonlySet<Doing> = new Set(['thinks', 'goes', 'searches', 'scans',
 /** Slower than this in m/s is standing. */
 const STANDS = 0.15;
 
-/** How much is seen of goods one stands right before. */
-const BEFORE_IT = nearFactor(0.95, 1, 1);
 const nowhere: ReadonlySet<number> = new Set();
 
 const hundredths = (value: number) => Math.round(value * 100) / 100;
@@ -64,7 +62,7 @@ function lookOf(c: SimContext, shopper: Shopper, body: Body): Map<ProductId, Gli
   /** What was asked last: slots beside each other mostly hold the same goods. */
   let [side, wanted, clear] = [-1, -1, 1];
   const look = (eyes: Eyes, appetites: Float64Array, isChild: boolean) => {
-    lookRound(c, body, eyes, (shelf, face, draw, near) => {
+    lookRound(c, body, eyes, (shelf, face, draw, near, light) => {
       if (!face) return;
       const { product, group } = face;
       if (!isChild) {
@@ -82,7 +80,7 @@ function lookOf(c: SimContext, shopper: Shopper, body: Body): Map<ProductId, Gli
         appetite *= clear;
       }
       const isSought = looksFor[group] === 1 && along.has(shelf.side);
-      const gain = (isSought && near < BEFORE_IT ? (draw / near) * BEFORE_IT : draw) * appetite * (keen[group] ?? 1);
+      const gain = (isSought ? (draw / near) * Math.max(near, BEFORE_IT) * closerLook(face.facings, light) : draw) * appetite * (keen[group] ?? 1);
       const company = drawn[group];
       if (company) inCompany.push({ company, product, shelf, gain, appetite, isChild });
       else add(product, shelf, gain, appetite, isChild, isSought, null);
@@ -119,6 +117,8 @@ function lookAbout(c: SimContext, shopper: Shopper, body: Body): void {
   }
 
   const isFree = shopper.thought === null && FREE.has(shopper.doing);
+  /** Whoever notices a thing while they have another one in mind keeps so many points, and thinks about it next. */
+  const kept = hundredths(0.99 * points.notice);
   let strongest: Glimpse | null = null;
   let most = 0;
   let gaze: Shelf | null = null;
@@ -132,9 +132,13 @@ function lookAbout(c: SimContext, shopper: Shopper, body: Body): void {
     const wander = gain * (0.5 + (((shelf.n * 7 + Math.floor(c.state.tick / 10) * 5 + shopper.id) % 11) / 10));
     if (wander > pull) [gaze, pull] = [shelf, wander];
     const after = glimpse.sought ? Math.max(before * points.fade, Math.min(before, gain * (points.sought - 1))) + gain : before * points.fade + gain;
-    if (before < points.look && after >= points.look) count(c, 'looks', product, shelf.place.id);
-    if (after >= points.notice && after > most) [strongest, most] = [glimpse, after];
-    if (after >= points.forget) seen[product] = Math.round(Math.min(after, points.notice * 0.99) * 100) / 100;
+    // Whoever looks for something and does not see it has not looked at it.
+    const isLook = glimpse.sought ? kept : points.look;
+    if (before < isLook && after >= isLook) count(c, 'looks', product, shelf.place.id);
+    // What they came to this shelf for comes before anything that is only nice.
+    const strength = glimpse.sought ? after + points.notice : after;
+    if (after >= points.notice && strength > most) [strongest, most] = [glimpse, strength];
+    if (after >= points.forget) seen[product] = hundredths(Math.min(after, kept));
     else if (before > 0) delete seen[product];
   }
   shopper.gaze = shopper.thought?.slot ?? gaze?.place.id ?? null;

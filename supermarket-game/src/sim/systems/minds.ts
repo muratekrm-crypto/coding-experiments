@@ -8,7 +8,7 @@ import { compare, compareSoon, goOn, putBack, take, ticks, turnToDoing, weigh } 
 import { isInTheStreet, isLedOut, isStreetDoor } from '../mind/doors';
 import { hasPaid, leaveUnpaid, standInLine } from '../mind/pay';
 import { bringPerson, type PersonWish } from '../mind/person';
-import { ask, comeCloser, finish, glance, hurry, listen, scan, think } from '../mind/plan';
+import { ask, comeCloser, finish, glance, hurry, listen, scan, think, turnBackFrom } from '../mind/plan';
 import { feelPlace } from '../mind/places';
 import { mark } from '../mind/say';
 import type { Score } from '../mind/score';
@@ -240,6 +240,7 @@ export const minds: SimSystem = {
       if (shopper.doing === 'comes' || ++shopper.blocked < blockedAtMost) return;
       if (shopper.doing === 'goes') findNoRoom(c, shopper);
       else if (shopper.doing === 'searches' || shopper.doing === 'asks') {
+        turnBackFrom(shopper);
         shopper.helper = null;
         turnToDoing(c, shopper, 'thinks', 0.1);
       }
@@ -277,7 +278,11 @@ export const minds: SimSystem = {
       if (found && found[0].doing === 'pays') hasPaid(c, ...found, { outcome, patience, service });
     },
     'phase.changed'(c, { to }) {
-      if (to === 'closing') for (const shopper of Object.values(c.state.shoppers)) hurry(shopper);
+      if (to !== 'closing') return;
+      for (const shopper of Object.values(c.state.shoppers)) {
+        const body = c.state.bodies[shopper.id];
+        if (body) hurry(c, shopper, body);
+      }
     },
     'day.closed'(c) {
       closeDay(c);

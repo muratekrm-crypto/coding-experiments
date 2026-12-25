@@ -176,6 +176,13 @@ function Line({ line, part, lands }: { line: SheetLine; part: Part; lands: boole
       return <Rule weight={line.weight} />;
     case 'entry':
       return <Entry name={line.name} strong={line.strong ?? false}>{line.value}</Entry>;
+    case 'miss':
+      return (
+        <p class="sheet-entry sheet-miss">
+          <span>{line.goods}</span>
+          <span>{line.why}</span>
+        </p>
+      );
     case 'title':
       return <h3 class="sheet-title">{line.text}</h3>;
     case 'say':

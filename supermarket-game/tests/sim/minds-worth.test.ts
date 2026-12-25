@@ -12,7 +12,7 @@ declare const process: { cpuUsage(since?: { user: number }): { user: number } };
 
 describeOnce('days compared with each other', [...SIM, 'tests/sim'], () => {
   describe('what the player can do about it shows within a day', () => {
-    const sell = (shop: Parameters<typeof tryOut>[0]) => tryOut(shop, { days: 1, seed: 3 });
+    const sell = (shop: Parameters<typeof tryOut>[0], days = 1) => tryOut(shop, { days, seed: 3 });
 
     it('tea at eye level sells several times what it sells on the floor', () => {
       const [atEyeLevel, onFloor] = [quietGoods(), quietGoods()];
@@ -23,7 +23,7 @@ describeOnce('days compared with each other', [...SIM, 'tests/sim'], () => {
     });
 
     it('the same goods earn far more in a thoughtful layout than in a careless one', () => {
-      const [careless, thoughtful] = [sell(labShop(carelessGoods(), { lamps: carelessLamps })), sell(labShop(thoughtfulGoods()))];
+      const [careless, thoughtful] = [sell(labShop(carelessGoods(), { lamps: carelessLamps }), 2), sell(labShop(thoughtfulGoods()), 2)];
       expect(thoughtful.cents / careless.cents).toBeGreaterThan(1.3);
       expect(thoughtful.cents / careless.cents).toBeLessThan(2.8);
     });

@@ -8,6 +8,7 @@ import * as exact from '../../src/shared/exact';
 import { pick, shuffle, type Rng } from '../../src/shared/rng';
 import { heightFactor } from '../../src/sim/look/look';
 import { lightFactorsNow } from '../../src/sim/look/light';
+import type { Missed } from '../../src/sim/look/report';
 import { shelvesOf, type Shelf } from '../../src/sim/look/shelves';
 import { slotAt } from '../../src/sim/state/displays';
 import { costOf, priceOf } from '../../src/sim/state/prices';
@@ -63,6 +64,48 @@ function companyOf(world: World, shelf: Shelf, product: ProductId): number {
     if (kin === 0) strangers++;
   }
   return company - Math.min(1, 0.25 * strangers);
+}
+
+/* ------------------------------------------------------------------ what the day sheet asks for */
+
+/** From this height factor on most people have it at eye level. */
+const EYE_LEVEL = 0.75;
+/** So much better a place has to be, and so much is it worth to stay on the same shelf. */
+const BETTER = 1.15;
+const SAME_SHELF = 1.2;
+
+export interface Move {
+  from: Shelf;
+  to: Shelf;
+}
+
+/**
+ * Where the goods go that most people went without, if a better place is all they need: up or down to the eyes, into the
+ * light, or to their own kind. They change places with something that nobody has missed and hardly anybody buys, and never
+ * with one of those that have been `moved` before. null if there is nothing to move.
+ */
+export function moveFor(world: World, [first, ...others]: readonly Missed[], moved: ReadonlySet<ProductId>): Move | null {
+  if (!first || !['too_low', 'too_high', 'dark', 'misplaced'].includes(first.why)) return null;
+  const { all } = shelvesOf(world);
+  const light = lightFactorsNow(world);
+  const countIn = (shelf: Shelf) => contentOf(world, shelf)?.count ?? 0;
+  const goodsIn = (shelf: Shelf) => (countIn(shelf) > 0 ? (contentOf(world, shelf)?.product ?? null) : null);
+  const [from] = all.filter((shelf) => { const goods = goodsIn(shelf); return goods !== null && groupOf(goods) === first.group; }).toSorted((a, b) => countIn(b) - countIn(a) || a.n - b.n);
+  const product = from && goodsIn(from);
+  if (!from || !product) return null;
+
+  const missed = new Set([first, ...others].map(({ group }) => group));
+  const sold = (goods: ProductId | null) => (goods === null ? 0 : (world.state.stats.days.at(-1)?.products[goods]?.sold ?? 0));
+  const isFree = (shelf: Shelf) => {
+    const there = goodsIn(shelf);
+    return capacityOf(shelf, product) >= countIn(from) && (there === null || (!missed.has(groupOf(there)) && !moved.has(there) && capacityOf(from, there) >= countIn(shelf)));
+  };
+  const isRight = (shelf: Shelf) =>
+    first.why === 'dark' ? light(shelf) > light(from) * BETTER : first.why === 'misplaced' ? companyOf(world, shelf, product) > companyOf(world, from, product) : heightOf(shelf.y) >= EYE_LEVEL;
+  const worth = (shelf: Shelf) => heightOf(shelf.y) * light(shelf) * (shelf.side === from.side ? SAME_SHELF : 1);
+  const gain = (shelf: Shelf) => worth(shelf) / (1 + sold(goodsIn(shelf)) / 10);
+  const [to] = all.filter((shelf) => isFree(shelf) && isRight(shelf)).toSorted((a, b) => gain(b) - gain(a) || a.n - b.n);
+  return to && (first.why === 'misplaced' || worth(to) > worth(from) * BETTER) ? { from, to } : null;
 }
 
 /* ------------------------------------------------------------------ the plan of the expert */

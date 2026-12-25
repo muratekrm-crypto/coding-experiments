@@ -2,13 +2,13 @@
  * What the glasses answer about a slot: why its goods go as they go, and the one thing that would change most. The verdict
  * is that of the simulation; what a change is worth comes from the same factors that decide what shoppers notice.
  */
-import { appetite, facings, lightSteps, lightWords, order } from '../../data/attention';
+import { appetite, facings, lightSteps, order } from '../../data/attention';
 import { slotPacking } from '../../data/fitting';
 import { products } from '../../data/index';
-import { kinds } from '../../data/kinds';
+import { forWhom, reasons } from '../../data/text/reasons';
 import type { GroupId, ProductId } from '../../data/types';
-import { lightsNow } from '../../sim/look/light';
-import { factorsFor, type SlotReport } from '../../sim/look/report';
+import { capitalise } from '../../shared/text';
+import { factorsFor, isForChildren, type SlotReport } from '../../sim/look/report';
 import { shelvesOf, type Shelf } from '../../sim/look/shelves';
 import type { SimContext } from '../../sim/types';
 
@@ -33,8 +33,8 @@ interface Change extends Advice {
 const NOTHING: Advice = { why: null, remedy: null, better: null };
 /** What is no matter of the factors. */
 const OTHERS: Partial<Record<SlotReport['verdict'], Advice>> = {
-  narrow: { why: 'Too narrow to get there', remedy: 'A wider way to it', better: null },
-  off_the_path: { why: 'Few people come by', remedy: 'Goods everybody needs', better: null },
+  narrow: { why: capitalise(reasons.narrow), remedy: 'A wider way to it', better: null },
+  off_the_path: { why: capitalise(reasons.not_passed), remedy: 'Goods everybody needs', better: null },
   at_the_door: { why: 'Too close to the door', remedy: 'A few steps further in', better: null },
   dear: { why: 'Seen, but left standing', remedy: 'A lower price', better: null },
   not_wanted: { why: 'Seen, but left standing', remedy: 'Something else in its place', better: null },
@@ -45,8 +45,10 @@ const OTHERS: Partial<Record<SlotReport['verdict'], Advice>> = {
 const WORTH = 1.12;
 /** So much more has another change to bring before it takes the place of what the simulation says first. */
 const CLEARLY = 1.2;
-/** Goods that children want more than grown-ups do. */
+/** A slot that is not even filled so far looks poor. */
 const HALF = 0.5;
+/** What an ordinary lamp makes of a place: 1 is the light right below it. */
+const ORDINARY = 0.9;
 const NUMBERS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
 
 /** `fill`: 0 to 1, how full its slots are. */
@@ -69,12 +71,12 @@ export function changesFor(world: World, shelf: Shelf, product: ProductId, fill:
   if (!now) return [];
   const brightest = (lightSteps.at(-1) as [number, number])[1];
   const changes: Change[] = [
-    { of: 'dark', gain: brightest / now.light, why: lightsNow(world)(shelf) < lightWords.dark ? 'No lamp here' : 'Too little light here', remedy: 'A lamp above it', better: null },
+    { of: 'dark', gain: brightest / now.light, why: now.light < ORDINARY ? `${capitalise(reasons.dark)} here` : 'Could have more light', remedy: 'A lamp above it', better: null },
     { of: 'few', gain: Math.min(facings.most, now.facings + facings.doubled) / now.facings, why: 'Too few side by side', remedy: 'The next slot, too', better: null },
-    { of: 'misplaced', gain: 1 / Math.max(appetite.atLeast, now.clear), why: 'Lost among other goods', remedy: 'A shelf with its own kind', better: null },
+    { of: 'misplaced', gain: 1 / Math.max(appetite.atLeast, now.clear), why: `Lost ${reasons.misplaced}`, remedy: 'A shelf with its own kind', better: null },
     {
       of: 'untidy', gain: 1 / Math.max(order.least, now.order), better: null,
-      ...(fill < HALF ? { why: 'Half empty', remedy: 'Fill it up' } : { why: 'Untidy', remedy: 'Face it up' }),
+      ...(fill < HALF ? { why: capitalise(reasons.few), remedy: 'Fill it up' } : { why: capitalise(reasons.untidy), remedy: 'Face it up' }),
     },
   ];
   const higher = bestBoard(world, shelf, product, group, now.height * now.light);
@@ -101,19 +103,9 @@ function bestBoard(world: World, shelf: Shelf, product: ProductId, group: GroupI
   if (!best) return null;
   const boards = best.one.place.level - shelf.place.level;
   const isUp = best.one.y > shelf.y;
-  const whose = isForChildren(group) ? 'for children' : 'for most eyes';
+  const of = isUp ? 'too_low' : 'too_high';
   return {
-    of: isUp ? 'too_low' : 'too_high', gain: best.gain, better: best.one.place.id, why: `Too ${isUp ? 'low' : 'high'} ${whose}`,
+    of, gain: best.gain, better: best.one.place.id, why: `${capitalise(reasons[of])} ${isForChildren(group) ? forWhom.children : forWhom.most}`,
     remedy: `${NUMBERS[Math.abs(boards)] ?? 'Some'} board${Math.abs(boards) === 1 ? '' : 's'} ${isUp ? 'higher' : 'lower'}`,
   };
-}
-
-function isForChildren(group: GroupId): boolean {
-  let [small, all] = [0, 0];
-  for (const { share, liking, others, child } of kinds.all) {
-    const theirs = child ? share * (child.liking[group] ?? child.others) : 0;
-    small += theirs;
-    all += theirs + share * (liking[group] ?? others);
-  }
-  return small > all * HALF;
 }

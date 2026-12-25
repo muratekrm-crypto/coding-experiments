@@ -49,7 +49,7 @@ export interface Shopper {
   round: number[];
   /** Shelves it has seen from afar while it looked for something, and taken for shelves of something else. */
   skipped: number[];
-  /** Shelves it will still look along for what it has not found, and just so. */
+  /** Shelves they will still look along. Behind the point: what part of the look is left at the shelf from which they are fetching something. */
   searches: number;
   strolls: number;
   /** May still ask somebody, and whom it is asking: the number of a body, 0 for the player. */

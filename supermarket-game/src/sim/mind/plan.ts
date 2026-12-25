@@ -1,15 +1,13 @@
 /** What next? The list first, as far as one knows where things are; then along the shelves; then a stroll, or the till. */
 import { kinds } from '../../data/kinds';
-import { askWithin, lastSearches, searching, seconds, talksWithin, whims } from '../../data/minds';
+import { askWithin, lastSearches, lastWay, searching, seconds, talksWithin, whims } from '../../data/minds';
 import { products } from '../../data/index';
 import type { GroupId, ProductId } from '../../data/types';
 import * as exact from '../../shared/exact';
 import { headingTo } from '../../shared/heading';
 import { heightsNow, isInSight, type World } from '../look/heights';
-import { faceOf, shelvesOf, type Shelf } from '../look/shelves';
-import { lightFactorsNow } from '../look/light';
-import { drawOf } from '../look/look';
-import { weaknessOf } from '../look/why';
+import { faceOf, groupNumber, shelvesOf, type Shelf } from '../look/shelves';
+import { chanceOf, factorsOf, reasonFor, type Seeker } from '../look/why';
 import type { Body } from '../state/people';
 import { slotAt } from '../state/displays';
 import type { Miss } from '../state/looks';
@@ -17,13 +15,14 @@ import { openNeeds, type Aim, type Need, type Shopper } from '../state/shoppers'
 import { operatedBy } from '../state/tills';
 import { stopWalking, turnTo, walkTo } from '../systems/movement';
 import type { SimContext } from '../types';
-import { gesture, goFor, turnToDoing } from './buy';
+import { appetitesOf } from './appetite';
+import { gesture, goFor, ticks, turnToDoing } from './buy';
 import { bestHeightOf } from './choose';
 import { between, luckOf } from './luck';
 import { goToPay, hasGoods } from './pay';
 import { isWorthTheWay, nextSide } from './round';
 import { mark, say } from './say';
-import { getsTo, metresToSides, sideById, sidesBehind, sidesBeside, type Side } from './sides';
+import { getsTo, isBefore, metresToSides, sideById, sidesBehind, sidesBeside, type Side } from './sides';
 import { leaveShop } from './visit';
 
 /** Metres above the floor at which one talks to the player. */
@@ -31,11 +30,22 @@ const PLAYER_EYE = 1.6;
 
 export function think(c: SimContext, shopper: Shopper, body: Body): void {
   shopper.aim = null;
-  const known = nearestKnown(c, shopper, body, c.state.tick);
+  const isClosing = c.state.clock.phase === 'closing';
+  const isDone = isClosing && hasGoods(body);
+  // Before anything else they look along this shelf to its end. What they saw on it before that comes first.
+  const { shelf, rest } = leftToLook(c, shopper, body);
+  const known = nearestKnown(c, shopper, body, { within: rest > 0 ? shelf : null, most: isDone ? lastWay : Infinity });
   shopper.turn++;
   if (known) return goFor(c, shopper, body, known);
+  if (rest > 0) return lookOn(c, shopper, rest);
+  if (isClosing) {
+    const side = !isDone && isLooking(shopper) && shopper.searches > 0 ? nextSide(c, shopper, body) : null;
+    if (!side) return finish(c, shopper, body);
+    shopper.searches--;
+    return lookAlong(c, shopper, side);
+  }
 
-  if (openNeeds(shopper).some((need) => need.known === null)) {
+  if (isLooking(shopper)) {
     const side = shopper.searches > 0 ? (nextSide(c, shopper, body) ?? lookAgain(c, shopper, body)) : null;
     if (side) {
       shopper.searches--;
@@ -60,18 +70,31 @@ export function think(c: SimContext, shopper: Shopper, body: Body): void {
   finish(c, shopper, body);
 }
 
-/** The bell rings: they fetch what they know the place of, try one or two more shelves, and forget about the nice things. */
-export function hurry(shopper: Shopper): void {
+/**
+ * The closing hour. Whoever has something finishes the shelf they stand at and goes to pay, and whoever has nothing yet
+ * has one more look. Nobody lets go of what the hand is on, and nobody thinks of the nice things any more.
+ */
+export function hurry(c: SimContext, shopper: Shopper, body: Body): void {
   shopper.wishes = [];
   shopper.turn++;
   shopper.strolls = 0;
-  shopper.searches = Math.min(shopper.searches, lastSearches);
+  const { doing } = shopper;
+  if (doing === 'scans') shopper.until = Math.min(shopper.until, c.state.tick + ticks(longestLook(c)));
+  // Whoever stands before a shelf, or is on the way to one, has their last look there.
+  const isLast = hasGoods(body) || doing === 'scans' || doing === 'searches';
+  shopper.searches = Math.min(shopper.searches, (isLast ? 0 : lastSearches) + (shopper.searches % 1));
+  const ahead = doing === 'searches' ? sideById(c, shopper.round.at(-1) ?? -1)?.stand : doing === 'goes' && shopper.aim ? shelvesOf(c).byId.get(shopper.aim.slot) : undefined;
+  const isFar = ahead !== undefined && exact.length(ahead.x - body.x, ahead.z - body.z) > lastWay;
+  if (hasGoods(body) ? !isFar && doing !== 'searches' : !isFar || doing !== 'searches') return;
+  // On the way to a shelf that is not worth it any more: turns round, and to the till or the door.
+  turnBackFrom(shopper);
+  turnToDoing(c, shopper, 'thinks', 0.1);
 }
 
 /** Pays, or leaves with empty hands. What was seen on the way does not matter any more. */
 export function finish(c: SimContext, shopper: Shopper, body: Body): void {
+  for (const need of openNeeds(shopper)) need.end = need.known === null ? whyMissed(c, shopper, body, need).reason : need.gone ? 'sold_out' : 'closed';
   Object.assign(shopper, { wishes: [], thought: null, seen: {}, passed: [], round: [], skipped: [] });
-  for (const need of openNeeds(shopper)) need.end = need.gone ? 'sold_out' : 'closed';
   shopper.turn++;
   if (hasGoods(body)) goToPay(c, shopper, body);
   else leaveShop(c, shopper, body);
@@ -88,13 +111,15 @@ function facePlace(world: World, { known, group, product }: Need): { slot: strin
   return expected ? { slot: known, product: expected } : null;
 }
 
-/** The nearest of all the things it knows the place of: on the list, or noticed on the way and wished for. */
-function nearestKnown(c: SimContext, shopper: Shopper, body: Body, tick: number): Omit<Aim, 'units'> | null {
-  const open = shopper.needs.filter(({ end, known, later }) => end === null && known !== null && later <= tick);
+/** The nearest of all the things it knows the place of: on the list, or noticed on the way and wished for. `within`: only on these sides, `most`: only so many metres away. */
+function nearestKnown(c: SimContext, shopper: Shopper, body: Body, { within, most }: { within: ReadonlySet<number> | null; most: number }): Omit<Aim, 'units'> | null {
+  const { byId } = shelvesOf(c);
+  const isWithin = (slot: string) => within === null || within.has(byId.get(slot)?.side ?? -1);
+  const open = shopper.needs.filter(({ end, known, later }) => end === null && known !== null && later <= c.state.tick && isWithin(known));
   if (open.length === 0 && shopper.wishes.length === 0) return null;
   const far = metresToSides(c, body);
   const metresTo = (slot: string) => {
-    const side = sideById(c, shelvesOf(c).byId.get(slot)?.side ?? -1);
+    const side = sideById(c, byId.get(slot)?.side ?? -1);
     return side ? far(side) : Infinity;
   };
   let best: Omit<Aim, 'units'> | null = null;
@@ -109,11 +134,11 @@ function nearestKnown(c: SimContext, shopper: Shopper, body: Body, tick: number)
         need.end = 'narrow';
         mark(c, shopper, 'narrow', { product: place.product, group: need.group, slot: place.slot, reason: 'narrow' });
       }
-    } else if (metres < least) [best, least] = [{ need: shopper.needs.indexOf(need), because: null, ...place }, metres];
+    } else if (metres < least && metres <= most) [best, least] = [{ need: shopper.needs.indexOf(need), because: null, ...place }, metres];
   }
   // For something that was not on the list nobody goes far back.
   shopper.wishes = shopper.wishes.filter(({ slot }) => metresTo(slot) < whims.back);
-  for (const wish of shopper.wishes) {
+  for (const wish of shopper.wishes.filter(({ slot }) => isWithin(slot))) {
     const metres = metresTo(wish.slot);
     if (metres < least) [best, least] = [{ need: -1, ...wish }, metres];
   }
@@ -139,6 +164,39 @@ function lookAlong(c: SimContext, shopper: Shopper, side: Side): void {
   walkTo(c, shopper.id, { to: 'point', ...side.stand });
 }
 
+/** Still has no idea where something on the list is. */
+export const isLooking = (shopper: Shopper): boolean => openNeeds(shopper).some(({ known }) => known === null);
+
+/** After the closing hour once over all the boards has to do. */
+const longestLook = ({ state }: SimContext): number => (state.clock.phase === 'closing' ? seconds.looksOn : Infinity);
+
+const timeToLook = (shopper: Shopper, side: number) => between(shopper, `looks ${side}`, kinds.get(shopper.kind).looks);
+
+/**
+ * Has found something on this shelf, and fetches it before looking for the rest. What is left of the look goes behind
+ * the point of `searches`: so much of a shelf they still look along here.
+ */
+export function keepRest(c: SimContext, shopper: Shopper): void {
+  const whole = timeToLook(shopper, shopper.round.at(-1) ?? -1);
+  const rest = Math.min(0.99, (shopper.until - c.state.tick) / ticks(whole));
+  shopper.searches = Math.floor(shopper.searches) + Math.round(Math.max(rest, 0) * 100) / 100;
+}
+
+/** The shelf before which somebody broke off to fetch something, and what part of the look along it is left. Whoever has been pushed away from it does not come back for that. */
+function leftToLook(c: SimContext, shopper: Shopper, body: Body): { shelf: ReadonlySet<number>; rest: number } {
+  const last = shopper.round.at(-1) ?? -1;
+  const side = sideById(c, last);
+  const rest = side && isLooking(shopper) && isBefore(body, side) ? shopper.searches % 1 : 0;
+  if (rest === 0) shopper.searches = Math.floor(shopper.searches);
+  return { shelf: sidesBeside(c, last), rest };
+}
+
+/** Looks on from where they stand, for the time that was left. */
+function lookOn(c: SimContext, shopper: Shopper, rest: number): void {
+  shopper.searches = Math.floor(shopper.searches);
+  turnToDoing(c, shopper, 'scans', Math.min(longestLook(c), Math.max(seconds.looksOn, rest * timeToLook(shopper, shopper.round.at(-1) ?? -1))));
+}
+
 /** Stands in front of it, or in front of an aisle that is too narrow: lets the eyes wander. */
 export function scan(c: SimContext, shopper: Shopper, body: Body): void {
   const side = sideById(c, shopper.round.at(-1) ?? -1);
@@ -149,15 +207,20 @@ export function scan(c: SimContext, shopper: Shopper, body: Body): void {
     gesture(c, body, 'shrug', seconds.shrug, null);
   }
   for (const id of [...sidesBeside(c, side.id), ...(isTooNarrow ? sidesBehind(c, body, side) : [])]) if (!shopper.round.includes(id)) shopper.round.unshift(id);
-  turnToDoing(c, shopper, 'scans', between(shopper, `looks ${side.id}`, kinds.get(shopper.kind).looks));
+  turnToDoing(c, shopper, 'scans', Math.min(longestLook(c), timeToLook(shopper, side.id)));
 }
 
 /** On the way to the next shelf: walks on to another one if that one turns out to be for something else. */
 export function glance(c: SimContext, shopper: Shopper, body: Body): void {
   if (isWorthTheWay(c, shopper, body)) return;
-  shopper.round.pop();
-  shopper.searches += 1 - searching.passing;
+  const side = shopper.round.pop();
+  if (luckOf(shopper, `passes ${side}`) >= searching.passing) shopper.searches++;
   think(c, shopper, body);
+}
+
+/** Others stand in the way, and will not move. That was a try, but they have not seen the shelf. */
+export function turnBackFrom(shopper: Shopper): void {
+  if (shopper.doing === 'searches') shopper.round.pop();
 }
 
 /** Has something else in mind before getting there. */
@@ -181,7 +244,7 @@ function wonder(c: SimContext, shopper: Shopper, body: Body): void {
   turnToDoing(c, shopper, 'wonders', seconds.giveUp);
 }
 
-/** One of the factors, or that they never came by. */
+/** What made the difference, or that they never came by. */
 function whyMissed(c: SimContext, shopper: Shopper, body: Body, need: Need): { product: ProductId | null; slot: string | null; reason: Miss } {
   if (need.gone) return { product: need.gone, slot: null, reason: 'sold_out' };
   const best = bestShelf(c, shopper, body, need.group, need.product);
@@ -190,14 +253,17 @@ function whyMissed(c: SimContext, shopper: Shopper, body: Body, need: Need): { p
     const product = tag ? (slotAt(c.state.shop, tag.place)?.product ?? null) : need.product;
     return { product, slot: tag?.place.id ?? null, reason: tag ? 'sold_out' : 'not_carried' };
   }
-  const eyes = { y: body.eye, best: bestHeightOf(shopper, body) };
   const side = sideById(c, best.side);
   const reason = (): Miss => {
     if (side && !getsTo(c, body, side)) return 'narrow';
-    if (shopper.round.includes(best.side)) return weaknessOf(c, best, eyes) ?? 'overlooked';
+    if (shopper.round.includes(best.side)) return reasonFor(c, best, seekerOf(c, shopper, body, need.group)) ?? 'overlooked';
     return c.state.clock.phase !== 'open' ? 'closed' : shopper.skipped.includes(best.side) ? 'misplaced' : 'not_passed';
   };
   return { product: faceOf(c, best)?.product ?? need.product, slot: best.place.id, reason: reason() };
+}
+
+function seekerOf(world: World, shopper: Shopper, body: Body, group: GroupId): Seeker {
+  return { y: body.eye, best: bestHeightOf(shopper, body), keen: appetitesOf(world, shopper).keen[groupNumber(group)] ?? 1, isGrownUp: shopper.kind !== 'schoolchild' };
 }
 
 function isOf(id: ProductId | null, group: GroupId, only: ProductId | null): boolean {
@@ -206,15 +272,15 @@ function isOf(id: ProductId | null, group: GroupId, only: ProductId | null): boo
 
 /** Where the goods of a group are seen best, and best of all at a shelf this person stood at. */
 function bestShelf(c: SimContext, shopper: Shopper, body: Body, group: GroupId, only: ProductId | null): Shelf | null {
-  const eyes = { y: body.eye, best: bestHeightOf(shopper, body) };
-  const light = lightFactorsNow(c);
+  const seeker = seekerOf(c, shopper, body, group);
   let best: Shelf | null = null;
   let most = 0;
   for (const shelf of shelvesOf(c).all) {
-    const face = faceOf(c, shelf);
-    if (!face || !isOf(face.product, group, only)) continue;
-    const draw = drawOf(shelf, face, eyes, light(shelf)) * (shopper.round.includes(shelf.side) ? 1 : 0.01);
-    if (draw > most) [best, most] = [shelf, draw];
+    const product = faceOf(c, shelf)?.product ?? null;
+    const factors = isOf(product, group, only) ? factorsOf(c, shelf, seeker) : null;
+    if (!factors) continue;
+    const chance = chanceOf(factors, seeker) * (shopper.round.includes(shelf.side) ? 1 : 0.01);
+    if (chance > most) [best, most] = [shelf, chance];
   }
   return best;
 }
