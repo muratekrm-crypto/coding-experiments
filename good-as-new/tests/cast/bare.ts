@@ -207,6 +207,16 @@ export class Bare implements Room {
     return { id: 'car', at: new Matrix4().makeTranslation(0, 0, z), rolls: Math.abs(z - to) > 0.01, bay: Math.abs(z) < 0.1 };
   }
 
+  rolling(): readonly Matrix4[] {
+    const car = this.#car;
+    return car !== null && Math.abs(car.z - car.to) > 0.01 ? [new Matrix4().makeTranslation(0, 0, car.z)] : [];
+  }
+
+  /** The car in the bay goes, whatever the game says. */
+  drives(): void {
+    this.#stands({ z: 0, to: 12, who: null });
+  }
+
   sees({ x, z }: Vector3): boolean {
     const { you } = this;
     if (you.z > 5) return Math.abs(x) < 24;

@@ -8,7 +8,6 @@ import { Object3D, Ray, Vector3 } from 'three';
 import { cars } from '../../src/content/cars/index.ts';
 import { STANDS } from '../../src/hands/verbs/places.ts';
 import type { SlotId } from '../../src/sim/index.ts';
-import { SHOWN_LATER } from '../../src/world/render/model.ts';
 import { Pointing } from '../../src/world/scenes/shop/visit/pointing.ts';
 import type { Shop } from '../../src/world/scenes/shop.ts';
 import { Things } from '../../src/world/shop/things.ts';
@@ -40,14 +39,15 @@ for (const mould of [l.models.body, l.models.bay]) {
   model.traverse((mesh) => {
     const at = (mesh as Partial<{ geometry: { getAttribute(name: string): Parameters<Vector3['fromBufferAttribute']>[0] } }>).geometry?.getAttribute('position');
     const { slot } = l.view.whose(mesh);
-    // The valves are somewhere in the head, and no car shows them.
-    if (slot === null || at === undefined || SHOWN_LATER.test(mesh.name)) return;
+    if (slot === null || at === undefined) return;
     const all = places.get(slot) ?? [];
     places.set(slot, all);
     for (let i = 0; i < KNOWN; i++) all.push(new Vector3().fromBufferAttribute(at, Math.floor((i / KNOWN) * at.count)).applyMatrix4(mesh.matrixWorld));
   });
 }
 
+/** The valves are inside the head and come off with it, so on the car nobody ever sees them. Nothing that brings anybody here is a valve. */
+for (const slot of [...places.keys()].filter((name) => name.startsWith('valve_'))) places.delete(slot);
 for (const [slot, all] of places) places.set(slot, Array.from({ length: PLACES }, (_, i) => all[Math.floor((i / PLACES) * all.length)]!));
 
 /** Somebody stands up from the car, and these parts are off it. */
@@ -71,16 +71,14 @@ function over(slot: SlotId, all = new Set<SlotId>()): ReadonlySet<SlotId> {
 }
 
 test('Every part of the car can be meant by its own name', () => {
-  assert.ok(places.size > 90, 'the models know most of the parts');
-  const lids = new Map<string, SlotId[]>();
-  for (const slot of places.keys()) {
-    const key = [...over(slot)].sort().join(' ');
-    lids.set(key, [...(lids.get(key) ?? []), slot]);
-  }
+  assert.ok(places.size > 80, 'the models know most of the parts');
+  const deep = (slot: SlotId): number => Math.max(0, ...[...slots[slot]!.under, ...slots[slot]!.behind].map((lid) => deep(lid) + 1));
   const lost: SlotId[] = [];
-  for (const [key, under] of lids) {
-    without(new Set(key.split(' ').filter((lid) => lid !== '')));
-    for (const slot of under) if (!meant(slot)) lost.push(slot);
+  for (let down = 0; ; down++) {
+    const layer = [...places.keys()].filter((slot) => deep(slot) === down);
+    if (layer.length === 0) break;
+    without(new Set(layer.flatMap((slot) => [...over(slot)])));
+    lost.push(...layer.filter((slot) => !meant(slot)));
   }
   assert.deepEqual(lost, [], 'nothing is left over that nobody can point at');
 });

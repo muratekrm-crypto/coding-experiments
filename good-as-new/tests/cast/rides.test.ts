@@ -1,4 +1,4 @@
-/** Whoever drives off sits in the car, and not a little before it. */
+/** Whoever drives off sits in the car, and not a little before it, and nothing that stood on it stays behind in the air. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Vector3 } from 'three';
@@ -37,4 +37,20 @@ test('his hands go along with the wheel, and nothing of him stays behind', async
   while (rolled < 40 && director.story.now - from < 60) stage.pass(0.25);
   assert.ok(rolled >= 40, 'it rolls, and he is in it');
   for (const [part, far] of most) assert.ok(far < MAY, `${part} is ${(far * 100).toFixed(0)} cm nearer to the windscreen than it was`);
+});
+
+test('a glass on the wing isn\'t there any more when the car goes, whoever has put it there', async () => {
+  const bare = await Bare.on(new Stage(1));
+  bare.parks();
+  bare.stage.pass(1);
+  const { things } = bare.troupe.all.get('sabri')!.person;
+  const wing = new Vector3(0.6, 0.9, -1.2);
+  things.leave('tea', wing);
+  bare.stage.pass(1);
+  assert.equal([...things.lying()].filter(([, at]) => at[1] === wing.y).length, 1, 'as long as it stands there');
+  bare.drives();
+  // In the shop nobody is beside a car any more that has set off, unless it is their own.
+  Object.assign(bare, { car: () => null });
+  bare.stage.pass(1);
+  assert.equal([...things.lying()].filter(([, at]) => at[1] === wing.y).length, 0, 'and then it is gone');
 });
