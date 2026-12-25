@@ -21,7 +21,7 @@ const minutes = {
   'tool.lay': 0, 'tool.take': 0.2,
   'car.test.pull': 3, 'car.test.swap': 4, 'car.test.jump': 3, 'car.test.beltoff': 8, 'car.test.spin': 8, 'car.test.feeler': 12,
   'car.test.soap': 2, 'car.test.pinch': 1, 'car.test.finger': 1, 'car.test.dist': 3, 'car.test.drive': 6,
-  'car.test.warm': 18, 'car.test.wipe': 25, 'car.test.overnight': 14 * 60,
+  'car.test.wipe': 25, 'car.test.overnight': 14 * 60,
 };
 
 export const cars: CarContent = {

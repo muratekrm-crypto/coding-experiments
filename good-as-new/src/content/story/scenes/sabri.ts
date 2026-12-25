@@ -9,6 +9,8 @@ const runs: Cond = { is: 'engine' };
 const off: Cond = { is: 'engine', of: false };
 const working: Cond = { is: 'stage', of: ['talk', 'work'] };
 const idle: Cond = { is: 'stage', of: ['none', 'done'] };
+/** There was something to hear when it last ran. Whoever waits for you to find what isn't there has misled you. */
+const heardIt: Cond = { is: 'last', of: ['chirps', 'squeals', 'whines', 'limps'] };
 
 /** Half an hour of playing before he does the same again. */
 const RESTS = 1900;
@@ -23,7 +25,7 @@ export const asked: readonly Scene[] = [
   answer('while it runs', 'sabri.lends', runs, { at: 'his wing' }),
   answer('hands, two of them', 'sabri.owner', { is: 'stage', of: 'haggle' }, { looks: 'owner' }),
   answer('the key', 'sabri.turns key', { all: [off, working, { is: 'last', of: 'none' }] }),
-  answer('he knows', 'sabri.stands', { all: [off, working, { not: { is: 'last', of: 'none' } }] }, { at: 'you', says: 'sabri.aloud.6' }),
+  answer('he knows', 'sabri.stands', { all: [off, working, heardIt] }, { at: 'you', says: 'sabri.aloud.6' }),
   answer('eyes shut', 'sabri.shuts eyes', runs),
   answer('the card', 'sabri.taps card', { all: [off, working] }, { at: 'calendar' }),
   answer('your eyes', 'sabri.follows', { all: [working, { is: 'near' }] }),

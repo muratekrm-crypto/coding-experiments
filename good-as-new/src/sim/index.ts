@@ -59,6 +59,7 @@ export type * from './day/types.ts';
 export type { Drive } from './drive/module.ts';
 export { drivePace } from './drive/pace.ts';
 export { ask as askOf, setOut } from './drive/trip.ts';
+export { notFound } from './job/hand.ts';
 export type { Amends, Hands, JobEvent } from './job/inside.ts';
 export { round } from './job/shake.ts';
 export type { Move, Shake } from './job/shake.ts';

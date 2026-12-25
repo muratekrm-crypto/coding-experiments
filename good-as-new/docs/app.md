@@ -11,7 +11,7 @@ The frame (`src/app/app.ts`) owns the window, the papers, the saves, the sound a
 | `shop.hands` | Your two hands (`hands.ts`), on the car that has come to rest in the bay, and on none while one rolls. `hands.verbs` is what `docs/hands.md` tells about: a verb, a tool or a sense joins in the constructor, beside `equip`. `hands.parts` for new parts out of a box. `hands.lid.go(true)` lifts the bonnet. |
 | `shop.day` | Whoever comes and goes. `comes(car, how)` has somebody turn in by the arch, and before that their body is painted with their rust, a little in every frame: all at once it would be felt. With `greets = false` nobody is greeted any more just by standing in the bay; `give(car)` hands one back, as two slaps on its roof do (`farewell.ts`). |
 | `shop.room`, `shop.ground` | The building, its lamps and its doors; where one can walk. `ground.gate(name, …)` puts something in the way, or takes it out. |
-| `shop.things` | What a click does something with: `things.add({ name, box, use })`, with `on` if it hangs on something that moves. What opens on the car in the bay is there by itself (`openings.ts`): `bonnet`, `boot`, `door_fl` and so on. |
+| `shop.things` | What a click does something with: `things.add({ name, box, use })`, with `on` if it hangs on something that moves. What opens on the car in the bay is there by itself (`openings.ts`): `bonnet`, `boot`, `door_fl` and so on. What a ray meets first is meant, so a box ends where the thing ends: the roof's is the sheet alone, and the doors' end below it. |
 | `shop.air`, `shop.street`, `shop.foley` | What the room, the street and hands sound like. |
 | `shop.hour`, `shop.weather`, `shop.light` | What time it is to look at, what falls from the sky, and the light that comes of both. |
 

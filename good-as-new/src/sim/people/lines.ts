@@ -143,6 +143,8 @@ export interface Facts {
   'deal.done_already': { part: KindId; action: Action; gone: SignKind | null; uses: boolean; manner: Manner };
   'claim.relieved': { price: number };
   'claim.waits': { stays: boolean };
+  /** They have let go of your hand and are off. `apart`: as soon as their car is in one piece again. */
+  'claim.only_car': { apart: boolean };
   /** "Can you leave it till tomorrow?" `apart`: it lies in pieces and can't go. `need`: what they need it for before that. */
   'claim.overnight': { stays: boolean; apart: boolean; need: Need | null };
   'proof.convinces': { what: Proof; part: KindId | null };
@@ -263,7 +265,7 @@ export const LINES: { readonly [L in LineId]: readonly (keyof Facts[L])[] } = {
   'answer.now': [...there, 'what', 'impression', 'smell', 'key'], 'answer.about': ['about', 'part', 'action', 'say', 'days', 'denied'], 'answer.who': ['who', 'part', 'days'], 'answer.smell': ['smell'],
   'answer.did': ['part', 'act'], 'answer.no': ['ask'], 'answer.unnoticed': ['ask'], 'answer.needs': ['what', 'until'], 'answer.lies': ['ask', 'slip'],
   'claim.believes': ['part', 'action'], 'claim.doubts': ['part', 'action', 'why'], 'claim.old_part': ['part'],
-  'deal.done_already': ['part', 'action', 'gone', 'uses', 'manner'], 'claim.relieved': ['price'], 'claim.waits': ['stays'], 'claim.overnight': ['stays', 'apart', 'need'],
+  'deal.done_already': ['part', 'action', 'gone', 'uses', 'manner'], 'claim.relieved': ['price'], 'claim.waits': ['stays'], 'claim.only_car': ['apart'], 'claim.overnight': ['stays', 'apart', 'need'],
   'proof.convinces': ['what', 'part'], 'proof.shrugs': ['what', 'part'], 'proof.backfires': ['what', 'part'],
   'shake.usual': ['price'], 'shake.insulted': ['price'], 'shake.offers': ['count', 'yours', 'theirs'],
   'shake.not_yet': ['yours', 'theirs'], 'shake.deal': ['price', 'opened', 'whose', 'done'], 'shake.leaves': ['yours', 'theirs'],

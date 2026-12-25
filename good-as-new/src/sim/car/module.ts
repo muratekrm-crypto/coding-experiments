@@ -16,6 +16,7 @@ import { step, stop, wait } from './machine/index.ts';
 import { afterTest, observe } from './observe/index.ts';
 import type { Observation, Stop, Test } from './observe/index.ts';
 import { Beside } from './observe/stops.ts';
+import { HOSE } from './observe/trials.ts';
 import { clamp } from '../num.ts';
 import { runFor, slotSpec } from './run.ts';
 import type { CarRun, Incident } from './run.ts';
@@ -222,8 +223,10 @@ function takes({ content: { minutes, materials } }: Here, act: Act): number | un
 }
 
 /** Minutes a test took: less than it might have, if there was something nobody would sit through. */
-function took(seen: Observation, cost: number | undefined): number | undefined {
+function took(seen: Observation, usual: number | undefined): number | undefined {
   if (seen.test === 'wait') return seen.minutes;
+  // One that has just come in from the road is as good as warm.
+  const cost = seen.test === 'warm' ? seen.minutes + HOSE : usual;
   if (!('stopped' in seen) || seen.stopped === null || cost === undefined) return cost;
   return Math.min(cost, Math.max(0.5, seen.stopped.after));
 }

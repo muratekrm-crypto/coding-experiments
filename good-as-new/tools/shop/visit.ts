@@ -241,7 +241,7 @@ export class Visits {
     this.bench.send({ type: 'job.shake', job: job.id, ...move });
     if (move.move === 'clap') return this.say('clap', `Your other hand comes down on top: ${move.on === 'theirs' ? theirs : middle ?? yours}.`, `You clap on ${move.on === 'theirs' ? theirs : middle ?? yours}.`);
     if (move.move === 'let go') return 'You let go of the hand.';
-    if (middle !== null) return 'You pull your hand out from under the other two.';
+    if (middle !== null) return move.move === 'give' ? 'You let yours sink, with the other two on top of it.' : 'You pull your hand out from under the other two.';
     return this.news.me(move.move === 'hold' ? `${yours}.` : `${job.shake.yours}, then.`);
   }
 

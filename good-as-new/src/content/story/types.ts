@@ -101,6 +101,8 @@ export interface Facts {
   near: boolean;
   /** Their car stays here tonight, and they have gone home without it. */
   stays: boolean;
+  /** They want nothing more from you than their car, and stand there until it can go. */
+  only: boolean;
   /** Whose car won't go by itself: it came that way and nobody has got it to run, or the last turn of the key brought nothing. */
   towed: readonly PersonId[];
   pushed: readonly PersonId[];

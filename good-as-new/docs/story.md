@@ -37,7 +37,7 @@ The conditions and facts, with a line on each, are in `types.ts`; places in `pla
 
 **What it names is there.** If the words speak of rain, the sun, tape, a car or somebody else, `when.ts` says so, once, for every place the act is ever used in. `tests/story/mentions.ts` knows the words. The same goes for you: whatever needs your hand, your ear or your sleeve asks whether you are in here (`{ not: { is: 'you', of: 'out' } }`), for you may be standing in the street. What a row of the stock takes for granted stands in `src/content/words/scenes.ts` and holds here as well: if it isn't so, nobody says it or does it, and in a scene the row above it is taken.
 
-**People are in one place.** `leaves`: gone home. `out`: gone for a while, at `'away'`. After either of them they do nothing and say nothing until an act with `comes` brings them in again, so a scene that needs somebody back asks for that first.
+**People are in one place.** `leaves`: gone home. Nobody goes home on foot who only waits until their car is in one piece again (`only`): they'd leave it standing there. `out`: gone for a while, at `'away'`. After either of them they do nothing and say nothing until an act with `comes` brings them in again, so a scene that needs somebody back asks for that first.
 
 ## When nothing asks anything of them
 
@@ -53,7 +53,7 @@ They get a file of scenes, eight habits and a dozen acts of their own; coming, h
 
 1. **You are in charge.** They can walk out, do the last thing first, or stand there for ten minutes. Read each step and ask what it does then.
 2. **Everybody reacts once.** After that life goes on.
-3. **Nobody shows the way to the fault, and nobody says that it was right**: no look, no word, no pause. Sabri Usta answers a question with something about listening, or about tea, and he doesn't nod at you, ever. What you get when it is quiet is the noise that isn't there any more, somebody who lets go of a breath, and an old man who has to look for the line in his newspaper. `ear` is what the noise tells him; two cars that sound alike get the same faces (`tests/story/faces.test.ts`).
+3. **Nobody shows the way to the fault, and nobody says that it was right**: no look, no word, no pause. Sabri Usta answers a question with something about listening, or about tea, and he doesn't nod at you, ever. What you get when it is quiet is the noise that isn't there any more, somebody who lets go of a breath, and an old man who has to look for the line in his newspaper. `ear` is what the noise tells him; two cars that sound alike get the same faces (`tests/story/faces.test.ts`). When there is nothing to be heard he has nothing to know: "I know what it is", said over a sound engine, sent a stranger hunting for an hour.
 4. **Silence is a beat.** Give it a step of its own, and something small to look at.
 5. **Never a joke.** Say exactly what one sees, and stop one sentence early.
 6. **A scene says a moment.** The words come from the stock; if there is no row for it, ask for one: the moment, who, and what it has to do.
