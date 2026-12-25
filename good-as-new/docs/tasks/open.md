@@ -82,7 +82,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | Pressing a bolt that something covers can send the hand to the part behind it | 1.31 (does a stranger notice?) |
 | The blind test of the senses is still owed: a fresh agent gets the strips of rod, hand, soap and water and says in eight cases out of ten what is wrong | 1.31, or the lead before it |
 | Soap on a gasket can hardly be told from soap on a sound one by ear alone, and soap on a thin pipe hardly shows in a still | 1.18, 2.20 |
-| `truth.ts` calls a worn belt that has been set to its ten millimetres bad work. Is it? | the lead |
 | The clunk and pop stars and the *larger* setting of the paper sounds have never been seen in a picture | 1.30 |
 | The bench of the paper sounds draws 354,242 of 350,000 triangles on *low* from the front until it has settled | 1.13 |
 | Trade: words for its events, part by part for the slice, properly for Rıza and Vahit | 1.34, 2.22 |

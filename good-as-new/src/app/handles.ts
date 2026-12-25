@@ -14,8 +14,8 @@ export function handles(app: App): void {
     return app.picture;
   };
   /** Of the picture there is now: after a lost one there is another. */
-  let counted: { stage: unknown; look: () => Look } | null = null;
-  const count = (): (() => Look) => {
+  let counted: { stage: unknown; look: (who?: boolean) => Look } | null = null;
+  const count = (): ((who?: boolean) => Look) => {
     const { stage } = picture();
     if (counted?.stage !== stage) counted = { stage, look: counters(stage.renderer, loop) };
     return counted.look;
@@ -35,7 +35,7 @@ export function handles(app: App): void {
       };
     },
     text: () => (app.picture === null ? 'Nothing to see.' : app.handle!.text()),
-    look: () => count()(),
+    look: (who) => count()(who),
     cam: (where) => {
       const { stage, scene } = picture();
       // From the first picture of a view on, not only after somebody has asked.

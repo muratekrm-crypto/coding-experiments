@@ -7,6 +7,7 @@ import { Box3, Matrix4, Mesh, Object3D, Quaternion, Vector3 } from 'three';
 import type { BufferGeometry } from 'three';
 import type { BoltId, BoltSpec, CarSpec, SlotId } from '../../sim/index.ts';
 import type { CarModels, CarView } from '../../world/car/view.ts';
+import { sparser } from '../../world/fx/sparse.ts';
 import type { Mould } from '../../world/render/model.ts';
 import type { Stage } from '../../world/render/stage.ts';
 import { CLOTH, Mounted, goneIn } from '../bay.ts';
@@ -149,6 +150,10 @@ export class CarBench implements Bench {
   /** Metres somebody leans over to see a point, or null if that is no use. Asked when a hand looks for a way to it. */
   leans: (at: Vector3) => Vector3 | null = () => null;
   readonly #material: Mesh['material'];
+  readonly #stage: Stage;
+  /** Dish and cloth as fine as they are, and whether simpler copies lie there now. */
+  readonly #whole = { dish: dishShape(), cloth: null as BufferGeometry | null };
+  #spares = false;
   #view: CarView | null = null;
   #fitted: (slot: SlotId) => boolean = () => true;
   /** What of the car the mounts move. */
@@ -162,8 +167,9 @@ export class CarBench implements Bench {
 
   constructor(stage: Stage) {
     this.mounts = { engine: new Mounted('engine'), radiator: new Mounted('radiator'), body: new Mounted('body') };
+    this.#stage = stage;
     this.#material = stage.materials.set();
-    this.dish = new Mesh(dishShape(), this.#material);
+    this.dish = new Mesh(this.#whole.dish, this.#material);
     this.dish.name = 'dish';
     this.cloth = new Mesh<BufferGeometry>(undefined, this.#material);
     this.cloth.name = 'cloth';
@@ -281,8 +287,17 @@ export class CarBench implements Bench {
     this.dish.position.copy(dish).applyMatrix4(this.#root);
     this.cloth.position.copy(cloth).applyMatrix4(this.#root);
     this.cloth.rotation.y = 2 * Math.atan2(facing.y, facing.w) + spin;
-    this.cloth.geometry = shape;
+    this.#whole.cloth = shape;
+    this.#dress();
     for (const each of [this.dish, this.cloth]) each.updateMatrixWorld();
+  }
+
+  /** Where there are few triangles to spend, dish and cloth get along with a tenth of theirs. */
+  #dress(): void {
+    const { dish, cloth } = this.#whole;
+    this.#spares = this.#stage.quality === 'low';
+    this.dish.geometry = this.#spares ? sparser(dish, SPARES.dish) : dish;
+    if (cloth !== null) this.cloth.geometry = this.#spares ? sparser(cloth, SPARES.cloth) : cloth;
   }
 
   /** Looks for grips for so many milliseconds, those first that somebody may want next. */
@@ -373,6 +388,7 @@ export class CarBench implements Bench {
 
   /** After the car has moved by itself (`view.update`): what the hands do to it comes on top. */
   show(): void {
+    if (this.#spares !== (this.#stage.quality === 'low')) this.#dress();
     for (const [{ object: { position, quaternion } }, node] of this.#moved) {
       // It swings for a long time after nobody sees it any more, and has the whole engine on it.
       if (position.lengthSq() < STILL ** 2) continue;
@@ -384,6 +400,8 @@ export class CarBench implements Bench {
 }
 
 const ONE = new Vector3(1, 1, 1);
+/** Metres simpler copies may be off, for the simplest quality. */
+const SPARES = { dish: 0.0012, cloth: 0.0016 } as const;
 /** Metres nobody sees. */
 const STILL = 1e-5;
 
