@@ -15,6 +15,7 @@ import { Machine } from '../audio/machine.ts';
 import { cars } from '../content/cars/index.ts';
 import { loadModel } from '../hands/model.ts';
 import { equip } from '../hands/verbs/all.ts';
+import { Patching } from '../hands/patch/patching.ts';
 import { CarRules } from '../hands/verbs/rules.ts';
 import { Senses } from '../hands/verbs/senses.ts';
 import { Verbs } from '../hands/verbs/verbs.ts';
@@ -132,7 +133,7 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
   fit();
   const base = import.meta.env.DEV ? '/' : new URL('..', import.meta.url).href;
   const models = new Models(stage.materials, stage.book);
-  const [car, own, things, tools, shelf] = await Promise.all([loadCar(models, 'keklik'), loadModel(`${base}assets/packs/hands.wasm`), loadModel(`${base}assets/packs/hand_first.wasm`), loadModel(`${base}assets/packs/tools.wasm`), models.load('tools'), sparing]);
+  const [car, own, things, tools, pack, shelf] = await Promise.all([loadCar(models, 'keklik'), loadModel(`${base}assets/packs/hands.wasm`), loadModel(`${base}assets/packs/hand_first.wasm`), loadModel(`${base}assets/packs/tools.wasm`), loadModel(`${base}assets/packs/materials.wasm`), models.load('tools'), sparing]);
   await stage.load();
   light(stage);
 
@@ -143,11 +144,13 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
 
   const patches = new Patches(stage, view, spec, CAR);
   const said: GameEvent[] = [];
+  let patching: Patching | null = null;
   const hear = (event: GameEvent) => {
     if (testing) said.push(event);
     if (!('car' in event)) return;
     view.react(event);
     patches.react(event);
+    patching?.hear(event);
   };
   const rules = new CarRules(game, CAR, hear);
   let run: CarRun = runFor(rules.car, cars);
@@ -178,8 +181,11 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
     },
   });
   const verbs = new Verbs({ stage, view, models: car, packs: { hands: own, things, tools }, player, foley, rules });
-  equip(verbs);
+  const parts = equip(verbs);
   const senses = new Senses({ verbs, stage, tools, shelf, graph });
+  patching = new Patching({ verbs, stage, pack, parts, patches: () => patches, head: senses.head });
+  const fetches = (all: string | null) => { for (const stuff of (all ?? '').split(',')) patching?.lay(stuff); };
+  fetches(query.get('with'));
   player.docks = verbs.docks;
   const { work } = verbs;
   const done = Number(query.get('done') ?? 0);
@@ -222,6 +228,8 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
       bolts: Object.fromEntries(work.bolts.map((bolt) => [bolt.spot.id, { where: bolt.where, turn: bolt.thread.turn, load: bolt.thread.load, stripped: bolt.thread.stripped, rules: rules.bolt(bolt.spot.id).turn }])),
       rpm: rules.car.live.rpm, finger: rules.car.live.finger,
       parts: Object.fromEntries(Object.entries(rules.car.parts).map(([slot, { fitted, adjust }]) => [slot, { fitted, adjust }])),
+      patching: patching?.now ?? null, begun: Object.fromEntries(patches.begun), fetched: patching?.fetched ?? [], falls: patching?.falls.count ?? 0,
+      works: Object.fromEntries(Object.keys(rules.car.parts).flatMap((slot) => (patches.workOn(slot) === null ? [] : [[slot, patches.workOn(slot)]]))),
       ...work.measure(), notes: work.notes, sounds, said, places: where(rules.car.parts, view),
       patches: Object.fromEntries(Object.entries(rules.car.parts).flatMap(([slot, { patch }]) => (patch === null ? [] : [[slot, patch]]))),
     }),
@@ -236,8 +244,9 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
       return point === null ? null : onScreen(point, stage.camera, canvas);
     }),
     send: (command) => {
-      const { save, back, go, act, car: next, age, work } = command as { save?: true; back?: true; go?: string; act?: object[]; car?: string; age?: [SlotId, number, Limit]; work?: [SlotId, unknown] };
+      const { save, back, go, act, car: next, age, work, lay } = command as { lay?: string; save?: true; back?: true; go?: string; act?: object[]; car?: string; age?: [SlotId, number, Limit]; work?: [SlotId, unknown] };
       if (go !== undefined) player.goTo(go);
+      if (lay !== undefined) fetches(lay);
       for (const one of act ?? []) rules.act(one as Parameters<CarRules['act']>[0]);
       if (act !== undefined) verbs.recall();
       if (age !== undefined) ages(rules.game, ...age);

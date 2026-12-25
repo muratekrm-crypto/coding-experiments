@@ -82,8 +82,9 @@ export function smear(clay: Clay, work: Handwork, lies: Lies): void {
   const runs = dab.runs * clamp(slack * 0.6 + 1.2 * heat + (work.stuff === 'honey' || work.stuff === 'egg' ? 0.3 : 0), 0, 2);
   const [low, high] = [Math.min(...places.map(({ u }) => u)), Math.max(...places.map(({ u }) => u))];
   const room = dab.wide * 1.5 + (bed.round ? 0.3 : 1) * runs;
-  const across = bed.round ? TAU * bed.radius * 0.6 : Math.min(2 * bed.radius, 6 * dab.wide);
-  const fine = Math.max(0.0017, Math.sqrt(((high - low + 2 * dab.wide) * across * 2) / FACES));
+  // What runs needs room as well, whichever way that is.
+  const across = bed.round ? Math.min(TAU * bed.radius, TAU * bed.radius * 0.6 + runs) : Math.min(2 * bed.radius, 6 * dab.wide);
+  const fine = Math.max(0.0017, Math.sqrt(((high - low + 2 * dab.wide + 0.6 * runs) * across * 2) / FACES));
   const relief = new Relief(bed, [Math.max(low - room, bed.round ? -Infinity : bed.low), Math.min(high + room, bed.round ? Infinity : bed.high)], fine);
   const scale = bed.round ? bed.radius : 1;
 
