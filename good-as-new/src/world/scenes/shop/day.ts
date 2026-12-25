@@ -50,6 +50,8 @@ export function coming(game: Game): CarId[] {
 export class Day {
   /** Whoever stands in the bay is spoken to at once. */
   greets = true;
+  /** The weeks between two days go by in one night. Whoever has a calendar for them takes that away. */
+  passes = true;
   readonly #kit: DayKit;
   #coming: Soon[] = [];
   #leaving: Soon[] = [];
@@ -125,7 +127,7 @@ export class Day {
     const { cars, open } = this.#kit;
     const game = this.#kit.game();
     const { days } = game.state;
-    if (days.stage === 'gap') game.dispatch({ type: 'day.pass' });
+    if (this.passes && days.stage === 'gap') game.dispatch({ type: 'day.pass' });
     if (days.stage === 'shut' && open() > OPEN) game.dispatch({ type: 'day.begin' });
     for (const one of this.#leaving) one.left -= dt;
     for (const { car, left } of this.#leaving) if (left <= 0) cars.leave(car);

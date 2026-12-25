@@ -50,7 +50,7 @@ function lid(line: Line, shop: Shopful, open: boolean): string | null {
 // -- What lies about ------------------------------------------------------------------------------
 
 const THINGS: readonly (readonly [RegExp, ThingId])[] = [
-  [/\b(glass bottle|bottle)\b/, 'bottle'], [/\b(melon|watermelon)\b/, 'melon'], [/\b((glass )?marble)\b/, 'marble'], [/\b(tin of paint|paint tin|paint|tin can|tin|can)\b/, 'tin_can'],
+  [/\b(glass bottle|bottle)\b/, 'bottle'], [/\b(melon|watermelon)\b/, 'melon'], [/\b((glass )?marble)\b/, 'marble'], [/\b(tins|cans|tin cans|strings?)\b/, 'tins'], [/\b(tin of paint|paint tin|paint|tin can|tin|can)\b/, 'tin_can'],
   [/\b(spanner|wrench)\b/, 'spanner'], [/\b(screwdriver)\b/, 'screwdriver'], [/\b(loose bolt|bolt)\b/, 'bolt'], [/\b(rag|cloth)\b/, 'rag'],
 ];
 /** Whichever is named first. */
@@ -79,10 +79,11 @@ function take(line: Line, { bench, visits }: Shopful): string | null {
   if (one === undefined) return what === null ? null : unseen(line, what, bench);
   // Nobody takes out what they haven't found.
   if (what !== null && known !== what) return unseen(line, what, bench);
-  const way = bench.go([one.where === 'cabin' ? 'cabin' : one.where === 'boot' ? 'rear' : 'front']);
+  const way = bench.go([one.where === 'cabin' ? 'cabin' : one.where === 'boot' || one.where === 'tail' ? 'rear' : 'front']);
   bench.act({ type: 'tool.take', what: one.what, where: one.where });
   bench.book.hand.push({ what: one.what, whose: one.whose, car: bench.carId });
   const name = bench.game.content.things[one.what]!.name.replace(/^an? /, 'the ');
+  if (one.where === 'tail') return together(way, 'Somebody has made good knots. You cut the strings, one after the other, and have your hands full.', visits.here ? '(ask whose they are, or give them back)' : '');
   return together(way, bench.say('taken out', `You take ${name} out.`, `You reach in, and there is ${name} in your hand.`), visits.here ? `(ask whose it is, or give it back)` : '');
 }
 
@@ -106,11 +107,20 @@ function giveBack({ bench, visits }: Shopful, asking: boolean): string | null {
   if (held === undefined) return null;
   const name = bench.game.content.things[held.what]!.name.replace(/^an? /, 'the ');
   if (!visits.here) return `You turn ${name} over in your hand. There is nobody here to ask.`;
+  if (asking) return `You hold up ${name}.\n${visits.whose(held.what)}`;
   const who = bench.job!.who;
-  const theirs = held.whose === who;
-  if (asking) return theirs ? `You hold up ${name}. ${bench.person(who)} knows it at once.` : `You hold up ${name}. ${bench.person(who)} has never seen it.${held.whose === null || held.whose === 'you' ? '' : ` There is the letter ${held.whose.charAt(0).toUpperCase()} on it.`}`;
+  // Theirs, or from somebody of theirs whom nobody in this street has heard of.
+  const theirs = held.whose === who || (held.whose !== null && held.whose !== 'you' && bench.game.state.people[held.whose] === undefined);
+  const it = bench.game.content.things[held.what]!.trails === undefined ? 'it' : 'them';
   bench.book.hand.pop();
-  return theirs ? `You put ${name} into their hands. ${bench.say('given back', `${bench.person(who)} holds it like a lost child.`, `${bench.person(who)} looks at it for a while, and puts it on the front seat.`)}` : `${bench.person(who)} doesn't want ${name}, and lays it on your bench.`;
+  return theirs ? `You put ${name} into their hands. ${bench.say('given back', `${bench.person(who)} holds ${it} like a lost child.`, `${bench.person(who)} looks at ${it} for a while, and puts ${it} on the front seat.`)}` : `${bench.person(who)} doesn't want ${name}, and lays ${it} on your bench.`;
+}
+
+/** What still hangs on the car can be pointed at. */
+function pointAt(line: Line, { bench, visits }: Shopful): string | null {
+  const what = thingIn(line) ?? bench.book.seen ?? null;
+  if (what === null || bench.book.seen !== what || !bench.car.strangers.some((one) => one.what === what)) return null;
+  return visits.here ? `You point at ${bench.game.content.things[what]!.name}.\n${visits.whose(what)}` : 'There is nobody here to ask.';
 }
 
 // -- Leaning on it --------------------------------------------------------------------------------
@@ -167,9 +177,13 @@ const PIPES = ['pipe', 'silencer', 'hanger'];
 
 /** What you have in your hand and isn't a part. Before everything else, because "give it back" is also what one says about the car. */
 export const FOUND: readonly Rule[] = [
-  rule('ask whose it is', /^(ask|whose|is (it|this|that)|does)\b.*\b(whose|yours|his|hers|theirs|belongs?)\b|^whose\b(?! car)|^(show|hold up) (him |her |them )?(it|bottle|melon|marble|tin|spanner|screwdriver)\b/, (line, shop) => (line.has(/\bcar\b/) ? null
-    : giveBack(shop, true) ?? (line.has(/\bwhose\b/) ? 'You have nothing in your hand that could be anybody\'s. (take out what lies there first)' : null))),
-  rule('give it back', /^(give|hand|return)\b.*\b(it|back|over|bottle|melon|marble|tin|paint|spanner|screwdriver)\b/, (line, shop) => (line.has(/\b(money|half|some|\d+|key|car|old|part|together)\b/) ? null : giveBack(shop, false))),
+  rule('wipe my hands', /^(wipe|clean|wash|dry)( off)? (my |your |both |the )*hands?\b/, (_, { visits }) => visits.wipe()),
+  rule('untie the tins', /^(untie|cut|unhook|undo)\b.*\b(tins|cans|strings?)\b/, (line, shop) => take(line, shop)
+    ?? (shop.bench.car.strangers.some(({ what }) => what === 'tins') ? 'You haven\'t been round to the back yet. (look at the tins)' : 'Nobody has tied anything to this car.')),
+  rule('show them the tins', /^(ask|tell|show|point|whose|who|why|what|are|is|do|does|did|have)\b.*\b(tins|cans|strings?)\b/, (line, shop) => giveBack(shop, true) ?? pointAt(line, shop)),
+  rule('ask whose it is', /^(ask|whose|is (it|this|that)|does)\b.*\b(whose|yours|his|hers|theirs|belongs?)\b|^whose\b(?! car)|^(show|hold up) (him |her |them )?(it|them|bottle|melon|marble|tin|spanner|screwdriver)\b/, (line, shop) => (line.has(/\bcar\b/) ? null
+    : giveBack(shop, true) ?? pointAt(line, shop) ?? (line.has(/\bwhose\b/) ? 'You have nothing in your hand that could be anybody\'s. (take out what lies there first)' : null))),
+  rule('give it back', /^(give|hand|return)\b.*\b(it|them|back|over|bottle|melon|marble|tin|paint|spanner|screwdriver)\b/, (line, shop) => (line.has(/\b(money|half|some|\d+|key|car|old|part|together)\b/) ? null : giveBack(shop, false))),
 ];
 
 export const BODY: readonly Rule[] = [

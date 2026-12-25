@@ -5,7 +5,7 @@ import type { Command, GameState, PersonId } from '../sim/index.ts';
 /** When the light comes in flat. */
 const EVENING = 17 * 60 + 30;
 
-export function commandOf({ what, who }: { what: Order; who: PersonId | null }, { days, clock, jobs }: Pick<GameState, 'days' | 'clock' | 'jobs'>): Command | null {
+export function commandOf({ what, who }: { what: Order; who: PersonId | null }, { days, clock, jobs, people }: Pick<GameState, 'days' | 'clock' | 'jobs' | 'people'>): Command | null {
   switch (what) {
     case 'open':
       return days.stage === 'shut' ? { type: 'day.begin' } : null;
@@ -17,8 +17,14 @@ export function commandOf({ what, who }: { what: Order; who: PersonId | null }, 
       const job = jobs.find(({ stage }) => stage === 'haggle');
       return job === undefined ? null : { type: 'job.shake', job: job.id, move: 'let go' };
     }
+    case 'send off': {
+      const job = jobs.find((one) => people[one.who]?.feast === clock.day && (one.stage === 'talk' || one.stage === 'work') && one.homeIn === undefined);
+      return job === undefined ? null : { type: 'job.go', job: job.id };
+    }
     case 'rest':
       return days.stage === 'open' && clock.minute < EVENING ? { type: 'clock.wait', minutes: Math.ceil(EVENING - clock.minute) } : null;
+    case 'convoy':
+      return days.stage === 'open' && days.convoy?.past === null && !jobs.some(({ stage }) => stage === 'haggle') ? { type: 'day.convoy' } : null;
     case 'close':
       // Nobody shuts the door in the middle of a handshake.
       return days.stage === 'open' && !jobs.some(({ stage }) => stage === 'haggle') ? { type: 'day.end' } : null;

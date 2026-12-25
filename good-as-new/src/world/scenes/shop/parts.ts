@@ -9,10 +9,12 @@ import type { Shop } from '../shop.ts';
 import { cast } from './people.ts';
 import { clock } from './clock.ts';
 import { farewell } from './farewell.ts';
-import { lint } from './lint.ts';
+import { gives } from './gives.ts';
 import { openings } from './openings.ts';
 import { radio } from './radio.ts';
 import { seen } from './seen.ts';
+import { visit } from './visit/index.ts';
+import { weather } from './weather.ts';
 
 export interface Part {
   /** Something has happened in the game: once for each event, after the rules and before `step`. */
@@ -34,4 +36,4 @@ export interface Part {
 }
 
 /** In this order, and by these names in a save. One that has to load something first comes when it is there. */
-export const PARTS: Readonly<Record<string, (shop: Shop) => Part | Promise<Part>>> = { clock, radio, lint, openings, farewell, seen, cast };
+export const PARTS: Readonly<Record<string, (shop: Shop) => Part | Promise<Part>>> = { clock, radio, openings, farewell, seen, weather, gives, cast, visit };

@@ -9,6 +9,7 @@
  *     loop: scene.frame(dt); scene.step(dt); scene.view(dt);
  */
 import { Vector3 } from 'three';
+import type { Ray } from 'three';
 import { Surroundings, placeOf } from '../../audio/room.ts';
 import { Street } from '../../audio/street.ts';
 import type { AudioGraph } from '../../audio/graph.ts';
@@ -26,6 +27,7 @@ import type { Stage } from '../render/stage.ts';
 import { Chain, UP } from '../shop/chain.ts';
 import { Ground } from '../shop/ground.ts';
 import type { Subtitles } from '../../ui/papers/subtitles.ts';
+import type { Papers } from './shop/visit/papers.ts';
 import type { Gate } from '../shop/ground.ts';
 import { isDark, lightAt } from '../shop/hours.ts';
 import type { Weather } from '../shop/hours.ts';
@@ -35,6 +37,7 @@ import type { LampName } from '../shop/room.ts';
 import { swingsOf } from '../shop/swings.ts';
 import type { Swing } from '../shop/swings.ts';
 import { Things, boxOf } from '../shop/things.ts';
+import type { Thing } from '../shop/things.ts';
 import { Cars, NOBODY } from './shop/cars.ts';
 import type { KeptCars } from './shop/cars.ts';
 import { inBay } from './shop/traffic.ts';
@@ -99,6 +102,8 @@ export class Shop implements Scene {
   readonly foley: Foley;
   /** What somebody says, on paper. */
   readonly subtitles: Subtitles;
+  /** What is laid before you when there is something to say. */
+  readonly papers: Papers;
   readonly models: Models;
   readonly room: Room;
   readonly ground: Ground;
@@ -130,6 +135,10 @@ export class Shop implements Scene {
   weather: Weather = { look: 'sun', much: 0 };
   light: Daylight;
   sounds: How = { when: 'near', larger: false };
+  /** Asked before anything is used that lies under a click, by its name or null: a hand may be pointing. True if that was all. */
+  meant: (name: string | null, ray: Ray) => boolean = () => false;
+  /** Two slaps on the roof, once somebody is there who can say something about it. */
+  slaps: (() => void) | null = null;
   done: () => void = () => {};
   note: (text: string) => void = () => {};
 
@@ -170,8 +179,8 @@ export class Shop implements Scene {
   }
 
   private constructor(kit: SceneKit, models: Models, room: Room, play: Play) {
-    const { stage, input, controls, sound, foley, subtitles } = kit;
-    [this.stage, this.sound, this.foley, this.models, this.room, this.subtitles] = [stage, sound, foley, models, room, subtitles];
+    const { stage, input, controls, sound, foley, subtitles, papers } = kit;
+    [this.stage, this.sound, this.foley, this.models, this.room, this.subtitles, this.papers] = [stage, sound, foley, models, room, subtitles, papers];
     this.#play = play;
     this.light = stage.light;
     this.game = createGame(play.content, 1);
@@ -182,7 +191,7 @@ export class Shop implements Scene {
       input, settings: controls, camera: stage.camera,
       world: { floor: this.ground.plans[0], docks: [], start: BEGINS },
       aim: () => null,
-      onAct: (ray) => this.things.under(ray)?.use(ray),
+      onAct: (ray) => this.#uses(this.things.under(ray), ray),
     });
     this.chain = new Chain(room, foley);
     this.#swings = swingsOf([room.building, room.things, room.small]);
@@ -301,7 +310,11 @@ export class Shop implements Scene {
   use(name: string): void {
     const thing = this.things.get(name);
     if (thing === undefined) throw new Error(`There is no "${name}" to use, only ${this.things.names.join(', ')}`);
-    thing.use(this.player.pointer.ray());
+    this.#uses(thing, this.player.pointer.ray());
+  }
+
+  #uses(thing: Thing | null, ray: Ray): void {
+    if (!this.meant(thing?.name ?? null, ray)) thing?.use(ray);
   }
 
   /** Opened by the side door: one car, and nobody who tells a story about it. */

@@ -24,7 +24,13 @@ type Made =
 /** And those that nobody has made yet. Whoever makes one takes it out of here, and whoever writes an act looks up there first. */
 type Missing =
   /** The hand that isn't let go: how it comes, a second one on top, once more, and back into the pocket. */
-  | 'handshake';
+  | 'handshake'
+  /** Both arms full of white, and only the elbows free: over a floor, out of a car, and back into one. */
+  | 'dress'
+  /** Shoulders that shake, seen from behind. Later all of him. */
+  | 'laughs'
+  /** Sitting, hands on the knees, and nothing moves. */
+  | 'cries';
 
 /** Several acts are the same movement with something else in the hand. `world` is nobody's: light, weather, a car in the street, the cat. */
 export type Clip = Made | Missing | 'world';
@@ -184,6 +190,7 @@ const SABRI = {
   'sabri.goodbye anyway': act('signs rap', 5, '{who} raps twice on the wing, all the same.', 'loud'),
   /** In the evening, on the one that never answers. */
   'sabri.asks tarp': act('raps', 9, '{who} goes over to the car under the tarpaulin, raps twice on its wing, and lays his palm there. He waits.'),
+  'sabri.pushes tarp': act('pushes', 11, '{who} goes round behind the car under the tarpaulin, lays both palms on it, and leans. It stays where it is.'),
   'sabri.sorry': act('stands', 6, '{who} looks at your hands, and not at your face.'),
   'sabri.turns away': act('turns', 8, '{who} turns his chair a little, and reads the back of the newspaper.'),
   'sabri.tape': act('looks_into', 7, '{who} feels the edge of the tape with his thumbnail. Then he goes back to his chair.'),
@@ -214,6 +221,7 @@ const SABRI = {
   'sabri.takes you in': act('touches_you leads', 7, 'Somebody takes you by the sleeve. {who} had got as far as the corner. He walks you in under the shutter, and pulls the chain.', 'loud', 'funny', 'comes'),
   'sabri.goes home': act('goes', 6, '{who} takes his jacket off the nail, looks once round the shop as if he were counting, and goes.', 'leaves'),
   'sabri.goes without looking': act('goes', 6, '{who} has his jacket on already. This time he does not look round the shop. He looks at the pocket you have put the key in, and goes.', 'leaves'),
+  'sabri.goes past nail': act('goes', 6, '{who} has his jacket on already. He goes past the nail as one goes past a dog that is asleep.', 'leaves'),
   'sabri.lamp': act('fiddles lamp', 8, '{who} switches off the lamp over the pit, looks at the dark, and switches it on again.'),
   'sabri.apple': row('sabri.quiet.9', 'hands_over', 7),
 
@@ -227,6 +235,9 @@ const SABRI = {
   'sabri.gives rag': act('hands_over', 4, '{who} takes the rag out of your hand, and puts another one into it.'),
   'sabri.gives tea': act('hands_over', 5, '{who} puts a hot glass of tea into both your hands, and closes them round it.'),
   'sabri.gives key': act('hands_over', 7, '{who} feels about in his trouser pocket for a long time, and puts a key into your hand. It is warm.'),
+  'sabri.hangs key': act('puts', 14, '{who} takes a key out of his trouser pocket, and shuts his fist round it. He looks at the fist for so long that somebody ought to say something. Then he hangs the key on the nail beside the chain.'),
+  'sabri.takes down key': act('hands_over', 11, '{who} takes the key off the nail, and keeps it in his fist until it is warm. Then he puts it into your hand.'),
+  'shop.key on nail': act('world', 5, ['The key to the shutter hangs on the nail beside the chain. It is cold.', 'The key hangs where it hung. It is a cold night in here for iron.']),
   // What he eats, and out of what
   'sabri.simit': act('eats bread', 7, '{who} eats a ring of sesame bread. What falls off he picks up with a wet finger, seed by seed, until the newspaper is clean.'),
   'sabri.beans': act('eats spoon', 7, '{who} eats beans out of a jam jar, with the spoon that is for the grease on other days. He has wiped it.', 'funny'),
@@ -353,6 +364,7 @@ const FIKRET = {
   'fikret.chain': act('chain', 7, '{who} bends down to a wing mirror, and lays the gold chain outside his shirt. Then inside. Then outside.', 'funny'),
   'fikret.tyre': act('tyre', 4, ['{who} kicks a front tyre, and looks round to see whether that told you anything.'], 'funny'),
   'fikret.mirror': act('wipes', 8, ['{who} breathes on the wing mirror, wipes it with his sleeve, and says something to the car. It is not for you.', "{who}'s lips are moving, close to the car. When you look he scratches his chin."]),
+  'fikret.whispers': act('leans', 5, "{who}'s mouth is close to the wing mirror."),
   'fikret.pats': act('pats roof', 4, '{who} pats the roof twice, quickly, while nobody is looking.'),
   'fikret.pocket': act('fiddles bag', 13, 'From the door pocket of his car {who} takes what people have left behind: a comb, one glove, a small red shoe. The shoe he puts back.'),
   'fikret.rank': act('greets', 9, ['{who} stands in the gate. Somebody hoots, and he raises a hand without turning round.', '{who} looks up the street, to where the rank is, and counts something on his fingers.']),
@@ -390,7 +402,7 @@ const FIKRET = {
   'fikret.spits': act('handshake', 4, '{who} wipes his hand on his trousers, twice, and puts it out as if he were going to pull you over the table.'),
   'fikret.to the car': act('turns', 4, '{who} looks over his shoulder at his car, as if it could overhear you.'),
   'fikret.enjoys': act('stands', 3, ["{who} is enjoying himself. His ears are red.", '{who} shakes, and hums something.']),
-  'fikret.slaps': act('pays', 4, ['{who} counts the notes out on to the bench, one by one, and looks at you after each of them.', '{who} pulls a roll out of his shirt pocket, and wets his thumb.']),
+  'fikret.slaps': act('pays', 4, ['{who} counts the notes out into your hand, one by one, and looks at you after each of them.', '{who} pulls a roll out of his shirt pocket, and wets his thumb.']),
 
   // Coming and going
   'fikret.arrives': act('gets_out', 7, ['A taxi stops half in the gate and half in the street. {who} gets out, leaves the door open and the engine running, and looks up at the sign.', 'The taxi comes in, a little too fast, and stops a hand from the bench. {who} gets out with a bag of sunflower seeds.'], 'comes'),
@@ -418,6 +430,112 @@ const FIKRET = {
 } as const satisfies Record<string, Act>;
 
 /** People who come once, and whoever comes past. No name in here means one of them in particular. */
+/** Nilgün on the one day, her father, and what the street does when a bride stands in number fourteen. */
+const FEAST = {
+  'street.wedding': act('world', 8, "Round the corner comes a noise like a kitchen falling downstairs, and it does not stop falling. In front of it drives a white Keklik with a ribbon over the bonnet. Where the number was it says: WE'RE HAPPY.", 'loud'),
+  /** As soon as it stands it is quiet. */
+  'street.wedding stops': act('world', 5, 'The car stops in the gate. So does the noise. Somewhere a sparrow finishes what it was saying.'),
+  'street.wedding stops, rain': act('world', 5, 'The car stops in the gate. So does the noise. Now one hears the rain again.'),
+  'bride.steps out': act('dress', 9, 'Out of the car comes a shoe. Then a hand that looks for something to hold on to. Then a great deal of white, for a long time, and when all of it is out there is a bride in it. She holds it up out of the dust with both arms.', 'comes'),
+  'bride.steps out, rain': act('dress', 9, 'Out of the car comes a shoe. Then a hand that looks for something to hold on to. Then a great deal of white, for a long time, and when all of it is out there is a bride in it. She holds it up out of the puddles with both arms.', 'comes'),
+  'father.sits': act('cries', 7, 'In the back seat sits an old man in a dark suit, with a flower in his buttonhole. He is crying, as quietly as one can.', 'comes'),
+  'bride.says': act('talks', 3, '{who} says it as one speaks through a pane: straight at you.', 'pose'),
+  'bride.quiet': act('dress', 5, "{who} does not move. The dress takes a moment longer.", 'pose'),
+  'bride.nods': act('nods', 2, '{who} nods, as to the next one in the queue.', 'pose'),
+  'father.says': act('talks', 3, '{who} says something to the seat in front of him.', 'pose'),
+  'father.stands': act('sits', 9, '{who} sits in the back, and looks straight ahead.', 'pose'),
+
+  // While you work
+  'bride.holds': row('bride.waits.1', 'dress', 10),
+  'bride.rustles': act('straightens', 6, 'There are bank notes pinned to the front of the dress, one under the other. When {who} breathes in, they rustle.'),
+  'bride.counts': act('pays', 9, '{who} counts the notes on the front of her dress with one finger, from the bottom to the top. Then from the top to the bottom. It comes to the same.', 'funny'),
+  'bride.veil': row('bride.waits.6', 'sighs', 5, 'funny'),
+  'bride.chair': act('stands', 7, "{who} goes once round the customers' chair, as one goes round a car one can't afford, and stays on her feet.", 'funny'),
+  'bride.clock': act('compares', 5, ['{who} looks at the clock over the bench. Her lips move.', '{who} looks at the clock, and nods to it, as to somebody who is always punctual.']),
+  'bride.card': act('wipes', 7, "{who} bends down in front of the car, as far as the dress lets her, and wipes a splash off WE'RE HAPPY with her elbow."),
+  'bride.stork': act('shoe', 8, '{who} has taken one foot out of its shoe, and stands on the other one. After a while she changes over.', 'funny'),
+  'bride.today': act('calendar', 7, '{who} looks for today on your calendar, and finds it.'),
+  'bride.prices': act('reads', 9, '{who} reads your price list under her breath. Then once more, slower.', 'funny'),
+  'bride.window': act('feels_wall', 9, '{who} lays her glove flat against the side window. After a while a hand lays itself against it, from inside.'),
+  'bride.lifts': act('dress', 4, "{who} lifts the dress a hand's breadth higher."),
+  /** It runs, and it stands. */
+  'bride.accuses': act('hears', 6, "{who} listens. It runs, and it doesn't do it. She looks at the car as one looks at a child when there are visitors.", 'funny'),
+  'bride.bus': act('calendar', 6, '{who} has turned to the calendar, and talks to that.'),
+  'bride.bus again': act('stands', 6, '{who} looks out through the gate, as if one could see it from here.'),
+  'bride.ring': act('fiddles', 9, '{who} pulls off one glove, finger by finger, and holds her hand up to the lamp. There is a ring on it. She turns it until it has got the light.'),
+  'sabri.pocket': act('stands', 9, '{who} looks at it. Then his hand goes into his trouser pocket, and stays in there.'),
+  'father.cries': act('cries', 12, ['{who} looks straight ahead over the front seats, as if he were driving. It runs down into his collar.', '{who} folds his handkerchief so that there is a dry bit on top.']),
+  'father.clutch': act('sits', 8, "{who}'s left foot goes down on the floor mat, slowly, and comes up again. The right hand puts something into second."),
+  'father.pane': act('wipes', 8, 'The back window has steamed up from inside. {who} wipes a hole into it as big as a coin, sees that it is still a garage, and nods.', 'funny'),
+  'father.ashtray': act('fiddles', 9, "{who} pulls out the ashtray in the door. There is a child's hair slide in it. He pushes the ashtray in again."),
+  'father.key': act('fiddles', 8, '{who} has a car key in his hand, the other one. He turns it a quarter to the right, in the air, and back.'),
+
+  // Whoever has been round the car
+  'sabri.to the wall': act('laughs', 9, '{who} has been once round the car. Now he stands with his face to the wall, and his shoulders shake.'),
+  'sabri.back to the wall': act('laughs', 6, '{who} turns round, sees your face, and turns back to the wall.', 'funny'),
+  'sabri.eyes': act('wipes', 6, '{who} wipes his eyes with the rag. It is the one for the axles.', 'funny'),
+  'sabri.laughs': act('laughs', 9, '{who} can see her laughing. He sits down, and now he laughs too, and one can hear it. It sounds like something that has not been started for years.'),
+  /** She has seen your mouth move, and so has he. */
+  'sabri.left over': act('stands', 7, '{who} looks at your mouth. There is still some laughing in his face, and it does not know where to go.'),
+  'father.laughs': act('laughs', 8, '{who} has wound down the window, and looks back along the car. He has to laugh. The crying does not stop for that.'),
+  'cat.tink': act('world', 6, ['Tink. That was somewhere behind the car. Then nothing, as when somebody is thinking about it. Tink.', "Tink, tink. The cat isn't on the chair."]),
+  'cat.dress': act('world', 7, 'Something moves under the hem of the dress, goes once round in there, and comes out at the back. It is the cat.', 'funny'),
+  'seref.stops': act('tray', 8, '{who} comes in with the tray, sideways, round the back of the car, as always. There he stops. He puts the tray down on the floor, very carefully, and goes out again.', 'comes', 'leaves', 'funny'),
+  'street.apron': act('world', 5, 'Out in the street somebody laughs into an apron.', 'funny'),
+  'seref.passport': act('tray', 7, '{who} is back, with a face like the photograph in a passport. He puts down one glass after the other, and looks at nobody.', 'comes', 'funny'),
+  'street.both arms': act('world', 8, ['Under the awning over there three children do a noise, with both arms. One of them falls over with it.', 'The three over there are still doing it. They have got a bucket now.'], 'funny'),
+  'street.one metre': act('world', 7, 'Over there a woman sweeps the pavement, the same metre for the third time. She is not looking at the broom.', 'funny'),
+  'cengiz.whitest': act('stands', 8, "Over there the man in the white coat stands behind his glass door. It is the first day on which he isn't the whitest thing in the street.", 'comes', 'leaves', 'funny'),
+
+  // Gloves, pins and four o'clock
+  'bride.stamped': act('peers', 6, '{who} takes her hand back, and looks at it. On the white glove there is one now, black, with all its fingers.'),
+  'bride.unstamped': act('peers', 6, '{who} takes her hand back, and looks at the glove, first the one side, then the other. It is as white as before.'),
+  'bride.few holes': act('straightens', 7, 'Where the note was there are two pinholes in the white. {who} strokes them flat with her thumb.'),
+  'bride.six holes': act('straightens', 7, 'Where the notes were there are six pinholes in the white. {who} strokes them flat with her thumb.'),
+  'bride.many holes': act('straightens', 7, 'Where the notes were the white is full of pinholes, from the top to the bottom. {who} strokes them flat with her thumb.'),
+  'bride.looks at it': act('straightens', 5, '{who} puts her head on one side, and looks at how it sits on you.'),
+  'bride.four': act('compares', 5, '{who} looks at the clock over the bench, at you, and at the clock.'),
+  'bride.folds in': act('dress', 9, '{who} gets in behind the wheel, and pulls the dress in after her, metre by metre. The last bit is handed to her from the back seat.', 'funny'),
+  'bride.leaves key': act('dress', 7, '{who} picks up the dress, looks once at the car, and goes, on foot, in those shoes.', 'leaves'),
+  'father.goes along': act('goes', 6, "{who} gets out of the back, shuts the door as one shuts it on somebody asleep, and goes after her.", 'leaves'),
+  'bride.off': act('sits', 7, '{who} drives off. A bit of white has stayed outside, in the door, and waves to you as far as the corner.', 'leaves'),
+  'father.off': act('sits', 6, 'In the back window a hand goes up, with a handkerchief in it.', 'leaves'),
+  'street.takes tins': act('world', 9, 'Tangır-tungur-tangır, up the street and round the corner. After that one can hear where the town hall is.', 'loud'),
+  'sabri.plate, happy': act('draws', 6, "{who} chalks up the plate and the hour, under the others. The plate is called WE'RE HAPPY."),
+
+  // At six
+  'street.hooting': act('world', 8, 'Somewhere a car hoots. Then another one. Then so many that one could walk on it.', 'loud'),
+  'street.hooting, far': act('world', 9, 'Somewhere on the other side of the town cars hoot, a great many of them. One waits for it to come nearer. It goes along there, and gets less.', 'loud'),
+  'sabri.one finger': act('feels_wall', 7, '{who} has his palm on the iron post. He holds up one finger: wait.'),
+  'street.convoy': act('world', 9, 'They come round the corner at walking pace, one behind the other, nineteen of them, with their lamps on and a hand on the horn. In front goes a white Keklik.', 'loud'),
+  'street.convoy, tins': act('world', 9, 'They come round the corner at walking pace, one behind the other, nineteen of them, with their lamps on and a hand on the horn. In front goes a white Keklik, and behind the white Keklik go five tins.', 'loud'),
+  'street.convoy, steam': act('world', 9, 'They come round the corner at walking pace, one behind the other, nineteen of them, with their lamps on. Nobody hoots any more. In front goes a white cloud, and in the cloud goes a white Keklik, and one cannot hear its engine.'),
+  'street.convoy, nothing': act('world', 9, 'They come round the corner at walking pace, one behind the other, nineteen of them, with their lamps on. Nobody hoots any more. In front goes a white Keklik, and one cannot hear its engine.'),
+  'bride.hangs out': act('noise', 8, 'Out of the window of the white Keklik hangs {who}, as far as the dress lets her.', 'comes', 'loud'),
+  'bride.waves': act('greets', 8, 'An arm comes out of the window, white up to the elbow, and waves.', 'comes'),
+  'bride.waves, stamped': act('greets', 8, 'A white glove comes out of the window, and waves. There is a hand on it, a black one, with all its fingers.', 'comes'),
+  'father.waves': act('greets', 7, 'In the back seat somebody waves with a handkerchief. One can see from here that it is wet.', 'comes'),
+  'bride.pushes': act('pushes', 10, 'Two white gloves lie on the boot lid. {who} pushes, in the dress, with her head down. One of her shoes stands in the middle of the street behind her.', 'comes'),
+  'bride.pushes, stamped': act('pushes', 10, 'Two white gloves lie on the boot lid. {who} pushes, in the dress, with her head down, and on one of the gloves a black hand pushes with her. One of her shoes stands in the middle of the street.', 'comes'),
+  'father.wheel': act('sits', 8, "At the wheel sits an old man in a dark suit, with both hands on it. He isn't crying.", 'comes'),
+  /** You had said so. */
+  'bride.laughs': act('laughs', 7, '{who} has seen you in here. She laughs so much that she has to stop pushing.', 'comes'),
+  'bride.looks over': act('turns', 7, 'At the gate she lifts her head, and looks in at you, for as long as a step takes. Then she looks at the boot lid again.'),
+  /** Whoever goes out there. */
+  'bride.makes room': act('pushes', 9, "{who} moves over by two hands' breadth, and doesn't look up. The boot lid is cold, and wet, and goes better now.", 'comes'),
+  'bride.makes room, dry': act('pushes', 9, "{who} moves over by two hands' breadth, and doesn't look up. The boot lid is warm, and goes better now.", 'comes'),
+  'sabri.pushes too': act('pushes', 9, '{who} is out there already. He puts his palm on the boot lid, beside the gloves, and goes along as far as the corner.', 'out'),
+  'sabri.back from the corner': act('goes', 6, '{who} comes back, wipes his palm on his trousers, and sits down.', 'comes'),
+  'street.convoy goes': act('world', 8, 'The last one has a broom tied to it instead of a number. They go round the corner, and the hooting goes on over the roofs for a while.'),
+  'street.convoy goes, on foot': act('world', 8, 'They go round the corner. Out of the last car somebody jumps, picks up the shoe, and runs after them with it.'),
+  'bride.throws': act('greets', 7, 'The arm comes out once more, and throws something over the roof, backwards. It turns over twice in the air, and lands on the ground in front of number fourteen.', 'comes'),
+  'sabri.picks up': act('takes', 9, '{who} goes out, bends down, and has flowers in his hand. He looks up the street with them. Nobody comes back.'),
+  'sabri.no vase': act('puts', 10, '{who} holds the flowers over the bench, and the bench is black. He holds them over his stool. He looks into a tin with bolts in it.', 'funny'),
+  'sabri.lays flowers': act('palm', 14, '{who} goes over to the car under the tarpaulin, and lays the flowers on it, where the bonnet must be. He lays his palm down beside them, and leaves it there.'),
+  'sabri.pin': act('straightens', 7, '{who} has seen what is pinned to your pocket. He puts it straight.'),
+  'street.flowers': act('world', 8, "In the morning something white lies in the strip of light under the shutter. Flowers, and in between them a card: WE'RE HAPPY."),
+} as const satisfies Record<string, Act>;
+
 const OTHERS = {
   'any.stands': act('stands', 9, ['{who} stands beside the car, on one leg and then on the other.', '{who} stands with both arms folded.'], 'pose'),
   'any.says': act('talks', 3, '{who} turns to you.', 'pose'),
@@ -427,6 +545,7 @@ const OTHERS = {
   'any.goes': act('goes', 4, '{who} goes.', 'pose', 'leaves'),
   'any.goes out': act('goes', 4, '{who} goes out.', 'pose', 'out'),
   'any.listens': act('hears', 5, ['{who} listens, with a hand on the car.', '{who} listens, and looks at you and not at the engine.']),
+  'any.sees you': act('listens', 4, ['{who} has turned round to you. Then to the car again, as if it were its turn.', '{who} looks up, sees that it is you, and puts one foot in front of the other again.']),
   'any.breath': act('sighs', 4, ['{who} lets go of a breath.', '{who} has put the bag down, for the first time.']),
   'any.sits': act('sits', 16, ['{who} sits down, and moves the chair a little, away from the tyres.', '{who} sits with a bag on both knees.']),
   'any.clock': act('compares', 4, ['{who} looks at the clock over the bench.', '{who} looks at the clock, and at the street.']),
@@ -462,7 +581,7 @@ const OTHERS = {
   'any.walks off': act('goes', 5, '{who} goes out into the street, and looks back twice.', 'out'),
   'any.comes back': act('goes', 4, '{who} is back.', 'comes'),
   'any.hand': act('handshake', 3, '{who} puts out a hand.', 'pose'),
-  'any.pays': act('pays', 4, ['{who} counts it out, and looks for the last coin in another pocket.', '{who} lays the notes on the bench, and a spanner on top of them, so that they stay there.']),
+  'any.pays': act('pays', 4, ['{who} counts it out, and looks for the last coin in another pocket.', '{who} puts the notes into your hand, and closes your fingers over them, so that they stay there.']),
   'any.gets in': act('gets_in', 4, ['{who} gets in.', '{who} gets in, and moves the seat back to where it was.']),
   /** For a car that won't. */
   'any.tries it': act('sits', 5, '{who} sits down at the wheel, turns the key, and listens to what comes of it.'),
@@ -602,6 +721,6 @@ const PLACE = {
   'tow.comes for it': act('world', 6, 'Double tyres stop at the gate. The hook comes down again.', 'loud'),
 } as const satisfies Record<string, Act>;
 
-const TABLE = { ...SABRI, ...HAYRI, ...FIKRET, ...OTHERS, ...PLACE };
+const TABLE = { ...SABRI, ...HAYRI, ...FIKRET, ...FEAST, ...OTHERS, ...PLACE };
 export type ActId = keyof typeof TABLE;
 export const ACTS: Readonly<Record<ActId, Act>> = TABLE;

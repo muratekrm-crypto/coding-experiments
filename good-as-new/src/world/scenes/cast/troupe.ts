@@ -144,7 +144,7 @@ export class Troupe {
         one.mouth.move([x, y, z]);
         one.mouth.update(dt);
       }
-      this.#clears(who, one);
+      this.#clears(one);
       const { rides, asked } = one.plays.now;
       const { room } = this.#company;
       if (!one.leaves && asked?.at !== 'away') continue;
@@ -155,13 +155,13 @@ export class Troupe {
   }
 
   /** A glass on a wing doesn't stay in the air when the car goes: whoever put it there has taken it away. */
-  #clears(who: PersonId, { person: { things } }: One): void {
-    const car = this.#company.room.car(who);
-    if (car === null || !car.rolls) return;
+  #clears({ person: { things } }: One): void {
     const [wide, long] = ON_IT;
-    for (const [thing, at] of [...things.lying()]) {
-      const { x, y, z } = new Vector3(...at).applyMatrix4(car.at.clone().invert());
-      if (y > 0.4 && Math.abs(x) < wide && Math.abs(z) < long) things.hide(thing);
+    for (const car of this.#company.room.rolling()) {
+      for (const [thing, at] of [...things.lying()]) {
+        const { x, y, z } = new Vector3(...at).applyMatrix4(car.clone().invert());
+        if (y > 0.4 && Math.abs(x) < wide && Math.abs(z) < long) things.hide(thing);
+      }
     }
   }
 

@@ -49,6 +49,7 @@ const table = {
   'tool.8': { keys: ['Digit8'] },
   'tool.9': { keys: ['Digit9'] },
   'putdown': { keys: ['KeyQ'] },
+  'card': { keys: ['KeyC'] },
   'book': { keys: ['Tab'] },
   'pause': { keys: ['Escape'], needed: true },
 } as const satisfies Record<string, ActionSpec>;

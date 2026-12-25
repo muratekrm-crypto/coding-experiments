@@ -88,6 +88,8 @@ const TURNED = 42;
 const FAR = 1.1;
 /** One arm. */
 const REACHES = 1.05;
+/** What one does to a car that is about to go. */
+const LETS_GO: ReadonlySet<ActId> = new Set(['sabri.goodbye', 'sabri.goodbye anyway']);
 /** What stays with somebody whatever he does. */
 const STAYS: ReadonlySet<ThingName> = new Set(['hat', 'cap', 'tray']);
 /** From here one can hold something out to you. */
@@ -327,11 +329,13 @@ export class Performer {
 
   /** What comes before what he was asked for, now that he is there. */
   #prepares(): Movement[] {
-    const { now, person: { things } } = this;
+    const { now, person: { things }, person } = this;
     const { does, at, with: named } = now.asked!;
     const wants = thingOf(named);
     if (wants === 'hat' && things.where('hat') === 'worn' && things.lent('hat') === null) return [{ clip: 'bares', args: {} }];
     const { hand } = REACH[at] ?? {};
+    // Two raps, and it drives off. Nobody lets his tea go along.
+    if (LETS_GO.has(does) && things.where('tea') === 'left' && this.#within(things.at('tea'))) return [{ clip: 'takes', args: { with: 'tea', at: 'tea', side: person.manner.hand === 'r' ? 'l' : 'r' } }];
     if (wants !== 'tea' || finds(does) || hand === undefined || !SIDES.includes(things.where('tea') as never)) return [];
     return [{ clip: 'puts', args: { with: 'tea', at: hand } }];
   }

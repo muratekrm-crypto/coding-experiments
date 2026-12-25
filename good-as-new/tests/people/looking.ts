@@ -23,7 +23,7 @@ interface Seen {
   out: boolean;
 }
 
-const ON_THE_WAY: readonly When[] = ['always', 'bends', 'bumps', 'stopping', 'speed', 'hill', 'road', 'revs', 'warm', 'lifting'];
+const ON_THE_WAY: readonly When[] = ['always', 'bends', 'bumps', 'stopping', 'speed', 'hill', 'road', 'revs', 'warm', 'lifting', 'rolling'];
 /** Where on the loop one goes for it. Everything else is listened for all the way round. */
 const PLACES: Partial<Record<When, readonly string[]>> = {
   bends: ['bends', 'quince'], bumps: ['grating', 'cobbles'], stopping: ['light', 'home', 'bends'],

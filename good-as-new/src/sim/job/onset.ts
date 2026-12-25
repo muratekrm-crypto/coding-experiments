@@ -9,6 +9,7 @@ import { driverOf, jobOf, who } from './inside.ts';
 import type { Here } from './inside.ts';
 import { offBy } from './truth.ts';
 import type { Job } from './types.ts';
+import { wasIt } from './whose.ts';
 
 /** How many parts could be behind it before it's simply an old car. */
 const GUESSES = 8;
@@ -39,6 +40,8 @@ export function onsetOf(game: Here, job: Job, run: CarRun): Onset | null {
   if (work !== undefined && Math.abs(day - work.day - since) <= 1) return 'work';
   // Only what has happened on the road has been counted.
   if (sign.times !== undefined) return 'road';
+  // Nothing in it has begun to go. Somebody has put something in it, or tied something to it.
+  if (run.car.strangers.some((one) => wasIt(game, job, one))) return 'sudden';
   const slot = culprit(game, job, run);
   return slot !== undefined && creeps(run, slot) ? 'slow' : 'sudden';
 }

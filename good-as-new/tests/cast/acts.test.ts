@@ -15,7 +15,7 @@ test('every act is done, wherever the story wants it, and none takes for ever', 
     const one = played(bare, use, () => {}, LONGEST);
     if (one === null) wrong.push(`${use.does} @${use.at}: isn't done after ${LONGEST} s`);
     // Somebody who only stands there needs no movement for it.
-    else if (one.clips.length === 0 && !['stands', 'goes', 'sits', 'talks', 'leans', 'handshake'].includes(ACTS[use.does].like)) wrong.push(`${use.does} @${use.at}: nobody moves`);
+    else if (one.clips.length === 0 && !['stands', 'goes', 'sits', 'talks', 'leans', 'handshake', 'dress', 'laughs', 'cries'].includes(ACTS[use.does].like)) wrong.push(`${use.does} @${use.at}: nobody moves`);
   }
   assert.deepEqual(wrong, []);
 });

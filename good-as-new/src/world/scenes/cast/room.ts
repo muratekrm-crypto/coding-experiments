@@ -35,6 +35,8 @@ export interface Room {
   crossed(who: PersonId, place: Vector3, soon?: number): boolean;
   /** Whether one that is driving does. */
   rolls(who: PersonId, place: Vector3, soon: number): boolean;
+  /** Where every car is that is on its way just now, whoever it belongs to. */
+  rolling(): readonly Matrix4[];
   /** Whether you could see somebody who stands there. */
   sees(place: Vector3): boolean;
   /** Somebody has done something to the world: opened a door, knocked on tin. */

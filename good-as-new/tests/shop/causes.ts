@@ -83,7 +83,7 @@ export const PLAYS: Record<CauseId, Play> = {
   },
   hose_split: {
     well: [START, ...SPLIT, step('tell them the @ needs a new one, 60'), SHAKE, step(`stop; let it cool down; fit a new @; tighten the clips on the @; ${FILL}`), GOOD],
-    badly: [START, ...SPLIT, step('tell them the @ needs a new one, 60'), SHAKE, step('stop; wrap inner tube round the @, tied with wire'), BOTCHED],
+    badly: [START, ...SPLIT, step('tell them the @ needs a new one, 60'), SHAKE, step(`stop; wrap inner tube round the @, tied with wire; let it cool down; ${FILL}`), BOTCHED],
   },
   cap_weak: {
     well: [

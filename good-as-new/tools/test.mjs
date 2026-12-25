@@ -18,7 +18,7 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { availableParallelism, constants, setPriority } from 'node:os';
+import { availableParallelism, setPriority } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { claim, takeSlot } from './lib/lock.mjs';
@@ -28,10 +28,12 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const MEMORY = process.env.TEST_MEMORY || join(ROOT, 'node_modules', '.cache', 'tests');
 const PLACES = process.env.TEST_LOCK_DIR || '/tmp/gan-test-lock';
 const TOGETHER = availableParallelism();
+/** As in `nice`. At 10 a test that takes forty seconds sat there for ten minutes, and whoever wanted to hand in waited with it. */
+const BEHIND = 5;
 
-// Pictures are what everybody waits for on this machine, so tests take what they leave. Children inherit it.
+// Pictures go a little before tests, and the check others wait for before both. Children inherit it.
 const first = process.env.TEST_FIRST === '1';
-if (!first) setPriority(constants.priority.PRIORITY_BELOW_NORMAL);
+if (!first) setPriority(BEHIND);
 
 const words = process.argv.slice(2);
 const all = words.includes('--all');

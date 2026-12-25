@@ -8,6 +8,7 @@ import type { CarEvent } from '../car/module.ts';
 import type { Happening, Module } from '../game.ts';
 import type { JobEvent } from '../job/inside.ts';
 import type { PeopleEvent } from '../people/module.ts';
+import { comes, watch } from './convoy.ts';
 import * as door from './door.ts';
 import { end, inspect } from './evening.ts';
 import { hearRoad } from './garage.ts';
@@ -30,10 +31,13 @@ export const days: Module<DayShape, DaysState> = {
   commands: {
     'day.begin': open,
     'day.greet': door.greet, 'day.wait': door.sit, 'day.later': door.later, 'day.overnight': door.overnight, 'day.rest': door.rest,
-    'day.inspect': inspect, 'day.end': end, 'day.pass': pass,
+    'day.convoy': comes, 'day.inspect': inspect, 'day.end': end, 'day.pass': pass,
     'rent.pay': rent.pay, 'rent.work': rent.work,
   },
-  tick: door.look,
+  tick(game) {
+    watch(game);
+    door.look(game);
+  },
   hear(game, happening: Happening) {
     const { days: own } = game.state;
     if (own.number === 0) return;

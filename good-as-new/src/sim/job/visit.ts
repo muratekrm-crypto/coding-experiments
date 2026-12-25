@@ -1,4 +1,5 @@
 /** Somebody comes in, says what is wrong, and answers what you ask. */
+import { needFor } from '../people/needs.ts';
 import { notice } from '../people/notice.ts';
 import { answer, tell, workBefore } from '../people/tell.ts';
 import type { Saying } from '../people/tell.ts';
@@ -14,6 +15,7 @@ import type { CarRun } from '../car/run.ts';
 import { onsetOf } from './onset.ts';
 import { asItCame, open as unsettled } from './truth.ts';
 import type { Job } from './types.ts';
+import { whose } from './whose.ts';
 import { fairPrice } from './worth.ts';
 
 type On<T extends JobCommand['type']> = Extract<JobCommand, { type: T }>;
@@ -36,7 +38,8 @@ export function open(game: Here, { car, who: id = game.state.cars[car]?.owner ??
   const last = visits.at(-1);
   const { day, minute } = state.clock;
   const { word } = trustOf(game, id);
-  const leaves = word >= TUNE.street.overnight && !person.lonely && person.hurry >= 0.3;
+  // Nobody leaves what they have to go somewhere in tonight.
+  const leaves = word >= TUNE.street.overnight && !person.lonely && person.hurry >= 0.3 && needFor(state, game.content, id, day).until !== 0;
   const job: Job = {
     id: (state.jobs.at(-1)?.id ?? 0) + 1, car, who: id, opened: { day, minute }, stage: 'talk', back: due?.job ?? null, owed: false,
     signs, since: since ?? sinceWhen(troubles.map((one) => one.day), last?.said?.day, day),
@@ -78,7 +81,9 @@ function sinceWhen(days: readonly number[], had: number | undefined, today: numb
   return days.length === 0 ? Math.min(7, most) : Math.max(1, Math.min(most, Math.max(...days) - Math.min(...days) + 1));
 }
 
-export function ask(game: Here, { job: id, ask: what }: On<'job.ask'>): void {
+export function ask(game: Here, command: On<'job.ask'>): void {
+  if (command.ask === 'whose') return whose(game, command.job, command.thing);
+  const { job: id, ask: what } = command;
   const job = jobOf(game, id);
   if (job.stage === 'done') throw new Error(`Job ${id} is over`);
   // What it does they say as often as you like.
@@ -91,6 +96,7 @@ export function ask(game: Here, { job: id, ask: what }: On<'job.ask'>): void {
   speak(game, job.who, answer(who(game, job.who), what, {
     signs: job.signs, since: job.since, what: () => onsetOf(game, job, run), roll: game.rng('asked'), car: run.car, spec: run.spec, opened: job.opened,
     word: trustOf(game, job.who).word, owner: isOwner(game, job),
+    need: needFor(game.state, game.content, job.who, job.opened.day),
   }), id);
 }
 

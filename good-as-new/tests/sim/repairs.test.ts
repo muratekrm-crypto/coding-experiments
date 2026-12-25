@@ -101,7 +101,15 @@ const REPAIRS: Record<string, (game: Game) => void> = {
   hanger_broken(game) {
     for (const slot of four('hanger', 3)) renew(game, slot);
   },
+  hose_begun(game) {
+    renew(game, 'hose_bottom');
+    fill(game, 'coolant');
+    rag(game, 'hose_bottom', 'pump', 'block', 'gearbox', 'sump');
+  },
   boot_roller(game) {
+    clear(game);
+  },
+  tins_tied(game) {
     clear(game);
   },
   loose_tin(game) {

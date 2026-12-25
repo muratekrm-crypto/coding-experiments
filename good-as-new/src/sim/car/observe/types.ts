@@ -186,6 +186,8 @@ export type Observation =
     smoke: Smoke; steam: (Named & { much: number })[];
     /** Only for whoever sits at the wheel. */
     dash: Dash | null;
+    /** Somebody has tied something on, and whoever stands there can't not see it. */
+    trails?: Lying[];
   }
   | { test: 'listen'; from: Spot; mood: Mood; heard: Heard[] }
   | { test: 'rod'; where: string; mood: Mood; heard: Heard[] }

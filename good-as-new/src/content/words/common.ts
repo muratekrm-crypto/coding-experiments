@@ -12,6 +12,9 @@ const DENIED = { if: { denied: true }, mood: 'cross', say: [
   "I wasn't going to come back here.",
 ] } as const satisfies Group<'comeback.repair_failed'>;
 
+/** What one can pick up with one hand and hold out to somebody. */
+const ONE = ['bottle', 'melon', 'marble', 'tin_can', 'spanner', 'screwdriver', 'bolt', 'rag'] as const;
+
 export const common: Stock = {
   'arrive.first': [
     "Kolay gelsin. Are you the one who has taken over from Sabri Usta?",
@@ -138,7 +141,7 @@ export const common: Stock = {
   ],
 
   'telling.noise': [
-    { if: { when: ['cold', 'warm', 'start', 'lights', 'revs', 'always', 'hill', 'road', 'standing', 'rain', 'bends', 'bumps', 'stopping', 'speed', 'lifting'] }, say: [
+    { if: { when: ['cold', 'warm', 'start', 'lights', 'revs', 'always', 'hill', 'road', 'standing', 'rain', 'bends', 'bumps', 'stopping', 'speed', 'lifting', 'rolling'] }, say: [
       'It goes like this, {when}: | {noise}',
       '{noise} | {when}. You hear it?',
       '{noise} | Something like that. {when}.',
@@ -274,6 +277,19 @@ export const common: Stock = {
     { if: { what: 'trip' }, say: ["I've got to get to Ankara and back.", "I have to go to Ankara, and I'm back {until}.", 'For one long trip, to Ankara.'] },
     { if: { what: 'sale' }, say: ["I'm selling it, somebody's coming {until} to look.", "It only has to start {until}, then it's sold.", "Between you and me, it's being sold {until}."] },
   ],
+  // Shown what lay in there. It is so ordinary that nobody had thought of it.
+  'answer.mine': [
+    { if: { thing: ONE, was: true }, say: [
+      "That's mine. | And I've been blaming the car.", "I've looked for that all over the kitchen.", "I put that in there myself. | On Sunday.",
+      "And I'd have paid to have that taken out.",
+    ] },
+    { if: { thing: ONE, was: false }, say: ["That's mine. I thought I'd lost it.", "So that's where it was.", "Mine, yes. Has that been in there all this time?"] },
+    { if: { thing: 'tins' }, say: ["Somebody has tied those on. | I never looked behind me.", "I know that string. That's from our kitchen."] },
+  ],
+  'answer.not_mine': [
+    { if: { was: true }, say: ["That isn't mine. | Then whose noise have I been driving about?", "I've never seen that before. And it was in THERE?", "No. | Somebody must have been looking for that."] },
+    { if: { was: false }, say: ["That isn't mine.", "I've never seen that one.", "Not mine, but perhaps somebody asks for it."] },
+  ],
   'answer.lies': [{ mood: 'sly', say: ['No. Nobody was {slip}, if you mean that.', "Me? No. I don't even know what's {slip}."] }],
 
   // Every job passes here, at the handshake, at the door and at the money, so these need the most ways.
@@ -329,9 +345,10 @@ export const common: Stock = {
   'shake.deal': [
     { mood: 'warm', say: ["Agreed.", "Done.", "All right, that's what I've got with me anyway."] },
     { if: { done: false }, mood: 'warm', say: [
-      "All right. Then let's begin.", "Good, can you start now?", "Fine, I'll be outside if you need me.", "Good. And you'll be done today?",
+      "All right. Then let's begin.", "Good, can you start now?", "Fine. I'll be here if you need me.", "Good. And you'll be done today?",
     ] },
   ],
+  'shake.back': [{ seen: 'You have let go. The other hand comes after yours.', say: ["Wait. {theirs}.", "{theirs}, then. Come on.", "All right. {theirs}, and that's it."] }],
   'shake.leaves': [{ mood: 'cross', say: ["No. Then not.", "I'll ask across the street."] }],
   'shake.middle': ["Let's find the middle, and that's {price}.", "You two. {price}. Done."],
 
@@ -344,7 +361,7 @@ export const common: Stock = {
     ] },
     { if: { say: 'holds' }, say: ["For now, then. At least I know.", "I'll keep that in mind."] },
     { if: { say: 'more' }, say: ["And what will that cost me?", "There's always something."] },
-    { if: { say: 'free' }, mood: 'warm', say: ["Eyvallah.", "Nothing? I'll remember that."] },
+    { if: { say: 'free', found: true }, mood: 'warm', say: ["Eyvallah.", "Nothing? I'll remember that."] },
     // You have told them that you don't know what it is.
     { if: { found: false, minds: false }, say: ["Well, at least you say so.", "Then somebody else will have to look. Thank you all the same."] },
     { if: { found: false, minds: true }, mood: 'cross', say: ["You could have told me that sooner.", "And for that I've been without a car?"] },

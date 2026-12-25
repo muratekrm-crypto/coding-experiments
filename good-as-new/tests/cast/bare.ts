@@ -80,6 +80,8 @@ export class Bare implements Room {
   readonly stage: Stage;
   readonly captions: (Caption & { at: number })[] = [];
   readonly told: { who: string; what: string; much: number }[] = [];
+  /** Where you stand, for whoever wants to say so. Otherwise it is where your hands are. */
+  stays: readonly [number, number] | null = null;
   /** Called after every pose. */
   onPose: () => void = () => {};
   #car: Rolls | null = null;
@@ -125,7 +127,7 @@ export class Bare implements Room {
   #walks(): void {
     const { shop, outside, game: { state } } = this.stage;
     const { days } = state;
-    const [x, y, z] = days.stage !== 'open' || !(outside || shop.bench.hasCar) ? [1.55, 0, 2.7] : outside ? [0.5, 0, 7.6] : YOU[shop.bench.book.spot] ?? YOU['front']!;
+    const [x, y, z] = this.stays !== null ? [this.stays[0], 0, this.stays[1]] : days.stage !== 'open' || !(outside || shop.bench.hasCar) ? [1.55, 0, 2.7] : outside ? [0.5, 0, 7.6] : YOU[shop.bench.book.spot] ?? YOU['front']!;
     const to = new Vector3(x, y + 1.6, z).sub(this.you);
     const far = to.length();
     this.#moves = far > 0.05;
@@ -251,6 +253,16 @@ export class Bare implements Room {
     if (this.#car === null) return null;
     const { z, to } = this.#car;
     return { id: 'car', at: new Matrix4().makeTranslation(0, 0, z), rolls: Math.abs(z - to) > 0.01, bay: Math.abs(z) < 0.1 };
+  }
+
+  rolling(): readonly Matrix4[] {
+    const car = this.#car;
+    return car !== null && Math.abs(car.z - car.to) > 0.01 ? [new Matrix4().makeTranslation(0, 0, car.z)] : [];
+  }
+
+  /** The car in the bay goes, whatever the game says. */
+  drives(): void {
+    this.#stands({ z: 0, to: 12, who: null });
   }
 
   sees({ x, z }: Vector3): boolean {
