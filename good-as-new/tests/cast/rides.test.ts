@@ -54,3 +54,24 @@ test('a glass on the wing isn\'t there any more when the car goes, whoever has p
   bare.stage.pass(1);
   assert.equal([...things.lying()].filter(([, at]) => at[1] === wing.y).length, 0, 'and then it is gone');
 });
+
+test('and the old man takes his tea off the wing before Hayri Bey drives home', async () => {
+  const stage = new Stage(1);
+  const bare = await Bare.on(stage);
+  const { game } = stage;
+  const stands = (): boolean => [...bare.troupe.all.get('sabri')!.person.things.lying()].some(([thing, at]) => thing === 'tea' && at[1] > 0.7);
+  stage.begin();
+  for (let i = 0; i < 4; i++) stage.do('pull the chain');
+  while (game.state.jobs.length === 0) stage.pass(0.5);
+  for (let i = 0; i < 400 && !stands(); i++) stage.pass(0.5);
+  assert.ok(stands(), 'he has put it there');
+  let [gone, rolled] = [false, false];
+  bare.onPose = () => {
+    if (rolled) return;
+    rolled = bare.rolling().length > 0;
+    if (!rolled) gone = !stands();
+  };
+  game.dispatch({ type: 'job.hand', job: game.state.jobs[0]!.id, say: 'free' });
+  for (let i = 0; i < 300 && !rolled; i++) stage.pass(0.25);
+  assert.ok(rolled && gone, 'it is in his hand when the car sets off');
+});

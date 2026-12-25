@@ -344,7 +344,11 @@ export const visit: readonly Scene[] = [
         { who: 'sabri', does: 'sabri.back from Vahit', at: 'his wing', if: { all: [{ not: { here: 'sabri' } }, today('backgammon'), { not: today('the last car has gone') }] } },
       ] },
       // Everybody listens to the same thing, and each of them hears something else.
-      { name: 'listen', quiet: true, does: [{ who: 'owner', does: 'any.listens', at: 'your side', looks: 'engine' }, { who: 'sabri', does: 'sabri.stands', at: 'his wing', looks: 'owner' }], until: { any: [{ on: 'engine.died' }, { after: 3.5 }] } },
+      { name: 'listen', quiet: true, does: [
+        { who: 'owner', does: 'any.listens', at: 'your side', looks: 'engine' }, { who: 'sabri', does: 'sabri.stands', at: 'his wing', looks: 'owner' },
+        // It has stood there since the morning, and nobody drives his tea home.
+        { who: 'sabri', does: 'sabri.lifts', at: 'his wing', with: 'glass', looks: 'owner', if: { all: [{ role: 'owner', of: 'hayri' }, today('sabri.tea on wing'), { not: today('sabri.his glass') }] } },
+      ], until: { any: [{ on: 'engine.died' }, { after: 3.5 }] } },
       { name: 'say it', does: [{ who: 'owner', does: 'hayri.takes book', with: 'notebook', if: { all: [{ role: 'owner', of: 'hayri' }, { played: 'hayri.lays book' }, { not: { played: 'hayri.takes book' } }] } }], until: { any: [{ on: 'job.left' }, { still: 1.5 }] } },
       { name: 'two raps', does: [
         { who: 'sabri', does: 'sabri.goodbye', at: 'his wing', looks: 'car' },
