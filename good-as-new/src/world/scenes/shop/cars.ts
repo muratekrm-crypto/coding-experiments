@@ -45,6 +45,10 @@ const DARKENS = { at: [0, 0.6, 0.05], half: [0.36, 0, 1.44], radius: 0.46, stren
 /** Metres before the bend, and seconds from one tick of the relay to the next but one. */
 const INDICATES = 5;
 const BLINK = 0.74;
+/** How much further the wheel turns than the wheels do, as a share of its way from lock to lock for each radian. */
+const GEARED = 0.95;
+/** The three places of the key, as shares of its way. */
+const KEY = { off: 0, on: 54 / 95, start: 1 } as const;
 
 /** How high the ground is where a wheel stands: the apron falls to the drain, and the road rises in its middle. */
 export function groundAt(z: number): number {
@@ -124,11 +128,14 @@ export class Car {
     this.view.load(who, load);
   }
 
-  /** A foot on the brake, and which way it will turn, as whoever drives remembers to say. */
-  lamps(braking: boolean, dt: number): void {
-    const { going, pushed } = this.rolls;
+  /** What whoever sits in it does there: a foot on the brake, the key, music, and which way they will turn, if they remember to say. */
+  drives({ brake, key }: CarRun['live']['controls'], dt: number): void {
+    const { going, pushed, steer } = this.rolls;
     const way = going?.ways[going.leg];
-    this.view.light('brake', braking ? 1 : 0);
+    this.view.light('brake', brake > 0.02 ? 1 : 0);
+    this.view.light('radio', key === 'off' ? 0 : 1);
+    this.view.move('key', KEY[key]);
+    this.view.move('steering', 0.5 - steer * GEARED);
     const bend = way === undefined || pushed || way.gear < 0 ? 0 : way.at(going!.at + INDICATES).bend;
     const side = Math.abs(bend) < 0.02 ? 0 : Math.sign(bend);
     this.#blinks = side === 0 ? 0 : (this.#blinks + dt) % BLINK;
@@ -361,7 +368,7 @@ export class Cars {
       const far = camera.position.distanceTo(car.view.root.position);
       car.view.detail = far > (car.view.detail === 'far' ? 11 : 12.5) ? 'far' : 'near';
       car.place();
-      car.lamps(run.car.live.controls.brake > 0.02, dt);
+      car.drives(run.car.live.controls, dt);
       car.view.update(run.car, car.signals, dt);
       car.sways(run.spec.road.wheel);
       car.voice.hear(car.signals, ear, { hood: car.view.isOpen('bonnet') > 0.5 ? 0 : 1 });

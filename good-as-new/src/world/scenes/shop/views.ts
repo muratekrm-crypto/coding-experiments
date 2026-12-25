@@ -28,8 +28,9 @@ interface Body {
   readonly plates: Plates;
   /** All that it is made of, and what each of it hangs on. */
   readonly whole: ReadonlyMap<Object3D, Object3D | null>;
-  /** What the parts under the bonnet throw their shadows with. */
-  readonly within: readonly Object3D[];
+  /** What the parts under the bonnet throw their shadows with, and what is in the cabin. */
+  readonly engine: readonly Object3D[];
+  readonly cabin: readonly Object3D[];
 }
 
 export class Views {
@@ -89,7 +90,9 @@ export class Views {
     view.root.traverse((one) => { if (!whole.has(one) && whole.has(one.parent!)) others.push(one); });
     for (const one of others) one.removeFromParent();
     for (const door of view.doors) view.open(door, 0, true);
-    for (const lamp of ['brake', 'turn_l', 'turn_r', 'taxi'] as const) view.light(lamp, 0);
+    view.move('key', 0);
+    view.move('steering', 0.5);
+    for (const lamp of ['brake', 'turn_l', 'turn_r', 'taxi', 'radio'] as const) view.light(lamp, 0);
     view.detail = 'near';
     view.root.visible = false;
     this.#free.add(view);
@@ -104,8 +107,9 @@ export class Views {
     const plates = new Plates(this.#stage, this.#press, view);
     const whole = new Map<Object3D, Object3D | null>();
     view.root.traverse((one) => whole.set(one, one.parent));
-    const within = view.root.children.filter(({ name, visible }) => visible && name.startsWith(this.#models.bay.pack.name) && name.endsWith('shade'));
-    this.#all.set(view, { wears: wears.join(), plates, whole, within });
+    const { bay, cabin } = this.#models;
+    const shades = (of: Mould | undefined) => view.root.children.filter(({ name, visible }) => visible && of !== undefined && name.startsWith(of.pack.name) && name.endsWith('shade'));
+    this.#all.set(view, { wears: wears.join(), plates, whole, engine: shades(bay), cabin: shades(cabin) });
     this.#free.add(view);
     // For one picture it is drawn where nobody sees it. Then the graphics card knows it, too.
     view.root.position.y = DEEP;
@@ -115,12 +119,14 @@ export class Views {
 
   /**
    * Once for every picture, before it is drawn. The shadows that the parts of an engine throw on each other cost
-   * more than all the others of a car. Nobody misses them under a shut bonnet, nor on the smallest computers.
+   * more than all the others of a car. Nobody misses them under a shut bonnet. The smallest computers do without
+   * them, and without those in the cabin.
    */
   show(): void {
-    for (const [view, { within }] of this.#all) {
-      const seen = view.detail === 'near' && view.isOpen('bonnet') > 0 && this.#stage.quality !== 'low';
-      for (const shade of within) shade.visible = seen;
+    for (const [view, { engine, cabin }] of this.#all) {
+      const inside = view.detail === 'near' && this.#stage.quality !== 'low';
+      for (const shade of engine) shade.visible = inside && view.isOpen('bonnet') > 0;
+      for (const shade of cabin) shade.visible = inside;
     }
     for (const view of this.#drawn) if (this.#free.has(view)) view.root.visible = false;
     [this.#drawn, this.#fresh] = [this.#fresh, []];

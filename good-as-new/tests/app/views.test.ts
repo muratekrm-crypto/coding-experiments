@@ -15,12 +15,12 @@ import type { Seen } from '../car-view/lab.ts';
 import { all, differs, settle } from './alike.ts';
 
 const pack = (name: string) => parsePack(readFileSync(new URL(`../../public/assets/packs/${name}.wasm`, import.meta.url)));
-const [body, bay, plates] = [await pack('keklik_body'), await pack('keklik_bay'), await pack('plates')];
+const [body, bay, cabin, plates] = [await pack('keklik_body'), await pack('keklik_bay'), await pack('keklik_cabin'), await pack('plates')];
 
 /** A shop with one body for everybody. */
 function shop() {
   const { stage, scene, of } = table();
-  return { stage, scene, of, views: new Views(stage, spec, { body: of(bare(body, plates)), bay: of(bay) }, of(plates)) };
+  return { stage, scene, of, views: new Views(stage, spec, { body: of(bare(body, plates)), bay: of(bay), cabin: of(cabin) }, of(plates)) };
 }
 
 function shows({ stage, scene, views }: ReturnType<typeof shop>, run: CarRun): Seen {
@@ -54,6 +54,9 @@ test('a body that has had another owner looks like a new one', () => {
   for (const door of view.doors) view.open(door, 1, true);
   view.light('brake', 1);
   view.light('turn_l', 1);
+  view.light('radio', 1);
+  view.move('steering', 0.2);
+  view.move('key', 1);
   frame(first, wreck());
   // One bolt lies on a cloth, a driver sits in it, and somebody has forgotten a string of beads.
   view.take('alt_arm');
