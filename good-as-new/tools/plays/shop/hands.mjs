@@ -67,11 +67,11 @@ export default async (play) => {
     await click('bonnet');
     await see(`${name}-shuts`, 3);
     await until('it is shut, and one is free to go', ({ dock, cars }) => dock === null && cars[0].doors.bonnet === 0, 5);
-    await follow([[1.75, -3.1], [1.7, -1.25], [1.75, 0.6]]);
+    await follow([[1.75, -3.1], [1.7, -1.25], [1.3, 0.3]]);
     await face(Math.PI / 2, 0.1);
     await click('roof');
     await until('it backs out', ({ cars }) => cars[0]?.to === 'gone', 6);
-    await follow([[1.75, 2.6]]);
+    await follow([[1.3, 1.4], [1.7, 2.6]]);
     await until('it is gone', ({ cars }) => cars.length === 0, 40);
   };
 
@@ -100,6 +100,7 @@ export default async (play) => {
   // ---- And somebody else ----
   const next = first === 'taxi' ? 'cream' : 'taxi';
   await gan('send', { arrive: next });
+  await follow([[1.7, 1.2]]);
   await until('the next one stands there', ({ cars }) => cars[0]?.id === next && cars[0].spot === 'bay', 60);
   await step(3);
   await works('2');
