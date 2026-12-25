@@ -19,8 +19,8 @@ import { arrived, lab } from '../verbs/lab.ts';
 const plan: Plan = { ...slice, days: [{ on: 1, room: 0, scenes: [], visits: [] }, slice.days[1]!] };
 /** Metres. Money goes from hand to hand. */
 const NEAR = 2.2;
-/** Seconds. Eight metres round the nose are that long for an old man, and one sees him come all the while. After 21 one would say it to his hat. */
-const COMES = 17;
+/** Seconds. Eight metres round the nose are eleven for an old man who hurries, and somebody may stand in the way there with five glasses. After 21 one would say it to a hat. */
+const COMES = 14;
 
 const l = await lab({ own: true });
 l.begin(arrived(), 'bay_front', 0);
