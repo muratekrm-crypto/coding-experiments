@@ -256,12 +256,12 @@ const PANEL_KEYS: Record<Who, StrKey> = {
 export type OverlayMode = 'start' | 'resume' | 'prompt' | 'none';
 
 /** What the break card offers besides getting back to work. */
-export type PauseAction = 'handbook' | 'settings' | 'export' | 'reload' | 'leave';
+export type PauseAction = 'handbook' | 'photo' | 'settings' | 'export' | 'reload' | 'leave';
 /** How saving stands: it works, there is no storage, or the last save failed. */
 export type SavingState = 'ok' | 'off' | 'full' | 'failed';
 /** What the break card says of it. */
 const SAVING_KEYS = { off: 'pause.savesOff', full: 'pause.savesFull', failed: 'pause.savesFailed' } as const;
-const PAUSE_KEYS: Record<PauseAction, StrKey> = { handbook: 'pause.handbook', settings: 'pause.settings', export: 'pause.export', reload: 'pause.reload', leave: 'pause.leave' };
+const PAUSE_KEYS: Record<PauseAction, StrKey> = { handbook: 'pause.handbook', photo: 'pause.photo', settings: 'pause.settings', export: 'pause.export', reload: 'pause.reload', leave: 'pause.leave' };
 
 /** An amount owed, to the cent, rounded up: the line never says $0.00 while something is owed. */
 function owedText(mc: number): string {
@@ -609,7 +609,7 @@ export class Hud {
     this.overlayBtn.type = 'button';
     // The break card: a click anywhere else gets back to work; these do not.
     const row = el('div', 'overlay-actions', card);
-    for (const a of ['handbook', 'settings', 'export', 'reload', 'leave'] as const) {
+    for (const a of ['handbook', 'photo', 'settings', 'export', 'reload', 'leave'] as const) {
       const b = el('button', a === 'reload' ? 'overlay-action hidden' : 'overlay-action', row);
       b.type = 'button';
       b.dataset.pause = a;
@@ -710,6 +710,12 @@ export class Hud {
     this.saving = state;
     this.labelPause();
     this.setOverlay(this.overlayMode);
+  }
+
+  /** A break card button that cannot be used now (photo mode while something is being put down). */
+  setPauseOff(a: PauseAction, off: boolean): void {
+    const b = this.pauseBtns.get(a);
+    if (b && b.disabled !== off) b.disabled = off;
   }
 
   /** A dot on a break card button: the handbook has a page not yet opened. */

@@ -390,6 +390,43 @@ async function trialCells(m: Matrix, name: 'trial-over' | 'trial-over-unsaved'):
   }
 }
 
+// --- photo mode (src/ui/photomode.ts) ----------------------------------------------------------------------------------
+
+/** Its bar on foot, then at the Glazier's wheel with the border on and a picture just taken, in each language. */
+async function photoCells(m: Matrix, device: Device): Promise<void> {
+  const page = m.page;
+  for (const [name, tool] of [
+    ['photo', 0],
+    ['photo-glazier', 4],
+  ] as const) {
+    await page.evaluate((n) => {
+      const h = window.__hts!;
+      h.command({ t: 'tool', tool: n });
+      h.advance(1, 10, { noDraw: true });
+      h.screen('photo');
+      if (h.openScreen() !== 'photo') throw new Error('photo mode did not open');
+    }, tool);
+    for (const lang of MATRIX_LANGS) {
+      await setLang(page, lang);
+      await frames(page, 0.25);
+      if (name === 'photo-glazier') {
+        if (!(await page.evaluate(() => window.__hts!.photo()!.border))) await click(page, '.pm-btn[data-pm="border"]');
+        const saved = page.waitForEvent('download');
+        await click(page, '.pm-btn[data-pm="take"]');
+        await frames(page, 0.25);
+        await saved;
+        await page.waitForSelector('.pm-said.show');
+      }
+      await draw(page);
+      await m.take(name, lang, device);
+    }
+    // (with the mouse it asks for the pointer back, which the headless shell refuses a moment later: the prompt goes up, as in playCells)
+    await page.evaluate(() => window.__hts!.screen(null));
+    if (device === 'kbm') await page.waitForFunction(() => (window.__hts!.state() as unknown as { overlay: string }).overlay === 'prompt');
+    await page.evaluate(() => window.__hts!.overlay('none'));
+  }
+}
+
 /**
  * Before the display is put up at its fullest again (at the next size): what fullHud put up the last time has had its
  * time (eight seconds of the game's frames, none drawn: the cards, the banner, the stat, the slip and the pop go as
@@ -523,6 +560,22 @@ test.describe('the screenshot matrix: every screen and every fixture moment, at 
     }
     m.done(perSize('ending') * MATRIX.length);
   });
+
+  for (const [w, h] of MATRIX) {
+    test(`photo mode at ${w} x ${h}`, async ({ page }) => {
+      test.setTimeout(w * h > 2_500_000 ? 1_500_000 : 900_000);
+      await page.addInitScript(plugInPad);
+      await page.setViewportSize({ width: 480, height: 300 });
+      await staged(page, `h.fixture('3h'); h.overlay('none');`);
+      await windowAt(page, w, h);
+      const m = new Matrix(page, `photo ${w}x${h}`);
+      for (const device of ['kbm', 'pad'] as const) {
+        if (device === 'pad') await padNow(page);
+        await photoCells(m, device);
+      }
+      m.done(perSize('photo'));
+    });
+  }
 
   for (const [w, h] of MATRIX) {
     test(`the trial shift's title and its card at ${w} x ${h}`, async ({ page }) => {

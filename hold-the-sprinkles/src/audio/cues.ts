@@ -84,8 +84,9 @@ export const CUES: Readonly<Record<string, Cue>> = {
   crew: amb(false),
   swarm: amb(false),
   buzz: amb(true),
-  // the interface's own click, on its own bus
+  // the interface's own click, and photo mode's shutter (the press was taken), on their own bus
   ui: { bus: 'ui', info: true },
+  shutter: { bus: 'ui', info: true },
 };
 
 /** The kind of a sound: the numbered ones (the pluck ticks, the candy pops) share their table row. */

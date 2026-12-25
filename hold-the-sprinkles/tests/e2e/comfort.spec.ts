@@ -189,7 +189,7 @@ test('the settings: every comfort option from the first minute, grouped as the b
   // the controls page is the second tab: every action
   await page.click('.settings .menu-tab[data-tab="controls"]');
   await expect(page.locator('.bind-page')).toBeVisible();
-  await expect(page.locator('.bind-row[data-action]')).toHaveCount(32);
+  await expect(page.locator('.bind-row[data-action]')).toHaveCount(33);
   await page.click('.settings .menu-tab[data-tab="options"]');
   // turn the shift clock on; one press of Escape leaves the screen, and the card's button goes back to work
   await page.click('#set-shiftClock');

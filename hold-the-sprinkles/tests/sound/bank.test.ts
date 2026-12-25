@@ -41,6 +41,7 @@ const LENGTH: Record<string, [number, number]> = {
   hop: [0.04, 0.5],
   land: [0.04, 0.5],
   ui: [0.01, 0.2],
+  shutter: [0.04, 0.2],
   stamp: [0.08, 0.3],
   drawer: [0.15, 0.5],
   tile: [0.25, 0.8],

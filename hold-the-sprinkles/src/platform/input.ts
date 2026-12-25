@@ -38,6 +38,7 @@ export const ACTIONS = [
   'map',
   'tickets',
   'handbook',
+  'photo',
   'pause',
   'fullscreen',
   'perf',
@@ -82,6 +83,8 @@ export const DEFAULT_BINDINGS: Record<Action, string[]> = {
   // the pad's only free buttons (d-pad left and right) move through menus, the handbook's own
   // included: the pad opens the handbook from the break card instead
   handbook: ['key:KeyH'],
+  // (nor for photo mode)
+  photo: ['key:KeyP'],
   pause: ['key:Escape', 'pad:b9'],
   fullscreen: ['key:KeyV'],
   perf: ['key:Backquote'],
@@ -210,6 +213,8 @@ export class Input {
   locked = false;
   /** Pointer lock was refused or is missing: look by dragging instead. */
   dragLook = false;
+  /** The menu that is open looks around as play does (photo mode): dragging turns the view there too. */
+  menuLooks = false;
 
   private readonly el: HTMLElement;
   private readonly opts: InputOptions;
@@ -612,6 +617,11 @@ export class Input {
     this.tellLock(false, false);
   }
 
+  /** The pointer is held, and not on its way out. */
+  get lockHeld(): boolean {
+    return this.locked && this.going === 'no';
+  }
+
   /** The pointer is wanted and the browser has not answered yet. */
   get lockPending(): boolean {
     return this.wantLock && (!this.locked || this.going !== 'no');
@@ -777,7 +787,7 @@ export class Input {
   }
 
   private onMouseMove(e: MouseEvent): void {
-    if (this.locked || (this.dragLook && this.dragging && this.context === 'play')) {
+    if (this.locked || (this.dragLook && this.dragging && (this.context === 'play' || this.menuLooks))) {
       this.lookDx += e.movementX;
       this.lookDy += e.movementY;
       if (e.movementX !== 0 || e.movementY !== 0) this.setDevice('kbm');

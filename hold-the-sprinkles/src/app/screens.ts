@@ -28,6 +28,8 @@ export interface Screen {
   readonly ownFocus?: boolean;
   /** Nothing the player presses closes it (the trial shift's card, ui/trial.ts): its own buttons say what comes next. */
   readonly stays?: boolean;
+  /** The mouse looks around in it as at work (photo mode): the pointer is kept, or taken, while it is open. */
+  readonly looks?: boolean;
 }
 
 /** What a screen was opened over, and what closing it returns to. */
@@ -74,7 +76,9 @@ export class Screens {
     this.input.setContext('menu');
     this.hud.setOverlay('none');
     this.hud.root.classList.add('screen-open');
-    this.input.releaseLock();
+    this.input.menuLooks = screen.looks === true;
+    if (!screen.looks) this.input.releaseLock();
+    else if (!this.input.lockHeld && !this.input.dragLook && this.input.device === 'kbm') this.input.requestLock(true);
     screen.show();
   }
 
@@ -91,9 +95,13 @@ export class Screens {
     this.hud.root.classList.remove('screen-open');
     const base = this.base;
     this.base = 'play';
+    this.input.menuLooks = false;
+    const prompt = byEscape && this.input.device !== 'pad';
+    // (a screen that kept the pointer gives it back only now, where nothing under it wants it)
+    if (s.looks && (base !== 'play' || prompt)) this.input.releaseLock();
     if (base === 'play') {
-      if (byEscape && this.input.device !== 'pad') this.hud.setOverlay('prompt');
-      else if (this.input.dragLook || this.input.device === 'pad') this.input.setContext('play');
+      if (prompt) this.hud.setOverlay('prompt');
+      else if (this.input.dragLook || this.input.device === 'pad' || this.input.lockHeld) this.input.setContext('play');
       else this.input.requestLock(true);
     } else if (base === 'pause') this.hud.setOverlay('resume');
     this.onClose?.(base);

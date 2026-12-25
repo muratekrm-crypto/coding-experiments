@@ -17,7 +17,7 @@ import { wrapPi } from '../sim/dmath.ts';
 import { zipAnchor } from '../sim/travel.ts';
 import { RIDE_RIGHT, RIDE_UP } from './zipride.ts';
 import type { GustPlan } from '../sim/fan.ts';
-import { DU, DV, EYE_HEIGHT, GU, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, V_MAX, ringAt, slotHash, slotU, slotV, surfDist, surfaceFrame, surfacePoint, tileAt, tileOfCell, uvOfPoint } from '../sim/geom.ts';
+import { DU, DV, EYE_HEIGHT, GU, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, V_MAX, ringAt, slotHash, slotU, slotV, surfDist, surfaceFrame, surfacePoint, surfaceStand, tileAt, tileOfCell, uvOfPoint } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import { starsFree } from '../sim/stars.ts';
 import { BTN_USE, SRC_FAN, SRC_FLIES, SRC_FLIES_PARKED, SRC_POSTS, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
@@ -111,6 +111,20 @@ export const PRESETS: Record<PresetId, QualityPreset> = {
 export type FieldHold = Partial<FieldQuality> & { at?: [number, number] };
 
 /** Where the eye is and where it looks. Position is interpolated between ticks; angles are live. */
+/** Photo mode's camera (app/photomode.ts): where it is and what it sees. */
+export interface PhotoView {
+  /** Its foot on the frosting, and its height over it. */
+  readonly u: number;
+  readonly v: number;
+  readonly h: number;
+  readonly yaw: number;
+  readonly pitch: number;
+  /** Field of view across, degrees. */
+  readonly hfov: number;
+  /** The figure at the Glazier's wheel is in the picture. */
+  readonly driver: boolean;
+}
+
 export interface View {
   u: number;
   v: number;
@@ -164,6 +178,11 @@ export interface View {
   titleCards: number;
   /** Something stands before the view (a menu, the clock-in or break card, the title, the cold open): a light that passes once waits for it (sheen.ts). */
   covered: boolean;
+  /**
+   * Photo mode (app/photomode.ts): its camera is the eye, with its own field of view. Nothing is aimed at or marked and
+   * nothing is in the hand; the near field, the shadows and the levels of detail go by where it is. Null otherwise.
+   */
+  photo: PhotoView | null;
 }
 
 /** Third person: the camera orbits a point this high over the seat, keeps this elevation range and stays this far off the glaze. */
@@ -489,6 +508,8 @@ export class GameRenderer {
   private reduceFlashing = false;
   private presetId: PresetId = 'high';
   private hfov = 80;
+  /** The field of view across the camera has now: the player's own, or photo mode's. */
+  private hfovNow = 80;
   private renderScale = 0;
   /** While the render scale is on Automatic: the share of the preset's own resolution it draws at, percent (app/autoquality.ts). */
   private autoScale = 100;
@@ -522,6 +543,9 @@ export class GameRenderer {
   private readonly right = new Vector3();
   private readonly up = new Vector3();
   private readonly fwd = new Vector3();
+  /** The camera's heading along the glaze (turnTo). */
+  private readonly flat = [0, 0, 0];
+  private readonly eyeIs = { at: this.camAt, fwd: this.fwd };
   private readonly ids = new Uint32Array(8);
   private readonly onePixel = new Uint8Array(4);
   /** Popping candy: the pieces that popped since the last frame, those near enough to draw, and the caps on what they get. */
@@ -1198,7 +1222,7 @@ export class GameRenderer {
     this.seven.configure(PRESETS[this.presetId].seven);
     const aspect = this.width / this.height;
     this.camera.aspect = aspect;
-    this.camera.fov = verticalFov(this.hfov, aspect);
+    this.camera.fov = verticalFov(this.hfovNow, aspect);
     this.camera.updateProjectionMatrix();
     this.hand.setAspect(aspect);
   }
@@ -1635,6 +1659,12 @@ export class GameRenderer {
     }
   }
 
+  /** Photo mode: no swath and no reach on the glaze (the gust's front stands still, and comes back as it was). */
+  private noFootprint(): void {
+    (this.shared.uGustDir.value as Vector4).z = 0;
+    (this.donut.uGustReach.value as Vector4).w = 0;
+  }
+
   private setFoot(shown: number, u: number, v: number, yaw: number, len: number, fill: number): void {
     const foot = this.gustFoot;
     foot.shown = shown;
@@ -1737,7 +1767,59 @@ export class GameRenderer {
     }
   }
 
+  /** Where the eye is for `view` and which way it looks (kept by the renderer: read at once). */
+  eyeOf(view: View): { at: Vector3; fwd: Vector3 } {
+    this.placeCamera(view);
+    return this.eyeIs;
+  }
+
+  /** Photo mode is over: the player's own field of view again, for what reads it before the next frame is drawn. */
+  ownFov(): void {
+    this.setFov(this.hfov);
+  }
+
+  /** The field of view across: the player's own, or photo mode's. */
+  private setFov(hfov: number): void {
+    if (this.hfovNow === hfov) return;
+    this.hfovNow = hfov;
+    this.camera.fov = verticalFov(hfov, this.camera.aspect);
+    this.camera.updateProjectionMatrix();
+  }
+
+  /** Photo mode's camera, over its own foot on the frosting: no shake, and nothing of the player's. */
+  private photoCamera(ph: PhotoView): void {
+    this.setFov(ph.hfov);
+    surfaceStand(ph.u, ph.v, ph.h, _p, _f);
+    this.turnTo(ph.yaw, ph.pitch);
+    this.camAt.set(_p[0], _p[1], _p[2]);
+    this.camAway = 0;
+    this.setCamera();
+  }
+
+  /** The camera's right, forward and up for a heading and an elevation in the frame `_f`. */
+  private turnTo(yaw: number, pitch: number): void {
+    const cy = Math.cos(yaw);
+    const sy = Math.sin(yaw);
+    const cp = Math.cos(pitch);
+    const sp = Math.sin(pitch);
+    // flat forward f = cy Tu + sy Tv, right r = sy Tu - cy Tv, up N
+    const fx = cy * _f[0] + sy * _f[3];
+    const fy = cy * _f[1] + sy * _f[4];
+    const fz = cy * _f[2] + sy * _f[5];
+    this.flat[0] = fx;
+    this.flat[1] = fy;
+    this.flat[2] = fz;
+    this.right.set(sy * _f[0] - cy * _f[3], sy * _f[1] - cy * _f[4], sy * _f[2] - cy * _f[5]);
+    this.fwd.set(cp * fx + sp * _f[6], cp * fy + sp * _f[7], cp * fz + sp * _f[8]);
+    this.up.set(-sp * fx + cp * _f[6], -sp * fy + cp * _f[7], -sp * fz + cp * _f[8]);
+  }
+
   private placeCamera(view: View): void {
+    if (view.photo) {
+      this.photoCamera(view.photo);
+      return;
+    }
+    this.setFov(this.hfov);
     if (view.cold || view.title >= 0) {
       this.stagedCamera(view);
       return;
@@ -1751,17 +1833,7 @@ export class GameRenderer {
       surfacePoint(view.u, view.v, view.eye, _p);
     }
     surfaceFrame(view.u, view.v, _f);
-    const cy = Math.cos(view.yaw);
-    const sy = Math.sin(view.yaw);
-    const cp = Math.cos(view.pitch);
-    const sp = Math.sin(view.pitch);
-    // flat forward f = cy Tu + sy Tv, right r = sy Tu - cy Tv, up N
-    const fx = cy * _f[0] + sy * _f[3];
-    const fy = cy * _f[1] + sy * _f[4];
-    const fz = cy * _f[2] + sy * _f[5];
-    this.right.set(sy * _f[0] - cy * _f[3], sy * _f[1] - cy * _f[4], sy * _f[2] - cy * _f[5]);
-    this.fwd.set(cp * fx + sp * _f[6], cp * fy + sp * _f[7], cp * fz + sp * _f[8]);
-    this.up.set(-sp * fx + cp * _f[6], -sp * fy + cp * _f[7], -sp * fz + cp * _f[8]);
+    this.turnTo(view.yaw, view.pitch);
     const at = this.camAt.set(_p[0], _p[1], _p[2]);
     if (view.third > 0) {
       // Behind the Glazier: the camera orbits a point over the seat, back
@@ -1770,6 +1842,7 @@ export class GameRenderer {
       const op = Math.min(THIRD_PITCH_MAX, Math.max(THIRD_PITCH_MIN, view.pitch));
       const ocp = Math.cos(op);
       const osp = Math.sin(op);
+      const [fx, fy, fz] = this.flat;
       const dx = ocp * fx + osp * _f[6];
       const dy = ocp * fy + osp * _f[7];
       const dz = ocp * fz + osp * _f[8];
@@ -1972,11 +2045,15 @@ export class GameRenderer {
     // past the middle of the hole, the zipline's rider has the pieces round the far anchor made ready
     const over = view.trip === 2 && view.tripT > 0.5;
     const held = this.fieldHeld?.at;
-    const midU = held ? held[0] : over ? view.tripU : view.u;
-    const midV = held ? held[1] : over ? view.tripV : view.v;
+    const ph = view.photo;
+    // who looks: the player, or photo mode's camera
+    const eyeU = ph ? ph.u : view.u;
+    const eyeV = ph ? ph.v : view.v;
+    const midU = held ? held[0] : over ? view.tripU : eyeU;
+    const midV = held ? held[1] : over ? view.tripV : eyeV;
     // (the levels of detail go by how far the eye is, the field itself by where the player is)
-    const back = !held && !over && view.third > 0 && view.cold === null && view.title < 0 ? this.eyeBack : null;
-    this.field.update(sim, midU, midV, back ? back.u : midU, back ? back.v : midV, back ? back.over : 0);
+    const back = !held && !over && !ph && view.third > 0 && view.cold === null && view.title < 0 ? this.eyeBack : null;
+    this.field.update(sim, midU, midV, back ? back.u : midU, back ? back.v : midV, back ? back.over : ph && !held ? ph.h * ph.h - EYE_HEIGHT * EYE_HEIGHT : 0);
     this.seeField(view);
     // the world's textures are sent again whole when the context comes back (restore)
     if (!this.lost) this.tex.sync(sim);
@@ -1990,9 +2067,9 @@ export class GameRenderer {
 
     const staged = view.cold !== null || view.title >= 0;
     // The aim: an outline on the sprinkles the next pluck will take, and a faint ring on the glaze.
-    // nothing is aimed at while the title or the cold open holds the camera
+    // nothing is aimed at while the title, the cold open or photo mode holds the camera
     const aim = sim.aim;
-    const aimOk = aim.ok && !staged;
+    const aimOk = aim.ok && !staged && !ph;
     this.pulse = Math.max(0, this.pulse - dt * 6);
     const idle = this.reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(this.time * 5.2);
     const pulse = Math.max(this.pulse, idle * 0.4);
@@ -2029,7 +2106,7 @@ export class GameRenderer {
     const stripDir = this.donut.uStripDir.value as Vector4;
     const guide = this.donut.uGuide.value as Vector4;
     const guideS = this.donut.uGuideS.value as Vector4;
-    const scraping = tool === TOOL_SCRAPER;
+    const scraping = tool === TOOL_SCRAPER && !ph;
     // (a tube takes the Glazier along: there it stands until the pipe hides it, and again as soon as the pipe opens)
     const riding = tool === TOOL_RIDE && view.trip !== 2;
     if (scraping) {
@@ -2044,14 +2121,14 @@ export class GameRenderer {
       const sn = Math.sin(view.rideYaw);
       const ahead = TOOL_TUNING.deckAhead;
       strip.set(cellX(view.u + (ahead * c) / ringAt(view.v)), cellY(view.v + (ahead * sn) / R_TUBE), sim.d.deckWidth / 2, TOOL_TUNING.deckDepth / 2);
-      stripDir.set(c, sn, MARK_OF.deck, sim.s.hopperN >= sim.d.hopperCap ? 0 : 1);
+      stripDir.set(c, sn, ph ? 0 : MARK_OF.deck, sim.s.hopperN >= sim.d.hopperCap ? 0 : 1);
     } else {
       stripDir.z = 0;
     }
     // the vac's cone: from the nozzle (vacNozzle ahead of the feet, along the aim) out to its range
     const cone = this.shared.uCone.value as Vector4;
     const coneDir = this.shared.uConeDir.value as Vector4;
-    const vacking = tool === TOOL_VAC && view.trip === 0 && !this.placing;
+    const vacking = tool === TOOL_VAC && view.trip === 0 && !this.placing && !ph;
     const pulling = vacking && (p.prevButtons & BTN_USE) !== 0;
     if (vacking) {
       const c = Math.cos(view.aimYaw);
@@ -2062,7 +2139,8 @@ export class GameRenderer {
     } else {
       cone.w = 0;
     }
-    this.gustFootprint(sim, view);
+    if (ph) this.noFootprint();
+    else this.gustFootprint(sim, view);
     if (riding) {
       const g = this.glazierPose;
       g.u = view.u;
@@ -2072,18 +2150,18 @@ export class GameRenderer {
       g.fill = sim.d.hopperCap > 0 ? sim.s.hopperN / sim.d.hopperCap : 0;
       g.topping = ZONES[sim.world.tileZone[tileAt(view.u, view.v)] - 1].topping;
       g.safe = this.colourBlind;
-      g.driver = view.third > 0.35;
+      g.driver = ph ? ph.driver : view.third > 0.35;
       g.speed = Math.abs(p.rideV);
       g.calm = this.reducedMotion ? 1 : 0;
       g.shake = this.shake.factor;
       g.steady = this.reduceFlashing;
       g.time = this.time;
-      g.see = this.fanPointOnScreen(view);
+      g.see = ph ? null : this.fanPointOnScreen(view);
       this.glazier.update(g);
     } else {
       this.glazier.hide();
     }
-    this.lanes.update(view.u, view.v, p.yaw, scraping && (p.prevButtons & BTN_USE) !== 0 && view.speed > 0.5, sim.d.bladeWidth / 2);
+    if (!ph) this.lanes.update(view.u, view.v, p.yaw, scraping && (p.prevButtons & BTN_USE) !== 0 && view.speed > 0.5, sim.d.bladeWidth / 2);
     const g = scraping ? this.lanes.guide(view.u, view.v) : null;
     if (g) {
       guide.set(cellX(g.u), cellY(g.v), g.cos, g.sin);
@@ -2104,7 +2182,7 @@ export class GameRenderer {
     this.findsFrame.reduceFlashing = this.reduceFlashing;
     this.findsFrame.reducedMotion = this.reducedMotion;
     this.finds.update(sim, dt, this.findsFrame);
-    this.crew.update(sim, dt, casts, view.u, view.v, this.reducedMotion, this.placed.fed);
+    this.crew.update(sim, dt, casts, eyeU, eyeV, this.reducedMotion, this.placed.fed);
     this.crew.rideZip(view.trip === 2 ? this.camAt : null, this.zipUp, this.zipFrom, this.time);
     // the small moments: the mug and its drip, the housefly and its shadow; the light dims while the mug is overhead
     const mf = this.momentsFrame;
@@ -2121,7 +2199,7 @@ export class GameRenderer {
     if (view.title >= 0) this.lightTitle(sim, spotMoved);
     else if (this.daylight.update(this.dayHeld ?? lightShare(sim), dt) || spotMoved) this.applyDaylight();
     this.seeThrough(view);
-    this.under.update(sim.world, view.u, view.v);
+    this.under.update(sim.world, eyeU, eyeV);
     this.beacons.update(sim, dt, this.reduceFlashing);
     (this.shared.uKeyCol.value as Vector3).copy(this.keyBase).multiplyScalar(1 - this.moments.dim);
 
@@ -2224,7 +2302,7 @@ export class GameRenderer {
     // The tool in the hand, over the finished frame and tone-mapped in its own shaders (as on Low): the
     // tilt-shift never softens it, and its colours do not bleed into the softened margins. Not while riding
     // (the hand tools are put away; the fork is held out from the seat in first person) or on the zipline.
-    this.handDrawn = view.trip !== 2 && (tool !== TOOL_RIDE || (view.fork > 0 && view.third === 0)) && (!staged || (view.cold !== null && view.cold.hand > 0)) && hm.away < 1;
+    this.handDrawn = !ph && view.trip !== 2 && (tool !== TOOL_RIDE || (view.fork > 0 && view.third === 0)) && (!staged || (view.cold !== null && view.cold.hand > 0)) && hm.away < 1;
     this.drawPicture();
 
     const st = this.stats;
@@ -2263,8 +2341,8 @@ export class GameRenderer {
       const s = Math.sin(view.rideYaw);
       casts.shape(view.u, view.v, view.rideYaw, CAST_GLAZIER);
       casts.box(view.u, view.v, c, s, CAST_DECK.x, 0, CAST_DECK.hl, sim.d.deckWidth / 2, CAST_DECK.r, CAST_DECK.z0, CAST_DECK.z1, 1);
-      casts.shape(view.u, view.v, view.rideYaw, CAST_DRIVER);
-    } else if (view.trip === 0 && !view.cold && view.title < 0) casts.shape(view.u, view.v, view.yaw, CAST_PLAYER, 1, 0.75);
+      if (!view.photo || view.photo.driver) casts.shape(view.u, view.v, view.rideYaw, CAST_DRIVER);
+    } else if (!view.photo && view.trip === 0 && !view.cold && view.title < 0) casts.shape(view.u, view.v, view.yaw, CAST_PLAYER, 1, 0.75);
     for (let i = 0; i < PASS_PROPS.length; i++) {
       const p = PASS_PROPS[i];
       casts.shape(p.x / R_MAJOR, p.y / R_TUBE, p.facing, CAST_PROPS[p.id]);

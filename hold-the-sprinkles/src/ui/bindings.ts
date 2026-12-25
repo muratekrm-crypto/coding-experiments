@@ -34,7 +34,7 @@ export interface BindHost {
 export const BIND_GROUPS: readonly { title: StrKey; actions: readonly Action[] }[] = [
   { title: 'bind.grp.move', actions: ['moveF', 'moveB', 'moveL', 'moveR', 'lookL', 'lookR', 'lookU', 'lookD', 'hop', 'sprint', 'autoWalk', 'laneLock'] },
   { title: 'bind.grp.tools', actions: ['use', 'steady', 'interact', 'tool1', 'tool2', 'tool3', 'tool4', 'tool5', 'tool6', 'toolNext', 'toolPrev', 'fork', 'gust'] },
-  { title: 'bind.grp.screens', actions: ['catalog', 'map', 'tickets', 'handbook', 'pause', 'fullscreen', 'perf'] },
+  { title: 'bind.grp.screens', actions: ['catalog', 'map', 'tickets', 'handbook', 'photo', 'pause', 'fullscreen', 'perf'] },
 ];
 
 /**
@@ -65,6 +65,7 @@ const NAMES: Record<Exclude<Action, 'tool1' | 'tool2' | 'tool3' | 'tool4' | 'too
   map: 'hb.ctl.map',
   tickets: 'hb.ctl.tickets',
   handbook: 'hb.ctl.handbook',
+  photo: 'hb.ctl.photo',
   pause: 'hb.ctl.pause',
   fullscreen: 'hb.ctl.fullscreen',
   perf: 'hb.ctl.perf',

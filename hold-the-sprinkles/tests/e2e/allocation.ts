@@ -106,13 +106,13 @@ function mapOf(url: string): SourceMap | null {
   return m;
 }
 
-/** Play on for `secs` as playOn does, and say what every frame of it allocated. */
-export async function allocated(page: Page, secs: number): Promise<Allocated> {
+/** Play on for `secs` as playOn does (or go on as `go` does), and say what every frame of it allocated. */
+export async function allocated(page: Page, secs: number, go: (page: Page, secs: number) => Promise<Run> = playOn): Promise<Allocated> {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('HeapProfiler.enable');
   await cdp.send('HeapProfiler.collectGarbage');
   await cdp.send('HeapProfiler.startSampling', { samplingInterval: SAMPLE_BYTES, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
-  const run = await playOn(page, secs);
+  const run = await go(page, secs);
   const { profile } = await cdp.send('HeapProfiler.stopSampling');
   await cdp.detach();
   /** The bytes the samples of each node of the tree of calls stand for. */

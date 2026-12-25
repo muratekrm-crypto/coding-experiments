@@ -31,6 +31,7 @@ import { BEAT_DOWN, BEAT_LIFT, BEAT_RECEIPT, BEAT_TICKET, EndingClock } from './
 import { FinaleClock } from './finale.ts';
 import { COLD_DONE, COLD_HAND, COLD_LIFT, COLD_PRINT, COLD_STAMP, COLD_TALLY, ColdOpenClock } from './coldopen.ts';
 import { DripClock, FlyClock } from './moments.ts';
+import { PHOTO, PhotoCamera } from './photomode.ts';
 import type { UiMemory } from './save.ts';
 import type { PerfReading } from '../ui/perf.ts';
 import { InstanceCount } from '../render/instances.ts';
@@ -179,6 +180,9 @@ export class Game {
   /** The drip on its way and the housefly: one clock each for the picture and the sound (before the view, which holds them). */
   readonly drip = new DripClock();
   readonly fly = new FlyClock();
+  /** Photo mode: its camera while it is open (openPhoto), null otherwise. The world stands still meanwhile. */
+  photo: PhotoCamera | null = null;
+  private readonly photoCam = new PhotoCamera();
   private readonly view: View = {
     u: 0,
     v: 0,
@@ -211,6 +215,7 @@ export class Game {
     title: -1,
     titleCards: 1,
     covered: false,
+    photo: null,
   };
   /** Where a gust would land now, while the Fan Remote is aimed (the view's `fan`). */
   private readonly fanPlan = newGustPlan();
@@ -226,6 +231,7 @@ export class Game {
    */
   readonly coldOpen = new ColdOpenClock();
   private readonly aimOut = { yaw: 0, pitch: 0 };
+  private readonly photoTurn = { x: 0, y: 0 };
   /** What the performance overlay reads each frame while it is on (reused). */
   private readonly perf: PerfReading = { frameMs: 0, workMs: 0, tickMs: 0, ticks: 0, quiet: false, calls: 0, triangles: 0, cpuMs: 0, instances: 0, pieces: 0, width: 0, height: 0, preset: '', scale: 100 };
   /** The instanced draws in the scenes, counted while the overlay is on. */
@@ -284,6 +290,8 @@ export class Game {
     this.coldOpen.stop();
     this.interact.cancel();
     this.waypoint = null;
+    this.photo = null;
+    this.parts.renderer.ownFov();
     // behind the Glazier, or not, from the first frame: the view does not travel there from the last game's
     this.third = this.thirdPerson() ? 1 : 0;
     this.syncPrev();
@@ -327,6 +335,43 @@ export class Game {
 
   static readonly SPAWN_YAW = SPAWN.yaw;
   static readonly SPAWN_PITCH = SPAWN.pitch;
+
+  /**
+   * Photo mode may open: at work or on a break, with nothing staged and nobody on their way (the cold open, the silence
+   * before the bell, the ending until its receipt, a ride by tube or zipline, something being put down).
+   */
+  get photoAllowed(): boolean {
+    return !this.quiet && !this.coldOpen.active && !this.ending.staging && this.finale.hush <= 0 && this.sim.s.p.travelT === 0 && this.interact.placing === null;
+  }
+
+  /** Photo mode opens: its camera starts from the eyes of the view as it was last drawn. */
+  openPhoto(): void {
+    const { controls, renderer } = this.parts;
+    this.view.photo = null;
+    const eye = renderer.eyeOf(this.view);
+    controls.dropLook();
+    this.photoCam.start(eye.at, eye.fwd, this.parts.settings.s.fov, this.view.u, this.view.v, this.view.riding);
+    this.photo = this.photoCam;
+  }
+
+  closePhoto(): void {
+    this.photo = null;
+    this.parts.renderer.ownFov();
+    this.parts.controls.dropLook();
+  }
+
+  /** Photo mode's camera this frame: the walking controls fly it, and it looks as the player looks. */
+  private flyPhoto(cam: PhotoCamera, dt: number): void {
+    const { input, controls, settings } = this.parts;
+    controls.turnBy(dt, true, this.photoTurn);
+    cam.look(this.photoTurn.x, this.photoTurn.y);
+    // up and down: hop and sprint on the keyboard; on the pad, whose B goes back in every menu, the two triggers
+    const pad = input.device === 'pad';
+    const up = pad ? input.menuValue('use') - input.menuValue('steady') : input.menuValue('hop') - input.menuValue('sprint');
+    const zoom = input.menuValue('toolNext') - input.menuValue('toolPrev');
+    if (zoom !== 0) cam.zoom(Math.exp(Math.log(PHOTO.zoomRate) * zoom * dt));
+    cam.fly(input.menuValue('moveF') - input.menuValue('moveB'), input.menuValue('moveR') - input.menuValue('moveL'), up, settings.s.speedLimit / 100, dt);
+  }
 
   /** Make the drawn view start from the current state (after a load or a staged move). */
   syncPrev(): void {
@@ -447,13 +492,16 @@ export class Game {
     const tanH = tanV * renderer.camera.aspect;
     controls.viewTanV = tanV;
     controls.viewTanH = tanH;
-    controls.updateLook(dt);
+    // photo mode: the view is its camera's, the player's own stays as it was, and time stands still for all that is drawn
+    const photo = this.photo;
+    if (photo) this.flyPhoto(photo, dt);
+    else controls.updateLook(dt);
     // during a hit-pause the world (the rules and the effects) holds still; the camera still turns
     const held = this.running && this.hitPause > 0;
     // after a find, the world (the rules and the effects) runs slowed for a moment; the camera does not
     const slowed = this.running && !held && this.slowFor > 0;
     if (slowed) this.slowFor -= dt;
-    const worldDt = held ? 0 : slowed ? dt * FIND_SLOW : dt;
+    const worldDt = held || photo ? 0 : slowed ? dt * FIND_SLOW : dt;
     if (held) this.hitPause -= dt;
     else if (this.running) {
       this.acc = Math.min(this.acc + worldDt, 0.25);
@@ -473,7 +521,7 @@ export class Game {
     const v = this.view;
     const riding = p.tool === TOOL_RIDE;
     // with camera recentring on (off by default), the view swings round behind the Glazier as it drives
-    if (riding && st.rideRecentre && Math.abs(p.rideV) > 0.5 && p.travelT === 0) controls.recentre(p.rideYaw, dt);
+    if (riding && !photo && st.rideRecentre && Math.abs(p.rideV) > 0.5 && p.travelT === 0) controls.recentre(p.rideYaw, dt);
     v.u = this.prevU + wrapPi(p.u - this.prevU) * a;
     v.v = this.prevV + (p.v - this.prevV) * a;
     v.eye = EYE_HEIGHT + this.prevHop + (p.hop - this.prevHop) * a;
@@ -532,7 +580,7 @@ export class Game {
     v.title = this.quiet ? Math.max(0, v.title) + dt : -1;
     if (v.title >= 0) v.titleCards = this.parts.titleCards?.() ?? 1;
     const thirdTo = this.thirdPerson() ? 1 : 0;
-    this.third = st.reducedMotion ? thirdTo : thirdTo > this.third ? Math.min(thirdTo, this.third + dt / 0.35) : Math.max(thirdTo, this.third - dt / 0.35);
+    if (!photo) this.third = st.reducedMotion ? thirdTo : thirdTo > this.third ? Math.min(thirdTo, this.third + dt / 0.35) : Math.max(thirdTo, this.third - dt / 0.35);
     v.third = this.third;
     v.orbit = 4.6 + this.sim.d.deckWidth * 0.55;
     if (p.travelT > 0) {
@@ -553,6 +601,7 @@ export class Game {
       v.trip = 0;
       v.tripT = 0;
     }
+    v.photo = photo;
     // (in the tube, or a trip's fade, the world is not what is seen either)
     v.covered = v.title >= 0 || v.cold !== null || v.trip === 1 || v.trip === 3 || hud.overlayShown !== 'none' || (this.parts.screenOpen?.() ?? false);
     if (!this.skipDraw) {
@@ -572,7 +621,8 @@ export class Game {
     const pad = input.device === 'pad';
     const f = this.hudFrame;
     f.sim = this.sim;
-    f.dt = dt;
+    // (photo mode: the display is away, and what it was saying waits for it)
+    f.dt = photo ? 0 : dt;
     f.atInlet = s.pouchN > 0 ? inletInReach(this.sim) : -1;
     f.autoPour = st.autoPour;
     f.pad = pad;

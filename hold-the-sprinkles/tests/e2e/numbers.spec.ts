@@ -65,7 +65,12 @@ const SCENES: readonly (readonly [string, string])[] = [
   ['the far mouth open', `h.advance(0.75, 60); const v = h.rideView(); if (!v.shown || v.whole) throw new Error('not at the far mouth: ' + JSON.stringify(v));`],
   ['the vac at work', `from('2h'); tool(3); h.look(0.4, -0.45); hold(30, USE, 0.5);`],
   ['on the Glazier, seen from behind', `from('3h'); tool(4); h.advance(1, 10); hold(20, USE, 1);`],
-  ['an inlet close by', `tool(0); { const i = h.inletsAt().find((x) => x[2] === 1); h.teleport(i[0] + 1.6 / R, i[1] + 0.9 / r); h.lookAt(i[0], i[1], 0.12); h.advance(0.5, 10); }`],
+  // (photo mode's camera, put past the farthest it goes, from where a step brings it back: high up, wide, looking back; down by the pieces at the frosting's edge, near and then far through the narrowest picture; and round the figure at the wheel)
+  ['photo mode, as high and as wide as it goes', `h.screen('photo'); const p = h.state().player; h.photoPut({ u: p.u + 60 / R, v: p.v, h: 7.5, yaw: Math.PI, pitch: -0.4, hfov: 110 }); h.advance(1 / 60, 60); if (h.photo().away < 38) throw new Error('not far out');`],
+  ['photo mode, low at the edge of the frosting', `const p = h.state().player; h.photoPut({ u: p.u, v: p.v + (p.v > 0 ? -60 : 60) / r, h: 0.25, yaw: 0.6, pitch: -0.15, hfov: 80 }); h.advance(1 / 60, 60); if (h.photo().away < 38) throw new Error('not far out');`],
+  ['the same, through its narrowest picture', `h.photoPut({ hfov: 20, pitch: 0.05 }); h.advance(1 / 60, 60);`],
+  ['photo mode, the figure at the wheel close by', `const p = h.state().player; h.photoPut({ u: p.u + 1.6 / R, v: p.v + 0.6 / r, h: 1.6, yaw: Math.PI + 0.35, pitch: -0.1, hfov: 60 }); h.advance(1 / 60, 60); if (!h.photo().driver) throw new Error('nobody at the wheel');`],
+  ['an inlet close by', `h.screen(null); h.overlay('none'); tool(0); { const i = h.inletsAt().find((x) => x[2] === 1); h.teleport(i[0] + 1.6 / R, i[1] + 0.9 / r); h.lookAt(i[0], i[1], 0.12); h.advance(0.5, 10); }`],
   ['a fan post close by', `{ const i = h.inletsAt().find((x) => x[2] === 2); h.teleport(i[0] + 1.6 / R, i[1] + 0.9 / r); h.lookAt(i[0], i[1], 0.12); h.advance(0.5, 10); }`],
   ['a busbot close by', `{ const at = h.crew().bots[0].at; if (!at) throw new Error('no busbot'); h.teleport(at.u + 1.5 / R, at.v + 0.9 / r); h.lookAt(at.u, at.v, 0.03); h.advance(1 / 60, 60); }`],
   ['ants close by', `from('2h'); tool(0); { let n = 0; for (const c of h.state().colonies) { h.teleport(c.u - 1.1 / R, c.v - 0.35 / r); h.lookAt(c.u, c.v, 0); h.advance(0.5, 10); n = h.placed().ants; if (n > 0) break; } if (n === 0) throw new Error('no ants close by'); }`],

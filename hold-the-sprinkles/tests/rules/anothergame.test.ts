@@ -217,7 +217,7 @@ const KEPT: readonly (readonly [why: string, ...where: RegExp[]])[] = [
     /^renderer\.(glazierPose|momentsFrame|eyeBack)\./,
     /^renderer\.placed\.(trailPos|trailAt|trailIdx)\.\d+$/,
   ],
-  ['lists read only as far as they are filled anew', /^renderer\.juice\.(tiles|srcs|near|restId|trail\.(pts|way)|sheens\.(pending|members))\.\d+$/],
+  ['lists read only as far as they are filled anew', /^renderer\.field\.dirtyList\.\d+$/, /^renderer\.juice\.(tiles|srcs|near|restId|trail\.(pts|way)|sheens\.(pending|members))\.\d+$/],
   ['a wipe over the glaze: read only while it runs, and set as it starts', /^renderer\.juice\.sheens\.slots\.\d+\./],
   [
     'a gust and where it lands, a pour, a stroke, a ride between two places: read only while there is one, and set as it starts',
@@ -391,6 +391,56 @@ function open(sim: Sim, inp: Partial<InputFrame> = {}): void {
 
 /** This loop as it is heard now on the page used. */
 const sounds = (name: string): Loop | undefined => used.heard.loops.find((l) => l.name === name && !l.stopped && l.gain > 0);
+
+describe('photo mode', () => {
+  /** Open, its camera flown up and off, turned and zoomed in, and seen so for a few frames. */
+  const flown = (g: OpenGame): void => {
+    g.game.openPhoto();
+    const cam = g.game.photo!;
+    cam.look(1, 0.3);
+    cam.zoom(0.4);
+    for (let k = 0; k < 6; k++) {
+      cam.fly(1, 0.5, 1, 1, 0.5);
+      g.game.running = false;
+      g.game.frame(FRAME);
+    }
+    g.game.running = true;
+    expect(cam.away).toBeGreaterThan(5);
+    expect(g.renderer.camera.fov).toBeLessThan(30);
+  };
+  /** What the camera sees by and where, and what is seen of the shift in the frames that follow. */
+  const view = (g: OpenGame): unknown => {
+    const c = g.renderer.camera;
+    return [c.fov, g.controls.viewTanH, g.controls.viewTanV, ...g.renderer.eyeOf(g.game['view']).at.toArray(), ...g.renderer['fwd'].toArray(), g.renderer.handDrawn, g.renderer.camAway];
+  };
+
+  it('left, or left open by another game, keeps nothing of its camera: the view, the field of view and the hand are the player\'s from the first frame', async () => {
+    const [one, other] = [await openGame(crewed(5)), await openGame(crewed(5))];
+    for (const g of [one, other]) hold(g, 0.5, {});
+    flown(one);
+    // (the other stands still for as many frames)
+    other.game.running = false;
+    hold(other, 6 * FRAME, {});
+    other.game.running = true;
+    one.game.closePhoto();
+    for (const g of [one, other]) hold(g, FRAME, {});
+    expect(view(one)).toEqual(view(other));
+    flown(one);
+    other.game.running = false;
+    hold(other, 6 * FRAME, {});
+    other.game.running = true;
+    for (const g of [one, other]) {
+      g.game.setSim(nextGame(), 0, -0.5);
+      hold(g, FRAME, {});
+    }
+    expect(one.game.photo).toBeNull();
+    expect(view(one)).toEqual(view(other));
+    // (its camera's own numbers stay, and are all set anew as it opens)
+    const parts = [one, other].map((g) => ({ game: g.game, renderer: g.renderer, sfx: g.sfx, hud: g.hud, controls: g.controls }));
+    const fine = KEPT.flatMap(([, ...where]) => where);
+    expect(differences(parts[0], parts[1], '', []).filter((x) => !/^game\.photo(Cam|Turn)\./.test(x) && !fine.some((r) => r.test(x.slice(0, x.indexOf(':')))))).toEqual([]);
+  });
+});
 
 describe('a game saved in the middle of something goes on with its own', () => {
   it('a gust: its swath from where it has got to, to where it will stop, under a ceiling fan spun up', () => {

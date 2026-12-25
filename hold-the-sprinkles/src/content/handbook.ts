@@ -112,6 +112,7 @@ export const CONTROL_ROWS: readonly ControlRow[] = [
   { id: 'map', actions: ['map'], show: 'each' },
   { id: 'tickets', actions: ['tickets'], show: 'each' },
   { id: 'handbook', actions: ['handbook'], show: 'each' },
+  { id: 'photo', actions: ['photo'], show: 'each' },
   { id: 'pause', actions: ['pause'], show: 'each' },
   { id: 'fullscreen', actions: ['fullscreen'], show: 'each' },
   { id: 'perf', actions: ['perf'], show: 'each' },

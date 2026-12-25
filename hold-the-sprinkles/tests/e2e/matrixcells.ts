@@ -5,8 +5,8 @@
 // tests/content/matrixcells.test.ts holds the list against the code, so that a screen, a card, an overlay, a
 // settings tab or a fixture added later and not taken here fails a test.
 
-/** How a cell is staged: the title and what opens from it; a shift two hours in at the Pass; the display at its fullest; a fixture; the ending; the trial shift (`&trial=1`). */
-export type CellGroup = 'title' | 'play' | 'hud' | 'fixture' | 'ending' | 'trial';
+/** How a cell is staged: the title and what opens from it; a shift two hours in at the Pass; the display at its fullest; a fixture; the ending; photo mode, three hours in; the trial shift (`&trial=1`). */
+export type CellGroup = 'title' | 'play' | 'hud' | 'fixture' | 'ending' | 'photo' | 'trial';
 
 export interface Cell {
   /** Its name in the pictures' file names and in the report. */
@@ -88,6 +88,17 @@ export const CELLS: readonly Cell[] = [
   // --- the ending: the last sprinkle plucked, the bell rung, the receipt printed ---
   { name: 'ending', group: 'ending', what: "The ending's receipt as it prints after the bell", covers: ['class:EndingScreen', 'screen:ending'], pad: false, root: '.screen.ending' },
   { name: 'ending-credits', group: 'ending', what: "The ending's receipt rolled to its foot: the credits", covers: [], pad: false, root: '.screen.ending' },
+
+  // --- photo mode, three hours in on the bare glaze (src/ui/photomode.ts) ---
+  { name: 'photo', group: 'photo', what: 'Photo mode on foot: the display away, the bar at the foot', covers: ['class:PhotoScreen', 'screen:photo'], pad: true, root: '.photomode' },
+  {
+    name: 'photo-glazier',
+    group: 'photo',
+    what: "Photo mode at the Glazier's wheel, with the border on and a picture just taken: every button and the line over them (its longest form)",
+    covers: [],
+    pad: true,
+    root: '.photomode',
+  },
 
   // --- the trial shift (src/app/trial.ts; its own build, or a test page opened with `&trial=1`) ---
   { name: 'trial-title', group: 'trial', what: "The title of the trial build, with the line on its sign that says what it is (slot 1 holds a shift)", covers: ['class:TrialLine'], pad: true, root: '.title-screen' },

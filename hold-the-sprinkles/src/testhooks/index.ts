@@ -251,6 +251,10 @@ export interface TestHooks {
   screen(name: ScreenName | null): void;
   /** Which screen is open, if any. */
   openScreen(): string | null;
+  /** Photo mode: where its camera is, how far from the player, what it is set to and how many pictures were taken; null while it is shut. */
+  photo(): PhotoPeek | null;
+  /** Staging only: put photo mode's camera somewhere, past its limits too; the next step of its flight brings it back inside them. */
+  photoPut(o: Partial<{ u: number; v: number; h: number; yaw: number; pitch: number; hfov: number }>): void;
   /** The map: what it is doing, where its cursor is (map pixels), what a press would do, Last Call's marks in view when they were last drawn, and the waypoint. */
   mapPeek(): { mode: string; cursor: [number, number]; hover: string | null; act: string; base: number; zoom: number; marks: number; waypoint: [number, number] | null };
   /** The map's news (mapfx.ts): outlines drawing themselves and wipes, waiting for the map or playing on it. */
@@ -426,7 +430,22 @@ function forceCost(quality: AutoQuality, gm: Game, own: Meter, cost: ForcedCost 
   quality.meter = { interval: () => cost.frame ?? refresh * Math.ceil((cost.script + picture()) / refresh), script: () => cost.script, picture };
 }
 
-export type ScreenName = 'catalog' | 'clock' | 'map' | 'tickets' | 'perks' | 'lostfound' | 'plaques' | 'handbook' | 'settings' | 'credits' | 'away' | 'ending' | 'trial';
+export type ScreenName = 'catalog' | 'clock' | 'map' | 'tickets' | 'perks' | 'lostfound' | 'plaques' | 'handbook' | 'settings' | 'credits' | 'away' | 'ending' | 'trial' | 'photo';
+
+export interface PhotoPeek {
+  u: number;
+  v: number;
+  h: number;
+  yaw: number;
+  pitch: number;
+  hfov: number;
+  away: number;
+  /** The figure at the Glazier's wheel is drawn. */
+  driver: boolean;
+  border: boolean;
+  taken: number;
+  busy: boolean;
+}
 
 export interface CardView {
   slot: number;
@@ -506,6 +525,7 @@ export interface ScreenHooks {
   mapZoom(z: number): void;
   handbookPeek(): HandbookPeek;
   handbookTurn(id: string): boolean;
+  photoPeek(): { border: boolean; taken: number; busy: boolean };
 }
 
 /** The title and the shift manager, owned by the entry point. */
@@ -1117,6 +1137,16 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       if (!screens) throw new Error('no screens');
       if (name) screens.open(name);
       else screens.close();
+    },
+    photo() {
+      const c = need().photo;
+      if (!c || !screens) return null;
+      return { u: c.u, v: c.v, h: c.h, yaw: c.yaw, pitch: c.pitch, hfov: c.hfov, away: c.away, driver: c.driver, ...screens.photoPeek() };
+    },
+    photoPut(o) {
+      const c = need().photo;
+      if (!c) throw new Error('photo mode is not open');
+      Object.assign(c, o);
     },
     openScreen() {
       return screens ? screens.current() : null;

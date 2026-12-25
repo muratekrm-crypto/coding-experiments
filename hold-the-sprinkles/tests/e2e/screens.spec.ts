@@ -160,7 +160,7 @@ const PAUSE = `
   const s = h.state();
   if (s.running || !s.onBreak) throw new Error('the world runs under the break card');
   const shown = [...document.querySelectorAll('.overlay-action')].filter((b) => b.checkVisibility()).length;
-  if (shown !== 4) throw new Error('the break card shows ' + shown + ' of its four actions');
+  if (shown !== 5) throw new Error('the break card shows ' + shown + ' of its five actions');
   for (const q of ['.reticle', '.hud-prompt'])
     if (document.querySelector(q).checkVisibility({ visibilityProperty: true })) throw new Error(q + ' shows on the break card');`;
 

@@ -7,6 +7,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { mergedBindings } from '../../src/platform/input.ts';
+import { overridesOf, place, tableOf } from '../../src/platform/rebind.ts';
 import { DEFAULT_SETTINGS, SETTINGS_KEY, SettingsStore, sanitizeSettings, type Settings } from '../../src/platform/settings.ts';
 
 const DIR = join(import.meta.dirname, '../fixtures/settings');
@@ -60,4 +62,36 @@ describe('settings written by earlier builds', () => {
       expect(kv.get(f.key)).toBe(f.value);
     });
   }
+});
+
+describe('an action that came with a later build (photo mode, on P; S-3)', () => {
+  const opened = (bindings: Record<string, string[]>): { store: SettingsStore; again: () => SettingsStore } => {
+    const kv = new Map([[SETTINGS_KEY, JSON.stringify({ ...DEFAULT_SETTINGS, bindings })]]);
+    const page = (): SettingsStore => new SettingsStore({ getItem: (k) => kv.get(k) ?? null, setItem: (k, v) => kv.set(k, v) });
+    return { store: page(), again: page };
+  };
+
+  it('has its key, unless the player had given that key to something else: there it keeps out of the way', () => {
+    expect(mergedBindings(opened({ gust: ['key:KeyJ'] }).store.s.bindings).photo).toEqual(['key:KeyP']);
+    const { store, again } = opened({ gust: ['key:KeyP'] });
+    for (const s of [store, again()]) {
+      const b = mergedBindings(s.s.bindings);
+      expect(b.gust).toEqual(['key:KeyP']);
+      expect(b.photo).toEqual([]);
+    }
+    store.set('fov', 90);
+    expect(mergedBindings(again().s.bindings).photo).toEqual([]);
+  });
+
+  it('shares its key with another where the player of this build lets it, the next time the page opens too', () => {
+    const { store, again } = opened({});
+    const both = place(tableOf(store.s.bindings), 'gust', 0, 'key:KeyP', 'both');
+    if (!both.ok) throw new Error('refused');
+    store.set('bindings', overridesOf(both.table));
+    for (const s of [store, again()]) {
+      const b = mergedBindings(s.s.bindings);
+      expect(b.gust).toContain('key:KeyP');
+      expect(b.photo).toEqual(['key:KeyP']);
+    }
+  });
 });

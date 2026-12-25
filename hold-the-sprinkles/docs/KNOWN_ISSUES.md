@@ -23,12 +23,13 @@ The five that matter most:
   pouch's swell and bounce, the counter over each inlet, the wave of colour at a certificate, a finished zone's
   wipe and confetti, and the light that shifts at a milestone. All seven are built and checked now; when they came
   cannot be mended, so the row is marked cut (MS-003, D429, D455).
-- **Two of the four stretch goals are not built yet.** The brief puts them "only after every check in
+- **One of the four stretch goals is not built yet.** The brief puts them "only after every check in
   "Verification" passes", which was so for the first time with the final verify (2026-12-25), so they come
   after it (D558). Built: the trial shift, which is the release, over after zone 3 with a card, its save the
-  full game's (`npm run build:trial`; D560); and a desktop window with a smoke test of it (`tools/desktop/`;
-  D561). Still to come: a photo mode, and a second order ("one everything bagel, hold everything"). `npm run
-  build:demo` is something else, the whole game for a hosted preview page (OOS-020 to OOS-024, CTX-031).
+  full game's (`npm run build:trial`; D560); a desktop window with a smoke test of it (`tools/desktop/`;
+  D561); and a photo mode (D563). Still to come: a second order ("one everything bagel, hold everything").
+  `npm run build:demo` is something else, the whole game for a hosted preview page (OOS-020 to OOS-024,
+  CTX-031).
 
 Nothing on the brief's Core and Supporting lists is cut (CTX-025 to CTX-030).
 
@@ -130,6 +131,12 @@ fine for now; finish it, and we change them later if need be). Everything below 
   it stands low (D504).
 - **Pieces past the 4,096th taken off in one frame vanish without an effect** (D401). Never reached at four hours
   in.
+- **A photograph is as large as the canvas.** With the resolution turned down, by hand or by the game itself
+  on a slow machine, the file is that much smaller: a 640 x 400 window drawn in software gave 320 x 200. Raise
+  Resolution in Settings for a larger one (D563).
+- **On foot there is nobody to put in a photograph**: the game has no body for the player except at the
+  Glazier's wheel. And the photo camera keeps out of the furniture at the Pass only; it can be flown into the
+  Glazier, the crew and the suction posts, and shows their insides.
 - **The title shows an untouched donut** when the page is opened afresh and the saved shift is a Second Helping
   (D516).
 - **On Medium and High the canvas keeps an edge-smoothing buffer of its own for the whole frame**, which only the

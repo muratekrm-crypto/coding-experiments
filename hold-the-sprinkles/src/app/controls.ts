@@ -66,6 +66,7 @@ export class Controls {
   /** Aim smoothing: the movement still to be paid out (radians), and this frame's share. */
   private readonly owed = { x: 0, y: 0 };
   private readonly paid = { x: 0, y: 0 };
+  private readonly turn = { x: 0, y: 0 };
   private readonly pan = { yaw: 0, pitch: 0 };
   private readonly glide = { yaw: 0, pitch: 0 };
   /** Steady Hands' reticle as look.ts moves it (the same as reticleX and reticleY). */
@@ -195,24 +196,25 @@ export class Controls {
     }
   }
 
-  /** Once per display frame: turn the camera and move the reticle. */
-  updateLook(dt: number): void {
+  /**
+   * How far the view is to turn this frame, radians right and down, by the player's own settings: sensitivity, inversion
+   * and aim smoothing. In play, or in a menu that looks around as play does (photo mode, `menu`).
+   */
+  turnBy(dt: number, menu: boolean, out: { x: number; y: number }): void {
     const s = this.settings();
     const inp = this.input;
     inp.takeMouseLook(this.look);
-    const yaw0 = this.yaw;
-    const pitch0 = this.pitch;
     let dx = 0;
     let dy = 0;
-    if (inp.context === 'play') {
+    if (inp.context === (menu ? 'menu' : 'play')) {
       // mouse and sticks add together; each exactly proportional to its own movement
       const k = MOUSE_RAD_PER_PX * (s.mouseSens / 50);
       dx = this.look.x * k;
       dy = this.look.y * k * (s.invertYMouse ? -1 : 1);
-      const sx = (inp.value('lookR') - inp.value('lookL')) * STICK_RAD_PER_SEC * (s.stickSensX / 50) * dt;
-      const sy = (inp.value('lookD') - inp.value('lookU')) * STICK_RAD_PER_SEC * STICK_PITCH_SHARE * (s.stickSensY / 50) * dt * (s.invertYPad ? -1 : 1);
-      dx += sx;
-      dy += sy;
+      const right = menu ? inp.menuValue('lookR') - inp.menuValue('lookL') : inp.value('lookR') - inp.value('lookL');
+      const down = menu ? inp.menuValue('lookD') - inp.menuValue('lookU') : inp.value('lookD') - inp.value('lookU');
+      dx += right * STICK_RAD_PER_SEC * (s.stickSensX / 50) * dt;
+      dy += down * STICK_RAD_PER_SEC * STICK_PITCH_SHARE * (s.stickSensY / 50) * dt * (s.invertYPad ? -1 : 1);
     }
     if (s.aimSmoothing) {
       // only when the player turns it on: the movement is paid out over a few frames
@@ -226,6 +228,25 @@ export class Controls {
       this.owed.x = 0;
       this.owed.y = 0;
     }
+    out.x = dx;
+    out.y = dy;
+  }
+
+  /** What was moved and not looked with yet is let go (photo mode opens, and closes). */
+  dropLook(): void {
+    this.input.takeMouseLook(this.look);
+    this.owed.x = 0;
+    this.owed.y = 0;
+  }
+
+  /** Once per display frame: turn the camera and move the reticle. */
+  updateLook(dt: number): void {
+    const s = this.settings();
+    const yaw0 = this.yaw;
+    const pitch0 = this.pitch;
+    this.turnBy(dt, false, this.turn);
+    const dx = this.turn.x;
+    const dy = this.turn.y;
     if (this.steady) {
       // Steady Hands: the view holds still and the reticle moves, slower, up to near the edge of the
       // view; pushed on past it, the view pans slowly (look.ts)

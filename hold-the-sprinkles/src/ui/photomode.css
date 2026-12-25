@@ -1,0 +1,125 @@
+/* Photo mode (ui/photomode.ts): the world with the display away, and one slim bar at the foot. The canvas under it takes
+   the mouse (dragging looks where the pointer is refused): only the bar's buttons are over it. */
+
+.photomode {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* the white border's foot (ui/photomode.ts, BORDER): with it on, the bar stands clear of the words there */
+  --pm-lift: 0px;
+}
+
+.photomode.hidden,
+.photomode .hidden {
+  display: none;
+}
+
+.photomode.bordered {
+  --pm-lift: 11vmin;
+}
+
+.pm-border {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* the shutter: the frame draws in for a moment (not with reduced flashing or reduced motion) */
+.pm-wink {
+  position: absolute;
+  inset: 0;
+  border: 0.9rem solid var(--choc);
+  opacity: 0;
+}
+
+.pm-wink.go {
+  animation: pm-wink 180ms var(--ease-out);
+}
+
+@keyframes pm-wink {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.pm-foot {
+  position: absolute;
+  left: 0.8rem;
+  right: 0.8rem;
+  bottom: calc(var(--pm-lift) + 0.7rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 1.1rem;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0.35rem 0.8rem;
+  background: var(--receipt);
+}
+
+.pm-bar.two {
+  flex-direction: column;
+}
+
+.pm-hints,
+.pm-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem 0.9rem;
+}
+
+.pm-btns {
+  gap: 0.3rem 0.5rem;
+}
+
+.pm-hint {
+  font-size: 1rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.pm-btn {
+  padding: 0.2rem 0.65rem;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: inherit;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.pm-take {
+  background: var(--butter);
+}
+
+.pm-said {
+  margin: 0;
+  padding: 0.25rem 0.8rem;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-size: 1rem;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: var(--receipt);
+  visibility: hidden;
+}
+
+.pm-said.show {
+  visibility: visible;
+}

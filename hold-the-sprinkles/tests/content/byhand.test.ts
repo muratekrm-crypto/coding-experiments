@@ -87,6 +87,7 @@ const BY_HAND: Record<Action, { keys?: Proof; pad?: Proof }> = {
   map: { keys: [...MAP, 'KeyM'], pad: ['gamepad.spec.ts', 'the map on the pad', 'PAD.VIEW'] },
   tickets: { keys: ['tickets.spec.ts', 'order tickets: the tutorial on the rail', 'KeyT'], pad: [...PAD_SCREENS, 'PAD.RS'] },
   handbook: { keys: ['handbook.spec.ts', 'its key opens the Employee Handbook', 'KeyH'] },
+  photo: { keys: ['photo.spec.ts', 'its key opens photo mode at work', 'KeyP'] },
   pause: { keys: ['pause.spec.ts', 'Escape takes a break and the world stands still', 'Escape'], pad: ['gamepad.spec.ts', 'the break card and what opens over it, on the pad', 'PAD.MENU'] },
   fullscreen: { keys: ['comfort.spec.ts', 'full screen: its key and its settings row both work', 'KeyV'] },
   perf: { keys: ['comfort.spec.ts', 'the performance overlay: its key turns the setting on and off', 'Backquote'] },
@@ -134,6 +135,7 @@ const CLICKS: Record<string, readonly [listens: string, proof: Proof][]> = {
     ['btn.', [...MENUS, "'.map-left-row').nth(1).click()"]],
     ['btn.', [...MENUS, "'.map-bot-btn').first().click()"]],
   ],
+  'photomode.ts': [['b.', ['photo.spec.ts', 'the four buttons of its bar', `'.pm-btn[data-pm="take"]'`]]],
   'perks.ts': [
     ['close.', CLOSED],
     ['b.', ['perks.spec.ts', 'milestones and house rules', "'.perk-btn').click()"]],

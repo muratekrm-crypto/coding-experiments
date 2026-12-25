@@ -9378,3 +9378,48 @@ Numbered, newest last. One or two sentences of reasoning each.
     but not a reload (1 of 8) or the way to another page (3 of 8); the browser's own question at every
     closing, which is a chore; saving every few seconds, which still loses some; every save in
     `localStorage`, which holds up the frame.
+- **D563. Photo mode: the world stands still, a camera flies within 40 m of the player, and the picture is
+  the canvas itself (S-3, 2026-12-25; OOS-023; follows D558).**
+  - *Way in.* The break card's button, or P, which was free until now and can be given to another action
+    like any key. It has no button of its own on the gamepad, whose way in is the break card. Stored
+    settings that already give P to something else keep it, and photo mode then starts without a key: one
+    press would have done both (`NEWER` in `src/platform/rebind.ts`; any later action with a default key
+    belongs there too). A player who lets two actions share P in this build keeps both.
+  - *Where it does not open:* in the cold open, on a ride down a tube, during a placement, in the silence
+    after the last sprinkle, while the ending is staged, over another screen, and once a trial shift is
+    over. The last sprinkle in its spotlight and the wait for the bell can be photographed: a break can be
+    taken there, and nothing is cut short.
+  - *The world.* No tick, no wage, the same hash. What is drawn gets no time either: an ant stands with its
+    foot in the air. The music goes on. The player's own place, view and field of view are as they were when
+    it closes, and a copy of the shift left when the page goes (D562) has them, not the camera's.
+  - *Limits, chosen from pictures at High and Low.* Height 0.25 to 7.5 m: at 7.5 m the modelled pieces hold
+    at 20, 80 and 110 degrees and straight down, from 10 m they dissolve into fine noise, by 15 to 25 m the
+    camera has left the near field, and below 0.25 m the nearest pieces show their facets. Reach 40 m along
+    the frosting: distance shows no seam, for the near field follows the camera (looked at out to 160 m), so
+    the reach is about as far as the starting place can still be seen; across the tube the Pass is in sight
+    from 30 m and gone behind the curve at 40, along the ring it is still there, small. Zoom 20 to 110
+    degrees, and looking slows as the picture narrows. The camera stays over the frosting and out of the
+    Pass's furniture, but may fly over it.
+  - *Controls.* The walking controls fly, hop is up, sprint is down, the wheel or the bumpers zoom. On the
+    gamepad up and down are RT and LT, because B must go back. E or A takes the picture; so does the mouse
+    button while the browser holds the pointer (where it refuses to, the button drags the view). The border
+    is 1 or X, the player in the picture 2 or Y. Nothing moves by itself, so no comfort option is asked of
+    it.
+  - *Two choices.* The border: none, or plain white with the sprinkles left and the shift's time in the
+    game's own type. The player, in or out, only at the Glazier's wheel: on foot the game has no body to
+    show, so the choice is not on the bar. The figure is not drawn while the camera is within 0.9 m of its
+    head.
+  - *The file.* A PNG as large as the canvas, copied in the same task as the draw, so nothing of the page
+    can be in it and no buffer has to be kept for it. Its name comes from the slot and the shift's time
+    (`hold-the-sprinkles-slot-1-photo-3h00m.png`, then `-2`). A click is heard; the frame darkens at its
+    edges for 180 ms, never with reduced flashing or reduced motion.
+  - *Held by* `tests/rules/photomode.test.ts` (the limits and the flight, without a page),
+    `tests/e2e/photo.spec.ts` (11 tests by mouse, keyboard and gamepad: the saved file is opened and
+    compared with the canvas) and `tests/e2e/photo.lock.spec.ts`; the matrix cells `photo` and
+    `photo-glazier`; `numbers.spec.ts` from the farthest places of the camera, at High and Low;
+    `allocation.spec.ts` (1,623 bytes a frame of the game's own, limit 6,000). By hand on the production
+    build: a new shift, P, a border, E, and the file opened.
+  - *Rejected:* a larger drawing for the file, which would be another picture than the one on the screen and
+    heavy on slow machines; filters, stickers and other times of day, which the brief's dry tone does
+    without; a reach set by a seam, for there is none; B for down on the gamepad, which would take away the
+    way back; a body on foot, for which there is no model.

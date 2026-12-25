@@ -12,7 +12,8 @@
 // Whether a frame's cost grows with the time played is held elsewhere: nothing kept grows without an end
 // (tests/rules/growth.test.ts), and a tick costs what it did (tests/budgets/flat.test.ts).
 
-import { allocated, listed, openPage, playOn, stand, type Allocated, type Bytes } from './allocation.ts';
+import type { Page } from '@playwright/test';
+import { allocated, listed, openPage, playOn, stand, type Allocated, type Bytes, type Run } from './allocation.ts';
 import { expect, test } from './fixtures.ts';
 import { noPainting } from './paint.ts';
 
@@ -47,6 +48,48 @@ test('a steady frame late in a shift allocates next to nothing @budget', async (
     `4h: bytes a frame, things and the engine's numbers: ${said("the game's", (x) => x.own)}; ${said("three.js's", (x) => x.library)}; ${said("the band's", (x) => x.band)}; ` +
       `${r.calls} draw calls\nthings:\n${listed(r, 'things', 12)}\nnumbers:\n${listed(n, 'numbers', 12)}`,
   );
+  for (const x of runs) expect(x.frames).toBe(600);
+  expect(r.own.things, `bytes a frame of what the game's code makes; most of them:\n${listed(r, 'things', 25)}`).toBeLessThan(MOST_OWN);
+  expect(middle((x) => x.library.things).library.things, "bytes a frame of what three.js's code makes").toBeLessThan(MOST_LIBRARY);
+  expect(numbers(n), `bytes a frame of numbers on the heap; most of the game's:\n${listed(n, 'numbers', 25)}`).toBeLessThan(MOST_NUMBERS);
+  expect(r.by.filter((x) => x.own && x.things > MOST_ONE && !x.at.startsWith('src/audio/band.ts')).map((x) => `${x.at}: ${x.things.toFixed(0)}`), 'functions that make this much a frame').toEqual([]);
+});
+
+/** Photo mode flown for `secs`, sixty frames a second, there and back, a second each way. */
+async function flyOn(page: Page, secs: number): Promise<Run> {
+  let run: Run = { frames: 0, calls: 0, remaining: 0 };
+  for (let i = 0; i < secs; i++) {
+    const key = i % 2 ? 'KeyS' : 'KeyW';
+    await page.keyboard.down(key);
+    const { frames } = run;
+    run = await page.evaluate((frames) => {
+      const h = window.__hts!;
+      h.advance(1, 60);
+      const { calls } = h.render() as unknown as { calls: number };
+      return { frames: frames + 60, calls, remaining: h.state().remaining as number };
+    }, frames);
+    await page.keyboard.up(key);
+  }
+  return run;
+}
+
+test('a frame of photo mode allocates no more than a steady frame at work @budget', async ({ page }) => {
+  test.setTimeout(12 * 60_000);
+  await noPainting(page, { leaveOut: true });
+  await openPage(page);
+  await stand(page, '2h');
+  await page.evaluate(() => window.__hts!.overlay('none'));
+  await page.keyboard.press('KeyP');
+  await page.keyboard.press('Digit1');
+  expect(await page.evaluate(() => window.__hts!.photo()?.border)).toBe(true);
+  await flyOn(page, 40);
+  const runs: Allocated[] = [];
+  for (let i = 0; i < STRETCHES; i++) runs.push(await allocated(page, 10, flyOn));
+  const middle = (of: (r: Allocated) => number): Allocated => [...runs].sort((a, b) => of(a) - of(b))[STRETCHES >> 1];
+  const numbers = (r: Allocated): number => r.own.numbers + r.library.numbers;
+  const r = middle((x) => x.own.things);
+  const n = middle(numbers);
+  console.log(`photo mode, 2h: bytes a frame: the game's ${r.own.things.toFixed(0)}, three.js's ${r.library.things.toFixed(0)}, numbers ${numbers(n).toFixed(0)}; ${r.calls} draw calls\nthings:\n${listed(r, 'things', 12)}\nnumbers:\n${listed(n, 'numbers', 12)}`);
   for (const x of runs) expect(x.frames).toBe(600);
   expect(r.own.things, `bytes a frame of what the game's code makes; most of them:\n${listed(r, 'things', 25)}`).toBeLessThan(MOST_OWN);
   expect(middle((x) => x.library.things).library.things, "bytes a frame of what three.js's code makes").toBeLessThan(MOST_LIBRARY);

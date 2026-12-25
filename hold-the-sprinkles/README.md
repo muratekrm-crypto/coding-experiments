@@ -77,6 +77,7 @@ layout does where the browser tells it. Mouse and gamepad work at the same time.
 | Map | M | View |
 | Order tickets | T | RS |
 | Employee Handbook | H | – |
+| Photo mode | P | – |
 | Take a break | Esc | Menu |
 | Full screen | V | – |
 | Performance overlay | ` | – |
@@ -84,6 +85,9 @@ layout does where the browser tells it. Mouse and gamepad work at the same time.
 On a gamepad a gust is the use trigger, with the Fan Remote in hand or from the Glazier's seat, and the Handbook
 opens from the break card (Menu). In every menu the d-pad or the left stick moves, A chooses, B goes back and LB
 and RB change tabs; these are fixed.
+
+Photo mode is on the break card too. The world stands still, the camera flies up to 40 m from the player, and the
+picture is saved as a PNG with the browser's downloads. A bar at the foot names its keys and buttons.
 
 ## Comfort
 

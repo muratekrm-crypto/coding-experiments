@@ -3,7 +3,7 @@
 // with it. Every comfort option lives here and is available from the first
 // minute; nothing in this file is an unlock.
 
-import { sanitizeBindings } from './rebind.ts';
+import { sanitizeBindings, settleNewer } from './rebind.ts';
 
 export type HoldToggle = 'hold' | 'toggle';
 export type Preset = 'auto' | 'low' | 'medium' | 'high';
@@ -224,6 +224,7 @@ export class SettingsStore {
       }
     } else this.persistent = false;
     this.s = sanitizeSettings(raw);
+    this.s.bindings = settleNewer(this.s.bindings, false);
   }
 
   get<K extends keyof Settings>(key: K): Settings[K] {
@@ -232,6 +233,7 @@ export class SettingsStore {
 
   set<K extends keyof Settings>(key: K, value: Settings[K]): void {
     const next = sanitizeSettings({ ...this.s, [key]: value });
+    if (key === 'bindings') next.bindings = settleNewer(next.bindings, true);
     if (JSON.stringify(next[key]) === JSON.stringify(this.s[key])) return;
     this.s = next;
     this.save();

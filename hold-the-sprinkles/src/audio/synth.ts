@@ -252,6 +252,21 @@ export function uiClick(): Float32Array {
   return finish(buf, 0.16);
 }
 
+/** Photo mode's shutter: the curtain opening and, 55 ms on, closing, two small dry clacks. */
+export function shutter(): Float32Array {
+  const buf = new Float32Array(len(0.13));
+  const n = new Noise(3535);
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    const t2 = t - 0.055;
+    const open = Math.exp(-t / 0.004) * (0.8 * n.next() + 0.6 * Math.sin(2 * Math.PI * 1250 * t));
+    const shut = t2 < 0 ? 0 : Math.exp(-t2 / 0.007) * (0.7 * n.next() + 0.7 * Math.sin(2 * Math.PI * 820 * t2));
+    buf[i] = 0.7 * open + shut;
+  }
+  biquad(buf, 'lp', 4200, 0.7);
+  return finish(buf, 0.24);
+}
+
 /** A purchase, part one: a rubber stamp coming down on paper. */
 export function stamp(): Float32Array {
   const buf = new Float32Array(len(0.16));
@@ -1019,6 +1034,7 @@ export type SoundName =
   | 'hop'
   | 'land'
   | 'ui'
+  | 'shutter'
   | 'stamp'
   | 'drawer'
   | 'tile'
@@ -1072,6 +1088,7 @@ export const RECIPES: readonly Recipe[] = [
   ['hop', hop],
   ['land', land],
   ['ui', uiClick],
+  ['shutter', shutter],
   ['stamp', stamp],
   ['drawer', drawer],
   ['tile', tileFigure],

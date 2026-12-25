@@ -116,13 +116,15 @@ test('its key opens the Employee Handbook on the controls page, as the keys are 
   expect(v.index.at(-1)).toBe(`Pages ${FROM_START.length + 1} to ${HANDBOOK.length}: not yet issued`);
   await expect(page.locator('.hb-sheet .hb-title')).toHaveText('Controls');
   // a row for every control but the fork's, which is not owned yet
-  await expect(page.locator('.hb-controls tbody tr')).toHaveCount(18);
+  await expect(page.locator('.hb-controls tbody tr')).toHaveCount(19);
   await expect(page.locator('.hb-controls tr[data-row="fork"]')).toHaveCount(0);
   expect(await cell(page, 'walk', 'hb-kbm')).toMatch(/^W\s*A\s*S\s*D\s*\/\s*$/);
   expect(await arrowsIn(page, '.hb-controls tr[data-row="walk"] .hb-kbm')).toEqual(['up', 'left', 'down', 'right']);
   expect(await cell(page, 'walk', 'hb-pad')).toBe('Left stick');
   expect(await cell(page, 'handbook', 'hb-kbm')).toBe('H');
   expect(await cell(page, 'handbook', 'hb-pad')).toBe('–');
+  expect(await cell(page, 'photo', 'hb-kbm')).toBe('P');
+  expect(await cell(page, 'photo', 'hb-pad')).toBe('–');
   expect(await cell(page, 'pause', 'hb-pad')).toBe('Menu');
 
   // right turns the page, left turns it back

@@ -173,6 +173,8 @@ test('the certificate for zone 4 bought at the locker ends the trial shift: its 
   await frames(page, 1);
   expect(await state(page)).toMatchObject({ tick: end.tick, screen: 'trial', overlay: 'none', context: 'menu' });
   expect(await hashOf(page)).toBe(hash);
+  // photo mode either (its key is P, and the card has no button for it)
+  expect(await page.evaluate(() => window.__hts!.photo())).toBeNull();
   await expect(card).toBeVisible();
   await atRest(page);
 

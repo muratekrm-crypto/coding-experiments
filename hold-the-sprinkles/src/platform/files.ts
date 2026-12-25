@@ -4,7 +4,12 @@
 
 /** Offer text as a file download. */
 export function downloadText(name: string, text: string, type: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type }));
+  downloadBlob(name, new Blob([text], { type }));
+}
+
+/** Offer a blob (a photograph) as a file download. */
+export function downloadBlob(name: string, blob: Blob): void {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = name;
@@ -41,7 +46,7 @@ export function pickTextFile(accept: string): Promise<string | null> {
 }
 
 /** A file name with the slot and the shift time in it: hold-the-sprinkles-slot-2-1h05m.json. */
-export function shiftFileName(slot: number, ticks: number, what: 'shift' | 'run-log' | 'damaged', ext: string): string {
+export function shiftFileName(slot: number, ticks: number, what: 'shift' | 'run-log' | 'damaged' | 'photo', ext: string): string {
   const mins = Math.floor(ticks / 3600);
   const t = `${Math.floor(mins / 60)}h${String(mins % 60).padStart(2, '0')}m`;
   return `hold-the-sprinkles-slot-${slot}-${what === 'shift' ? t : `${what}-${t}`}.${ext}`;

@@ -49,6 +49,7 @@ import { HandbookScreen } from './ui/handbook.ts';
 import { inHandbook, issuedHint } from './ui/handbookdata.ts';
 import { TitleScreen } from './ui/title.ts';
 import { keepPhoto, photoWanted } from './ui/photos.ts';
+import { PhotoScreen } from './ui/photomode.ts';
 import { PICTURE_BACK, PICTURE_WAIT, PictureNote, type PictureState } from './ui/picture.ts';
 import { fontsIn, loadFonts } from './ui/fonts.ts';
 import { applyScale } from './ui/scale.ts';
@@ -57,12 +58,14 @@ import { AskScreen } from './ui/ask.ts';
 import { actionMark } from './ui/dom.ts';
 import { AutoQuality } from './app/autoquality.ts';
 import { Controls } from './app/controls.ts';
+import { PHOTO } from './app/photomode.ts';
 import { Game } from './app/game.ts';
 import { Screens } from './app/screens.ts';
 import { ShiftManager } from './app/shift.ts';
 import { noWebglPage } from './app/nowebgl.ts';
 import { Slots } from './app/slots.ts';
 import { ClosingCopies } from './app/closing.ts';
+import { downloadBlob, shiftFileName } from './platform/files.ts';
 import { pristineParts, type UiMemory } from './app/save.ts';
 import type { TrialClock } from './app/trial.ts';
 import type { TrialCard, TrialLine } from './ui/trial.ts';
@@ -285,7 +288,7 @@ async function boot(): Promise<void> {
   let coldDue = false;
   const coldHeld = (): boolean => coldDue || game.coldOpen.active;
   const syncRunning = (): void => {
-    game.running = mode === 'play' && !onBreak && !halted && !shiftOver() && !coldHeld() && !(settings.s.pauseOnBlur && blurred);
+    game.running = mode === 'play' && !onBreak && !halted && !shiftOver() && !coldHeld() && game.photo === null && !(settings.s.pauseOnBlur && blurred);
   };
   game.running = false;
   game.quiet = true;
@@ -409,9 +412,52 @@ async function boot(): Promise<void> {
   input.onLayout = () => {
     settingsScreen.refresh();
     if (screens.current === handbook) handbook.relabel();
+    photo.relabel();
   };
   const creditsScreen = new CreditsScreen(ui, { close: () => screens.close() });
   const awayReceipt = new AwayReceipt(ui, { close: () => screens.close() });
+  // Photo mode (job S-3): the world stands still and the display steps aside, as under the title, while its camera flies.
+  /** The last picture's file name and how many have had it: the shift stands still, so several can be taken in one minute. */
+  let photoNamed = { name: '', n: 0 };
+  const photo = new PhotoScreen(ui, {
+    opened: () => {
+      game.openPhoto();
+      hud.root.classList.add('title-open');
+      syncRunning();
+    },
+    closed: () => {
+      game.closePhoto();
+      hud.root.classList.remove('title-open');
+      syncRunning();
+    },
+    close: () => screens.close(),
+    canvas,
+    left: () => game.sim.s.remaining,
+    ticks: () => game.sim.s.tick,
+    somebody: () => game.photo?.somebody ?? false,
+    player: () => game.photo?.player ?? false,
+    setPlayer: (on) => {
+      if (game.photo) game.photo.player = on;
+    },
+    notch: (dir) => game.photo?.zoom(dir < 0 ? 1 / PHOTO.notch : PHOTO.notch),
+    held: (a) => input.menuValue(a) > 0,
+    mark,
+    pad: padInUse,
+    pointerHeld: () => input.lockHeld,
+    click: () => audio.play('shutter', { bus: 'ui' }),
+    save: (blob) => {
+      const name = shiftFileName(shift?.slot ?? 1, game.sim.s.tick, 'photo', 'png');
+      photoNamed = { name, n: name === photoNamed.name ? photoNamed.n + 1 : 1 };
+      const file = photoNamed.n === 1 ? name : name.replace(/\.png$/, `-${photoNamed.n}.png`);
+      downloadBlob(file, blob);
+      return file;
+    },
+    calm: () => settings.s.reduceFlashing || settings.s.reducedMotion,
+  });
+  // without the pointer (the window lost the focus, say), a click on the view takes it again: the bar's keys work meanwhile
+  canvas.addEventListener('mousedown', () => {
+    if (screens.current === photo && !input.lockHeld && !input.dragLook) input.requestLock();
+  });
   if (trialCode) {
     const [rules, page] = trialCode;
     const card = new page.TrialCard(ui, {
@@ -572,6 +618,8 @@ async function boot(): Promise<void> {
   };
   const pictureLost = (): void => {
     if (picture !== 'ok') return;
+    // (there is nothing to take a picture of)
+    if (screens.current === photo) screens.close();
     picture = 'lost';
     backUntil = 0;
     goneBreak = false;
@@ -624,6 +672,9 @@ async function boot(): Promise<void> {
       if (mode === 'title' && title.open && !title.dialog.open) keepFocus(title.main);
       else if (mode === 'play' && hud.overlayShown === 'resume') keepFocus(hud.overlay);
     }
+    // (first: what was drawn is on the canvas until this frame's work is over)
+    photo.frame(dt);
+    hud.setPauseOff('photo', !photoAllowed());
     catalog.frame(dt);
     clock.frame(dt);
     map.frame(dt);
@@ -676,7 +727,7 @@ async function boot(): Promise<void> {
     if (backUntil === Infinity) backUntil = performance.now() + PICTURE_BACK * 1000;
     showPicture();
     // last, when all the frame's own work is behind it
-    quality.end(mode === 'title' ? 'title' : onBreak || shiftOver() ? 'break' : 'work', mode === 'play' && (game.staged || coldDue), performance.now() - game.frameBegan);
+    quality.end(mode === 'title' ? 'title' : onBreak || shiftOver() || game.photo ? 'break' : 'work', mode === 'play' && (game.staged || coldDue || game.photo !== null), performance.now() - game.frameBegan);
     title.setQuality(quality.view().measuring ? 'measuring' : settings.s.preset === 'auto' ? qualityOnTitle : null);
     // measured on a break: said once the player is back at work
     if (qualityNews && mode === 'play' && !onBreak && !screens.current && !coldHeld()) {
@@ -926,6 +977,19 @@ async function boot(): Promise<void> {
     else screens.open(handbook);
   };
 
+  // Photo mode: its key opens and closes it at work and on the break card, whose button opens it too (and is the pad's
+  // way in). Only where a break could be taken, and with nothing staged or under way that a still would cut short.
+  const photoAllowed = (): boolean => mode === 'play' && !halted && !shiftOver() && !coldHeld() && picture === 'ok' && game.photoAllowed;
+  const togglePhoto = (): void => {
+    if (screens.current === photo) {
+      screens.close();
+      return;
+    }
+    if (screens.current || !photoAllowed()) return;
+    if (onBreak) screens.open(photo, 'pause');
+    else if (hud.overlayShown === 'none') screens.open(photo);
+  };
+
   const toggleCatalog = (): void => {
     if (screens.current === catalog) {
       screens.close();
@@ -1049,11 +1113,17 @@ async function boot(): Promise<void> {
     if (mode !== 'play') return;
     if (a === 'settings') openOver(settingsScreen, 'pause');
     else if (a === 'handbook') openOver(handbook, 'pause');
+    else if (a === 'photo') togglePhoto();
     else if (a === 'export') void shift?.exportCurrent();
     else if (a === 'reload') void saveAndReload();
     else void shift?.leave();
   };
   input.onLock((locked, byEscape) => {
+    // photo mode holds the pointer as work does: lost to Escape, that was the pause key; lost otherwise, it waits for a click
+    if (screens.current === photo) {
+      if (!locked && byEscape) pausePressed();
+      return;
+    }
     // on the title the pointer is not used; a screen gives it back on purpose
     if (mode !== 'play' || screens.current || shiftOver()) return;
     // the cold open holds the view and hands control over when it ends; lost to Escape (the pause key), it is skipped
@@ -1090,6 +1160,7 @@ async function boot(): Promise<void> {
   const soundNote = (): void => title.setSoundNote(soundWaits());
   input.onDevice((d) => {
     hud.relabel();
+    photo.relabel();
     soundNote();
     if (d === 'kbm') hud.dropHint('title.soundPad');
     if (d === 'kbm' && mode === 'play' && input.context === 'play' && !input.locked && !input.dragLook && !input.lockPending && !screens.current && !coldHeld()) takePointer();
@@ -1097,9 +1168,9 @@ async function boot(): Promise<void> {
   // Menus that are forms (the title, settings, credits, dialogs, the break card)
   // leave Tab and Space to the browser: Tab moves the focus, Space presses.
   // Enter presses in every menu where something is chosen with it, whatever it does at work (Interact, say): not at
-  // the clock, the shelf and the plaques, which Interact closes, nor where it is a screen's own key (D547).
-  const screenKeys: Action[] = ['pause', 'catalog', 'map', 'tickets', 'handbook'];
-  const enterChooses = (): boolean => input.context === 'menu' && screens.current !== clock && screens.current !== lostFound && screens.current !== plaques;
+  // the clock, the shelf and the plaques, which Interact closes, nor in photo mode, whose bar has a key for everything, nor where it is a screen's own key (D547).
+  const screenKeys: Action[] = ['pause', 'catalog', 'map', 'tickets', 'handbook', 'photo'];
+  const enterChooses = (): boolean => input.context === 'menu' && screens.current !== photo && screens.current !== clock && screens.current !== lostFound && screens.current !== plaques;
   input.passThrough = (code) =>
     code === 'key:Enter' || code === 'key:NumpadEnter'
       ? enterChooses() && !screenKeys.some((a) => input.getBindings()[a].includes(code))
@@ -1282,6 +1353,9 @@ async function boot(): Promise<void> {
       case 'handbook':
         toggleHandbook();
         break;
+      case 'photo':
+        togglePhoto();
+        break;
       case 'laneLock':
         // toggled only in play; in a menu the same key or button is the menu's own (the map's X)
         if (input.context === 'play') hud.showHint(controls.laneLocked ? 'hud.laneLock.on' : 'hud.laneLock.off', 3, 'passing');
@@ -1315,6 +1389,7 @@ async function boot(): Promise<void> {
     settingsScreen.relabel();
     creditsScreen.relabel();
     awayReceipt.relabel();
+    photo.relabel();
     endingScreen.relabel();
     title.relabel();
     trial?.card.relabel();
@@ -1325,6 +1400,7 @@ async function boot(): Promise<void> {
   window.addEventListener('resize', () => {
     renderer.resize(window.innerWidth, window.innerHeight);
     applyScale(settings.s.textScale);
+    photo.relabel();
     quality.interrupt();
   });
   // Back on the title after a while: another tab may have opened or closed a slot.
@@ -1385,13 +1461,14 @@ async function boot(): Promise<void> {
 
   if (__TEST_HOOKS__) {
     const m = await import('./testhooks/index.ts');
-    const named = { catalog, clock, map, tickets, perks, lostfound: lostFound, plaques, handbook, settings: settingsScreen, credits: creditsScreen, away: awayReceipt, ending: endingScreen } as const;
+    const named = { catalog, clock, map, tickets, perks, lostfound: lostFound, plaques, handbook, settings: settingsScreen, credits: creditsScreen, away: awayReceipt, ending: endingScreen, photo } as const;
     m.installTestHooks({ webgl2: true, preset: renderer.preset, software: isSoftware(deviceName(renderer)), storage: slots.available }, game, {
       open: (name) => {
         it.cancel();
         // (the trial shift's card comes up by itself, when the shift is over)
         if (name === 'trial') throw new Error("the trial shift's card is not opened by hand");
         if (name === 'settings' || name === 'credits') openOver(named[name], mode === 'title' ? 'title' : 'pause');
+        else if (name === 'photo') togglePhoto();
         else if (name === 'handbook' && onBreak && !screens.current) openOver(handbook, 'pause');
         else screens.open(named[name]);
       },
@@ -1411,6 +1488,7 @@ async function boot(): Promise<void> {
       mapZoom: (z) => map.zoomTo(z),
       handbookPeek: () => handbook.peek(),
       handbookTurn: (id) => handbook.turnToId(id),
+      photoPeek: () => photo.peek(),
     }, {
       mode: () => mode,
       card: (m) => {
@@ -1432,7 +1510,7 @@ async function boot(): Promise<void> {
   // The menus' pictures are taken behind the title and while a menu is up, never at work; in software rendering, where
   // each takes a good part of a second, only those that a menu on screen is waiting for.
   const slow = isSoftware(device);
-  const boothHours = (): BoothHours => (mode === 'play' && !screens.current && !onBreak ? 'none' : slow ? 'wanted' : 'all');
+  const boothHours = (): BoothHours => ((mode === 'play' && !screens.current && !onBreak) || screens.current === photo ? 'none' : slow ? 'wanted' : 'all');
   // once that is over (or a shift starts, if that is sooner), the shaders of what has yet to come on screen
   const compile = (): void => {
     if (mode === 'title' && quality.timing) setTimeout(compile, 100);

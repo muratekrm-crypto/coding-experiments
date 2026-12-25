@@ -152,9 +152,28 @@ export function resetAction(overrides: Readonly<Record<string, readonly string[]
 }
 
 /**
+ * Actions that came with a later build, each with a default key the player of an earlier one may have given to something
+ * else. Settings stored then say nothing of them: the key stays with what the player gave it to, and the new action
+ * waits to be bound (else one press would do both). A player of this build who lets two actions share the key has said
+ * so, and then the stored settings do too.
+ */
+const NEWER: readonly Action[] = ['photo'];
+
+/** Another action has the default key of `a`. */
+const taken = (overrides: Readonly<Record<string, unknown>>, a: Action): boolean =>
+  ACTIONS.some((b) => b !== a && Array.isArray(overrides[b]) && (overrides[b] as unknown[]).includes(DEFAULT_BINDINGS[a][0]));
+
+/** Say what a newer action is bound to where another has its default key: nothing (read from an earlier build's settings), or the key as well (set in this one). */
+export function settleNewer(overrides: Readonly<Record<string, string[]>>, shares: boolean): Record<string, string[]> {
+  const out = { ...overrides };
+  for (const a of NEWER) if (!out[a] && taken(out, a)) out[a] = shares ? DEFAULT_BINDINGS[a].slice() : [];
+  return out;
+}
+
+/**
  * Stored bindings made safe: known actions only, valid codes only, no repeats, at most SLOTS per device,
  * Escape on Pause first and nowhere else, and an override that would leave a required action with
- * nothing (or that equals the defaults) dropped.
+ * nothing (or that equals the defaults, unless it shares a newer action's key) dropped.
  */
 export function sanitizeBindings(raw: unknown): Record<string, string[]> {
   const out: Record<string, string[]> = {};
@@ -169,7 +188,7 @@ export function sanitizeBindings(raw: unknown): Record<string, string[]> {
     if (fixed) kept = fromSlots([fixed, ...slotsOf(kept, 'kbm')].slice(0, SLOTS), slotsOf(kept, 'pad'));
     if (kept.length === 0 && REQUIRED_ACTIONS.includes(a)) continue;
     const def = DEFAULT_BINDINGS[a];
-    if (kept.length === def.length && kept.every((c, i) => c === def[i])) continue;
+    if (kept.length === def.length && kept.every((c, i) => c === def[i]) && !(NEWER.includes(a) && taken(src, a))) continue;
     out[a] = kept;
   }
   return out;

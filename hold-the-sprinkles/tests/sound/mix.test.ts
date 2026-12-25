@@ -312,9 +312,9 @@ describe('the five sliders and the podcast preset', () => {
     const kinds = new Set([...buildAll().keys()].map(soundKind));
     expect([...kinds].sort()).toEqual(Object.keys(CUES).sort());
     const info = Object.keys(CUES).filter((k) => CUES[k].info).sort();
-    expect(info).toEqual(['beep', 'bell', 'buzz', 'chord', 'dowse', 'dull', 'fanfare', 'fill', 'jingle', 'plaque', 'printer', 'register', 'stamp', 'sting', 'thump', 'ui']);
+    expect(info).toEqual(['beep', 'bell', 'buzz', 'chord', 'dowse', 'dull', 'fanfare', 'fill', 'jingle', 'plaque', 'printer', 'register', 'shutter', 'stamp', 'sting', 'thump', 'ui']);
     expect(Object.keys(CUES).filter((k) => CUES[k].bus === 'ambience').sort()).toEqual(['buzz', 'crew', 'room', 'swarm']);
-    expect(Object.keys(CUES).filter((k) => CUES[k].bus === 'ui')).toEqual(['ui']);
+    expect(Object.keys(CUES).filter((k) => CUES[k].bus === 'ui').sort()).toEqual(['shutter', 'ui']);
     // the engine: with the preset on, decoration is counted and not played, information is played
     const { engine, ctx } = started();
     engine.setPodcast(true);
