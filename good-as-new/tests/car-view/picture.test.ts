@@ -25,9 +25,8 @@ Batch.prototype.choose = function (this: Batch, ...from: Parameters<typeof choos
 afterEach(() => { unseen.on = false; });
 
 /** So many frames on, and what is in the picture then. */
-function after(frames: number, picture: (one: typeof seen) => void = () => {}): number {
+function after(frames: number): number {
   for (let i = 0; i < frames; i++) frame(seen, run);
-  picture(seen);
   return view.triangles;
 }
 
@@ -45,34 +44,51 @@ test('once for every picture, and not at all for a frame that nobody sees', () =
   view.root.visible = true;
 });
 
-test('the first picture after frames that nobody has seen is as good as if somebody had looked all the time', () => {
+/** Stands there and looks into the bay. */
+function goes(x: number, y: number, z: number): void {
   const { camera } = stage;
-  const goes = (x: number, y: number, z: number): void => {
-    camera.position.set(x, y, z);
-    camera.lookAt(0, 0.7, -1);
-    camera.updateMatrixWorld();
-  };
-  const { quality, renderer: { domElement: picture } } = stage;
-  const { height } = picture;
+  camera.position.set(x, y, z);
+  camera.lookAt(0, 0.7, -1);
+  camera.updateMatrixWorld();
+}
+/** The same car in the simplest quality, on a screen with so many lines. */
+function onLow(lines: number, looks: () => void): void {
+  const { quality, renderer: { domElement: screen } } = stage;
+  const { height } = screen;
   Object.assign(stage, { quality: 'low' });
-  picture.height = 1080;
+  screen.height = lines;
+  looks();
+  Object.assign(stage, { quality });
+  screen.height = height;
+}
+
+test('the first picture after frames that nobody has seen is as good as if somebody had looked all the time', () => onLow(2160, () => {
   goes(3, 1.6, 5);
-  after(60);
+  after(30);
   goes(0.1, 1.5, -2.6);
   const first = after(1);
-  const looked = after(90);
-  assert.ok(first > 1.1 * looked, `${first} at first and ${looked} later: this is no place where there is too much to see`);
+  const looked = after(40);
+  assert.ok(first > 1.3 * looked, `${first} at first and ${looked} later: this is no place where there is too much to see`);
   goes(3, 1.6, 5);
-  after(60);
+  after(30);
   goes(0.1, 1.5, -2.6);
   unseen.on = true;
-  after(90);
+  after(40);
   unseen.on = false;
   const missed = after(1);
   assert.ok(Math.abs(missed - looked) < 0.2 * looked, `${missed} triangles, and ${looked} for whoever has looked`);
-  Object.assign(stage, { quality });
-  picture.height = height;
-});
+}));
+
+test('whoever leans over the engine gets more of it, and gives it back', () => onLow(1080, () => {
+  goes(0.3, 1.6, -3.7);
+  const stands = after(40);
+  goes(0.05, 1.4, -2.2);
+  const leans = after(40);
+  assert.ok(leans > 1.5 * stands, `${stands} for whoever stands there, and ${leans} for whoever leans in`);
+  goes(0.3, 1.6, -3.7);
+  const back = after(40);
+  assert.ok(back < 55_000, `${back} are still there`);
+}));
 
 test('whoever brakes dives, and wheels turn and steer, before anybody asks where something is', () => {
   const [wheel, sprung] = [view.part('wheel_fl') as Object3D, scene.getObjectByName('sprung') as Object3D];

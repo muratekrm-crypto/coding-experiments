@@ -22,7 +22,7 @@ function sitting(wears: readonly string[] = []) {
   seen.view.sync(run.car);
   const show = (dt = 0) => {
     seen.view.update(run.car, signals(run), dt);
-    seen.scene.updateMatrixWorld();
+    seen.scene.updateMatrixWorld(false);
   };
   show();
   return { ...seen, run, show, find: (name: string) => named(seen, name) };
@@ -148,7 +148,7 @@ test('from across the street the inside costs little', () => {
   for (const { view, scene } of [whole, hollow]) {
     view.sync(run.car);
     view.update(run.car, signals(run), 0);
-    scene.updateMatrixWorld();
+    scene.updateMatrixWorld(false);
   }
   const from = (x: number, z: number) => {
     const [all, less] = [whole, hollow].map(({ view, scene, stage: { camera } }) => {
@@ -156,7 +156,7 @@ test('from across the street the inside costs little', () => {
       camera.lookAt(0, 0.9, 0.2);
       camera.updateMatrixWorld();
       view.update(run.car, signals(run), 0);
-      scene.updateMatrixWorld();
+      scene.updateMatrixWorld(false);
       return view.triangles;
     }) as [number, number];
     return all - less;

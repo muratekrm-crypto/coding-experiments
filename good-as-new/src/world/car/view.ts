@@ -48,7 +48,7 @@ import { Springs } from './springs.ts';
 import type { Load } from './springs.ts';
 import { atOnce } from './steps.ts';
 import type { Steps } from './steps.ts';
-import { chance, clamp, ease, ramp, wrap } from './sums.ts';
+import { chance, clamp, ease, mix, ramp, wrap } from './sums.ts';
 import type { Water } from './water.ts';
 
 export type { CarModels, Emission, Load };
@@ -67,8 +67,12 @@ export async function loadCar(models: Models, name: string): Promise<CarModels> 
 const AJAR = 0.03;
 /** Nobody can see these as long as what covers them is on. The edge of a gasket or the foot of a plug one can. */
 const INSIDE: ReadonlySet<string> = new Set(['tappet', 'valve', 'thermostat', 'rotor', 'points', 'air_filter']);
-/** Triangles a car may have in the picture. */
-const MOST: Readonly<Record<QualityName, number>> = { low: 55_000, medium: 90_000, high: 140_000 };
+/** Triangles a car may have in the picture. Whoever leans over its engine sees hardly anything else, so then it may have a good deal more. */
+const MOST: Readonly<Record<QualityName, { readonly around: number; readonly over: number }>> = {
+  low: { around: 55_000, over: 120_000 }, medium: { around: 90_000, over: 160_000 }, high: { around: 140_000, over: 200_000 },
+};
+/** Metres from the engine to the eye of whoever leans over it, and of whoever only stands there. */
+const LEANS = { over: 1.3, around: 2.2 };
 /** Times somebody has to look until nothing changes any more. */
 const SETTLES = 40;
 /** Tin and plastic, and what each hangs on. */
@@ -728,7 +732,10 @@ export class CarView {
 
   /** Whatever models come, and wherever somebody looks from: too many triangles make all of them a little coarser. */
   #crowd(): void {
-    const [most, now] = [MOST[this.#stage.quality], this.triangles];
+    const { quality, camera } = this.#stage;
+    const { around, over } = MOST[quality];
+    const lean = this.#engine === null ? 0 : ramp(LEANS.around, LEANS.over, p.setFromMatrixPosition(this.#engine.node.matrixWorld).distanceTo(camera.position));
+    const [most, now] = [mix(around, over, lean), this.triangles];
     if (now > most) this.#crowded = Math.min(6, this.#crowded * 1.08);
     else if (now < most * 0.8 && this.#crowded > 1) this.#crowded = Math.max(1, this.#crowded / 1.08);
   }
