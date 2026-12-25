@@ -1,7 +1,8 @@
 /** Where on a car something can be put on, and what one finds there: read from the nodes `patch:<slot>` of its model. */
-import { Quaternion, Vector3 } from 'three';
-import type { BufferGeometry, Object3D } from 'three';
+import { Object3D, Quaternion, Vector3 } from 'three';
+import type { BufferGeometry } from 'three';
 import type { PlaceKind, SlotId } from '../../../sim/index.ts';
+import { Model } from '../../render/model.ts';
 import type { CarView } from '../view.ts';
 import { flatBed, rod, roundBed } from './bed.ts';
 import type { Bed, Outline } from './bed.ts';
@@ -80,10 +81,9 @@ export function downIn(part: Object3D): Vector3 {
   return new Vector3(0, -1, 0).applyQuaternion(part.getWorldQuaternion(new Quaternion()).invert());
 }
 
-/** Feels out one place of a car as it is right now. */
-export function layBed(view: CarView, spot: Spot, how: Way): Beds {
+/** Feels out one place of a car as it is right now. `part` is what the spot is in the space of. */
+export function layBed(view: CarView, part: Object3D, spot: Spot, how: Way): Beds {
   const { slot, place, at, turn, way, r, to } = spot;
-  const part = view.part(slot)!;
   part.updateWorldMatrix(true, false);
   const down = downIn(part);
   const leaks = view.leaksAt(slot, torn, wayOut);
@@ -121,7 +121,53 @@ export function layBed(view: CarView, spot: Spot, how: Way): Beds {
   }
 }
 
-/** The pulleys a belt runs round, in its own space. Null for everything that isn't one. */
-export function wheelsOf(part: Object3D): readonly Wheel[] | null {
-  return (part.userData as { pulleys?: readonly Wheel[] }).pulleys ?? null;
+/** What a node says about the pulleys a belt runs round. */
+const wheelsIn = (part: Object3D): readonly (Wheel & { readonly slot: SlotId })[] | null =>
+  (part.userData as { pulleys?: readonly (Wheel & { readonly slot: SlotId })[] }).pulleys ?? null;
+
+/** Nodes that turn on a part and aren't called like it. */
+const PULLEYS: Readonly<Record<SlotId, string>> = { water_pump: 'pump_pulley', alternator: 'alternator_pulley' };
+/** Metres a pulley moves before anything strung round it has to follow. */
+const SHIFTS = 0.0006;
+
+/**
+ * Where a link is strung. The old one may lie on the cloth or in the bin, and what does its work still belongs here:
+ * so this is no node of the part, but one that stays behind in its place.
+ */
+export class Strung {
+  readonly node = new Object3D();
+  readonly #pulleys: readonly { readonly node: Object3D | null; readonly wheel: Wheel }[] | null;
+  #wheels: readonly Wheel[] | null;
+
+  constructor(view: CarView, slot: SlotId) {
+    const name = `slot:${slot}`;
+    let model: Model | null = null;
+    view.root.traverse((one) => { if (one instanceof Model && one.mould.pack.nodes.some((node) => node.name === name)) model ??= one; });
+    if (model === null) throw new Error(`Nothing can be strung at '${slot}': no model of this car has it`);
+    const { mould: { pack: { nodes } } } = model as Model;
+    const { parent, position, rotation, props } = nodes.find((node) => node.name === name)!;
+    this.node.name = `strung ${slot}`;
+    this.node.position.set(...position);
+    this.node.quaternion.set(...rotation);
+    this.node.userData = props;
+    const on: Object3D = parent < 0 ? model : (model as Model).find(nodes[parent]!.name);
+    on.add(this.node);
+    this.#wheels = wheelsIn(this.node);
+    this.#pulleys = this.#wheels === null ? null : wheelsIn(this.node)!.map((wheel) => ({ wheel, node: view.root.getObjectByName(PULLEYS[wheel.slot] ?? `slot:${wheel.slot}`) ?? null }));
+  }
+
+  /** The pulleys as they stand now, in the space of the node. Another list as soon as somebody has swung the alternator. Null where there are none. */
+  get wheels(): readonly Wheel[] | null {
+    if (this.#pulleys === null) return null;
+    this.node.updateWorldMatrix(true, false);
+    const now = this.#pulleys.map(({ node, wheel }) => {
+      if (node === null) return wheel;
+      node.updateWorldMatrix(true, false);
+      const { x, y, z } = this.node.worldToLocal(node.getWorldPosition(new Vector3()));
+      // Off its bolts, it is in somebody's hand.
+      return Math.hypot(x - wheel.x, y - wheel.y) > 0.05 || Math.abs(z) > 0.1 ? wheel : { x, y, r: wheel.r };
+    });
+    if (now.some(({ x, y }, i) => Math.hypot(x - this.#wheels![i]!.x, y - this.#wheels![i]!.y) > SHIFTS)) this.#wheels = now;
+    return this.#wheels;
+  }
 }

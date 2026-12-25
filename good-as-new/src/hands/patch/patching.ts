@@ -8,12 +8,11 @@
  *     patching.hear(event);                 // whatever the game says about the car they are on
  */
 import { Matrix4, Ray, Vector3 } from 'three';
-import type { Object3D } from 'three';
 import type { Press } from '../../input/gestures/types.ts';
 import type { Fluid, GameEvent, Limit, MaterialId, SlotId } from '../../sim/index.ts';
 import type { Patches } from '../../world/car/patches.ts';
-import { wheelsOf } from '../../world/car/patches/beds.ts';
 import type { Handwork } from '../../world/car/patches/handwork.ts';
+import { roundWheels } from '../../world/car/patches/strands.ts';
 import type { Stage } from '../../world/render/stage.ts';
 import { clamp } from '../ease.ts';
 import type { Goal, Hint, Job } from '../job.ts';
@@ -26,7 +25,7 @@ import { Shakes } from '../verbs/feel/shakes.ts';
 import type { Parts } from '../verbs/pull.ts';
 import { Strand } from './between.ts';
 import { Falls } from './falls.ts';
-import { Lying } from './lying.ts';
+import { Lying, roomFor, shared } from './lying.ts';
 import { neatOf } from './neat.ts';
 import { Peeling } from './peel.ts';
 import { Site } from './site.ts';
@@ -106,6 +105,8 @@ export class Patching implements Verb {
   /** What is in the hand and wants something done to it first, and for how many more seconds. */
   #chews: { stuff: MaterialId; left: number } | null = null;
   #there = false;
+  /** Which parts of the car lay on the cloth when somebody last looked for room there. */
+  #crowd = '';
   #dt = 0;
   /** What gives up just now, where, and for how long already. */
   readonly #ends: { readonly at: Vector3; readonly why: Limit; readonly stuff: MaterialId; t: number }[] = [];
@@ -139,8 +140,22 @@ export class Patching implements Verb {
     if (this.#things.has(stuff) || STUFFS[stuff] === undefined) return;
     const thing = new Lying(stuff, this.#stage, this.#pack, this.verbs.player.pointer);
     this.#things.set(stuff, thing);
-    if (this.#there) thing.lies(this.#parts.layout, this.verbs);
-    thing.show(0, this.work.limbs.right, 1);
+    this.#lays();
+    thing.show(0, this.work.limbs.right, 1, this.verbs.bench.cloth);
+  }
+
+  /** Each where there is room for it. What is in the way of a part of the car that somebody lays there is shoved aside. */
+  #lays(anew = false): void {
+    if (!this.#there) return;
+    const parts = this.#parts.layout.all.filter(({ on }) => on === 'cloth');
+    this.#crowd = parts.map(({ what }) => what).join();
+    const things = [...this.#things.values()].sort((a, b) => b.size[0] * b.size[1] - a.size[0] * a.size[1]);
+    if (anew) for (const thing of things) thing.plot = null;
+    for (const thing of things) {
+      if (thing.plot !== null && !parts.some((one) => shared(one, thing.plot!) > 1e-5)) continue;
+      const others = things.flatMap(({ plot }) => (plot === null || plot === thing.plot ? [] : [plot]));
+      thing.lies(roomFor(thing.size, parts, others), [...parts, ...others], this.verbs);
+    }
   }
 
   /** What has been fetched, for a save. */
@@ -152,7 +167,7 @@ export class Patching implements Verb {
   clear(stuff?: MaterialId): void {
     for (const [name, thing] of this.#things) {
       if (stuff !== undefined && name !== stuff) continue;
-      thing.gone(this.#parts.layout);
+      thing.gone();
       this.#things.delete(name);
     }
   }
@@ -250,9 +265,8 @@ export class Patching implements Verb {
     if (patches === null) return null;
     let best: Place | null = null;
     for (const [other, { places }] of Object.entries(rules.spec.slots)) {
-      const part = places.length === 0 ? null : view.part(other);
-      if (part === null || (other !== slot && !this.#beside(other, part, at))) continue;
-      const found = this.#bestOn(other, part, ray, stuff, patches);
+      if (places.length === 0 || view.part(other) === null || (other !== slot && !this.#beside(other, at, patches))) continue;
+      const found = this.#bestOn(other, ray, stuff, patches);
       if (found === null) continue;
       if (other !== slot) found.far += OTHER;
       if (best === null || found.far < best.far) best = found;
@@ -261,14 +275,16 @@ export class Patching implements Verb {
   }
 
   /** Whether one of its places is there. A belt is wherever its wheels are. */
-  #beside(slot: SlotId, part: Object3D, at: Vector3): boolean {
-    const here = part.worldToLocal(at.clone());
-    const wheels = wheelsOf(part);
-    if (wheels !== null) return Math.abs(here.z) < BESIDE && wheels.some(({ x, y, r }) => Math.hypot(here.x - x, here.y - y) < r + 0.01);
-    return this.patches!.spots(slot).some((spot) => spot.at.distanceTo(here) < BESIDE);
+  #beside(slot: SlotId, at: Vector3, patches: Patches): boolean {
+    return patches.spots(slot).some(({ place, at: spot }) => {
+      const here = patches.on(slot, place)!.worldToLocal(at.clone());
+      const wheels = place === 'link' ? patches.bed(slot, place, 'wrap')?.wheels ?? null : null;
+      if (wheels !== null) return Math.abs(here.z) < BESIDE && wheels.some(({ x, y, r }) => Math.hypot(here.x - x, here.y - y) < r + 0.01);
+      return spot.distanceTo(here) < BESIDE;
+    });
   }
 
-  #bestOn(slot: SlotId, part: Object3D, ray: Ray, stuff: MaterialId, patches: Patches): Place | null {
+  #bestOn(slot: SlotId, ray: Ray, stuff: MaterialId, patches: Patches): Place | null {
     const { rules, player } = this.verbs;
     if (rules.covered(slot)) return null;
     const { likes, ties } = STUFFS[stuff]!;
@@ -281,7 +297,7 @@ export class Patching implements Verb {
       if (begun !== undefined && begun.stuff === stuff && place !== begun.place) continue;
       const where = patches.bed(slot, place, wayFor(stuff, place));
       if (where === null) continue;
-      const site = new Site({ slot, place }, part, where, player.pointer, player.rig.eye);
+      const site = new Site({ slot, place }, patches.on(slot, place)!, where, player.pointer, player.rig.eye);
       const { u, v } = site.touches(ray);
       const beside = where.wheels !== null && place === 'link' ? 0 : ray.distanceToPoint(site.on(u, v, 0));
       const far = beside + RATHER * (likes.includes(place) ? likes.indexOf(place) : likes.length) - (there?.place === place ? 1 : 0);
@@ -470,7 +486,9 @@ export class Patching implements Verb {
   show(): void {
     const { right } = this.work.limbs;
     const left = this.#at?.stroke.left ?? 1;
-    for (const thing of this.#things.values()) thing.show(this.#dt, right, left);
+    const { cloth } = this.verbs.bench;
+    if (this.#crowd !== this.#parts.layout.all.filter(({ on }) => on === 'cloth').map(({ what }) => what).join()) this.#lays();
+    for (const thing of this.#things.values()) thing.show(this.#dt, right, left, cloth);
     const now = this.#at;
     if (now !== null && now.stroke.between !== null) this.#strand.show(now.stuff, now.stroke.way, now.stroke.between);
     else if (!this.#peeling.busy) this.#strand.hide();
@@ -499,7 +517,7 @@ export class Patching implements Verb {
   }
 
   moved(): void {
-    for (const thing of this.#things.values()) thing.lies(this.#parts.layout, this.verbs);
+    this.#lays(true);
   }
 
   leaves(): void {
@@ -533,13 +551,21 @@ export class Patching implements Verb {
       // Any corner of it that shows.
       return thing.places.find((at) => this.lying(new Ray(eye.clone(), at.clone().sub(eye).normalize()), true) === thing) ?? thing.places[0]!;
     }
-    const { patches, verbs: { view, player } } = this;
+    const { patches, verbs: { player } } = this;
     if ((what !== 'patch' && what !== 'hurt') || patches === null) return null;
     const spot = patches.spots(which).find((one) => place === undefined || one.place === place);
-    const part = view.part(which);
-    if (spot === undefined || part === null) return null;
-    const where = patches.bed(which, spot.place, 'smear')!;
-    const site = new Site({ slot: which, place: spot.place }, part, where, player.pointer, player.rig.eye);
+    const where = spot === undefined ? null : patches.bed(which, spot.place, 'smear');
+    if (spot === undefined || where === null) return null;
+    const site = new Site({ slot: which, place: spot.place }, patches.on(which, spot.place)!, where, player.pointer, player.rig.eye);
+    const sees = (at: Vector3): Under => this.verbs.under(new Ray(player.rig.eye.clone(), at.clone().sub(player.rig.eye).normalize()));
+    if (where.wheels !== null) {
+      const round = Array.from({ length: 24 }, (_, i) => {
+        const at = new Vector3();
+        roundWheels(where.wheels!, i / 24, at, new Vector3());
+        return site.part.localToWorld(at);
+      });
+      return round.find((at) => sees(at).far > at.distanceTo(player.rig.eye) - 0.01) ?? round[0]!;
+    }
     const { u, v } = where.hurt;
     if (what === 'hurt') return site.on(u, where.bed.round ? site.facing(u, site.toEye(site.middle(u))) : v, 0);
     // As near to the middle of it as one sees that part, and nothing before it.
@@ -548,8 +574,7 @@ export class Patching implements Verb {
     const places = [0, 0.006, -0.006, 0.012, -0.012, 0.02, -0.02, 0.035, -0.035].flatMap((du) => (bed.round ? [0, 1, -1, 2, -2, 3] : [0, 0.007, -0.007, 0.015, -0.015, 0.025, -0.025]).map((dv) => ({ u: near + du, v: (bed.round ? site.facing(near, site.toEye(site.middle(near))) : v) + dv })))
       .sort((a, b) => Math.hypot(a.u - near, (a.v - v) * (bed.round ? 0.01 : 1)) - Math.hypot(b.u - near, (b.v - v) * (bed.round ? 0.01 : 1))).map((one) => site.on(one.u, one.v, 0));
     return places.find((at) => {
-      const ray = new Ray(player.rig.eye.clone(), at.clone().sub(player.rig.eye).normalize());
-      const under = this.verbs.under(ray);
+      const under = sees(at);
       return under.slot === which && under.at.distanceTo(at) < 0.02;
     }) ?? site.on(near, v, 0);
   }

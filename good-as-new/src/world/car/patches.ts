@@ -16,7 +16,7 @@ import type { CarSpec, CarState, GameEvent, PatchState, PlaceKind, Signals, Slot
 import type { Stage } from '../render/stage.ts';
 import { ageOf, FRESH, lookOf } from './patches/age.ts';
 import type { Age } from './patches/age.ts';
-import { layBed, spotsOf, wheelsOf } from './patches/beds.ts';
+import { layBed, spotsOf, Strung } from './patches/beds.ts';
 import type { Spot } from './patches/beds.ts';
 import { leavesStain } from './patches/dabs.ts';
 import { handworkFrom, somebodys } from './patches/handwork.ts';
@@ -44,6 +44,8 @@ export interface KeptPatches {
 interface Shown {
   readonly slot: SlotId;
   mesh: Mesh<BufferGeometry> | null;
+  /** The pulleys it was laid round, as they stood then. */
+  wheels: Where['wheels'];
   /** What it was made from. */
   key: string;
   work: Handwork | null;
@@ -62,6 +64,7 @@ export class Patches {
   readonly #under = new Map<SlotId, Handwork>();
   readonly #shown = new Map<string, Shown>();
   readonly #spots = new Map<SlotId, readonly Spot[]>();
+  readonly #strung = new Map<SlotId, Strung>();
   readonly #where = new Map<string, { key: string; where: Where }>();
   /** How tight and how full the hoses are, in steps, and how long that has been so. */
   #hoses = { key: '', since: 0 };
@@ -131,18 +134,27 @@ export class Patches {
     return found;
   }
 
+  /** What something hangs on that is put there: the part, wherever it is, or for a link the place where it was. */
+  on(slot: SlotId, place: PlaceKind): Object3D | null {
+    if (place !== 'link' || !this.spots(slot).some((one) => one.place === place)) return this.#view.part(slot);
+    let strung = this.#strung.get(slot);
+    if (strung === undefined) this.#strung.set(slot, strung = new Strung(this.#view, slot));
+    return strung.node;
+  }
+
   /** What one finds under one's fingers there. Null if nothing can be put there. */
   bed(slot: SlotId, place: PlaceKind, way: Handwork['way']): Where | null {
     const spot = this.spots(slot).find((one) => one.place === place);
-    const part = this.#view.part(slot);
+    const part = this.on(slot, place);
     if (spot === undefined || part === null) return null;
+    const wheels = place === 'link' ? this.#strung.get(slot)!.wheels : null;
     const name = `${slot} ${place} ${way === 'stuff' ? way : ''}`;
     const key = this.#bends(slot) ? this.#hoses.key : '';
     const known = this.#where.get(name);
-    if (known !== undefined && known.key === key) return known.where;
-    const beds = layBed(this.#view, spot, way);
+    if (known !== undefined && known.key === key && known.where.wheels === wheels) return known.where;
+    const beds = layBed(this.#view, part, spot, way);
     const where: Where = {
-      ...beds, down: beds.bed.down, ends: spot.to === null ? null : [spot.at, spot.to], wheels: place === 'link' ? wheelsOf(part) : null,
+      ...beds, down: beds.bed.down, ends: spot.to === null ? null : [spot.at, spot.to], wheels,
     };
     this.#where.set(name, { key, where });
     return where;
@@ -177,17 +189,17 @@ export class Patches {
       const shown = this.#of(slot);
       const age = under !== undefined || patch === null ? FRESH : this.#ageOf(shown, patch, dt);
       const over = under !== undefined || patch === null || patch.tie === null ? undefined : { ...age, old: 1 - patch.tie.life, gone: patch.tie.life > 0 ? null : { why: 'shaking' as const, t: 1 } };
-      const runs = work.place === 'link' && wheelsOf(this.#view.part(slot)!) !== null ? { turns: belt.turns, slip: belt.slip, tension: belt.tension, speed: (rpm / 60) * (1 - belt.slip) } : undefined;
       const where = this.bed(slot, work.place, work.way);
       if (where === null) continue;
+      const runs = where.wheels !== null ? { turns: belt.turns, slip: belt.slip, tension: belt.tension, speed: (rpm / 60) * (1 - belt.slip) } : undefined;
       const moves = runs !== undefined && (runs.speed > 0.02 || shown.key === '');
       const key = `${this.#where.get(`${slot} ${work.place} ${work.way === 'stuff' ? work.way : ''}`)!.key} ${lookOf(age)} ${over === undefined ? '' : lookOf(over)}`;
-      if (!moves && key === shown.key && work === shown.work) continue;
+      if (!moves && key === shown.key && work === shown.work && where.wheels === shown.wheels) continue;
       // Nobody minds if something that takes weeks takes a frame more.
       if (under === undefined && !moves && shown.key !== '' && age.gone === null && this.#made > 0) continue;
-      [shown.key, shown.work] = [key, work];
+      [shown.key, shown.work, shown.wheels] = [key, work, where.wheels];
       this.#made++;
-      this.#put(shown, shapeOf(work, where, { age, over, runs }, shown.mesh?.geometry ?? null));
+      this.#put(shown, work.place, shapeOf(work, where, { age, over, runs }, shown.mesh?.geometry ?? null));
     }
     for (const [slot, work] of this.#rests) this.#rest(slot, work);
     for (const [name, { mesh, slot }] of this.#shown) {
@@ -229,17 +241,19 @@ export class Patches {
     if (where === null) return;
     shown.work = work;
     this.#made++;
-    if (work.place !== 'link') this.#put(shown, restOf(work, where, FRESH));
+    if (work.place !== 'link') this.#put(shown, work.place, restOf(work, where, FRESH));
   }
 
   #of(name: string, slot: SlotId = name): Shown {
     let shown = this.#shown.get(name);
-    if (shown === undefined) this.#shown.set(name, shown = { slot, mesh: null, key: '', work: null, ends: 1, gone: false });
+    if (shown === undefined) this.#shown.set(name, shown = { slot, mesh: null, key: '', work: null, wheels: null, ends: 1, gone: false });
     return shown;
   }
 
-  #put(shown: Shown, geometry: BufferGeometry): void {
+  #put(shown: Shown, place: PlaceKind, geometry: BufferGeometry): void {
+    const on = this.on(shown.slot, place)!;
     if (shown.mesh !== null) {
+      if (shown.mesh.parent !== on) on.add(shown.mesh);
       shown.mesh.geometry = geometry;
       return;
     }
@@ -248,13 +262,7 @@ export class Patches {
     // What one points at is the part, whatever is wound round it.
     mesh.raycast = () => {};
     this.#stage.join(mesh);
-    const part = this.#view.part(shown.slot)!;
-    if (wheelsOf(part) !== null) {
-      // The belt it stands for may lie in the bin.
-      part.parent!.add(mesh);
-      mesh.position.copy(part.position);
-      mesh.quaternion.copy(part.quaternion);
-    } else part.add(mesh);
+    on.add(mesh);
     shown.mesh = mesh;
   }
 
@@ -292,6 +300,8 @@ export class Patches {
   /** The car goes home, and somebody else gets its body. */
   dispose(): void {
     for (const name of [...this.#shown.keys()]) this.#drop(name);
+    for (const { node } of this.#strung.values()) node.removeFromParent();
+    this.#strung.clear();
   }
 }
 

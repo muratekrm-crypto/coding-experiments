@@ -185,6 +185,7 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
   const senses = new Senses({ verbs, stage, tools, shelf, graph });
   patching = new Patching({ verbs, stage, pack, parts, patches: () => patches, head: senses.head });
   const fetches = (all: string | null) => { for (const stuff of (all ?? '').split(',')) patching?.lay(stuff); };
+  verbs.recall();
   fetches(query.get('with'));
   player.docks = verbs.docks;
   const { work } = verbs;

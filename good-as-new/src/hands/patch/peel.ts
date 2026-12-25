@@ -2,7 +2,8 @@
  * Taking it off again. What was wound comes off turn by turn, the last one first; what was smeared or stuffed comes
  * in one go. Glue, crumbs and stains stay.
  */
-import { Vector3 } from 'three';
+import { Mesh, Raycaster, Vector3 } from 'three';
+import type { Intersection, Ray } from 'three';
 import type { SlotId } from '../../sim/index.ts';
 import type { Handwork } from '../../world/car/patches/handwork.ts';
 import { turnsOf } from '../../world/car/patches/handwork.ts';
@@ -20,6 +21,16 @@ const [UNWINDS, GIVES] = [0.11, 0.05];
 /** Metres beside it that still mean it. */
 const NEAR = 0.006;
 const FINE = 1e-4;
+
+const caster = new Raycaster();
+
+/** Metres along a ray to a mesh that nobody can point at otherwise. */
+function farTo(mesh: Mesh, ray: Ray): number | null {
+  const found: Intersection[] = [];
+  caster.ray.copy(ray);
+  Mesh.prototype.raycast.call(mesh, caster, found);
+  return found.length === 0 ? null : Math.min(...found.map(({ distance }) => distance));
+}
 
 interface Peels {
   readonly slot: SlotId;
@@ -48,24 +59,39 @@ export class Peeling implements Verb {
   }
 
   /** Whether the pointer is on what was put there, and not beside it on the part. */
-  #meant({ slot, at, far }: Under): { readonly slot: SlotId; readonly work: Handwork; readonly begun: boolean } | null {
+  #meant({ slot: under, at, far, ray }: Under): { readonly slot: SlotId; readonly work: Handwork; readonly begun: boolean } | null {
     const { patches, verbs: { rules } } = this.#host;
-    if (slot === null || patches === null || far > 1.3) return null;
+    if (patches === null || far > 1.3) return null;
+    const strung = this.#strung(ray, far + NEAR);
+    const slot = strung ?? under;
+    if (slot === null) return null;
     const begun = patches.begun.get(slot);
     const work = begun ?? (rules.part(slot).patch === null ? null : patches.workOn(slot));
     const mesh = patches.meshOn(slot);
     if (work == null || mesh === null) return null;
+    if (strung !== null) return { slot, work, begun: begun !== undefined };
     const box = mesh.geometry.boundingBox?.clone().expandByScalar(NEAR);
     return box?.containsPoint(mesh.worldToLocal(at.clone())) === true ? { slot, work, begun: begun !== undefined } : null;
   }
 
+  /** What is strung where a part is missing has nothing behind it that would be called like it. */
+  #strung(ray: Ray, far: number): SlotId | null {
+    const { patches, verbs: { rules } } = this.#host;
+    for (const [slot, { fitted, patch }] of Object.entries(rules.car.parts)) {
+      const mesh = fitted || patch?.place !== 'link' ? null : patches!.meshOn(slot);
+      const hit = mesh === null ? null : farTo(mesh, ray);
+      if (hit !== null && hit < far) return slot;
+    }
+    return null;
+  }
+
   grab(under: Under): Doing | null {
-    const { patches, verbs: { view, player }, work: { foley } } = this.#host;
+    const { patches, verbs: { player }, work: { foley } } = this.#host;
     const meant = this.#meant(under);
-    if (meant === null) return null;
-    const where = patches!.bed(meant.slot, meant.work.place, meant.work.way);
+    if (patches === null || meant === null) return null;
+    const where = patches.bed(meant.slot, meant.work.place, meant.work.way);
     if (where === null) return null;
-    const site = new Site({ slot: meant.slot, place: meant.work.place }, view.part(meant.slot)!, where, player.pointer, player.rig.eye);
+    const site = new Site({ slot: meant.slot, place: meant.work.place }, patches.on(meant.slot, meant.work.place)!, where, player.pointer, player.rig.eye);
     this.#now = { ...meant, site, from: under.at.clone(), to: under.at.clone(), share: 0, speed: 0 };
     this.#host.work.start(new Pulls(this, this.#host, under.at, site.toEye(under.at)));
     foley.cloth(0.1, under.at.toArray());
