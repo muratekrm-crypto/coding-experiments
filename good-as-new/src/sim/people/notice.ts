@@ -213,8 +213,11 @@ function morning(run: CarRun, driver: Driver, loops = true): Morning {
 /** Lets it turn, and takes the foot off. */
 function letsGo(run: CarRun): Heard | null {
   hold(run, 3200, 1);
-  run.live.wheel.wish = 'idle';
-  live(run, 2, () => run.live.pop > 0.3);
+  const { live: now } = run;
+  now.wheel.wish = 'idle';
+  // Whatever burns to the last drop with the throttle just shut won't go off later.
+  live(run, 0.25, () => now.pop > 0.3);
+  if (now.unburnt >= 1) live(run, 1.75, () => now.pop > 0.3);
   return byEar(run, signals(run), 'rear').find(({ kind }) => kind === 'pop') ?? null;
 }
 
