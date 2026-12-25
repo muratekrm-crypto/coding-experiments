@@ -54,16 +54,13 @@ function isNamed(file, words) {
   return false;
 }
 
-/**
- * All files a test depends on, sorted. Null when nobody can say. `whole` is how this was counted before:
- * a folder with all that is in it, and whoever as much as names node:fs looks at files.
- */
-export function dependsOn(test, whole = false) {
+/** All files a test depends on, sorted. Null when nobody can say. */
+export function dependsOn(test) {
   const seen = new Set();
   const read = new Set();
   const maybe = new Set();
   const words = new Set();
-  let lists = whole;
+  let lists = false;
   const open = [resolve(test)];
   while (open.length > 0) {
     const file = open.pop();
@@ -80,7 +77,7 @@ export function dependsOn(test, whole = false) {
       } else if (ANYTHING.has(from) || from === 'vite') return null;
     }
     const looks = looksWith(text);
-    if (whole ? !/from\s*['"]node:fs/.test(text) : looks.length === 0) continue;
+    if (looks.length === 0) continue;
     lists ||= looks.some((one) => one === '*' || LISTS.test(one));
     const named = [...text.matchAll(READS)].map(([, , path]) => path);
     // It opens files and doesn't say which.
@@ -98,8 +95,8 @@ export function dependsOn(test, whole = false) {
 }
 
 /** The number, or null when the test has to run every time. `extra`: whatever else may change the result. */
-export function numberOf(test, root, extra = '', whole = false) {
-  const files = dependsOn(test, whole);
+export function numberOf(test, root, extra = '') {
+  const files = dependsOn(test);
   if (files === null) return null;
   const sum = createHash('sha256').update(`${relative(root, test)}\n${extra}\n`);
   for (const file of files) sum.update(`${relative(root, file)}\n`).update(readFileSync(file)).update('\n');

@@ -28,7 +28,9 @@ export function offBy(run: CarRun, slot: SlotId): number {
   const { adjust } = run.kit.kinds[kind]!;
   // Where a gasket has burnt isn't a setting.
   if (adjust === undefined || adjust.unit === 'port') return 0;
-  const [far, range] = [Math.abs(at - adjust.right), adjust.high - adjust.low];
+  // An alternator stands right where its belt is tight enough, and an old belt has got longer. Too slack is a matter of its own.
+  const far = slot === run.spec.belt.arm ? Math.max(0, tension(run) - adjust.right) : Math.abs(at - adjust.right);
+  const range = adjust.high - adjust.low;
   return far > (adjust.off ?? OFF * range) ? far / range : 0;
 }
 

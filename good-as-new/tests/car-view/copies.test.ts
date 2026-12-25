@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Object3D, Vector3 } from 'three';
 import type { BufferAttribute, BufferGeometry, Mesh } from 'three';
-import { Batch, copiesOf } from '../../src/world/car/batch.ts';
+import { Batch, copiesOf, sheetOf } from '../../src/world/car/batch.ts';
 import type { Piece } from '../../src/world/car/batch.ts';
-import { Hose } from '../../src/world/car/shape.ts';
-import { Spinner } from '../../src/world/car/spin.ts';
+import { Hose, Shape } from '../../src/world/car/shape.ts';
+import { bladesOf, Spinner } from '../../src/world/car/spin.ts';
+import { atOnce } from '../../src/world/car/steps.ts';
 import { Tube } from '../../src/world/car/tube.ts';
 import { bring } from '../../tools/sim/lab.ts';
 import { apart, copies, frame, look, picture, table } from './lab.ts';
@@ -21,22 +22,23 @@ function withCopies(slot: string) {
   assert.ok(levels.length > 1, `${slot} has no copies to test with`);
   const { stage } = table();
   const at = new Object3D();
-  const batch = new Batch('one', [{ name: slot, levels, at }], stage.materials.set(), stage.book, () => null);
+  const batch = new Batch(atOnce(sheetOf('one', [{ name: slot, levels }], true)), [{ at }], stage.materials.set(), () => null);
   const piece = batch.pieces[0] as Piece;
   const position = batch.geometry.getAttribute('position');
   const index = (batch.geometry.index as BufferAttribute).array;
   const corners = () => piece.spans.map(({ from, count }) => Array.from(index.subarray(from, from + count), (i) => new Vector3().fromBufferAttribute(position, i)));
-  return { geometry, batch, piece, at, corners, materials: stage.materials };
+  return { geometry, levels, batch, piece, at, corners, materials: stage.materials };
 }
 
 test('an empty hose hangs and a full one swells in every copy', () => {
-  const { geometry, batch, piece, corners } = withCopies('hose_top');
-  const hose = new Hose(batch, piece, copiesOf(batch, piece), Tube.of(geometry, new Vector3()));
+  const { geometry, levels, batch, piece, corners } = withCopies('hose_top');
+  const hose = new Hose(piece.name, copiesOf(levels).geometry, Tube.of(geometry, new Vector3()));
+  const shape = new Shape(batch, piece);
   const sound = { tight: 0, empty: 0, perished: 0, crust: 0 };
-  hose.show(sound);
+  hose.show(shape, sound);
   const before = corners();
   for (const now of [{ ...sound, empty: 1 }, { ...sound, tight: 1, perished: 1 }]) {
-    hose.show(now);
+    hose.show(shape, now);
     /** How far the corner that goes farthest goes, in millimetres. */
     const far = corners().map((copy, level) => 1000 * Math.max(...copy.map((at, i) => at.distanceTo((before[level] as Vector3[])[i] as Vector3))));
     const [finest] = far as [number];
@@ -46,8 +48,9 @@ test('an empty hose hangs and a full one swells in every copy', () => {
 });
 
 test('a fast fan has no blade left in any copy, down to its root, and gets all of them back', () => {
-  const { batch, piece, at, corners, materials } = withCopies('fan');
-  const spinner = new Spinner(at, new Vector3(0, 0, 1), batch, piece, materials);
+  const { levels, batch, piece, at, corners, materials } = withCopies('fan');
+  const axis = new Vector3(0, 0, 1);
+  const spinner = new Spinner(at, axis, batch, piece, bladesOf(copiesOf(levels), axis), materials);
   const { veil } = spinner;
   assert.ok(veil !== null);
   const [mat, index] = [batch.geometry.getAttribute('mat'), batch.geometry.index as BufferAttribute];
@@ -84,7 +87,7 @@ test('a car whose models bring copies stands and runs like one whose models do n
     }
     assert.deepEqual(apart(picture(plain), picture(rich)), { most: 0, who: '' });
     rich.scene.traverse((one) => {
-      if (!/ set$/.test(one.name)) return;
+      if (!/ set( soft)?$/.test(one.name)) return;
       const { array } = (one as Mesh<BufferGeometry>).geometry.getAttribute('position') as BufferAttribute;
       assert.ok(array.every(Number.isFinite), `${one.name} has corners that are nowhere`);
     });
@@ -96,28 +99,14 @@ test('what is there for its colours is never drawn simpler', () => {
   const face = view.part('radiator')?.getObjectByName('is:broken:radiator_stain');
   const stain = [face, ...(face?.children ?? [])].find((one): one is Mesh<BufferGeometry> => one !== undefined && 'geometry' in one);
   assert.ok(stain !== undefined);
-  const { stage } = table();
-  const spans = (painted: boolean): number => {
-    const options = { name: stain.name, levels: [{ geometry: stain.geometry, error: 0 }], at: new Object3D(), painted };
-    return (new Batch('one', [options], stage.materials.set(), stage.book, () => null).pieces[0] as Piece).spans.length;
-  };
-  assert.deepEqual([spans(false) > 1, spans(true)], [true, 1]);
+  const spans = (painted: boolean): number | undefined => (
+    atOnce(sheetOf('one', [{ name: stain.name, levels: [{ geometry: stain.geometry, error: 0 }], painted }])).outlines[0]?.spans.length);
+  assert.deepEqual([(spans(false) ?? 0) > 1, spans(true)], [true, 1]);
 });
 
 test('a stained part is drawn as fine as its stain, a hole gets no crack beside it, and nobody pays for what lies under the head', () => {
-  const batches: Batch[] = [];
-  const { join } = Batch.prototype;
-  Batch.prototype.join = function (this: Batch, ...to: Parameters<typeof join>) {
-    batches.push(this);
-    return join.apply(this, to);
-  };
-  let seen: ReturnType<typeof look>;
-  try {
-    seen = look([], true);
-  } finally {
-    Batch.prototype.join = join;
-  }
-  const pieces = batches.flatMap((batch) => batch.pieces);
+  const seen = look([], true);
+  const pieces = seen.batches.flatMap((batch) => batch.pieces);
   const piece = (name: string) => pieces.find((one) => one.name === name);
   const faces = pieces.filter(({ name }) => /^is:(?!new:)/.test(name));
   assert.ok(faces.length > 50);

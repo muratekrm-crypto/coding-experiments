@@ -14,7 +14,7 @@ node tools/shot.mjs --page bench/harness.html --at 0.6,0.5,0.9 --to 0,0.4,0 --fo
 # Play with a real mouse and keyboard
 node tools/play.mjs bench/harness.play.mjs
 
-# Calls, triangles and texture memory against the limits of design section 15
+# Calls, triangles and texture memory against the limits of design section 15. `--who`: and who draws them
 node tools/budget.mjs harness
 
 # The finished build instead of the sources, here after `npm run build`
