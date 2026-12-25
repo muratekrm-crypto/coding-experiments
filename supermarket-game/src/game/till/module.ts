@@ -3,6 +3,7 @@ import type { Ctx, Module } from '../../app';
 import { products } from '../../data/index';
 import { tillRules } from '../../data/tills';
 import type { ProductId } from '../../data/types';
+import { headingOfTurn } from '../../shared/heading';
 import type { Piece } from '../../sim/state/shop';
 import { standAt } from '../../sim/state/tills';
 import type { Target } from '../interact/things';
@@ -177,13 +178,14 @@ export function createCheckout(): Module {
       step(ctx, dt);
       const isBusy = serving.till !== null && serving.till.visits.length > 0;
       if (isBusy !== isAtWork) ctx.player.things.only(isBusy ? isWork : null);
-      ctx.player.seat(serving.till !== null);
+      const counter = serving.till && pieceOf(ctx, serving.till.id);
+      ctx.player.seat(counter && headingOfTurn(counter.rot));
       isAtWork = isBusy;
       if (!serving.till) walked = null;
       else if (!WAYS.some((way) => ctx.player.isDown(way))) walked = 0;
       else if (walked !== null && (walked += dt) > GOES) ctx.player.act({ type: 'till.leave' });
       practice.frame(dt, serving.isAwaited);
-      seat.frame(dt, serving.till && pieceOf(ctx, serving.till.id));
+      seat.frame(dt, counter);
       lines.frame();
     },
   };

@@ -158,6 +158,32 @@ describe('looking', () => {
     expect(speedAt(-1)).toBeCloseTo(-1.9, 1);
   });
 
+  it('at the edge it does not spin the shop round somebody at their work, and turns back from wherever they look', () => {
+    const front = 3;
+    const run = (look: ReturnType<typeof createFreeLook>, view: { heading: number; pitch: number }, seconds: number, keys = 0) => {
+      for (let i = 0; i < seconds * 60; i++) look.frame(view, 1 / 60, taste, keys, false, front);
+      return view.heading - front;
+    };
+    for (const x of [-1, 1]) {
+      const look = createFreeLook();
+      const view = { heading: front, pitch: 0 };
+      look.moveTo(x, 0);
+      const quick = run(look, view, 0.5);
+      expect(-x * quick).toBeGreaterThan(0.5);
+      // Over to the shelves and the wall behind the till, but no farther, however long the cursor lies there.
+      const far = run(look, view, 6);
+      expect(-x * far).toBeGreaterThan(1.7);
+      expect(-x * run(look, view, 20)).toBeLessThan(1.91);
+      // The arrow keys turn on, and then only the other edge has anything to do.
+      run(look, view, 0.5, x);
+      const beyondIt = run(look, view, 0.5);
+      expect(-x * beyondIt).toBeGreaterThan(2.4);
+      expect(run(look, view, 5)).toBeCloseTo(beyondIt, 1);
+      look.moveTo(-x, 0);
+      expect(-x * run(look, view, 1)).toBeLessThan(1.6);
+    }
+  });
+
   it.each([30, 144])('comes out the same at %i pictures a second as at 60', (fps) => {
     const run = (rate: number) => {
       const look = createFreeLook();

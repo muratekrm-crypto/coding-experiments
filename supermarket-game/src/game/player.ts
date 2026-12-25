@@ -67,10 +67,10 @@ export interface Player {
   /** The head is so many metres away from where it would be over the feet, until something else is said: leaning over a counter. */
   lean(by: Spot3): void;
   /**
-   * What one works at is in the picture, and stays there: a free cursor turns the view only at the very edge, and never
-   * from something that waits for a click.
+   * What one works at lies in this direction and is in the picture, and stays there: a free cursor turns the view only at
+   * the very edge, not all the way round, and never from something that waits for a click. null: one is not at work.
    */
-  seat(isSeated: boolean): void;
+  seat(front: number | null): void;
 }
 
 declare module '../app' {

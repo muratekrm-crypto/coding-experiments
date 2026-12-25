@@ -100,7 +100,8 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
   let turning: { heading: number; pitch: number; seconds: number; passed: number; moved: number } | null = null;
   let stillFor = 0;
   let mouseStillFor = 0;
-  let isSeated = false;
+  /** Where the work lies that one sits at. */
+  let workFront: number | null = null;
   const lean = { x: 0, y: 0, z: 0 };
   let devices: Devices = noDevices({} as Ctx, () => undefined, () => undefined);
   let acts: Acts;
@@ -203,8 +204,8 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     mouseStillFor = moved.right !== 0 || moved.down !== 0 ? 0 : mouseStillFor + dt;
     turnHead(dt, isLooking ? Math.abs(moved.right) + Math.abs(moved.down) : keys === 0 ? 0 : Infinity);
     // Nothing slides away from under a hand that is at work near the edge, or about to be.
-    const isAtWork = isSeated && !lens?.isUp;
-    free.frame(view, dt, taste, keys, drag.isDragging || acts.isBusy('take') || acts.isBusy('take_back') || (isAtWork && waitsForClick()), isAtWork);
+    const workAt = lens?.isUp ? null : workFront;
+    free.frame(view, dt, taste, keys, drag.isDragging || acts.isBusy('take') || acts.isBusy('take_back') || (workAt !== null && waitsForClick()), workAt);
     const flip = ctx.settings.get('invertWheel') ? -1 : 1;
     return { changes: forHands, steps: rolled.steps * flip + notches };
   }
@@ -406,7 +407,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     if (marked) things.of(marked.kind)?.mark?.(ctx, marked as never);
 
     if (!ui) return;
-    const prompt = said?.card && said.left > SAYS - STAYS ? said.card : promptFor(ctx, target, { things, verbs, bindings: input.bindings, mode, said, isAtWork: atWork > 0, isLearning: lesson.isNeeded && !isSeated });
+    const prompt = said?.card && said.left > SAYS - STAYS ? said.card : promptFor(ctx, target, { things, verbs, bindings: input.bindings, mode, said, isAtWork: atWork > 0, isLearning: lesson.isNeeded && workFront === null });
     if (said) said.card ??= prompt;
     if (mode === 'free' && prompt && !target && !said) lesson.shows(dt);
     ui.prompt(prompt, prompt && target && now ? outlineOf(ctx, things, now, target.kind === 'floor' ? spotBox() : null) : null);
@@ -473,7 +474,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     get mouseStillFor() { return mouseStillFor; },
     get ray() { return rayNow(); },
     lean: ({ x, y, z }) => void Object.assign(lean, { x, y, z }),
-    seat: (is) => void (isSeated = is),
+    seat: (front) => void (workFront = front),
   };
 
   /** Where a carton stands. null: it does not. */

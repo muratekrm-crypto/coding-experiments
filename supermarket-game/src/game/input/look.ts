@@ -3,6 +3,7 @@
  * cursor it is made for two hours on a trackpad: the middle of the picture is calm, near the edges the view turns, the
  * faster the nearer; two fingers or a drag turn it too, and so do the arrow keys.
  */
+import { turnBetween } from '../../shared/heading';
 
 /** Radians for each pixel of the mouse. */
 export const PER_PIXEL = 0.0021;
@@ -18,6 +19,12 @@ export const HIGHEST = 1.45;
  */
 const CALM = { x: 0.62, y: 0.66 };
 const CALM_SEATED = { x: 0.9, y: 0.9 };
+/**
+ * Radians to either side of their work up to which the edges turn the view of whoever sits at it, and those before that
+ * in which they get slower: a cursor that is left at the edge would spin the shop round them for ever. A drag, two
+ * fingers and the arrow keys turn it all the way round.
+ */
+const SIDEWAYS = { most: 1.9, ends: 0.5 };
 /** Radians per second at the very edge. */
 const FASTEST = { yaw: 1.9, pitch: 1 };
 /** The view gets going softly and stops sooner; per second. */
@@ -66,8 +73,11 @@ export interface FreeLook {
   roll(right: number, down: number): void;
   /** Nothing turns until the cursor is moved again: after a page, a click that woke the game, a change of the way to look. */
   settle(): void;
-  /** `keys` is −1 for left, 1 for right. `isHeld`: the edges do not turn anything now. `isSeated`: only the outermost part of them does. */
-  frame(view: View, dt: number, taste: Taste, keys: number, isHeld: boolean, isSeated?: boolean): void;
+  /**
+   * `keys` is −1 for left, 1 for right. `isHeld`: the edges do not turn anything now. `front`: where the work of somebody
+   * lies who sits at it; then only the outermost part of the edges turns the view, and not away from there for ever.
+   */
+  frame(view: View, dt: number, taste: Taste, keys: number, isHeld: boolean, front?: number | null): void;
 }
 
 export function createFreeLook(): FreeLook {
@@ -102,7 +112,7 @@ export function createFreeLook(): FreeLook {
       [isAwake, speed.yaw, speed.pitch, keySpeed] = [false, 0, 0, 0];
       [rolled.right, rolled.down, dragged.right, dragged.down] = [0, 0, 0, 0];
     },
-    frame(view, dt, taste, keys, isHeld, isSeated = false) {
+    frame(view, dt, taste, keys, isHeld, front = null) {
       // What the hand does directly is there in the same picture.
       turn(view, dragged.right * PER_DRAGGED, dragged.down * PER_DRAGGED, taste);
       [dragged.right, dragged.down] = [0, 0];
@@ -118,8 +128,10 @@ export function createFreeLook(): FreeLook {
         gone += dt;
         share *= Math.min(1, Math.max(0, (LEAVES + FADES - gone) / FADES));
       }
-      const calm = isSeated ? CALM_SEATED : CALM;
-      approach(speed, 'yaw', share * beyond(x, calm.x) * FASTEST.yaw, dt);
+      const calm = front === null ? CALM : CALM_SEATED;
+      const across = beyond(x, calm.x);
+      const left = front === null ? Infinity : SIDEWAYS.most + Math.sign(across) * turnBetween(front, view.heading);
+      approach(speed, 'yaw', share * across * Math.min(1, Math.max(0, left / SIDEWAYS.ends)) * FASTEST.yaw, dt);
       approach(speed, 'pitch', share * beyond(y, calm.y) * FASTEST.pitch, dt);
       turn(view, speed.yaw * dt, speed.pitch * dt, { ...taste, isInverted: false });
       keySpeed += (keys * KEYS - keySpeed) * (1 - Math.exp(-(keys === 0 ? 18 : 12) * dt));
