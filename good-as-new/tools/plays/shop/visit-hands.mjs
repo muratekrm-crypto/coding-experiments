@@ -161,7 +161,7 @@ export function hands(play) {
   };
   /** Down it goes. The last bit it comes by itself. */
   const toTheChain = async () => {
-    await follow([[1.45, 3.9]]);
+    await follow([[1.6, 3.05]]);
     const { at } = await state();
     await face(Math.atan2(at.x - 1.69, at.z - 4.75), 0);
   };

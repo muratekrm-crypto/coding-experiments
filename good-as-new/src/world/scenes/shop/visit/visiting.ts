@@ -80,6 +80,8 @@ interface KeptVisit {
 const [RUNS, LISTENS, STARTS] = [300, 2.4, 5] as const;
 /** And seconds more, for somebody who has come from the other end of the shop. */
 const WALKS = 4;
+/** Metres from the chin to the belt. Whoever has a number in the air is looked at with everything he has: face, hand and all. */
+const BELT = 0.5;
 /** Seconds between two looks whether somebody who is asked to come over can be seen now, and at most until they are there. */
 const [LOOKS, COMES] = [0.5, 12] as const;
 /** Seconds before what somebody holds out to you is before your eyes: they are still talking. */
@@ -230,23 +232,25 @@ export class Visiting implements Part {
 
   readonly #faceOf = (who: PersonId) => (): Vector3 | null => this.#cast?.troupe.face(who) ?? null;
 
-  /** Whether one would talk to the hat of somebody, or to nothing at all. A head turns just above the chin. */
-  #hidden(who: PersonId): boolean {
+  /** Whether one would talk to the hat of somebody, or to nothing at all. A head turns just above the chin. `down`: and how far below that one wants to see them. */
+  #hidden(who: PersonId, down = 0): boolean {
     const chin = this.#faceOf(who)();
-    return chin !== null && this.pointing.hides(this.#shop.player.rig.eye, chin);
+    if (chin === null) return false;
+    const { eye } = this.#shop.player.rig;
+    return this.pointing.hides(eye, chin) || (down > 0 && this.pointing.hides(eye, chin.setY(chin.y - down)));
   }
 
   /** Nobody talks across a roof: they come over first. True once they are there, or as good as. */
-  #meets(dt: number, who: PersonId): boolean {
+  #meets(dt: number, who: PersonId, down = 0): boolean {
     if (this.#comes === 0) {
-      if (!this.#hidden(who)) return true;
+      if (!this.#hidden(who, down)) return true;
       this.#cast!.does({ type: 'you.tells', who, across: true });
     }
     const before = this.#comes;
     this.#comes += dt;
     // They finish their sentence first, and stand there as if they weren't coming.
     const looks = Math.floor(before / LOOKS) < Math.floor(this.#comes / LOOKS);
-    if (this.#comes < COMES && (!this.#glance.stands || !looks || this.#hidden(who))) return false;
+    if (this.#comes < COMES && (!this.#glance.stands || !looks || this.#hidden(who, down))) return false;
     this.#comes = 0;
     return true;
   }
@@ -523,7 +527,7 @@ export class Visiting implements Part {
     if (this.#hasMore(visit!.who) && (this.#cast!.speaker !== null || (this.#held.talks += dt) < TALKS)) return;
     this.#held.for += dt;
     // They come first, and hold it out then.
-    if (this.#held.for < HOLDS_OUT || (!this.#glance.stands && this.#held.for < HOLDS_OUT + WALKS) || !this.#meets(dt, visit!.who)) return;
+    if (this.#held.for < HOLDS_OUT || (!this.#glance.stands && this.#held.for < HOLDS_OUT + WALKS) || !this.#meets(dt, visit!.who, wish === 'hand' ? BELT : 0)) return;
     this.#glance.at(this.#faceOf(visit!.who));
     if (wish === 'hand') this.shakes(visit!);
     else this.#old(visit!);

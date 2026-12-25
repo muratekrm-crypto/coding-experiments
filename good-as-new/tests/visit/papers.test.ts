@@ -153,6 +153,27 @@ test('nobody is spoken to across a roof', () => {
   }
 });
 
+test('whoever has a number in the air comes out from behind his door', () => {
+  const life = arrives();
+  const { cast, visit, desk } = life.here;
+  cast.head = new Vector3(-1.2, 1.4, 0.4);
+  // His face is there, and no more of him.
+  let door = true;
+  visit.pointing.hides = (_, what) => door && what.y < 1.2;
+  life.here.claims(AGREED);
+  life.waits(5);
+  assert.ok(cast.told.some((event) => event.type === 'you.tells' && event.across), 'he is asked to come over');
+  assert.equal(desk.lies.length, 0, 'and his number waits');
+  door = false;
+  life.waits(2);
+  assert.equal(desk.top?.name, 'ask');
+  visit.pointing.hides = (_, what) => what.y < 1.2;
+  desk.top!.answers('take');
+  visit.slaps();
+  life.waits(8);
+  assert.equal(desk.top?.name, 'say', 'for a sentence his face is enough');
+});
+
 test('a box with four sentences', () => {
   const life = arrives();
   life.here.claims(AGREED);

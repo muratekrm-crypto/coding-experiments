@@ -1,4 +1,4 @@
-/** Whoever you talk to over a paper is seen to the chin: nobody is behind the roof, the bonnet or a door of their own car. */
+/** Whoever comes over to you is seen to the belt: nobody is behind the roof, the bonnet or a door of their own car. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Object3D, Vector3 } from 'three';
@@ -45,9 +45,8 @@ for (const bonnet of [0, 1]) {
       for (const spot of OWNERS) {
         const [x, , z] = SPOTS[spot].at;
         for (const head of HEADS) {
-          if (!pointing.hides(eye, new Vector3(x, head, z))) continue;
           const { at } = standAt('you', { who: 'fikret', me: {}, from: new Vector3(x, 0, z), to: eye, stays: null, sits: false }, bare);
-          assert.ok(!pointing.hides(eye, at.clone().setY(head)), `from ${spot} he comes to ${at.x.toFixed(2)}, ${at.z.toFixed(2)}, and is still behind it`);
+          for (const down of [0, 0.5]) assert.ok(!pointing.hides(eye, at.clone().setY(head - down)), `from ${spot} he comes to ${at.x.toFixed(2)}, ${at.z.toFixed(2)}, and is still behind it, ${down} m below the chin`);
         }
       }
     });
