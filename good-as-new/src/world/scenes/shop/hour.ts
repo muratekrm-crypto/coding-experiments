@@ -11,6 +11,8 @@ const LEAST = 6;
 const total = ({ day, minute }: Clock): number => day * 24 * 60 + minute;
 
 export class HourShown {
+  /** Whatever the clock says, the sun stays where it is. For pictures. */
+  held = false;
   /** Minutes since the beginning of the first day. */
   #at = 0;
 
@@ -24,6 +26,7 @@ export class HourShown {
   }
 
   step(dt: number, clock: Clock): void {
+    if (this.held) return;
     const goal = total(clock);
     if (goal <= this.#at) this.#at = goal;
     else this.#at = Math.min(goal, this.#at + Math.max(LEAST * dt, (goal - this.#at) * (1 - Math.exp(-HURRY * dt))));

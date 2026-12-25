@@ -41,10 +41,10 @@ export function legs({ state, step, press, release, expect }) {
         await stop();
         return true;
       }
-      since = far < best - 0.02 ? 0 : since + 0.1;
+      const off = between(now.yaw, Math.atan2(-dx, -dz));
+      since = far < best - 0.02 || Math.abs(off) > 0.7 ? 0 : since + 0.1;
       best = Math.min(best, far);
       if (since > 1.2) break;
-      const off = between(now.yaw, Math.atan2(-dx, -dz));
       await hold(TURNS.left, off > 0.06);
       await hold(TURNS.right, off < -0.06);
       await hold('KeyW', Math.abs(off) < 0.7);

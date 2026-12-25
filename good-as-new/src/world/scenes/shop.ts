@@ -50,8 +50,10 @@ export interface Play {
   seed(): number;
 }
 
-/** Metres above the floor of the eyes behind the title, and where one stands there. */
-const TITLE = { x: -1.55, z: -4.3, yaw: 2.72, pitch: -0.16 } as const;
+/** Where one stands behind the title: under the half open paper one sees the sun on the floor, and the street. */
+const TITLE = { x: -1.55, z: -4.3, yaw: 2.72, pitch: 0.06 } as const;
+/** And at the beginning: with the chain in sight, and not in the way of whoever comes. */
+const BEGINS = { x: 1.55, z: 2.7, yaw: 2.95, pitch: -0.02 } as const;
 /** Minutes the sun moves before anything is lit anew, and seconds between two times that is done. */
 const SUN = { minutes: 1.5, every: 0.12 } as const;
 /** Up to here a head passes under the shutter. */
@@ -99,7 +101,12 @@ export class Shop implements Scene {
   readonly air: Surroundings;
   readonly street: Street;
   readonly nth = 0;
-  readonly pull = null;
+  /** There is nothing else to do as long as the shutter is down. */
+  get pull(): 'waits' | 'pulls' | null {
+    if (this.chain.held) return 'pulls';
+    return this.room.shutter.gap < HEAD && this.under === 'chain' ? 'waits' : null;
+  }
+
   /** Behind the title it has long been open. */
   get fresh(): boolean {
     return !this.#title;
@@ -150,10 +157,9 @@ export class Shop implements Scene {
     this.hour.set(this.game.state.clock);
 
     this.ground = new Ground([room.building, room.things, room.small].map(({ mould }) => mould));
-    const { at: [x, , z], turn } = MARKS['you.start'];
     this.player = new Player({
       input, settings: controls, camera: stage.camera,
-      world: { floor: this.ground.plans[0], docks: [], start: { x, z, yaw: (turn * Math.PI) / 180 } },
+      world: { floor: this.ground.plans[0], docks: [], start: BEGINS },
       aim: () => null,
       onAct: (ray) => this.things.under(ray)?.use(ray),
     });
@@ -334,9 +340,7 @@ export class Shop implements Scene {
 
   /** What a beginning looks like: behind the title a morning that has long begun, and for you one that hasn't. */
   #first(): Place {
-    const { at: [x, , z], turn } = MARKS['you.start'];
-    const you = this.#title ? TITLE : { x, z, yaw: (turn * Math.PI) / 180, pitch: 0 };
-    return { dock: null, ...you, above: false, title: this.#title, shutter: this.#title ? UP : 0, open: [], lamps: [], cars: NOBODY, day: { coming: [], leaving: [] }, parts: {} };
+    return { dock: null, ...(this.#title ? TITLE : BEGINS), above: false, title: this.#title, shutter: this.#title ? UP : 0, open: [], lamps: [], cars: NOBODY, day: { coming: [], leaving: [] }, parts: {} };
   }
 
   stand(kept: unknown): void {

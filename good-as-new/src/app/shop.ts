@@ -31,9 +31,9 @@ const views: Handle['views'] = {
 };
 
 export interface Wish {
-  /** Behind the title or not: `greet` pulls the paper up. The shutter of the shop, 0 to 1, at once. */
+  /** The shutter, 0 to 1, at once. */
   shutter?: number;
-  /** The minute of the day it is to look at. The game doesn't hear of it. */
+  /** The minute of the day it is to look at, from now on. The game doesn't hear of it. */
   minute?: number;
   weather?: { look: Look; much: number };
   /** Whatever one can click on, by its name, from wherever one is. */
@@ -82,7 +82,10 @@ function handle(app: App): Handle {
       const one = scene();
       const { shutter, minute, weather, use, lamps, to, put, arrive, leave, command: straight } = command as Wish;
       if (weather !== undefined) one.weather = weather;
-      if (minute !== undefined) one.hour.set({ day: one.game.state.clock.day, minute });
+      if (minute !== undefined) {
+        one.hour.set({ day: one.game.state.clock.day, minute });
+        one.hour.held = true;
+      }
       if (shutter !== undefined || lamps !== undefined || to !== undefined || minute !== undefined) {
         const now = one.place();
         const { yaw = now.yaw * 180 / Math.PI, pitch = now.pitch * 180 / Math.PI, ...where } = to ?? {};
