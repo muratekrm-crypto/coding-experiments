@@ -171,7 +171,7 @@ export class Human implements Player {
     if (bus.trip !== this.load) {
       this.load = bus.trip;
       // Where whole houses go in, whoever is careful leaves a little earlier.
-      this.nerve = dice.normal(...h.nerve) - (see.city && h.careful ? 0.07 : 0);
+      this.nerve = dice.normal(...h.nerve) - (see.city && h.careful ? 0.03 : 0);
       this.bold = h.careful ? 1.15 : 1;
       this.tight = h.dive ? dice.normal(h.dive.tight, h.dive.sure) : 9;
       this.goal = this.pull = null;

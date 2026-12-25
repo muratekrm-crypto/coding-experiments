@@ -39,6 +39,7 @@ export function installTests(hook: Hook, play: OnTheRoad): void {
   hook.register('hud', () => play.hud.state());
   hook.register('settings', () => ({ ...play.settings.now, window: play.game.state.options.window }));
   hook.register('cost', () => play.cost.state());
+  hook.register('quality', () => play.quality.now);
   hook.register('lessons', () => play.lessons.state());
   hook.register('menu', () => play.pause.state());
   hook.register('album', () => play.stamps.state() && { ...play.stamps.state(), won: { ...play.game.state.album.won } });

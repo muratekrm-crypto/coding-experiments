@@ -1,4 +1,5 @@
 import { Buffer, BufferImageSource, BufferUsage, Geometry, Matrix, Shader, UniformGroup, type Container, type Renderer } from 'pixi.js';
+import { care } from '../../engine/quality.ts';
 import { RAYS, type BeanPose } from '../../squeeze/types.ts';
 import { noiseTexture, PrintMesh } from '../ink.ts';
 import { mix, PAPER } from '../palette.ts';
@@ -17,6 +18,9 @@ import { showFor, shownBy, type Show } from './show.ts';
 import { EXTRAS, fragment, MOUTHS, TEXELS, VERTEX } from './shader.ts';
 
 export type { Bubble } from './holes.ts';
+
+/** So many are a crowd that costs a processor something. */
+const MANY = 1500;
 
 export interface CrowdFrame {
   /** The inside of the bus: x, y, … of a closed line. Every vertical line may meet it twice. Live object, read in every frame. */
@@ -187,6 +191,8 @@ function sheetFor(step: number): Sheet {
 }
 /** Milliseconds per frame for painting them, while nobody needs them yet. */
 const PAINT = 1.5;
+/** And when they are in the picture already, and there are none. */
+const HURRY = 8;
 
 /**
  * Any number of people in one bus, from 1 to a million, in one draw call: every person is one cell with a cap, a face and a
@@ -200,6 +206,8 @@ const PAINT = 1.5;
  *   crowd.hole(beans);                                // and for real beans, drawn in front by somebody else
  */
 export class CrowdView {
+  /** The giants are still being painted, and somebody should see them already. */
+  static busy = false;
   readonly view: PrintMesh;
   readonly net = new Net();
   readonly flesh = new Flesh(this.net);
@@ -253,6 +261,8 @@ export class CrowdView {
   /** Where the last shove came from, and how much it still matters. */
   private shoveX = 0;
   private shoveY = 0;
+  /** Time that has gone by since the last picture of them. */
+  private owed = 0;
   private startled = 0;
   private lookX = 0;
   private lookY = 0;
@@ -358,8 +368,8 @@ export class CrowdView {
     const { resources } = this.view.shader!;
     const seats = this.seatSources.find((s) => s.width * s.height >= pack.count)!;
     const table = this.tableSources.find((s) => s.width * s.height >= pack.wide * pack.high)!;
-    seats.update();
-    table.update();
+    seats.update(0, Math.max(1, pack.count));
+    table.update(0, pack.wide * pack.high);
     if (resources.uSeats !== seats) resources.uSeats = seats;
     if (resources.uTable !== table) resources.uTable = table;
     field[0] = pack.left;
@@ -400,6 +410,11 @@ export class CrowdView {
   }
 
   update(f: CrowdFrame, dt: number): void {
+    // Where the processor is short of time thousands are only looked after in every other frame.
+    this.owed += dt;
+    if (care.lean > 0 && this.aboard > MANY && f.count > MANY && dt > 0 && this.owed < 0.03) return;
+    dt = this.owed;
+    this.owed = 0;
     const { net } = this;
     const { floor } = net;
     this.time += dt;
@@ -470,7 +485,7 @@ export class CrowdView {
     this.look[0] = this.lookX;
     this.look[1] = this.lookY;
     this.look[2]! += ((f.lookAt ? (f.look ?? 1) : Math.min(0.85, this.startled * 1.5)) - this.look[2]!) * k;
-    this.look[3] = this.quality;
+    this.look[3] = Math.min(this.quality, care.crowd);
     this.lean += (Math.max(-0.35, Math.min(0.35, -(f.ax ?? 0) / 5000)) - this.lean) * k;
     this.shade[0] = (floor.hi - floor.lo) * 0.075;
     this.shade[1] = this.form;
@@ -493,7 +508,9 @@ export class CrowdView {
     }
     const { coming } = this;
     if (coming) {
-      const till = this.sheet || show.share <= 0 ? performance.now() + PAINT : Infinity;
+      const wanted = !this.sheet && show.share > 0;
+      const till = wanted && !care.patient ? Infinity : performance.now() + (wanted ? HURRY : PAINT);
+      CrowdView.busy = wanted;
       while (coming.work && performance.now() < till) if (coming.work.next().done) coming.work = null;
       // Another picture under their very noses would be a jump: they lower the old one first, one after the other.
       if (!coming.work && (this.sheet === coming || show.share * this.lift <= 0 || !this.sheet)) {
@@ -501,8 +518,11 @@ export class CrowdView {
           coming.source.update();
           this.view.shader!.resources.uGiants = coming.source;
         }
+        // The first one comes up softly, if somebody has seen them without.
+        if (wanted && dt > 0 && care.patient) this.lift = 0;
         this.sheet = coming;
         this.coming = null;
+        CrowdView.busy = false;
       }
     }
     const down = this.coming && !this.coming.work;

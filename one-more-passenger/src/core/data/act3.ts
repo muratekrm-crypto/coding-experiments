@@ -9,6 +9,9 @@ export const FOLD = {
   /** Room that a parcel takes, of what its people took before: from a bus that was comfortable, and from one that was at the edge. */
   loose: 0.72,
   tight: 0.48,
+  /** A load that was shoved in on the breath is folded neatly. Without a single perfect shove this share of its tightness is lost, in room and in fares: whoever hammers in there sends crumpled parcels. */
+  untidy: 0.45,
+  byTheBook: 0.6,
   /** However they are pressed afterwards: nobody gets thinner than this. */
   least: 0.22,
   /** Everybody around sighs: this share of the shocks is gone. And if the bus was screaming, it stops as soon as the strain is below this. */
@@ -51,7 +54,7 @@ export const CALLS = {
   again: 0.72,
   after: 2,
   /** The third level opens at this many people, when the bus around it is this full. */
-  third: 11_000,
+  third: 9500,
   thirdFill: 0.5,
 } as const;
 
@@ -76,11 +79,11 @@ export const KIT = {
   openings: ['door', 'window'],
   decks: [
     {
-      share: 0.62, pays: 5.6, squeeze: 0.8, base: { room: 6, work: 13, stake: 3, shock: 0.7 },
+      share: 0.62, pays: 3.8, squeeze: 2.2, base: { room: 6, work: 13, stake: 3, shock: 1.1 },
       parts: { shoehorn: 1, sill: 1, 'mint-gum': 1, megaphone: 1, goat: 1, hatch: 1, cologne: 1, 'wide-door': 1, whistle: 1, chandelier: 1 },
     },
     // Short and quick.
-    { share: 0.65, pays: 1.2, squeeze: 1, base: { room: 5, work: 7, stake: 3, shock: 0.7 }, parts: { sill: 1, 'mint-gum': 1, hatch: 1, 'wide-door': 1, whistle: 1 } },
+    { share: 0.65, pays: 1.2, squeeze: 1, base: { room: 5, work: 7, stake: 3, shock: 1.1 }, parts: { sill: 1, 'mint-gum': 1, hatch: 1, 'wide-door': 1, whistle: 1 } },
   ],
 } as const satisfies { openings: readonly string[]; decks: readonly { share: number; pays: number; squeeze: number; base: Partial<Sheet>; parts: Readonly<Record<string, number>> }[] };
 
@@ -92,16 +95,16 @@ export const TRICK = {
   on: true as boolean,
   /** Up on the roof: a parcel takes no room there, and pays for the view. When the bus screams the topmost slides off, and from this strain on they wobble. */
   roof: {
-    at: 16_000, pays: 1.5, wobbles: 0.8,
+    at: 15_500, pays: 1.5, wobbles: 0.8,
     /** So many have a place up there, and one more from this number of people on. */
-    most: 2, more: 43_000,
+    most: 2, more: 47_000,
     /** Seconds until the hand is at the door again, and the shock if they were breathing out. */
     takes: 0.6, knock: 0.16,
   },
   /** One cord for two: if the bus in there stands in the first one with at least this fill, and the cord is pulled as they breathe out, all of it is folded twice. */
   rope: { at: 25_000, fill: 0.5, flat: 0.5, pays: 2 },
   /** An alarm clock in this share of the parcels, one at a time. In so many bars it rings: the parcel takes `opens` times its room, and everybody jumps. If the bus has left before, it pays. */
-  clock: { at: 36_000, often: 0.35, bars: 12, pays: 2.5, opens: 2, shock: 0.2 },
+  clock: { at: 33_000, often: 0.35, bars: 12, pays: 2.5, opens: 2, shock: 0.2 },
 };
 export type TrickId = 'roof' | 'rope' | 'clock';
 
@@ -116,84 +119,84 @@ export const ACT3 = {
   // Prices are set by the bots: `node tools/bots/report.mjs --from 3`. As before each part brings a little room besides what it does.
   parts: [
     {
-      id: 'string', name: 'Ball of string', about: 'Every parcel is tied twice, with a bow. It takes less room.', price: [580_000, 1_500_000], slot: 'hand',
-      effects: [{ type: 'tie', times: 0.9 }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'string', name: 'Ball of string', about: 'Every parcel is tied twice, with a bow. It takes less room.', price: [450_000, 740_000, 6_840_000], slot: 'hand',
+      effects: [{ type: 'tie', times: 0.9 }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'slide', name: 'Playground slide', about: 'From the window straight down to the stop, and up again by the ladder. In half the time.', price: [700_000], slot: 'belly.mid',
-      effects: [{ type: 'slide', times: 0.5 }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'slide', name: 'Playground slide', about: 'From the window straight down to the stop, and up again by the ladder. In half the time.', price: [500_000], slot: 'belly.mid',
+      effects: [{ type: 'slide', times: 0.5 }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'postage', name: 'Postage stamps', about: 'Whoever travels by parcel pays postage. At once, in coins.', price: [850_000], slot: 'cab.window',
-      effects: [{ type: 'postage', share: 0.25 }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'postage', name: 'Postage stamps', about: 'Whoever travels by parcel pays postage. At once, in coins.', price: [560_000, 4_070_000, 39_700_000], slot: 'cab.window',
+      effects: [{ type: 'postage', share: 0.25 }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'doorbell', name: 'Doorbell', about: 'It rings in there when it gets tight out here, and the conductors wait for five breaths.', price: [1_100_000], slot: 'door.top',
-      effects: [{ type: 'bell', at: 0.8, bars: 5 }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'doorbell', name: 'Doorbell', about: 'It rings in there when it gets tight out here, and the conductors wait for five breaths.', price: [640_000], slot: 'door.top',
+      effects: [{ type: 'bell', at: 0.8, bars: 5 }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'coach', name: 'Coach door', about: 'Borrowed from a coach. They come in by the coachload, and so do families.', price: [1_200_000, 3_800_000, 15_000_000], slot: 'door.bottom',
-      effects: [{ type: 'mod', stat: 'bundle', times: 1.25 }, { type: 'mod', stat: 'groups', times: 1.25 }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'coach', name: 'Coach door', about: 'Borrowed from a coach. They come in by the coachload, and so do families.', price: [720_000, 1_500_000, 5_290_000, 44_100_000], slot: 'door.bottom',
+      effects: [{ type: 'mod', stat: 'bundle', times: 1.25 }, { type: 'mod', stat: 'groups', times: 1.25 }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'small-tickets', name: 'Smaller tickets', about: 'Season tickets are not valid in the small bus. It says so on the back, very small.', price: [1_600_000], shown: { best: 2600 }, slot: 'cab.mirror',
-      effects: [{ type: 'tickets' }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'small-tickets', name: 'Smaller tickets', about: 'Season tickets are not valid in the small bus. It says so on the back, very small.', price: [860_000], shown: { best: 2600 }, slot: 'cab.mirror',
+      effects: [{ type: 'tickets' }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'luggage-horn', name: 'Luggage shoehorn', about: 'After every perfect shove out here all parcels move up a little.', price: [2_000_000], shown: { best: 3400 }, slot: 'door.bottom',
-      effects: [{ type: 'moveUp', times: 0.985 }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'luggage-horn', name: 'Luggage shoehorn', about: 'After every perfect shove out here all parcels move up a little.', price: [1_120_000, 5_960_000], shown: { best: 3400 }, slot: 'door.bottom',
+      effects: [{ type: 'moveUp', times: 0.985 }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'periscope', name: 'Periscope', about: 'From in there one sees what goes on out here, and hears the scream a second longer.', price: [2_600_000], shown: { best: 3400 }, slot: 'roof.mid',
-      effects: [{ type: 'periscope', longer: 1 }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'periscope', name: 'Periscope', about: 'From in there one sees what goes on out here, and hears the scream a second longer.', price: [1_390_000], shown: { best: 3400 }, slot: 'roof.mid',
+      effects: [{ type: 'periscope', longer: 1 }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'second-small', name: 'Second small bus', about: 'As the one drives off, the other is already there. The drivers wave.', price: [3_100_000], shown: { best: 4500 }, slot: 'belly.mid',
-      effects: [{ type: 'shuttle', times: 1.8 }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'second-small', name: 'Second small bus', about: 'As the one drives off, the other is already there. The drivers wave.', price: [1_660_000], shown: { best: 4500 }, slot: 'belly.mid',
+      effects: [{ type: 'shuttle', times: 1.8 }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'parcel-press', name: 'Parcel press', about: 'From the pickle maker. The tighter the small bus was, the flatter the parcel.', price: [4_000_000], shown: { best: 4500 }, slot: 'cab.nose',
-      effects: [{ type: 'press', times: 0.75 }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'parcel-press', name: 'Parcel press', about: 'From the pickle maker. The tighter the small bus was, the flatter the parcel.', price: [2_040_000, 9_700_000], shown: { best: 4500 }, slot: 'cab.nose',
+      effects: [{ type: 'press', times: 0.75 }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'apprentice', name: 'Apprentice', about: 'Drives the small bus while you are elsewhere. He learns by watching you.', price: [4_900_000, 14_000_000, 31_000_000, 80_000_000], shown: { best: 6000 }, slot: 'whistle',
-      effects: [{ type: 'apprentice', deck: 1, can: [0.35, 0.55, 0.75, 1] }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'apprentice', name: 'Apprentice', about: 'Drives the small bus while you are elsewhere. He learns by watching you.', price: [2_460_000, 3_650_000, 21_000_000, 82_700_000], shown: { best: 6000 }, slot: 'whistle',
+      effects: [{ type: 'apprentice', deck: 1, can: [0.35, 0.55, 0.75, 1] }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'mattress', name: 'Mattress', about: 'Behind the small bus. When it bursts in there, out here somebody coughs.', price: [4_800_000], shown: { best: 6000 }, slot: 'skirt.mid',
-      effects: [{ type: 'mattress', share: 0.35 }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'mattress', name: 'Mattress', about: 'Behind the small bus. When it bursts in there, out here somebody coughs.', price: [2_780_000], shown: { best: 6000 }, slot: 'skirt.mid',
+      effects: [{ type: 'mattress', share: 0.35 }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'stools', name: 'Row of stools', about: 'For the small bus. They stand on them, and others stand under them.', price: [6_900_000, 33_000_000], shown: { best: 8000 }, slot: 'skirt.rear',
-      effects: [{ type: 'inner', stat: 'room', add: 3 }, { type: 'more', times: 1.12 }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'stools', name: 'Row of stools', about: 'For the small bus. They stand on them, and others stand under them.', price: [3_210_000, 8_170_000, 57_400_000], shown: { best: 8000 }, slot: 'skirt.rear',
+      effects: [{ type: 'inner', stat: 'room', add: 3 }, { type: 'more', times: 1.12 }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'tube', name: 'Speaking tube', about: 'Shout into it in there, and the driver out here pulls away. With you inside.', price: [7_600_000], shown: { best: 13_000 }, slot: 'cab.roof',
-      effects: [{ type: 'tube' }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'tube', name: 'Speaking tube', about: 'Shout into it in there, and the driver out here pulls away. With you inside.', price: [5_600_000], shown: { best: 11_000 }, slot: 'cab.roof',
+      effects: [{ type: 'tube' }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'false-floor', name: 'False floor', about: 'The first parcel of every trip goes under it, and takes no room at all.', price: [9_800_000, 52_000_000], shown: { best: 11_000 }, slot: 'body',
-      effects: [{ type: 'cellar' }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'false-floor', name: 'False floor', about: 'The first parcel of every trip goes under it, and takes no room at all.', price: [4_600_000, 50_700_000], shown: { best: 8_000 }, slot: 'body',
+      effects: [{ type: 'cellar' }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'wax', name: 'Sealing wax', about: 'When the bus bursts, nearly all parcels stay whole and are carried back in.', price: [9_600_000], shown: { best: 18_000 }, slot: 'exhaust',
-      effects: [{ type: 'wax', whole: 0.9 }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'wax', name: 'Sealing wax', about: 'When the bus bursts, nearly all parcels stay whole and are carried back in.', price: [7_900_000], shown: { best: 14_000 }, slot: 'exhaust',
+      effects: [{ type: 'wax', whole: 0.9 }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'origami', name: 'Origami lessons', about: 'Each new parcel presses all the others a little flatter. One is a swan.', price: [13_000_000], shown: { best: 21_500 }, slot: 'roof.front',
-      effects: [{ type: 'pile', times: 0.95 }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'origami', name: 'Origami lessons', about: 'Each new parcel presses all the others a little flatter. One is a swan.', price: [12_800_000], shown: { best: 22_500 }, slot: 'roof.front',
+      effects: [{ type: 'pile', times: 0.95 }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'conveyor', name: 'Conveyor belt', about: 'With every shove of a conductor somebody falls straight into the small bus.', price: [17_000_000], shown: { best: 30_000 }, slot: 'skirt.front',
-      effects: [{ type: 'belt', upTo: 0.6 }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'conveyor', name: 'Conveyor belt', about: 'With every shove of a conductor somebody falls straight into the small bus.', price: [23_400_000], shown: { best: 29_000 }, slot: 'skirt.front',
+      effects: [{ type: 'belt', upTo: 0.6 }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'cousin', name: "Apprentice's cousin", about: 'Drives the smallest bus while you are elsewhere. He has to stand on a box.', price: [18_500_000, 78_000_000], shown: { best: 40_000 }, needs: ['apprentice'], slot: 'cab.hood',
-      effects: [{ type: 'apprentice', deck: 2, can: [0.5, 1] }, { type: 'mod', stat: 'room', times: 1.065 }],
+      id: 'cousin', name: "Apprentice's cousin", about: 'Drives the smallest bus while you are elsewhere. He has to stand on a box.', price: [38_200_000, 89_100_000], shown: { best: 36_000 }, needs: ['apprentice'], slot: 'cab.hood',
+      effects: [{ type: 'apprentice', deck: 2, can: [0.5, 1] }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     // The one that never runs out.
     {
-      id: 'seam', name: 'Let out a seam', about: 'The tailor finds one more. He says that it is the last one. He always says so.', price: [2_400_000], more: 1.27, until: { act: 'city' }, slot: 'body', effects: [{ type: 'mod', stat: 'room', times: 1.07 }],
+      id: 'seam', name: 'Let out a seam', about: 'The tailor finds one more. He says that it is the last one. He always says so.', price: [950_000], more: 1.27, until: { act: 'city' }, slot: 'body', effects: [{ type: 'mod', stat: 'room', times: 1.055 }],
     },
   ],
 
@@ -204,11 +207,12 @@ export const ACT3 = {
     { id: 'back-row', at: 6000, name: 'The back row', room: 1.03 },
     { id: 'standing-room', at: 8000, name: 'Standing room', room: 1.03 },
     { id: 'left-pocket', at: 11_000, name: 'The left pocket', room: 1.03 },
-    { id: 'button-square', at: 13_000, name: 'Button Square', room: 1.03 },
-    { id: 'lining', at: 18_000, name: 'Behind the lining', room: 1.02 },
-    { id: 'far-seam', at: 21_500, name: 'The far seam', room: 1.02 },
-    { id: 'hem', at: 30_000, name: 'Under the hem', room: 1.02 },
-    { id: 'crumbs', at: 40_000, name: 'Where the crumbs go', room: 1.03 },
+    { id: 'button-square', at: 14_000, name: 'Button Square', room: 1.03 },
+    { id: 'lining', at: 17_500, name: 'Behind the lining', room: 1.02 },
+    { id: 'far-seam', at: 22_500, name: 'The far seam', room: 1.02 },
+    { id: 'hem', at: 29_000, name: 'Under the hem', room: 1.02 },
+    { id: 'crumbs', at: 36_000, name: 'Where the crumbs go', room: 1.03 },
+    { id: 'last-stitch', at: 43_000, name: 'The last stitch' },
     { id: 'fifty-thousand', at: 50_000, name: 'Fifty thousand', room: 1.1 },
   ],
 
@@ -226,12 +230,12 @@ export const ACT3 = {
     },
     {
       // One hears everything. That is enough.
-      id: 'blackout', name: 'BLACKOUT', about: 'Shove by ear: a perfect one makes light', inside: true, meet: { act: 'inside', best: 18_000 },
+      id: 'blackout', name: 'BLACKOUT', about: 'Shove by ear: a perfect one makes light', inside: true, meet: { act: 'inside', best: 17_500 },
       effects: [{ type: 'dark', share: 0.3, most: 2.4, lit: 2, rough: 1.5 }],
     },
     {
       // Two green eyes, in one of the doors.
-      id: 'night-cat', name: 'THE CAT AT NIGHT', about: 'Two green eyes: not in that door', inside: true, meet: { act: 'inside', best: 30_000 },
+      id: 'night-cat', name: 'THE CAT AT NIGHT', about: 'Two green eyes: not in that door', inside: true, meet: { act: 'inside', best: 43_000 },
       effects: [{ type: 'lies', bars: 5, share: 0.17, most: 2 }, { type: 'dark', share: 0.2, most: 1.6, lit: 3, rough: 1.3 }],
     },
   ],

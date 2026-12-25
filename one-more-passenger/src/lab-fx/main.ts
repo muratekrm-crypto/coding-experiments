@@ -59,7 +59,7 @@ async function main(): Promise<void> {
   const warp = new TimeWarp();
   const print = new PrintFilter();
   print.strength = num('print', 1);
-  print.attach(app.stage, app.visible);
+  print.attach(app);
   const camera = new Container();
   app.scene.addChild(camera);
   const log: string[] = [];
@@ -237,7 +237,7 @@ async function main(): Promise<void> {
     frames++;
     shake.update(dt);
     shake.apply(camera);
-    print.update(app.visible, app.scale);
+    print.update(app.visible);
   });
   hook.register('fx', () => {
     const sorted = [...steps].sort((a, b) => a - b);

@@ -44,8 +44,8 @@ export function cityHint(see: Sight, bold = 1): CityHint {
       return { ...(rule.carpet! > 0.3 && { tap: 0.1 }), off: rule.carpet! < 0 };
     case 'wave':
       // Whoever knows how much it gets to be with a perfect one, and with those pulling who are in already, stops earlier.
-      if (fits < (bold > 1 ? 12 : 2.9)) return { full: true };
-      return { place: next(EXHALE + 0.03) + (bold > 1 ? (fits > 27 ? 3 : fits > 19 ? 2 : 1) : fits > 7 ? 2 : 1) };
+      if (fits < (bold > 1 ? 6.5 : 2.9)) return { full: true };
+      return { place: next(EXHALE + 0.03) + (bold > 1 ? (fits > 21 ? 3 : fits > 13 ? 2 : 1) : fits > 7 ? 2 : 1) };
     case 'asleep':
       return { ...(!rule.awake && { tap: 0.1 }), off: !rule.awake && (!out || rule.listens! || phase > 0.97 || rule.noise! > 0.7) };
     case 'band':

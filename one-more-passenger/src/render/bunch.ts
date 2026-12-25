@@ -1,3 +1,4 @@
+import { care } from '../engine/quality.ts';
 import type { Body } from './gang.ts';
 import type { InkBatch } from './ink.ts';
 import { INK, mix, PAPER, PINK, SUNFLOWER, TURQUOISE } from './palette.ts';
@@ -58,7 +59,7 @@ export class Bunch {
       const look: Look = { ...one(seed + 7 + i * 13), load: null, left: null, right: null, back: null };
       const r = 0.31 + 0.05 * ((i * 0.618034 + seed * 0.37) % 1);
       const pose = { id: 0, x: 0, y: 0, vx: 0, vy: 0, tilt: 0, rest: 10, ray: new Float32Array(28), squeeze: 0, wall: 0, midX: 0, midY: 0 };
-      this.members.push({ look, a: -Math.PI / 2 + side + 0.12 * Math.sin(i * 5.3 + seed), d: 1.04 - 0.07 * (i % 2) + 0.05 * Math.sin(seed + i * 2.1), r, ring: restRing(look, 1), own: (i * 0.754877 + seed * 0.13) % 1, draw: { pose, look, mood: 'calm', crowd: false, legs: 0, arms: 'none' } });
+      this.members.push({ look, a: -Math.PI / 2 + side + 0.12 * Math.sin(i * 5.3 + seed), d: 1.04 - 0.07 * (i % 2) + 0.05 * Math.sin(seed + i * 2.1), r, ring: restRing(look, 1), own: (i * 0.754877 + seed * 0.13) % 1, draw: { pose, look, mood: 'calm', crowd: false, legs: 0, arms: 'none', behind: true } });
     });
     this.people = n;
   }
@@ -76,7 +77,7 @@ export class Bunch {
   crowded = false;
   /** Heads that one can see besides the one in front. */
   private get heads(): number {
-    return Math.max(0, Math.min(this.crowded ? 5 : MOST, this.count - 1));
+    return Math.max(0, Math.min(this.crowded ? 5 : MOST, care.heads, this.count - 1));
   }
 
   private id(bean: number, i: number): number {

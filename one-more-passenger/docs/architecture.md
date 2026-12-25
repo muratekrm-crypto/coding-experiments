@@ -410,6 +410,12 @@ or loaded game, without a word about how it came to be), `note(event)`, `frame(d
 In a step of the clock: pilot, core, hand, crowd, bodies. In a frame: stage, show and speech, signs, hand, effects, sound. While the menu is
 open no time passes for any of them. `stage.warp` alone makes time slow or stand still; the core never knows.
 
+**How a frame gets to the screen** (`src/engine/app.ts`). Two sheets and a press: the world (`app.scene`) with as many pixels as the step of `src/engine/quality.ts` allows, 4.7 million
+at the best one; before it the glass (`app.hud`: signs, words, the hand) with all pixels of the screen; and `PrintFilter` makes one picture of both. So `renderer.resolution` is that of the
+glass; whoever draws in the world and wants to know how large a pixel is asks `sharpOf(renderer)`. `quality.ts` measures the real frames, goes down after four slow seconds and up only after
+a clean minute in a quiet moment, never twice where it failed; `care` tells the views how much they may spend. By hand (`?test=1`) it is always at the best step. `state().quality` says what it did.
+Whatever is filled anew in every frame uploads only what is in use: `InkBatch.end`, `PeopleView`, `CrowdView.hand`.
+
 **The next act** begins at the `ATTACH` note in `finale.ts`. **A new part** needs its look in `render/bus.ts`, its picture in `ui/parts`, and,
 if it does something, a case in `gadgets.ts` or `show.cue`. **A new kind** needs an entry in `debut.ts`, and in `habits.ts` if it never rests.
 Then play it: `npm run play` (see `tools/README.md`).

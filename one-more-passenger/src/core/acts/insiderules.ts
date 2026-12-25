@@ -125,8 +125,8 @@ export const INSIDE_RULES: Rules<InsideEffect> = {
   apprentice: {},
 
   moveUp: {
-    shoved(e, _own, w, bus, shove) {
-      if (bus.level === 0 && shove.by === 'you' && shove.grade === 'perfect') flatten(w, e.times);
+    shoved(e, own, w, bus, shove) {
+      if (bus.level === 0 && shove.by === 'you' && shove.grade === 'perfect') flatten(w, e.times ** own.n);
     },
   },
 

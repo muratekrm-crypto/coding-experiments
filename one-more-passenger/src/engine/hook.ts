@@ -83,7 +83,7 @@ export function installHook(app: GameApp): { hook: Hook; markReady: () => void }
     speed: clock.speed,
     running: clock.running,
   }));
-  hook.register('view', () => ({ visible: { ...app.visible }, scale: app.scale, resolution: app.renderer.resolution, drawn: app.drawn }));
+  hook.register('view', () => ({ visible: { ...app.visible }, scale: app.scale, resolution: app.renderer.resolution, world: app.sharp.world, drawn: app.drawn }));
   hook.register('input', () => ({ pointer: { ...app.input.pointer } }));
 
   window.__omp = hook;

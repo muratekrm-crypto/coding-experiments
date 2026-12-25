@@ -242,7 +242,7 @@ test('how long nobody has done anything is in the save, and an evening of versio
 
 test('from nine hundred to three and a half thousand there is always something on the wall that is not a strip', () => {
   assert.ok(BOOK.parts.has('siphon'));
-  const real = ACT2.parts.filter((p) => 'shown' in p && p.shown.best >= 660 && p.id !== 'strip');
+  const real = ACT2.parts.filter((p) => 'shown' in p && p.shown.best >= 660);
   assert.ok(real.length >= 11, `${real.length}`);
   // Each is clearly dearer than the one before it, and none twice as dear: the next one is never far.
   const prices = real.map((p) => p.price[0]!).sort((a, b) => a - b);

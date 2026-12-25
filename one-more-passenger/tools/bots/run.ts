@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { Game, play, TRICK, WHOLE } from '../../src/core/index.ts';
 import type { Effect, GameEvent } from '../../src/core/index.ts';
+import type { Moment } from './evening.ts';
 import { Human } from './human.ts';
 import { BOTS } from './roster.ts';
 
@@ -55,6 +56,8 @@ export interface TripLog {
   coins: number;
   /** Things on the wall that can be bought now or within three minutes, as the door opens. */
   choice: number;
+  /** Hooks on the wall with something on them, as the door opens. */
+  hooks: number;
 }
 
 export interface Run {
@@ -77,6 +80,8 @@ export interface Run {
   news: { what: string; id: string; at: number }[];
   /** Act IV: when they came to each district. */
   districts: { id: string; at: number }[];
+  /** All that is new, all purchases and all stamps, for `--all`. */
+  moments: Moment[];
   refused: number;
 }
 
@@ -86,12 +91,10 @@ export const plain = (effects: readonly Effect[]): boolean => effects.every((e) 
 /** Before the first one, or before the first of the acts that are asked for. */
 export type Start = { save: string } | null;
 
-/** Evenings that got as far as the beginning of an act, all by the average player. */
-const EVENINGS: Readonly<Record<number, readonly string[]>> = { 2: ['v2-at-100'], 3: ['v3-at-2000', 'v3-at-2000-b', 'v3-at-2000-c'], 4: ['v4-at-50000', 'v4-at-50000-b', 'v4-at-50000-c'] };
-export function evening(act: number, seed: number): Start {
-  const all = EVENINGS[act];
-  return all ? { save: readFileSync(`src/core/save/old/${all[(seed - 1) % all.length]}.txt`, 'utf8') } : null;
-}
+/** Evenings that got as far as the beginning of an act, all by the average player: `report.mjs --evenings` plays them anew. After a change of prices they are not true any more. */
+export const EVENINGS = 3;
+export const eveningFile = (act: number, seed: number): string => `tools/bots/evenings/act${act}-${((seed - 1) % EVENINGS) + 1}.txt`;
+export const evening = (act: number, seed: number): Start => (act > 1 ? { save: readFileSync(eveningFile(act, seed), 'utf8') } : null);
 
 /** Bots look and act forty times a second. That is still finer than any hand, and a third faster than the picture. */
 const STEP = 1 / 40;
@@ -103,7 +106,7 @@ export function run(bot: string, seed: number, act = 1, most = 3 * 3600, start: 
 }
 
 /** The same game act by act, up to this one. Whoever does not get to the end of one of them has no next one. */
-export function runs(bot: string, seed: number, acts: number, most = 3 * 3600, start: Start = null): Run[] {
+export function runs(bot: string, seed: number, acts: number, most = 3 * 3600, start: Start = null, keep?: (act: number, save: string) => void): Run[] {
   const game = start ? loaded(start.save) : Game.start(seed, WHOLE);
   // Somebody else's evening: with other dice from here on.
   if (start) game.tamper((s) => (s.rng = [s.rng[0] ^ seed, s.rng[1], s.rng[2], s.rng[3]].map((x) => x >>> 0) as typeof s.rng));
@@ -117,6 +120,7 @@ export function runs(bot: string, seed: number, acts: number, most = 3 * 3600, s
     log.off();
     list.push({ ...log.run, done: played.done, seconds: played.seconds, best: game.state.best, refused: played.refused });
     if (!played.done) break;
+    keep?.(act + 1, game.save());
   }
   return list;
 }
@@ -131,11 +135,11 @@ function loaded(save: string): Game {
 function follow(game: Game, bot: string, seed: number, act: number): { run: Run; off: () => void } {
   const begin = game.state.time;
   const now = (): number => game.state.time - begin;
-  const log: Run = { bot, seed, act, done: false, seconds: 0, best: 0, milestones: [], trips: [], bought: [], records: [], wall: 0, packed: [], news: [], districts: [], refused: 0 };
+  const log: Run = { bot, seed, act, done: false, seconds: 0, best: 0, milestones: [], trips: [], bought: [], records: [], wall: 0, packed: [], news: [], districts: [], moments: [], refused: 0 };
   const none = { shoves: 0, perfect: 0, dull: 0, strokes: 0, pffts: 0, crew: 0, dives: 0, inside: 0, inner: 0, loads: 0, helped: 0, pops: 0, lifts: 0, slides: 0, doubles: 0, express: 0, rings: 0, giants: 0, jams: 0, lost: 0, streak: 0, laughs: 0, atOnce: 0 };
   let from = 0;
   let count = { ...none };
-  let [choice, fill, air, share] = [0, 0, 0, 1];
+  let [choice, hooks, fill, air, share] = [0, 0, 0, 0, 1];
   let down: number | null = null;
   let door: { at: number; shoves: number }[] = [];
   const within = (): number => {
@@ -148,10 +152,11 @@ function follow(game: Game, bot: string, seed: number, act: number): { run: Run;
   const over = (t: Partial<TripLog>): void => {
     if (down !== null) [count.inside, down] = [count.inside + now() - down, now()];
     log.trips.push({
-      from, to: now(), burst: false, saved: false, people: 0, fill, air, cram: 1, plain: 0, squeeze: 0, applause: 0, tips: 0, salvage: 0, choice, ...count, ...t, coins: (t.coins ?? 0) + count.atOnce,
+      from, to: now(), burst: false, saved: false, people: 0, fill, air, cram: 1, plain: 0, squeeze: 0, applause: 0, tips: 0, salvage: 0, choice, hooks, ...count, ...t, coins: (t.coins ?? 0) + count.atOnce,
     });
     count = { ...none };
   };
+  const moment = (what: Moment['what'], id: string): void => void log.moments.push({ at: now(), what, id, people: game.state.best });
   const note = (e: GameEvent): void => {
     switch (e.type) {
       case 'shoved':
@@ -166,8 +171,8 @@ function follow(game: Game, bot: string, seed: number, act: number): { run: Run;
       case 'phase':
         if (e.phase !== 'board') return;
         if (e.level > 0) return void (door[e.level] = { at: now(), shoves: 0 });
-        [from, choice, count] = [now(), within(), { ...none }];
-        log.wall = game.wall.offers.length;
+        [from, choice, hooks, count] = [now(), within(), game.wall.offers.length, { ...none }];
+        log.wall = hooks;
         return;
       case 'pfft':
         count.pffts++;
@@ -223,6 +228,7 @@ function follow(game: Game, bot: string, seed: number, act: number): { run: Run;
         share = e.share;
         return;
       case 'bought':
+        moment('buy', e.part);
         log.bought.push({ id: e.part, owned: e.owned, price: e.price, share, at: now(), trip: log.trips.length });
         share = 1;
         return;
@@ -230,8 +236,11 @@ function follow(game: Game, bot: string, seed: number, act: number): { run: Run;
         return void log.records.push({ at: now(), people: e.people, trip: log.trips.length });
       case 'milestone':
         return void log.milestones.push({ id: e.id, at: now() });
+      case 'stamp':
+        return moment('stamp', e.id);
       case 'news':
         // One more ferry is not news, and an empty district is the end of some.
+        if (!['done', 'giant', 'emptied'].includes(e.what)) moment('news', `${e.what} ${e.id}`);
         if (['first', 'done', 'giant', 'emptied'].includes(e.what)) return;
         if (e.what !== 'part' || !plain(game.book.parts.get(e.id)!.effects)) log.news.push({ what: e.what, id: e.id, at: now() });
     }

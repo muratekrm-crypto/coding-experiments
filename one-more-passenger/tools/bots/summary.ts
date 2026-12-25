@@ -30,8 +30,8 @@ const huge: Target = { stale: [0, 8], choice: [1, 9], trip: [25, 75] };
 export const TARGETS: Readonly<Record<number, Readonly<Record<string, Target>>>> = {
   1: {
     careless: { ...people, choice: [1, 4], minutes: [38, 50], stale: [0, 6] },
-    average: { ...people, minutes: [27, 33], bursts: [0.1, 0.2], dry: [0, 3], flat: [0, 7] },
-    expert: { ...people, minutes: [20, 27], dry: [0, 3] },
+    average: { ...people, minutes: [24, 31], bursts: [0.1, 0.2], dry: [0, 3], flat: [0, 7] },
+    expert: { ...people, minutes: [19, 25], dry: [0, 3] },
     gentle: { minutes: [30, 45] },
     deaf: { minutes: [25, 45] },
     // Whoever keeps buying gets there, however they play.
@@ -43,33 +43,33 @@ export const TARGETS: Readonly<Record<number, Readonly<Record<string, Target>>>>
   },
   2: {
     careless: { ...busy, choice: [1, 4], minutes: [50, 75], stale: [0, 11] },
-    average: { ...busy, minutes: [39, 47], dry: [0, 3], stale: [0, 4.3], flat: [0, 7], tripsPerPart: [1, 3] },
+    average: { ...busy, minutes: [39, 49], dry: [0, 3], stale: [0, 4.3], flat: [0, 7], tripsPerPart: [1, 3] },
     expert: { ...busy, minutes: [30, 42], dry: [0, 4] },
     gentle: { minutes: [40, 65] },
     deaf: { minutes: [32, 60] },
     masher: { minutes: [45, 100] },
     timid: { minutes: [50, 110] },
     // Never pulls the cord, and gets on.
-    burster: { best: [400, 2500] },
+    burster: { minutes: [90, 200] },
     // Clearly slower than the average, but there.
-    dry: { minutes: [52, 90] },
+    dry: { minutes: [50, 90] },
     // Never shoves, and gets on.
     masseur: { best: [600, 2500] },
   },
   3: {
-    careless: { ...deep, choice: [1, 4], minutes: [70, 102], stale: [0, 16] },
-    average: { ...deep, minutes: [53, 66], dry: [0, 4.5], tripsPerPart: [1, 3], loads: [1.5, 5], trip: [60, 150] },
-    expert: { ...deep, minutes: [36, 50], dry: [0, 5], loads: [2, 7], trip: [60, 160] },
-    gentle: { minutes: [55, 90] },
-    deaf: { minutes: [36, 60] },
-    masher: { minutes: [48, 110] },
+    careless: { ...deep, choice: [1, 4], minutes: [75, 110], stale: [0, 12] },
+    average: { ...deep, minutes: [48, 63], dry: [0, 4.5], tripsPerPart: [1, 3], loads: [1.5, 5], trip: [60, 150] },
+    expert: { ...deep, minutes: [35, 46], dry: [0, 5], loads: [2, 7], trip: [60, 160] },
+    gentle: { minutes: [46, 80] },
+    deaf: { minutes: [34, 60] },
+    masher: { minutes: [60, 110] },
     timid: { minutes: [70, 130] },
-    burster: { minutes: [90, 170] },
-    dry: { minutes: [55, 85] },
+    burster: { minutes: [90, 260] },
+    dry: { minutes: [48, 80] },
     // Shoves nobody and folds nobody, and gets on.
     masseur: { best: [5000, 50_000] },
     // Clearly slower than whoever dives; and whoever will not come out is thrown out, and learns it that way.
-    landlubber: { minutes: [66, 95] },
+    landlubber: { minutes: [54, 90] },
     mole: { minutes: [70, 130] },
   },
   4: {
@@ -79,9 +79,9 @@ export const TARGETS: Readonly<Record<number, Readonly<Record<string, Target>>>>
     gentle: { minutes: [55, 90] },
     deaf: { minutes: [50, 90] },
     // Hammering is the worst that one can do in every district. It gets there.
-    masher: { minutes: [85, 135] },
+    masher: { minutes: [100, 160] },
     timid: { minutes: [60, 110] },
-    burster: { minutes: [80, 180] },
+    burster: { minutes: [55, 120] },
     dry: { minutes: [55, 90] },
     // Never folds anything by hand, or never understands any district: slower, and there.
     landlubber: { minutes: [55, 95] },

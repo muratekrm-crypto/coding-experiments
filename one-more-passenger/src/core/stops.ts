@@ -3,7 +3,7 @@ import { tellGone } from './boarding.ts';
 import { meets, type MoodDef } from './content.ts';
 import type { Own, Rules } from './effects.ts';
 import type { Antic } from './events.ts';
-import { news } from './goals.ts';
+import { comes, news } from './goals.ts';
 import { fromActs, makeParty } from './queue.ts';
 import type { Bus, Party, Turn } from './state.ts';
 import { bump, calm } from './strain.ts';
@@ -357,7 +357,7 @@ export function pickMood(w: World, bus: Bus): string | null {
   // Somebody new has the stop to themselves.
   if (bus.trip.debut !== null) return null;
   const may = (m: MoodDef): boolean =>
-    (m.inside ?? false) === bus.level > 0 && state.stats.trips >= (m.after ?? 0) && meets(state, m.meet) && !(m.until && meets(state, m.until)) &&
+    (m.inside ?? false) === bus.level > 0 && state.stats.trips >= (m.after ?? 0) && meets(state, { ...m.meet, best: 0 }) && (moods.seen[m.id] !== undefined || comes(w, m.meet?.best)) && !(m.until && meets(state, m.until)) &&
     (moods.seen[m.id] ?? 0) < (m.most ?? Infinity) && m.id !== turn.last;
   const due = [...w.book.moods.values()].filter(may);
   const next = due.find((m) => !moods.seen[m.id]) ?? (due.length > 0 ? w.random((r) => r.weighted(due, (m) => 1 / moods.seen[m.id]! ** 2)) : null);

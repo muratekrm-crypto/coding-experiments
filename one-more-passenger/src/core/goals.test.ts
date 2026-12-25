@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { meets, type Condition } from './content.ts';
+import { FEEL } from './data/feel.ts';
 import { Game } from './game.ts';
+import { comes } from './goals.ts';
 import type { GameState } from './state.ts';
 import { only, record, scene, shove, stepUntil } from './testing.ts';
 
@@ -101,4 +103,19 @@ test('the log of what was new: in order, with its time, nothing twice', () => {
   assert.deepEqual(told.slice(0, 3), ['first shove', 'milestone corner', 'first fares']);
   assert.ok(told.includes('kind student') && told.some((x) => x.startsWith('part ')));
   assert.ok(news.every((n, i) => n.at >= (news[i - 1]?.at ?? 0)));
+});
+
+test('nobody goes without news for long: what waits a little further on comes to meet them, what is far away does not', () => {
+  const { after, reach } = FEEL.early;
+  const game = scene();
+  const within = (quiet: number, at: number): boolean => {
+    let yes = false;
+    game.tamper((s, w) => {
+      Object.assign(s, { best: 100, time: 5000, news: [{ at: 5000 - quiet, what: 'part', id: 'sill' }] });
+      yes = comes(w, at);
+    });
+    return yes;
+  };
+  assert.deepEqual([within(0, 100), within(0, 101), within(after - 1, 101)], [true, false, false]);
+  assert.deepEqual([within(after + 1, 101), within(after + 1, 100 * reach), within(after + 1, 100 * reach + 1)], [true, true, false]);
 });

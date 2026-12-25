@@ -93,7 +93,7 @@ async function main(): Promise<void> {
   app.scene.addChild(dive.view);
   const shake = new Shake();
   const print = new PrintFilter();
-  if (num('print', 1)) print.attach(app.stage, app.visible);
+  if (num('print', 1)) print.attach(app);
   const hand = new HandView();
   Object.assign(app.input.pointer, { x: num('px', 960), y: num('py', 540) });
   if (num('hand', 1)) app.hud.addChild(hand.view);
@@ -158,7 +158,7 @@ async function main(): Promise<void> {
     hand.update({ x: at.x, y: at.y, gesture: dive.flying ? 'push' : 'open', scale: at.scale }, dt);
     shake.update(dt);
     shake.apply(app.scene);
-    print.update(app.visible, app.scale);
+    print.update(app.visible);
   });
 
   const go = (to: number | null): void => void (to !== null && dive.go(to));

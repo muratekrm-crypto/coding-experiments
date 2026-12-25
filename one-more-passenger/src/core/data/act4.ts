@@ -8,7 +8,7 @@ export const CITY = {
   /** Aboard from the day the act begins. They stay, like everybody after them. */
   start: 50_000,
   /** What a trip can take on: heads of loose people. Those who stay are folded flat, and always take this much beside it. */
-  space: 4700,
+  space: 4400,
   kept: 0.43,
   /** An ordinary shove takes this share of the space. */
   unit: 1 / 31,
@@ -148,13 +148,13 @@ export const RULE = {
    * Whoever taps gets more of them in than whoever leans on them, and there is time for many. Noise: of a tap in the breath out, of one that follows another in less than `slow` seconds, and of one before it; of a push in the breath out and before
    * it, of a pocket of air, of somebody else; how much of it a bar forgets, and for how many bars they are awake.
    */
-  asleep: { soft: 1.05, firm: 0.9, awake: 0.4, gently: 0.6, tap: 0.06, hurry: 0.36, slow: 0.6, early: 1, push: 0.3, dull: 0.9, air: 0.04, others: 0.005, quiet: 0.3, bars: 5, exhale: 2.1, tempo: 0.95, short: 0.7, fast: 1.35 },
+  asleep: { soft: 1.18, firm: 1.12, awake: 0.1, gently: 0.6, tap: 0.06, hurry: 0.36, slow: 0.6, early: 1, push: 0.3, dull: 0.9, air: 0.04, others: 0.005, quiet: 0.3, bars: 5, exhale: 2.1, tempo: 0.95, short: 0.7, fast: 1.35 },
   /** Bites by how fast they play: one step faster with each shove on the drum, half as fast after one beside it. As a guest the band gets only this far. */
   band: { bite: 0.6, more: 0.36, most: 8, tempo: 0.12, waits: 2, guest: 4 },
   /** Let go in this part of the next breath in, and have held them all through the breath out. Every slip dries them a little. */
   soap: { from: 0.2, to: 0.6, best: [0.28, 0.54], slack: 0.1, bite: 2.4, slip: 0.55, dries: 0.08 },
   /** The doorway holds so many, each of this size if one has leant on it, any time, and with every load by the share `press` more; one more, and so many are out again. It blows on the long beat of every so many bars. */
-  whistle: { every: 3, most: 10, each: 0.55, press: 0.07, tap: 0.25, out: 2, rough: 0.6, more: 0.17, /** At night, where somebody else's shift is the guest: a shove on the whistle takes so many times more. */ guest: 3 },
+  whistle: { every: 3, most: 10, each: 0.55, press: 0.07, tap: 0.17, out: 2, rough: 0.6, more: 0.17, /** At night, where somebody else's shift is the guest: a shove on the whistle takes so many times more. */ guest: 3 },
   /** On these beats the stamp counts twice. The clerk does one a bar, and more if nobody helps him. */
   stamps: { beats: [0, 2, 4], near: 0.05, on: 2, most: 9, /** With fewer nobody boards. */ least: 3, each: 0.32, ink: 0.11, clerk: 3 },
   /** Hours that they are behind, at first, by plane. Good shoves on their beat bring them nearer to ours, dull ones do not. `ours`: how good our own beat is as long as they are not there. */
@@ -163,7 +163,7 @@ export const RULE = {
   floors: { bites: [0.45, 0.9, 1.6, 2.5, 3.5, 4.6, 5.8, 7.2], gap: 0.09, early: 0.07, waits: 3, spring: 0.12 },
 } as const;
 
-const more = { type: 'space', times: 1.025 } as const;
+const more = { type: 'space', times: 1.018 } as const;
 
 /** Act IV, The City: 50,000 → 1,000,000 people in a little more than an hour. */
 export const ACT4 = {
@@ -188,72 +188,72 @@ export const ACT4 = {
   // Prices are set by the bots: `node tools/bots/report.mjs --from 4`. Each part brings a little space besides what it does.
   parts: [
     {
-      id: 'hangar', name: 'Hangar door', about: 'Ten metres wide. Every shove takes a bigger bite.', price: [32_000_000, 70_000_000, 140_000_000], slot: 'door.bottom',
-      effects: [{ type: 'bite', times: 1.12 }, more],
+      id: 'hangar', name: 'Hangar door', about: 'Ten metres wide. Every shove takes a bigger bite.', price: [26_000_000, 53_400_000, 108_000_000], slot: 'door.bottom',
+      effects: [{ type: 'bite', times: 1.1 }, more],
     },
     {
-      id: 'crane', name: 'Harbour crane', about: 'After every perfect shove it lifts one more load in; with a second hook, two.', price: [40_000_000, 95_000_000], shown: { empty: 'pier' }, slot: 'roof.rear',
+      id: 'crane', name: 'Harbour crane', about: 'After every perfect shove it lifts one more load in; with a second hook, two.', price: [30_300_000, 69_300_000], shown: { empty: 'pier' }, slot: 'roof.rear',
       effects: [{ type: 'crane', share: 0.35, units: 1.2 }, more],
     },
     {
-      id: 'wrecking-ball', name: 'Padded wrecking ball', about: 'Every fourth bar it swings, and something goes in. With a cushion on it.', price: [46_000_000, 90_000_000, 150_000_000], shown: { best: 75_000 }, slot: 'rear.top',
+      id: 'wrecking-ball', name: 'Padded wrecking ball', about: 'Every fourth bar it swings, and something goes in. With a cushion on it.', price: [34_600_000, 57_700_000, 101_000_000], shown: { best: 75_000 }, slot: 'rear.top',
       effects: [{ type: 'ball', bars: 4, beat: 3, units: 0.55, upTo: 0.9 }, more],
     },
     {
-      id: 'red-carpet', name: 'Red carpet', about: 'Three more shoves at every stop glide in like film stars: the first ones.', price: [50_000_000, 95_000_000], shown: { empty: 'bazaar' }, slot: 'door.top',
+      id: 'red-carpet', name: 'Red carpet', about: 'Three more shoves at every stop glide in like film stars: the first ones.', price: [35_700_000, 68_500_000], shown: { empty: 'bazaar' }, slot: 'door.top',
       effects: [{ type: 'runner', shoves: 3, times: 1.7 }, more],
     },
     {
-      id: 'confetti', name: 'Confetti cannon', about: 'When something huge is in: bang. Everybody sighs, and the next breath out is longer.', price: [52_000_000, 100_000_000], shown: { empty: 'wedding-street' }, slot: 'roof.front',
+      id: 'confetti', name: 'Confetti cannon', about: 'When something huge is in: bang. Everybody sighs, and the next breath out is longer.', price: [36_800_000, 74_600_000], shown: { empty: 'wedding-street' }, slot: 'roof.front',
       effects: [{ type: 'salute', longer: 1.8, calm: 0.5 }, more],
     },
     {
-      id: 'return-tickets', name: 'Return tickets', about: 'After a burst another third comes back by itself. They have paid for it.', price: [55_000_000, 115_000_000], shown: { best: 100_000 }, slot: 'cab.window',
+      id: 'return-tickets', name: 'Return tickets', about: 'After a burst another third comes back by itself. They have paid for it.', price: [36_800_000, 77_000_000], shown: { best: 100_000 }, slot: 'cab.window',
       effects: [{ type: 'returns', share: 0.33 }, more],
     },
     {
-      id: 'coffee-urn', name: 'Coffee urn', about: 'For the apprentices. They fold everything a fifth flatter, and talk faster.', price: [62_000_000, 125_000_000], shown: { empty: 'campus' }, slot: 'cab.roof',
+      id: 'coffee-urn', name: 'Coffee urn', about: 'For the apprentices. They fold everything a fifth flatter, and talk faster.', price: [40_000_000, 82_000_000], shown: { empty: 'campus' }, slot: 'cab.roof',
       effects: [{ type: 'flatter', times: 0.8 }, more],
     },
     {
-      id: 'windmill', name: 'Windmill', about: 'A pfffft from a vent turns it, and it winds somebody in.', price: [60_000_000, 125_000_000], shown: { best: 150_000 }, slot: 'roof.mid',
+      id: 'windmill', name: 'Windmill', about: 'A pfffft from a vent turns it, and it winds somebody in.', price: [40_000_000, 84_300_000], shown: { best: 150_000 }, slot: 'roof.mid',
       effects: [{ type: 'mill', units: 0.25, upTo: 0.92, on: 'pfft' }, more],
     },
     {
-      id: 'soap-bucket', name: 'Bucket of soap', about: 'Under the door. What is nearly in slides in by itself. More soap, more nearly.', price: [62_000_000, 115_000_000], shown: { empty: 'bathhouse' }, slot: 'skirt.rear',
+      id: 'soap-bucket', name: 'Bucket of soap', about: 'Under the door. What is nearly in slides in by itself. More soap, more nearly.', price: [44_300_000, 89_000_000], shown: { empty: 'bathhouse' }, slot: 'skirt.rear',
       effects: [{ type: 'slips', units: 3 }, more],
     },
     {
-      id: 'tow-rope', name: 'Tow rope', about: 'Whatever is stuck in the door comes along, and the road shakes some of it in.', price: [66_000_000, 125_000_000], shown: { best: 200_000 }, slot: 'exhaust',
+      id: 'tow-rope', name: 'Tow rope', about: 'Whatever is stuck in the door comes along, and the road shakes some of it in.', price: [44_300_000, 89_000_000], shown: { best: 200_000 }, slot: 'exhaust',
       effects: [{ type: 'tow', share: 0.07 }, more],
     },
     {
-      id: 'oil-can', name: 'Oil can', about: 'For the small bus. It jams half as often, and smells of olives.', price: [58_000_000], shown: { best: 260_000 }, slot: 'belly.mid',
+      id: 'oil-can', name: 'Oil can', about: 'For the small bus. It jams half as often, and smells of olives.', price: [40_000_000], shown: { best: 260_000 }, slot: 'belly.mid',
       effects: [{ type: 'oiled', times: 2 }, more],
     },
     {
-      id: 'turnstile', name: 'Turnstile', about: 'On the way through the bus. Whoever is aboard pays a little on every trip.', price: [74_000_000, 150_000_000], shown: { empty: 'stadium' }, slot: 'cab.hood',
+      id: 'turnstile', name: 'Turnstile', about: 'On the way through the bus. Whoever is aboard pays a little on every trip.', price: [52_900_000, 103_000_000], shown: { empty: 'stadium' }, slot: 'cab.hood',
       effects: [{ type: 'toll', share: 0.03 }, more],
     },
     {
-      id: 'hooter', name: 'Factory hooter', about: 'Once a trip: everybody breathe out! In three districts at once.', price: [80_000_000], shown: { empty: 'factory' }, slot: 'cab.mirror',
+      id: 'hooter', name: 'Factory hooter', about: 'Once a trip: everybody breathe out! In three districts at once.', price: [57_700_000], shown: { empty: 'factory' }, slot: 'cab.mirror',
       effects: [{ type: 'shout', times: 1 }, more],
     },
     {
-      id: 'steamroller', name: 'Steamroller', about: 'Drives up and down inside, slowly. Everybody is fine, and very flat.', price: [82_000_000, 130_000_000, 190_000_000], shown: { best: 320_000 }, slot: 'body',
-      effects: [{ type: 'space', times: 1.1 }],
+      id: 'steamroller', name: 'Steamroller', about: 'Drives up and down inside, slowly. Everybody is fine, and very flat.', price: [52_900_000, 96_300_000, 145_000_000], shown: { best: 320_000 }, slot: 'body',
+      effects: [{ type: 'space', times: 1.08 }],
     },
     {
-      id: 'triplicate', name: 'Form in triplicate', about: 'Whatever is all in pays its bonus three times. Sign here, here and here.', price: [84_000_000], shown: { empty: 'ministry' }, slot: 'cab.nose',
+      id: 'triplicate', name: 'Form in triplicate', about: 'Whatever is all in pays its bonus three times. Sign here, here and here.', price: [77_000_000], shown: { empty: 'ministry' }, slot: 'cab.nose',
       effects: [{ type: 'bounty', times: 3 }, more],
     },
     {
-      id: 'air-bag', name: 'Air bag', about: 'Once a trip: instead of bursting, a part of the last one pops out again.', price: [84_000_000], shown: { empty: 'airport' }, slot: 'bumper',
+      id: 'air-bag', name: 'Air bag', about: 'Once a trip: instead of bursting, a part of the last one pops out again.', price: [77_000_000], shown: { empty: 'airport' }, slot: 'bumper',
       effects: [{ type: 'airbag', share: 0.3 }, more],
     },
     // The one that never runs out.
     {
-      id: 'lane', name: 'One more lane', about: 'The road is wider now, and so are we. The pavement was not in use.', price: [50_000_000], more: 1.16, slot: 'skirt.mid', effects: [{ type: 'space', times: 1.045 }],
+      id: 'lane', name: 'One more lane', about: 'The road is wider now, and so are we. The pavement was not in use.', price: [37_900_000], more: 1.115, slot: 'skirt.mid', effects: [{ type: 'space', times: 1.035 }],
     },
   ],
 
@@ -267,7 +267,7 @@ export const ACT4 = {
     { id: 'third', at: 320_000, name: 'Nearly a third' },
     { id: 'four-hundred', at: 400_000, name: 'The lights go out' },
     { id: 'half', at: 500_000, name: 'Half the city' },
-    { id: 'most', at: 625_000, name: 'Most of us' },
+    { id: 'most', at: 600_000, name: 'Most of us' },
     { id: 'three-quarters', at: 750_000, name: 'Three quarters' },
     { id: 'nine-hundred', at: 900_000, name: 'The last lights' },
     { id: 'all-but-one', at: 999_999, name: 'All but one' },

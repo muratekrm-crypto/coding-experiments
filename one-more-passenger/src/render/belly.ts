@@ -1,4 +1,5 @@
 import { Container, Matrix, Texture } from 'pixi.js';
+import { sharpOf } from '../engine/quality.ts';
 import { approach, Spring } from '../engine/spring.ts';
 import { paintBelly, type BellyArt } from './belly/art.ts';
 import { Balloon, FLIGHT } from './belly/balloon.ts';
@@ -139,7 +140,7 @@ export class BellyView {
     this.dress = new Dress(this.body, this.art);
     this.cab = new Cab(this.bus);
     this.window = this.body.pane;
-    this.over.view.onRender = (r) => void (this.screen = { width: r.screen.width, height: r.screen.height, sharp: r.resolution });
+    this.over.view.onRender = (r) => void (this.screen = { width: r.screen.width, height: r.screen.height, sharp: sharpOf(r) });
     this.back.addChild(this.rear.view, this.partsBack);
     this.front.addChild(this.over.view, this.partsFront, this.cab.view);
   }

@@ -103,12 +103,12 @@ export function applauseFor(w: World, bus: Bus, parties: readonly Party[]): numb
 
 /**
  * What is left of the fares in the street after a burst: a share of the plain ones, since nobody pays for a squeeze that let go.
- * Whoever bursts again and again finds more of them. It never comes near what a trip brings.
+ * Whoever bursts again and again finds more of them, and gets on that way: slowly, for a trip that ends well brings several times the plain fares.
  */
 export function coinsLeft(w: World, bus: Bus, receipt: Receipt): number {
   const { more, most } = FEEL.neighbours;
   const helped = 1 + more * Math.min(most, w.state.stats.unlucky);
-  return Math.max(1, Math.floor(receipt.plain * Math.min(1, w.live(bus).sheet.salvage * helped)));
+  return Math.max(1, Math.floor(receipt.plain * w.live(bus).sheet.salvage * helped));
 }
 
 export function earn(w: World, coins: number): void {

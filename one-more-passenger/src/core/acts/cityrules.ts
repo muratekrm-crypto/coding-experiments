@@ -212,7 +212,10 @@ const bought = <T extends Effect['type']>(w: World, type: T): (InForce & { effec
 const times = (w: World, type: 'space' | 'bite' | 'flatter' | 'oiled' | 'bounty'): number => bought(w, type).reduce((n, x) => n * x.effect.times ** x.n, 1);
 
 /** Heads that a trip can take on besides those who stay. */
-export const spaceOf = (w: World, bus: Bus): number => CITY.space * times(w, 'space') * (1 + 0.03 * bus.patches);
+export const spaceOf = (w: World, bus: Bus): number => {
+  const s = cityOf(w);
+  return CITY.space * times(w, 'space') * (s && nightOf(s) ? NIGHT.room : 1) * (1 + 0.03 * bus.patches);
+};
 /** People in an ordinary bite, here. */
 export const unitOf = (w: World, s: City, bus: Bus): number => spaceOf(w, bus) * CITY.unit * (districtAt(s)?.size ?? 1) * times(w, 'bite');
 export const flatnessOf = (w: World): number => CITY.flat * times(w, 'flatter');
@@ -410,7 +413,7 @@ export const CITY_RULES: { readonly [K in RuleId]: CityRule } = {
   asleep: {
     // Awake they hold on to their desks: then it wants a real push again.
     light: (h) => !h.get('awake'),
-    bite: (h, push) => (h.get('awake') ? R.asleep.awake : push.charge <= SOFT ? R.asleep.soft * mix([0.4, 1], push.quality) : R.asleep.firm),
+    bite: (h, push) => (h.get('awake') ? R.asleep.awake : push.charge <= SOFT ? R.asleep.soft * mix([0.15, 1], push.quality) : R.asleep.firm),
     moment: (h, push) => ({ quality: push.quality, best: push.best, ...(push.charge <= SOFT && !h.get('awake') && { charge: SOFT }) }),
     rough: (_h, push) => (push.charge <= SOFT ? R.asleep.gently : 1),
     numbers(h, t) {

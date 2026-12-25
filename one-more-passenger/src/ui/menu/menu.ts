@@ -15,21 +15,24 @@ import type { BusBefore, MenuCalls, MenuModel, MenuSettings, MenuSound, MenuSpot
 import { HELP, W } from './words.ts';
 
 type Knob = 'music' | 'effects' | 'shake';
-type Lever = 'flash' | 'print' | 'wide' | 'full';
+type Lever = 'flash' | 'print' | 'wide' | 'full' | 'picture';
 type OnVisor = Knob | Lever | 'export' | 'import' | 'over' | 'before' | 'night' | 'how' | 'resume';
 type Item = OnVisor | 'field' | 'go' | 'no';
 
 const KNOBS: readonly Knob[] = ['music', 'effects', 'shake'];
-const LEVERS: readonly Lever[] = ['flash', 'print', 'wide', 'full'];
-const KEY = { flash: 'flash', print: 'print', wide: 'wideTiming', full: 'fullscreen' } as const;
+const LEVERS: readonly Lever[] = ['flash', 'print', 'wide', 'full', 'picture'];
+const KEY = { flash: 'flash', print: 'print', wide: 'wideTiming', full: 'fullscreen', picture: 'quality' } as const;
+/** The last lever has three places: down, in the middle, up. A press leads on to the next one. */
+const PLACE = { low: -1, auto: 0, high: 1 } as const;
+const NEXT = { auto: 'high', high: 'low', low: 'auto' } as const;
 const NAME = { ...W, export: W.exportCard, import: W.importCard, resume: 'Resume' } as const;
 /** The order of Tab. */
 const ORDER: readonly OnVisor[] = [...KNOBS, ...LEVERS, 'export', 'import', 'over', 'before', 'resume', 'night', 'how'];
 /** Where the arrows lead: left, right, up, down. Left and right turn a knob. */
 const WAY: Record<OnVisor, readonly [OnVisor | '', OnVisor | '', OnVisor, OnVisor]> = {
   music: ['', '', 'how', 'effects'], effects: ['', '', 'music', 'shake'], shake: ['', '', 'effects', 'flash'],
-  flash: ['shake', 'print', 'music', 'resume'], print: ['flash', 'wide', 'music', 'resume'], wide: ['print', 'full', 'effects', 'resume'], full: ['wide', 'over', 'effects', 'resume'],
-  export: ['how', 'export', 'resume', 'import'], import: ['effects', 'import', 'export', 'over'], over: ['full', 'over', 'import', 'resume'],
+  flash: ['shake', 'print', 'music', 'resume'], print: ['flash', 'wide', 'music', 'resume'], wide: ['print', 'full', 'effects', 'resume'], full: ['wide', 'picture', 'effects', 'resume'], picture: ['full', 'over', 'effects', 'resume'],
+  export: ['how', 'export', 'resume', 'import'], import: ['effects', 'import', 'export', 'over'], over: ['picture', 'over', 'import', 'resume'],
   before: ['shake', 'resume', 'shake', 'music'], resume: ['before', 'night', 'print', 'music'], night: ['resume', 'over', 'over', 'effects'], how: ['music', 'export', 'resume', 'music'],
 };
 const ARROWS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
@@ -83,7 +86,7 @@ export class Menu {
 
   private opened = false;
   private time = 0;
-  private settings: MenuSettings = { music: 0.7, effects: 0.8, shake: 1, flash: true, print: true, wideTiming: false, fullscreen: false };
+  private settings: MenuSettings = { music: 0.7, effects: 0.8, shake: 1, flash: true, print: true, wideTiming: false, fullscreen: false, quality: 'auto' };
   private numbers: readonly (readonly [string, string])[] = [];
   private before: BusBefore | null = null;
   private night: MenuModel['night'] = null;
@@ -152,7 +155,7 @@ export class Menu {
     const knob = (): Spring => new Spring(0, { freq: 6, damping: 0.5 });
     const lever = (): Spring => new Spring(-1, { freq: 6.5, damping: 0.36 });
     this.turn = { music: knob(), effects: knob(), shake: knob() };
-    this.lever = { flash: lever(), print: lever(), wide: lever(), full: lever() };
+    this.lever = { flash: lever(), print: lever(), wide: lever(), full: lever(), picture: lever() };
     this.people = family();
     this.photo.view.position.set(V.photo.x, V.photo.y);
     this.photo.view.rotation = TILT;
@@ -207,7 +210,7 @@ export class Menu {
     this.night = m.night ?? null;
     this.numbers = [[W.trips, whole(m.trips)], [W.time, long(min)], ...(m.best === undefined ? [] : [[W.best, whole(m.best)] as const])];
     for (const k of KNOBS) this.turn[k].snap(turnOf(this.settings[k]));
-    for (const l of LEVERS) this.lever[l].snap(this.settings[KEY[l]] ? 1 : -1);
+    for (const l of LEVERS) this.lever[l].snap(this.stands(l));
     this.focus = 'resume';
     this.keys = this.hover = false;
     this.held = null;
@@ -391,7 +394,7 @@ export class Menu {
       return null;
     }
     for (const k of KNOBS) if (Math.hypot(lx - V[k].x, ly - V[k].y) < (k === 'shake' ? V.small : V.knob) + 24) return k;
-    for (const [i, l] of LEVERS.entries()) if (Math.abs(lx - V.switches[i]!) < 72 && Math.abs(ly - V.lever - 4) < 112) return l;
+    for (const [i, l] of LEVERS.entries()) if (Math.abs(lx - V.switches[i]!) < 60 && Math.abs(ly - V.lever - 4) < 112) return l;
     const box = (r: { x: number; y: number; w: number; h: number }): boolean => Math.abs(lx - r.x) < r.w / 2 + 6 && Math.abs(ly - r.y) < r.h / 2 + 8;
     return box(V.card) ? 'export' : box(V.envelope) ? 'import' : box(V.licence) ? 'over' : this.before && box(V.tag) ? 'before' : this.night && box(V.moon) ? 'night' : box(V.sign) ? 'resume' : box(V.how) ? 'how' : null;
   }
@@ -428,6 +431,14 @@ export class Menu {
     }
     this.calls.change?.(k, now);
     this.sound('turn', now);
+  }
+
+  /** Where a lever stands: -1 down … 1 up; and the word for it. */
+  private stands(l: Lever): number {
+    return l === 'picture' ? PLACE[this.settings.quality] : this.settings[KEY[l]] ? 1 : -1;
+  }
+  private word(l: Lever): string {
+    return l === 'picture' ? W.quality[this.settings.quality] : this.settings[KEY[l]] ? W.on : W.off;
   }
 
   private press(it: Item): void {
@@ -475,6 +486,11 @@ export class Menu {
           this.sound('no');
         });
         return;
+      }
+      case 'picture': {
+        const now = (this.settings.quality = NEXT[this.settings.quality]);
+        this.calls.change?.('quality', now);
+        return this.sound('switch', (PLACE[now] + 1) / 2);
       }
       case 'flash': case 'print': case 'wide': {
         const key = KEY[it];
@@ -589,12 +605,12 @@ export class Menu {
     this.nod.step(dt);
     this.shiver.step(dt);
     for (const l of LEVERS) {
-      this.lever[l].target = this.settings[KEY[l]] ? 1 : -1;
+      this.lever[l].target = this.stands(l);
       this.lever[l].step(dt);
     }
     for (const k of KNOBS) this.turn[k].step(dt);
     const f = this.focus;
-    this.needle.target = this.isKnob(f) ? this.settings[f] : (LEVERS as readonly Item[]).includes(f) ? (this.settings[KEY[f as Lever]] ? 1 : 0) : 0.5;
+    this.needle.target = this.isKnob(f) ? this.settings[f] : (LEVERS as readonly Item[]).includes(f) ? (this.stands(f as Lever) + 1) / 2 : 0.5;
     this.needle.step(dt);
     this.remarkFor -= dt;
     for (const i of [...ORDER, 'go', 'no'] as const) this.lift.set(i, approach(this.lift.get(i) ?? 0, f === i && (this.keys || this.hover) ? 1 : 0, 0.045, dt));
@@ -753,15 +769,15 @@ export class Menu {
     LEVERS.forEach((l, i) => {
       const x = V.switches[i]!;
       const v = this.lever[l].value;
-      const on = this.settings[KEY[l]];
+      const on = this.stands(l) >= 0;
       const hot = this.lift.get(l) ?? 0;
       b.pic(on ? pic.lampOn! : pic.lampOff!, { x: x - 26, y: 508 });
-      this.text(t, on ? W.on : W.off, x + 24, 516, 25, on ? SUNFLOWER : mix(PAPER, TOMATO, 0.2), { outline: 3 });
+      this.text(t, this.word(l), x + 20, 516, 25, on ? SUNFLOWER : mix(PAPER, TOMATO, 0.2), { outline: 3 });
       const tip = V.lever - v * 40;
       b.ribbon([x, V.lever, x, tip], [10, 14], INK);
       b.ribbon([x - 0.5, V.lever, x - 0.5, tip], [5, 8.5], mix(PAPER, INK, 0.08));
       b.pic(pic.ball!, { x, y: tip, sx: 1.05 + 0.13 * hot - (this.held === l ? 0.1 : 0) });
-      const words = wrap(W[l], 120, 25);
+      const words = wrap(W[l], 114, 25);
       words.forEach((w, j) => this.text(t, w, x, (words.length > 1 ? 664 : 676) + j * 27, 25, PAPER, { outline: 3 }));
     });
 
@@ -786,10 +802,10 @@ export class Menu {
     const f = this.page || this.focus === 'field' || this.focus === 'go' || this.focus === 'no' ? 'resume' : this.focus;
     let title: string = NAME[f];
     if (this.isKnob(f)) title += this.settings[f] === 0 ? `: ${(f === 'shake' ? W.still : W.silent).toLowerCase()}` : ` ${Math.round(this.settings[f] * 100)}`;
-    else if ((LEVERS as readonly string[]).includes(f)) title += `: ${(this.settings[KEY[f as Lever]] ? W.on : W.off).toLowerCase()}`;
+    else if ((LEVERS as readonly string[]).includes(f)) title += `: ${this.word(f as Lever).toLowerCase()}`;
     const size = Math.min(40, Math.floor((40 * 318) / widthOf(title, 40, 'Tabela Display')));
     this.text(t, title, 0, 246, size, INK, { font: 'Tabela Display' });
-    const lines = wrap(this.remarkFor > 0 ? this.remark : HELP[f === 'night' && this.night === 'home' ? 'home' : f], 326, 24);
+    const lines = wrap(this.remarkFor > 0 ? this.remark : f === 'picture' ? HELP.picture[this.settings.quality] : HELP[f === 'night' && this.night === 'home' ? 'home' : f], 326, 24);
     lines.slice(0, 2).forEach((l, i) => this.text(t, l, 0, (lines.length > 1 ? 280 : 293) + i * 27, 24, this.remarkFor > 0 ? mix(TOMATO, INK, 0.35) : INK));
     const [x0, w, y] = [-146, 292, 350];
     b.ribbon([x0, y, x0 + w, y], 1.6, INK);
@@ -897,7 +913,7 @@ export class Menu {
     else if (i === 'how') p = box(V.how.x, V.how.y, V.how.w, V.how.h);
     else if (i === 'resume') p = box(V.sign.x, V.sign.y, V.sign.w + 16, V.sign.h);
     else if (i === 'field') return;
-    else p = box(V.switches[LEVERS.indexOf(i)]!, V.lever + 5, 126, 214);
+    else p = box(V.switches[LEVERS.indexOf(i)]!, V.lever + 5, 104, 214);
     const line = curve(p, true, 5);
     line.push(line[0]!, line[1]!, line[2]!, line[3]!);
     const w = Array.from({ length: line.length / 2 }, (_, j) => 6 + 1.1 * (hash(Math.floor(j / 3) + Math.floor(this.time * 6) * 31) - 0.5));

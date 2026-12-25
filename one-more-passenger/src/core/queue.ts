@@ -1,5 +1,5 @@
 import { meets, REGULAR, type KindDef } from './content.ts';
-import { news } from './goals.ts';
+import { comes, news } from './goals.ts';
 import type { Bus, Party } from './state.ts';
 import type { World } from './world.ts';
 
@@ -65,7 +65,7 @@ export function pickKind(w: World, bus: Bus, among: readonly string[] = w.state.
 export function introduce(w: World): string | null {
   const { state } = w;
   for (const kind of w.book.kinds.values()) {
-    if (kind.weight === 0 || state.met.includes(kind.id) || !w.acts.some((a) => a.content.kinds.includes(kind)) || !meets(state, kind.meet)) continue;
+    if (kind.weight === 0 || state.met.includes(kind.id) || !w.acts.some((a) => a.content.kinds.includes(kind)) || !meets(state, { ...kind.meet, best: 0 }) || !comes(w, kind.meet?.best)) continue;
     state.met.push(kind.id);
     news(w, 'kind', kind.id);
     return kind.id;

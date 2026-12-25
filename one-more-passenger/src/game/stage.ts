@@ -186,7 +186,7 @@ export class Stage<G extends Ground = SceneView> {
     this.fx.onShake = (t) => this.shake.add(t);
     this.fx.lift = (x, y) => this.toScreen(x, y);
     this.fx.visible = app.visible;
-    if (!home) this.print.attach(app.stage, app.visible);
+    if (!home) this.print.attach(app);
   }
 
   // ------------------------------------------------------------------------------------------------------------------ places
@@ -426,14 +426,14 @@ export class Stage<G extends Ground = SceneView> {
     shake.update(real);
     shake.apply(app.scene);
     shake.apply(this.front);
-    print.update(v, app.scale);
+    print.update(v);
   }
   /** Somebody else has the picture: only the print goes on, and the shake runs out. */
   rest(real: number): void {
     const { app, shake, print } = this;
     shake.update(real);
     shake.apply(app.scene);
-    print.update(app.visible, app.scale);
+    print.update(app.visible);
   }
   private fromScreen(x: number, y: number): Spot {
     const { lens } = this;

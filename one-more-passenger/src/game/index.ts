@@ -2,9 +2,11 @@ import { Game, type Command, type GameEvent, type Refusal } from '../core/index.
 import { busBefore, hasStarted, type Before } from './before.ts';
 import { BAND, ERROR } from '../core/data/text.ts';
 import type { GameApp } from '../engine/app.ts';
+import { Quality } from '../engine/quality.ts';
 import type { Hook } from '../engine/hook.ts';
 import { printShop } from '../render/ink.ts';
 import { Hud, modelOf } from '../ui/index.ts';
+import { CrowdView } from '../render/crowd/view.ts';
 import { dusk, SceneView, noon, seaside } from '../render/scene.ts';
 import { Air } from './air.ts';
 import { Below } from './below.ts';
@@ -54,6 +56,7 @@ export class OnTheRoad {
   /** The same, seen from the bus in the street, wherever the hand is. What is below the street has views of its own. */
   outer: Game;
   readonly settings: SettingsBox;
+  readonly quality: Quality;
   readonly crowd: Crowd;
   readonly stage: Stage;
   readonly hud: Hud;
@@ -98,6 +101,11 @@ export class OnTheRoad {
 
   constructor(readonly app: GameApp, private readonly o: Options) {
     this.settings = new SettingsBox(o.store);
+    this.quality = new Quality(app);
+    this.quality.recall(o.store.get(KEYS.pace));
+    this.quality.onPace = (pace) => void o.store.set(KEYS.pace, pace);
+    // While somebody shoves, or something is in full swing, nobody changes the paper under it.
+    this.quality.calm = () => this.waits || this.game.bus.phase === 'ride';
     const story = this.open(o.saved);
     this.night = new NightShift(this, o.store);
     this.game = this.night.wake(story, o.night ?? null) ?? story;
@@ -177,6 +185,8 @@ export class OnTheRoad {
   /** Go on with this game: a new one, a loaded one. The picture is built anew from its state. */
   begin(game: Game): void {
     this.unwatch();
+    // Much is built now, and says nothing about how fast this machine is.
+    this.quality.busy(3000);
     this.city.last.leave();
     this.game = game;
     const outer = (this.outer = viewOf(game, 0));
@@ -226,6 +236,11 @@ export class OnTheRoad {
     this.below.arrive();
     this.frame(0);
     yield;
+    // A crowd of many thousands needs its giants first.
+    for (let i = 0; CrowdView.busy && i < 600; i++) {
+      this.frame(0);
+      yield;
+    }
     this.app.render();
     yield;
   }
@@ -292,6 +307,7 @@ export class OnTheRoad {
     else if (key === 'shake') stage.shake.strength = now.shake;
     else if (key === 'flash') stage.fx.reduceFlash = !now.flash;
     else if (key === 'print') stage.print.strength = now.print ? 1 : 0;
+    else if (key === 'quality') this.quality.set(now.quality);
     else if (key === 'wideTiming') this.game.do({ type: 'assist', window: now.wideTiming ? 2 : 1 });
   }
 
@@ -340,6 +356,7 @@ export class OnTheRoad {
     this.city.note(e);
     this.city.last.note(e);
     if (this.city.last.active) this.below.dive.set(0);
+    if (e.type === 'act') this.quality.busy(5000);
     if (e.type === 'act' && e.act === 'city') {
       this.show.fit();
       // Whoever waited at the next stop of the old town waits there still.

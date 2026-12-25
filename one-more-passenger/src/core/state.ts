@@ -25,7 +25,7 @@ export interface GameState {
   parts: Record<string, number>;
   /** What hangs on the hooks of the garage wall. */
   hooks: (string | null)[];
-  /** Your shoves since the last purchase. After many of them the prices come down. */
+  /** Breaths in which you have shoved since the last purchase. After many of them the prices come down. */
   waited: number;
   /** Kinds of people seen so far, in order. */
   met: string[];

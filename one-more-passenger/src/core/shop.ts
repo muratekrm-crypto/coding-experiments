@@ -2,6 +2,7 @@ import type { Refusal } from './commands.ts';
 import { meets, type PartDef } from './content.ts';
 import { FEEL } from './data/feel.ts';
 import { news } from './goals.ts';
+import type { Bus } from './state.ts';
 import type { World } from './world.ts';
 
 /** Hooks on the garage wall. */
@@ -39,14 +40,14 @@ export function priceOf(part: PartDef, owned: number): number {
   return Math.round(x / unit) * unit;
 }
 
-/** Share of the price that is left after so many shoves without a purchase: 1, 0.9, 0.8 … */
+/** Share of the price that is left after so many breaths with a shove in them, and no purchase: 1, 0.9, 0.8 … */
 export function haggled(waited: number): number {
   const { after, each, off, least } = FEEL.haggle;
   return Math.max(least, 1 - off * Math.max(0, Math.ceil((waited - after) / each)));
 }
 
 /**
- * One more shove without a new part, or a burst. Only an empty purse softens the mechanic: whoever can pay for something and waits, waits for
+ * One more breath of shoving without a new part, or a burst. Only an empty purse softens the mechanic: whoever can pay for something and waits, waits for
  * nothing. So nobody is stuck, and nobody plays better by not buying.
  */
 export function haggle(w: World, by = 1): void {
@@ -54,6 +55,19 @@ export function haggle(w: World, by = 1): void {
   const before = haggled(w.state.waited);
   const share = haggled((w.state.waited += by));
   if (share < before) w.emit({ type: 'haggled', share });
+}
+
+const HEARD = 'shop.heard';
+/**
+ * A shove of the player, as the mechanic hears it: one a breath. He gives in to patience and not to noise, or whoever hammers at the door would
+ * have everything at half price.
+ */
+export function heard(w: World, bus: Bus): void {
+  const { used } = bus.trip;
+  const { bar } = w.state.breath;
+  if (used[HEARD] === bar) return;
+  used[HEARD] = bar;
+  haggle(w);
 }
 
 /** What the next level costs today. */

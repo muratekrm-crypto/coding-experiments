@@ -13,9 +13,9 @@ export interface Store {
 
 /**
  * The game; the one that was there before it; the last one that is known to have started; when somebody went away, by the clock on the wall. And of Night Shift:
- * the night that has been begun; whether it was on when the page was closed; and the book of nights.
+ * the night that has been begun; whether it was on when the page was closed; and the book of nights. `pace`: how much this machine could take the last time (`engine/quality.ts`).
  */
-export const KEYS = { save: 'omp.save', spare: 'omp.save.before', good: 'omp.save.good', left: 'omp.left', settings: 'omp.settings', night: 'omp.night', shift: 'omp.night.on', nights: 'omp.nights' } as const;
+export const KEYS = { save: 'omp.save', spare: 'omp.save.before', good: 'omp.save.good', left: 'omp.left', settings: 'omp.settings', pace: 'omp.pace', night: 'omp.night', shift: 'omp.night.on', nights: 'omp.nights' } as const;
 
 export function openStore(from: () => Storage = () => window.localStorage): Store {
   const memory = new Map<string, string>();

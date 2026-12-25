@@ -12,7 +12,7 @@ export const V = {
   music: { x: -286, y: 288 }, effects: { x: 286, y: 288 },
   plate: { x: -392, y: 466, w: 784, h: 246 },
   shake: { x: -302, y: 588 },
-  switches: [-150, 0, 150, 300], lever: 586,
+  switches: [-190, -74, 42, 164, 294], lever: 586,
   photo: { x: -566, y: 232, w: 292, h: 306 },
   ticket: { x: -566, y: 588, w: 300, h: 250 },
   card: { x: 570, y: 152, w: 290, h: 164 },

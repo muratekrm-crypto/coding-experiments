@@ -162,13 +162,18 @@ what waits there.
 |---|---|
 | 0:00 | A hand, a door, a queue. No menu: the title is painted on the scene |
 | 0:15 | First pop. 0:45 first fares. By 2:00 the first part, and usually the first burst |
-| to 0:30 | A new kind or behaviour every ~3 min; 100 people, the body splits its seams |
-| 0:30–1:15 | Air, kneading, conductors, vents, groups |
-| 1:15–2:15 | The dive; folding; apprentice; the third level |
-| 2:15–3:20 | A new district rule every ~6 min |
-| 3:20–3:30 | The ending |
+| to 0:27 | A new kind, stop or part about every minute; 100 people, the body splits its seams |
+| 0:27–1:11 | Air, kneading, conductors, vents, groups; 2,000 people |
+| 1:11–2:08 | The dive; folding; apprentice; the third level; the roof, the rope and the clock; 50,000 people |
+| 2:08–3:10 | A new district rule every ~6 min |
+| 3:10 | The ending |
 
-Bots must land here: expert at 2.6 h or more, average 3–4 h, careless 5 h at most, longest time without anything new 8 min.
+These are the times of the average bot. The whole evening, middle of twelve games: average 3:08 (2:57 to 3:15), expert 2:36 (2:28 to 2:40), careless 4:52
+(4:33 to 5:07). Whoever hammers needs over 5 h, and whoever bursts at every stop about 8 h, and both get there.
+
+Bots must land here: expert at about 2.6 h or more, average 3–3¾ h, careless about 5 h at most. Without anything new: average 5 min, careless 8.
+Without a purchase: average 3 min. The middle game keeps the first two nearly; the longest waits are named by
+`node tools/bots/report.mjs --all`. Whoever has seen nothing new for 200 s meets the next kind, stop or trick early.
 
 ## 8. Look (R9)
 

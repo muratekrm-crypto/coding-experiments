@@ -714,8 +714,6 @@ export class InkBatch {
   }
 
   end(time: number): void {
-    // Unused triangles at the end of the index are folded away.
-    this.idx.fill(0, this.m);
     let [x0, y0, x1, y1] = [0, 0, 0, 0];
     for (let i = 0; i < this.n; i++) {
       const x = this.data[i * FLOATS]!;
@@ -731,9 +729,12 @@ export class InkBatch {
     this.press[1] = this.boil;
     this.shader.resources.pressUniforms.uniforms.uPress = this.press;
     this.shader.resources.pressUniforms.uniforms.uPin = this.pin;
-    this.buffer.update();
-    this.index.update();
+    // Only what is in use goes to the graphics card, and only that is drawn.
+    this.geometry.indexCount = this.m;
     this.view.visible = this.m > 0;
+    if (this.m === 0) return;
+    this.buffer.update(this.n * FLOATS * 4);
+    this.index.update(this.m * 4);
   }
 
   destroy(): void {

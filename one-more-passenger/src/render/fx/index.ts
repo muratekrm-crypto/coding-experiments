@@ -4,8 +4,8 @@
  *   const fx = new FxLayer({ seed });                 // after the fonts are loaded
  *   scene.addChild(bus…, fx.scene, fx.over);
  *   const shake = new Shake(); fx.onShake = (t) => shake.add(t);
- *   const print = new PrintFilter(); print.attach(app.stage, app.visible);
- *   onFrame((dt) => { fx.breathe(vents, flow); fx.update(dt * warp.speed); shake.update(dt); shake.apply(scene); print.update(app.visible, app.scale); });
+ *   const print = new PrintFilter(); print.attach(app);
+ *   onFrame((dt) => { fx.breathe(vents, flow); fx.update(dt * warp.speed); shake.update(dt); shake.apply(scene); print.update(app.visible); });
  */
 export { FxLayer, WORDS, type BurstOpts, type FxOpts, type PopQuality, type Vent } from './fx.ts';
 export { type Plate, type WordStyle } from './art.ts';

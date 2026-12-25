@@ -1,4 +1,5 @@
 import { Buffer, BufferUsage, Geometry, Matrix, Shader, State, TextureSource, type Renderer, type UniformGroup } from 'pixi.js';
+import { sharpOf } from '../../engine/quality.ts';
 import { COLS, NC, NODES } from './floor.ts';
 import { STRIDE, WIDE, type Net } from './net.ts';
 import { SEATER, SEATER_VERTEX } from './shader.ts';
@@ -72,7 +73,7 @@ export class Seater {
     this.base = -1;
     if (net.seated || !(r as unknown as { context?: { extensions?: { colorBufferFloat?: unknown } } }).context?.extensions?.colorBufferFloat) return was !== -1;
     const m = view.getGlobalTransform(this.at, false);
-    const px = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) * r.resolution;
+    const px = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) * sharpOf(r);
     if (px * Math.sqrt(net.floor.area / net.n) < DOT) return was !== -1;
     const { x0, x1 } = windowOf(m, r.screen);
     const far = 6 * Math.sqrt(net.floor.area / net.n);

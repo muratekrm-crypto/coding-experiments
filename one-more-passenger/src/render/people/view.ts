@@ -26,6 +26,8 @@ export interface PersonDraw {
   arms?: Arms;
   /** Face pressed on the glass, 0..1. Default: from `pose.wall`. */
   glass?: number;
+  /** Only a head that looks out from behind somebody: its face is looked after in every other frame. */
+  behind?: boolean;
 }
 
 /** What a mood does to a face. Everything glides there, except the mouth, which snaps. */
@@ -66,6 +68,8 @@ const FACES: Record<Mood, Face> = {
 
 interface Person {
   row: number;
+  /** Time that has gone by since their face was looked after. */
+  owed: number;
   look: Look | null;
   seen: number;
   mood: Mood;
@@ -148,6 +152,8 @@ export class PeopleView {
   private readonly index: Buffer;
   private order = new Int32Array(0);
   private orderUsed = 0;
+  /** Which corners, in the order of drawing; the array only grows. */
+  private corners = new Uint32Array(0);
   private time = 0;
   private frame = 0;
 
@@ -200,6 +206,7 @@ export class PeopleView {
     const b = this.view.area;
     let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
     const n = Math.min(list.length, this.max);
+    let last = 0;
     for (let i = 0; i < n; i++) {
       const d = list[i]!;
       let p = this.people.get(d.pose.id);
@@ -208,7 +215,15 @@ export class PeopleView {
         p = this.join(d);
       }
       p.seen = this.frame;
-      this.pose(p, d, dt);
+      if (p.row > last) last = p.row;
+      // Half of the heads in the second row in one frame, the other half in the next: only where they are is always true.
+      if (d.behind && p.look === d.look && p.mood === d.mood && (this.frame + p.row) % 2) {
+        this.shift(p, d);
+        p.owed += dt;
+      } else {
+        this.pose(p, d, dt + p.owed);
+        p.owed = 0;
+      }
       const reach = d.pose.rest * 4;
       x0 = Math.min(x0, d.pose.x - reach);
       x1 = Math.max(x1, d.pose.x + reach);
@@ -220,7 +235,7 @@ export class PeopleView {
     this.press[0] = Math.floor(this.time * BOIL_RATE) % 64;
     this.press[1] = this.boil;
     this.view.shader!.resources.pressUniforms.uniforms.uPress = this.press;
-    this.source.update();
+    if (n) this.source.update(0, ROW * (last + 1));
     if (n) b.set(x0, y0, x1, y1);
     else b.set(0, 0, 0, 0);
     this.view.visible = n > 0;
@@ -251,7 +266,7 @@ export class PeopleView {
     const row = this.free.pop()!;
     const s = d.look.seed;
     const p: Person = {
-      row, look: null, seen: 0, mood: d.mood, since: 9, top: d.look.lid, low: 0, slant: 0, eye: 1, pupil: 0.4, brow: 0, worry: 0, pinch: 0, size: 1, blush: 0.2,
+      row, owed: 0, look: null, seen: 0, mood: d.mood, since: 9, top: d.look.lid, low: 0, slant: 0, eye: 1, pupil: 0.4, brow: 0, worry: 0, pinch: 0, size: 1, blush: 0.2,
       gx: 0, gy: 0, turn: s > 0.5 ? 0.4 : -0.4, side: s > 0.5 ? 1 : -1, blinkAt: 0.6 + s * 3, glanceAt: s * 1.5, tx: 0, ty: 0, sway: 0, swayV: 0, tilt: d.pose.tilt, walk: s * 6, pop: 0,
       packed: d.crowd ? 1 : 0, fx: 0, fy: 0,
     };
@@ -283,28 +298,47 @@ export class PeopleView {
     }
     if (same) return;
     this.orderUsed = n;
-    const out: number[] = [];
-    const looks = new Map<number, Look>();
-    for (let i = 0; i < n; i++) looks.set(this.order[i]! >> 1, list[i]!.look);
-    const add = (row: number, layers: readonly number[]): void => {
+    let out = this.corners;
+    let m = 0;
+    const add = (row: number, look: Look, from: number, to: number): void => {
       const base = row * this.perPerson;
-      const look = looks.get(row)!;
-      for (const l of layers) for (const [part, indices] of LAYERS[l]!) if (part < 0 || worn(look, part)) for (const k of indices) out.push(base + k);
+      const layers = dressOf(look);
+      for (let l = from; l <= to; l++) {
+        const indices = layers[l]!;
+        if (m + indices.length > out.length) {
+          const bigger = new Uint32Array(Math.max(65536, out.length * 2));
+          bigger.set(out);
+          out = bigger;
+        }
+        for (let k = 0; k < indices.length; k++) out[m++] = base + indices[k]!;
+      }
     };
     let packed = false;
     for (let i = 0; i < n; i++) {
       const key = this.order[i]!;
-      if (!(key & 1)) add(key >> 1, [0, 1, 2, 3, 4, 5]);
+      if (!(key & 1)) add(key >> 1, list[i]!.look, 0, 5);
       else if (!packed) {
         packed = true;
         // Layer by layer: all hats lie under all faces, so nobody is hidden behind somebody's hair.
-        for (let l = 0; l < 6; l++) for (let j = i; j < n; j++) if (this.order[j]! & 1) add(this.order[j]! >> 1, [l]);
+        for (let l = 0; l < 6; l++) for (let j = i; j < n; j++) if (this.order[j]! & 1) add(this.order[j]! >> 1, list[j]!.look, l, l);
       }
     }
-    this.index.data = new Uint32Array(out);
+    this.view.geometry.indexCount = m;
+    if (out !== this.corners) this.index.data = this.corners = out;
+    else this.index.update(m * 4);
   }
 
   // ---------------------------------------------------------------------------------------------------------- one person
+
+  /** They have moved, and nothing else. */
+  private shift(p: Person, { pose }: PersonDraw): void {
+    const { data } = this;
+    const o = p.row * ROW * 4;
+    data[o] = pose.x;
+    data[o + 1] = pose.y;
+    data[o + 2] = pose.tilt;
+    for (let i = 0; i < RAYS; i++) data[o + HEAD * 4 + i] = pose.ray[i]!;
+  }
 
   private pose(p: Person, d: PersonDraw, dt: number): void {
     const { pose, look } = d;
@@ -790,6 +824,14 @@ function inverse(dx: number, dy: number, ct: number, st: number, L: number, R: n
 function rnd(seed: number, n: number): number {
   const x = Math.sin(seed * 9301.7 + n * 127.13) * 43758.5453;
   return x - Math.floor(x);
+}
+
+/** The corners of what somebody wears, layer by layer, for the first person of a view. */
+const dresses = new WeakMap<Look, Uint16Array[]>();
+function dressOf(look: Look): Uint16Array[] {
+  let all = dresses.get(look);
+  if (!all) dresses.set(look, (all = LAYERS.map((layer) => Uint16Array.from(layer.filter(([part]) => part < 0 || worn(look, part)).flatMap(([, indices]) => indices)))));
+  return all;
 }
 
 /** Does this look need the part at all? What nobody wears is not sent through the pipeline. */

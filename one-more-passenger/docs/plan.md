@@ -97,12 +97,14 @@ Review 3 (2026-12-24, Act III): 8.5/10, recommended, nothing serious; five mediu
 |---|---|---|---|---|---|---|
 | T60 | 3 | Night Shift and stamp album | `src/core/acts/night.ts`, `src/ui/album.ts` | T56 | Real input; stamps fire once | done |
 | T58 | 4 | Wire album and Night Shift into the game | `src/game/`, `src/ui/` | T54, T60 | Real input from the last picture into a night and back; stamps in play | done |
-| T49 | 4 | Murat (first human player, Mac, full screen): bottom texts hard to read, and it is not clear where money comes from or what decides what can be bought | `src/ui/`, `src/game/lessons.ts` | – | Newcomer agent who has not seen the game explains money and shop after 3 minutes; readable at 1440x900 to 2560x1440 at 2x | doing |
+| T49 | 4 | Murat (first human player, Mac, full screen): bottom texts hard to read, and it is not clear where money comes from or what decides what can be bought | `src/ui/`, `src/game/lessons.ts` | – | Newcomer agent who has not seen the game explains money and shop after 3 minutes; readable at 1440x900 to 2560x1440 at 2x | done |
 | T57 | 3 | Critic 4: campus, ministry, stadium, airport, high-rise teaching and pay; small things of the ending | `src/game/city/`, `src/render/giants/`, `src/core/acts/cityrules.ts`, `src/core/data/{act4,text4}.ts` | T56 | Each point re-shot; the district's rule pays best | done |
 | T59 | 3 | Draw and wire the three tricks of T48, `TRICK.on = true` | `src/game/{crates,parcels,below,floor,view}.ts`, `src/render/` | T47, T48 | Each trick by real mouse | done |
 
 Review 4 (2026-12-24, Act IV and ending): 8.5/10, recommended, nothing serious; six medium points became T57. See `reviews-4.md`.
-| T61 | 3 | Balance to design §7 on all three bots | `src/core/data/` | T56 | Bot report | todo |
-| T62 | 3 | Performance and quality steps | `src/engine/quality.ts` | T56 | Frame cost by section; 10 min without growth | todo |
+| T61 | 3 | Balance to design §7 on all three bots | `src/core/data/` | T56 | Bot report | done |
+| T62 | 3 | Performance and quality steps | `src/engine/quality.ts` | T56 | Frame cost by section; 10 min without growth | done |
 | T63 | 1 | `credits.md`, `README.md`, desktop packaging notes | `docs/`, `README.md` | T56 | Lead reads | done |
+| T65 | 3 | Newcomer 1: the tip about breathing hides under the shop, what is left after a burst, why the same people pay less in a bigger bus, falling prices, small words | `src/ui/`, `src/game/{lessons,show,debut}.ts`, `src/core/data/text.ts` | T49 | A second newcomer | doing |
+| T66 | 3 | All plays green on the new balance (act2 air lesson, act3 waiting bus), a real-clock 2x picture check in verify, credits hitches, docs | `tools/`, `src/game/`, `docs/` | T61, T62 | Every play passes | doing |
 | T64 | – | Final critics (two, fresh), fixes, final report | – | all | Nothing serious left | todo |

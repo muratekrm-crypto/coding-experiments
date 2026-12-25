@@ -79,92 +79,92 @@ export const ACT1 = {
       effects: [{ type: 'mod', stat: 'exhale', times: 1.25 }, { type: 'mod', stat: 'room', add: 1 }],
     },
     {
-      id: 'second-hand', name: 'Second hand', about: 'Two at a time.', price: [1050], shown: { best: 21 }, slot: 'hand',
+      id: 'second-hand', name: 'Second hand', about: 'Two at a time.', price: [1_050], shown: { best: 21 }, slot: 'hand',
       effects: [{ type: 'mod', stat: 'hands', add: 1 }, { type: 'mod', stat: 'room', add: 1 }],
     },
     {
-      id: 'running-board', name: 'Running board', about: 'Some prefer to hang on outside. They sway.', price: [1350], shown: { best: 27 }, slot: 'skirt.mid',
+      id: 'running-board', name: 'Running board', about: 'Some prefer to hang on outside. They sway.', price: [1_350], shown: { best: 27 }, slot: 'skirt.mid',
       effects: [{ type: 'mod', stat: 'room', add: 4 }, { type: 'mod', stat: 'swing', times: 1.3 }],
     },
     {
-      id: 'megaphone', name: 'Megaphone', about: 'Once a trip, at the push of a button: "Everybody breathe out!"', price: [1950], shown: { best: 34 }, slot: 'cab.roof',
+      id: 'megaphone', name: 'Megaphone', about: 'Once a trip, at the push of a button: "Everybody breathe out!"', price: [1_950], shown: { best: 34 }, slot: 'cab.roof',
       effects: [{ type: 'shout', times: 1 }, { type: 'mod', stat: 'room', add: 1 }],
     },
     {
-      id: 'goat', name: 'Goat', about: 'It eats the timetable. After every seventh shove it bleats, and nobody minds the squeeze.', price: [2100], shown: { best: 27 }, slot: 'roof.front',
+      id: 'goat', name: 'Goat', about: 'It eats the timetable. After every seventh shove it bleats, and nobody minds the squeeze.', price: [2_100], shown: { best: 27 }, slot: 'roof.front',
       effects: [{ type: 'soothe', on: { every: 7 }, share: 0.6 }, { type: 'mod', stat: 'room', add: 2 }],
     },
     {
-      id: 'hatch', name: 'Roof hatch', about: 'One more way in, from above.', price: [2400], needs: ['roof-rack'], slot: 'roof.rear',
+      id: 'hatch', name: 'Roof hatch', about: 'One more way in, from above.', price: [2_400], needs: ['roof-rack'], slot: 'roof.rear',
       effects: [{ type: 'opening', opening: 'hatch' }, { type: 'mod', stat: 'room', add: 2 }],
     },
     {
-      id: 'tip-jar', name: 'Tip jar', about: 'Every third perfect shove in a row, they clap with coins.', price: [2750], shown: { streak: 3 }, slot: 'bumper',
+      id: 'tip-jar', name: 'Tip jar', about: 'Every third perfect shove in a row, they clap with coins.', price: [2_750], shown: { streak: 3 }, slot: 'bumper',
       effects: [{ type: 'tip', on: { streak: 3 }, fares: 4 }, { type: 'mod', stat: 'room', add: 2 }],
     },
     {
-      id: 'bathtub', name: 'Bathtub', about: 'Two can sit in it if they are friends. Four, if they are not.', price: [3200], shown: { best: 34 }, slot: 'roof.rear',
+      id: 'bathtub', name: 'Bathtub', about: 'Two can sit in it if they are friends. Four, if they are not.', price: [3_200], shown: { best: 34 }, slot: 'roof.rear',
       effects: [{ type: 'mod', stat: 'room', add: 4 }],
     },
     {
-      id: 'cologne', name: 'Lemon cologne', about: 'A splash for everybody after every fifth perfect shove. Aaah: a long breath out.', price: [3650], shown: { streak: 5 }, slot: 'exhaust',
+      id: 'cologne', name: 'Lemon cologne', about: 'A splash for everybody after every fifth perfect shove. Aaah: a long breath out.', price: [3_650], shown: { streak: 5 }, slot: 'exhaust',
       effects: [{ type: 'sigh', on: { streak: 5 }, longer: 2 }, { type: 'mod', stat: 'room', add: 1 }],
     },
     {
-      id: 'wide-door', name: 'Wider door', about: 'They get through quicker and stand on fewer feet.', price: [4250], shown: { best: 34 }, slot: 'door.top',
+      id: 'wide-door', name: 'Wider door', about: 'They get through quicker and stand on fewer feet.', price: [4_250], shown: { best: 34 }, slot: 'door.top',
       effects: [{ type: 'mod', stat: 'sore', times: 0.6 }, { type: 'mod', stat: 'pace', times: 1.5 }, { type: 'mod', stat: 'room', add: 2 }],
     },
     {
-      id: 'whistle', name: "Conductor's whistle", about: 'Nobody has to blow it. The good moment lasts a little longer.', price: [4800], shown: { best: 43 }, slot: 'cab.mirror',
+      id: 'whistle', name: "Conductor's whistle", about: 'Nobody has to blow it. The good moment lasts a little longer.', price: [4_800], shown: { best: 43 }, slot: 'cab.mirror',
       effects: [{ type: 'mod', stat: 'window', times: 1.15 }, { type: 'mod', stat: 'room', add: 1 }],
     },
     {
-      id: 'accordion', name: 'Accordion joint', about: 'The bus gets a waist, and the waist gives.', price: [5500], shown: { best: 43 }, slot: 'skirt.front',
+      id: 'accordion', name: 'Accordion joint', about: 'The bus gets a waist, and the waist gives.', price: [5_880], shown: { best: 43 }, slot: 'skirt.front',
       effects: [{ type: 'mod', stat: 'room', times: 1.1 }, { type: 'mod', stat: 'settle', times: 1.2 }],
     },
     {
-      id: 'horn', name: 'Musical horn', about: 'With a musician aboard it plays along, everybody sings, and everybody pays half as much again.', price: [6100], shown: { best: 43 }, slot: 'whistle',
+      id: 'horn', name: 'Musical horn', about: 'With a musician aboard it plays along, everybody sings, and everybody pays half as much again.', price: [6_530], shown: { best: 43 }, slot: 'whistle',
       effects: [{ type: 'mod', stat: 'fare', times: 1.5, with: 'musician' }, { type: 'mod', stat: 'room', add: 2 }],
     },
     {
-      id: 'tea', name: 'Tea service', about: 'After every fifth shove there is tea, and everybody calms down.', price: [7100], shown: { best: 43 }, slot: 'cab.nose',
+      id: 'tea', name: 'Tea service', about: 'After every fifth shove there is tea, and everybody calms down.', price: [7_600], shown: { best: 43 }, slot: 'cab.nose',
       effects: [{ type: 'soothe', on: { every: 5 }, share: 0.7 }, { type: 'mod', stat: 'room', add: 1 }],
     },
     {
-      id: 'wardrobe', name: "Grandmother's wardrobe", about: 'Behind the coats there is more room than there should be.', price: [8100], shown: { best: 54 }, slot: 'belly.mid',
+      id: 'wardrobe', name: "Grandmother's wardrobe", about: 'Behind the coats there is more room than there should be.', price: [8_670], shown: { best: 54 }, slot: 'belly.mid',
       effects: [{ type: 'mod', stat: 'room', add: 4 }],
     },
     {
-      id: 'plunger', name: 'Plunger door', about: 'The door itself does the pushing. One more goes in with each shove.', price: [9200], needs: ['second-hand', 'wide-door'], slot: 'rear.top',
+      id: 'plunger', name: 'Plunger door', about: 'The door itself does the pushing. One more goes in with each shove.', price: [9_840], needs: ['second-hand', 'wide-door'], slot: 'rear.top',
       effects: [{ type: 'mod', stat: 'hands', add: 1 }, { type: 'mod', stat: 'room', add: 2 }],
     },
     {
-      id: 'disco-ball', name: 'Disco ball', about: 'It turns with your streak. The applause goes on growing up to twenty.', price: [10500], shown: { best: 54, streak: 8 }, slot: 'roof.front',
+      id: 'disco-ball', name: 'Disco ball', about: 'It turns with your streak. The applause goes on growing up to twenty.', price: [11_200], shown: { best: 54, streak: 8 }, slot: 'roof.front',
       effects: [{ type: 'mod', stat: 'cheer', times: 2 }, { type: 'mod', stat: 'room', add: 2 }],
     },
     {
-      id: 'suspenders', name: 'Suspenders', about: 'Hold the belly in. It swings only half as much with the breath.', price: [12100], shown: { best: 67 }, slot: 'skirt.rear',
+      id: 'suspenders', name: 'Suspenders', about: 'Hold the belly in. It swings only half as much with the breath.', price: [12_900], shown: { best: 67 }, slot: 'skirt.rear',
       effects: [{ type: 'mod', stat: 'swing', times: 0.5 }, { type: 'mod', stat: 'room', times: 1.08 }],
     },
     {
-      id: 'funnel', name: 'Funnel', about: 'For the hatch. They come out at the other end before they can object.', price: [13700], shown: { best: 67 }, needs: ['hatch'], slot: 'roof.rear',
+      id: 'funnel', name: 'Funnel', about: 'For the hatch. They come out at the other end before they can object.', price: [14_700], shown: { best: 67 }, needs: ['hatch'], slot: 'roof.rear',
       effects: [{ type: 'mod', stat: 'sore', times: 0.6 }, { type: 'mod', stat: 'shock', times: 0.92 }, { type: 'mod', stat: 'room', add: 3 }],
     },
     {
-      id: 'dish', name: 'Satellite dish', about: 'There is a match on. Every sixth shove somebody scores, and the winners pay.', price: [15500], shown: { best: 67 }, slot: 'roof.front',
+      id: 'dish', name: 'Satellite dish', about: 'There is a match on. Every sixth shove somebody scores, and the winners pay.', price: [16_600], shown: { best: 67 }, slot: 'roof.front',
       effects: [{ type: 'tip', on: { every: 6 }, fares: 6 }, { type: 'mod', stat: 'room', add: 3 }],
     },
     {
-      id: 'chandelier', name: 'Chandelier', about: 'From a hotel that has closed. Every fourth perfect shove makes it ring, and everybody hushes.', price: [17200], shown: { best: 67 }, slot: 'belly.mid',
+      id: 'chandelier', name: 'Chandelier', about: 'From a hotel that has closed. Every fourth perfect shove makes it ring, and everybody hushes.', price: [18_400], shown: { best: 67 }, slot: 'belly.mid',
       effects: [{ type: 'soothe', on: { streak: 4 }, share: 0.8 }, { type: 'mod', stat: 'room', add: 3 }],
     },
     {
-      id: 'piano', name: 'Half a piano', about: 'The other half did not fit. With a musician aboard everybody pays a third more.', price: [18900], shown: { best: 67 }, slot: 'belly.mid',
+      id: 'piano', name: 'Half a piano', about: 'The other half did not fit. With a musician aboard everybody pays a third more.', price: [20_200], shown: { best: 67 }, slot: 'belly.mid',
       effects: [{ type: 'mod', stat: 'fare', times: 1.33, with: 'musician' }, { type: 'mod', stat: 'room', add: 4 }],
     },
     // The one that never runs out, for whoever has everything.
     {
-      id: 'weld', name: "Another hand's width", about: 'The welder makes the bus a little longer. Again.', price: [11300], more: 1.35, until: { act: 'dough' }, slot: 'body',
+      id: 'weld', name: "Another hand's width", about: 'The welder makes the bus a little longer. Again.', price: [12_100], more: 1.35, until: { act: 'dough' }, slot: 'body',
       effects: [{ type: 'mod', stat: 'room', add: 3 }],
     },
   ],

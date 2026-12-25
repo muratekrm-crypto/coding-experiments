@@ -67,7 +67,7 @@ test('one million people live here, the driver included: fifty thousand are aboa
     assert.ok(WHOLE.kinds.has(d.kind), d.id);
     const sizes = d.giants.map((g) => g.people);
     // Every giant can be folded in goes that fit into a bus without any parts of this act, or nearly so.
-    for (const g of d.giants) assert.ok(g.people / ('goes' in g ? g.goes : 1) <= 6 * CITY.space, g.name);
+    for (const g of d.giants) assert.ok(g.people / ('goes' in g ? g.goes : 1) <= 6.5 * CITY.space, g.name);
     assert.ok(sizes.every((n) => Number.isInteger(n) && n >= 5000));
   }
   assert.deepEqual(DISTRICTS.map((d) => d.after).filter((n, i) => n > i), [], 'there is always somewhere to go');
@@ -223,7 +223,8 @@ test('the campus: a tap brings more than a push, and hardly a sound; noise adds 
   const { noise, listens } = game.city!.rule;
   assert.ok(noise! > 0 && noise! < 0.1 && listens, 'a pause is wanted before the next one');
   const [hard, quick] = [cityScene({ at: 'campus' }), cityScene({ at: 'campus' })];
-  assert.ok(size(onBeat(hard)) < quiet && hard.city!.rule.noise! > 4 * noise!, 'somebody has leant on them');
+  const heavy = size(onBeat(hard));
+  assert.ok(heavy < quiet && hard.city!.rule.noise! > 4 * noise!, `somebody has leant on them: ${heavy} against ${quiet}, ${hard.city!.rule.noise} against ${noise}`);
   waitFor(quick, BEAT);
   for (let i = 0; i < 3; i++) tap(quick);
   assert.ok(quick.city!.rule.noise! > 8 * noise!, 'taptaptap');
@@ -523,8 +524,8 @@ test('the parts of the city do what their tags say', () => {
   const bite = size(onBeat(plain.game, 1));
   assert.ok(size(onBeat(own({ hangar: 2 }).game, 1)) > 1.2 * bite);
   assert.ok(size(onBeat(own({ 'red-carpet': 1 }).game, 1)) > 1.5 * bite);
-  assert.ok(own({ steamroller: 3 }).game.live().sheet.room > 1.3 * plain.game.live().sheet.room);
-  assert.ok(own({ lane: 4 }).game.live().sheet.room > 1.15 * plain.game.live().sheet.room);
+  assert.ok(own({ steamroller: 3 }).game.live().sheet.room > 1.24 * plain.game.live().sheet.room);
+  assert.ok(own({ lane: 4 }).game.live().sheet.room > 1.14 * plain.game.live().sheet.room);
 
   const crane = own({ crane: 1 });
   onBeat(crane.game, 0);

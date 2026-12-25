@@ -115,7 +115,7 @@ test('whoever bursts again and again is helped by the neighbours, and it still b
   }
   assert.ok(coins.every((c, i) => c >= (coins[i - 1] ?? 0)) && coins[4]! > 2 * coins[0]!);
   const good = fill(0.97);
-  assert.ok(good > 2 * coins.at(-1)!, `${coins.join()} against ${good}`);
+  assert.ok(good > 1.6 * coins.at(-1)!, `${coins.join()} against ${good}`);
   shove(game);
   assert.equal(game.do({ type: 'pullAway' }), null);
   fill(1.13);

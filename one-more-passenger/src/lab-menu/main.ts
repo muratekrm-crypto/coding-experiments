@@ -44,7 +44,7 @@ async function main(): Promise<void> {
 
   const log: string[] = [];
   const leaks: string[] = [];
-  const settings: MenuSettings = { music: 0.7, effects: 0.8, shake: 1, flash: true, print: true, wideTiming: false, fullscreen: false };
+  const settings: MenuSettings = { music: 0.7, effects: 0.8, shake: 1, flash: true, print: true, wideTiming: false, fullscreen: false, quality: 'auto' };
   let trips = 128;
   const save = (): string => `OMP.${trips}.${'eyJ2IjoxLCJzdGF0ZSI6eyJtb25leSI6NjQwLCJwYXJ0cyI6eyJzaWxsIjoxfX19'.repeat(12)}`;
   const t0 = performance.now();

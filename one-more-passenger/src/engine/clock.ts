@@ -20,6 +20,8 @@ export interface ClockEvents {
 export interface FrameSource {
   request(fn: (nowMs: number) => void): number;
   cancel(id: number): void;
+  /** Real time in milliseconds, only to see how long our own work takes. */
+  now?(): number;
 }
 
 /**
@@ -34,6 +36,8 @@ export interface FrameSource {
  */
 export class Clock {
   readonly events = new Bus<ClockEvents>();
+  /** Hears of every real frame: milliseconds since the one before, and how many our own work took. For `quality.ts`, nobody else. */
+  watch: ((interval: number, work: number) => void) | null = null;
   /** Seconds of game time, counted in whole steps, so it never drifts. */
   get time(): number {
     return this.steps * STEP;
@@ -165,11 +169,14 @@ export class Clock {
   private readonly tick = (now: number): void => {
     // Ask for the next frame first: an exception in game code then shows up as an error, not as a dead game.
     this.raf = this.source.request(this.tick);
-    const real = this.last === null ? 0 : Math.min(MAX_CATCH_UP, Math.max(0, (now - this.last) / 1000));
+    const begun = this.source.now?.() ?? 0;
+    const passed = this.last === null ? 0 : Math.max(0, now - this.last);
+    const real = Math.min(MAX_CATCH_UP, passed / 1000);
     this.last = now;
     const dt = real * this._speed;
     this.advance(dt, Math.min(dt, MAX_FRAME));
     this.render();
+    if (passed > 0) this.watch?.(passed, (this.source.now?.() ?? 0) - begun);
   };
 
   private sync(): void {
@@ -201,6 +208,7 @@ export function browserClock(): Clock {
   const clock = new Clock({
     request: (fn) => requestAnimationFrame(fn),
     cancel: (id) => cancelAnimationFrame(id),
+    now: () => performance.now(),
   });
   const look = (): void => (document.hidden ? clock.hold('hidden') : clock.release('hidden'));
   document.addEventListener('visibilitychange', look);

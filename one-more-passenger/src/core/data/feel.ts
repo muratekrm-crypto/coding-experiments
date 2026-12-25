@@ -88,13 +88,16 @@ export const FEEL = {
   applause: 0.25,
 
   /** After each burst in a row the neighbours find this much more of the coins that rolled away, and at most so many times. */
-  neighbours: { more: 0.6, most: 5 },
+  neighbours: { more: 0.55, most: 8 },
 
   /**
-   * The mechanic gives in to whoever cannot pay for anything on the wall: after so many shoves since the last purchase `off` for every
-   * `each` shoves more, down to `least` of the price. A burst counts as `pity` shoves: nobody can watch that.
+   * The mechanic gives in to whoever cannot pay for anything on the wall: after so many breaths with a shove in them since the last purchase `off` for every
+   * `each` more, down to `least` of the price. A burst counts as `pity` of them: nobody can watch that.
    */
-  haggle: { after: 64, each: 16, off: 0.1, least: 0.5, pity: 56 },
+  haggle: { after: 26, each: 6, off: 0.1, least: 0.4, pity: 26 },
+
+  /** Whoever has seen nothing new for so many seconds meets what waits at up to `reach` times as many people as they have had. */
+  early: { after: 200, reach: 1.6 },
 
   /** Room that a patch adds, and how many fit on one body. */
   patch: { room: 0.03, most: 5 },

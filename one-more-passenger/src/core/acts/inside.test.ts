@@ -130,6 +130,22 @@ test('the tighter in there, the flatter the parcel, and the more it pays for eac
   assert.ok(many.cram > few.cram + 0.3 && many.flat < few.flat - 0.03 && many.each > few.each * 1.05, JSON.stringify([few, many]));
 });
 
+test('a neat load is a flat one: pushed in anyhow the same people make a thicker parcel, and are worth less', () => {
+  const parcel = (perfect: number): { flat: number; each: number } => {
+    const game = insideScene();
+    const events = record(game);
+    dive(game);
+    for (let i = 0; i < 10; i++) shove(game);
+    game.tamper(() => void Object.assign(insideLayer(game).decks[0]!.bus.trip, { shoves: 10, perfect }));
+    assert.equal(game.do({ type: 'pullAway' }), null);
+    stepUntil(game, () => only(events, 'folded').length > 0);
+    const { flat, parcel: p } = only(events, 'folded')[0]!;
+    return { flat, each: p.fare / p.people };
+  };
+  const [neat, anyhow] = [parcel(10), parcel(0)];
+  assert.ok(neat.flat < 0.9 * anyhow.flat && neat.each > 1.1 * anyhow.each, JSON.stringify([neat, anyhow]));
+});
+
 test('the picture folds as long as the rules do', () => {
   const art = readFileSync('src/render/interior/fold.ts', 'utf8');
   const number = (name: string): number => Number(new RegExp(`${name} = ([\\d.]+)`).exec(art)![1]);
@@ -314,7 +330,7 @@ test('what the parts say is what they do', () => {
 
 test('stops inside: lost property is picked up, the cat is walked round, and light is made by ear', () => {
   const at = (mood: string): { game: Game; events: GameEvent[] } => {
-    const game = insideScene({ best: 34_000 });
+    const game = insideScene({ best: 45_000 });
     game.tamper((s) => {
       s.moods.seen = Object.fromEntries([...WHOLE.moods.keys()].filter((id) => id !== mood).map((id) => [id, 1]));
       insideLayer(game).turn = { last: null, wait: 0 };

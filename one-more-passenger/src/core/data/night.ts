@@ -22,11 +22,13 @@ export const NIGHT = {
   people: 2700,
   later: 1.05,
   behind: 1.22,
+  /** The bus is so many times roomier than in the city with the same parts. */
+  room: 1.3,
   /** An ordinary shove takes so many times what it took in the city, and in some places still more: nobody wants to spend a night on one ferry. */
   bite: 2.7,
   slow: { soap: 1.25, jetlag: 1.3, whistle: 1.7 } as Partial<Record<RuleId, number>>,
   /** What a guest's rule can be worth at most, as a factor. */
-  guest: 2.2,
+  guest: 2.4,
   /** From this stop on somebody strange may be among them, and from that one on some have two guests. `odd`: the chance of it for each place in the line; it grows by `odder` with every stop. */
   strangeFrom: 1,
   twoFrom: 6,

@@ -6,7 +6,7 @@ import { setOff } from './effects.ts';
 import { applauseFor } from './fares.ts';
 import { countHeads, news } from './goals.ts';
 import { refill } from './queue.ts';
-import { haggle } from './shop.ts';
+import { heard } from './shop.ts';
 import type { Bus, Grade, Party, Shove } from './state.ts';
 import { bump, chargeOf, leanOf, pressure, shockOf, strainOf } from './strain.ts';
 import type { World } from './world.ts';
@@ -235,7 +235,7 @@ export function goIn(w: World, bus: Bus, push: Push): Shove {
       applause = applauseFor(w, bus, parties);
       trip.applause += applause;
     }
-    if (bus.level === 0) haggle(w);
+    if (bus.level === 0) heard(w, bus);
     state.stats[grade]++;
     state.stats.longestStreak = Math.max(state.stats.longestStreak, trip.streak);
     for (const p of parties) state.stats.shoved[p.kind] = (state.stats.shoved[p.kind] ?? 0) + 1;

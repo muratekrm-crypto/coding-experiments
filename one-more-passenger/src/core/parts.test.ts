@@ -2,11 +2,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { PartDef } from './content.ts';
 import { ACT1 } from './data/act1.ts';
+import { ACT2 } from './data/act2.ts';
+import { ACT3 } from './data/act3.ts';
+import { ACT4 } from './data/act4.ts';
 import type { Effect } from './effects.ts';
 import { EXHALE } from './breath.ts';
 import { FEEL } from './data/feel.ts';
 import { BOOK, type Game } from './game.ts';
-import { HOOKS, levelsOf, priceOf } from './shop.ts';
+import { heard, HOOKS, levelsOf, priceOf } from './shop.ts';
 import { BEAT, bookWith, DT, FULL, GOOD, only, record, scene, shove, stepUntil } from './testing.ts';
 
 const line = Array.from({ length: 6 }, () => 'regular');
@@ -260,4 +263,19 @@ test('there is always something to buy, whatever has been bought already', () =>
     assert.equal(game.do({ type: 'buy', part: offers[(i * 7) % offers.length]!.part.id }), null);
     if (i % 5 === 0) nextStop(game);
   }
+});
+
+test('the mechanic hears one shove a breath: hammering softens nobody', () => {
+  const game = scene({ line });
+  game.tamper((s, w) => {
+    for (let i = 0; i < 5; i++) heard(w, s.bus);
+  });
+  assert.equal(game.state.waited, 1);
+  stepUntil(game, () => game.breath.bar > 0);
+  game.tamper((s, w) => heard(w, s.bus));
+  assert.equal(game.state.waited, 2);
+});
+
+test('the wall is never bare: every act has a part without an end, on offer from the first minute', () => {
+  for (const act of [ACT1, ACT2, ACT3, ACT4]) assert.ok((act.parts as readonly PartDef[]).some((p) => p.more && !p.shown && !p.needs), act.parts[0].id);
 });

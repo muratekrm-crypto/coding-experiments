@@ -1,4 +1,5 @@
 import { meets, type Milestone } from './content.ts';
+import { FEEL } from './data/feel.ts';
 import type { Bus } from './state.ts';
 import { calm } from './strain.ts';
 import type { World } from './world.ts';
@@ -28,7 +29,7 @@ export function goalOf(w: World): Goal | null {
   const waits = (c?: Parameters<typeof meets>[1]): boolean => c?.best !== undefined && !meets(w.state, c) && meets(then, c);
   return {
     milestone, best, share: Math.max(0, (best - from) / (milestone.at - from)),
-    kinds: w.acts.flatMap((a) => a.content.kinds.filter((k) => waits(k.meet)).map((k) => k.id)),
+    kinds: w.acts.flatMap((a) => a.content.kinds.filter((k) => waits(k.meet) && !w.state.met.includes(k.id)).map((k) => k.id)),
     parts: w.acts.flatMap((a) => a.content.parts.filter((p) => waits(p.shown)).map((p) => p.id)),
     endsAct: i === all.length - 1,
   };
@@ -53,6 +54,15 @@ export function countHeads(w: World, bus: Bus): void {
       news(w, 'milestone', m.id);
     }
   }
+}
+
+/**
+ * Is somebody or something that waits at this many people here already? Nobody has to do without news for long: whoever has seen nothing new for a while, and is
+ * not too far away, is met half way. Only for what is new once and then stays (kinds, stops, tricks, a level), never for what hangs on the wall.
+ */
+export function comes(w: World, best = 0): boolean {
+  const { best: have, news: list, time } = w.state;
+  return have >= best || (have * FEEL.early.reach >= best && time - (list.at(-1)?.at ?? time) > FEEL.early.after);
 }
 
 /** Something the player has not seen before. Returns false if it is old. The balance bots read the list for dead stretches. */
