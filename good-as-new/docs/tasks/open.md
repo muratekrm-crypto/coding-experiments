@@ -78,3 +78,4 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | Trade: words for its events, part by part for the slice, properly for Rıza and Vahit | 1.34, 2.22 |
 | Trade: how soon the torque wrench hangs on the wall depends on how freely a bot spends (a fifth of the tin). A person buys it when they want it: watch the first strangers | 2.28 |
 | A hedge of the trade that wants to be seen: with `state.trade` a part can be `away` (`part.taken`) and a fitted one can come from anywhere (`why: 'none'`). The views don't know either yet | 1.34 |
+| Lint in the light (`src/world/looks/motion/lint.ts`) is right when it moves; in a still at double resolution the curls look like small white scribbles on a hat, or on the ground before the gate. None in front of a face or of anything one looks at, and none outside in the sun | 1.13, 1.32 |
