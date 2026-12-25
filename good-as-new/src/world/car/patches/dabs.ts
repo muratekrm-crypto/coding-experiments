@@ -109,7 +109,8 @@ export function smear(clay: Clay, work: Handwork, lies: Lies): void {
     });
   });
 
-  const heights = relief.high.slice();
+  // As thick as it is, and before that as it would be if it were smooth: its edge is found by that one.
+  const [heights, smoothly] = [relief.high.slice(), relief.high.slice()];
   const gone = age.gone?.t ?? 0;
   const why = age.gone?.why;
   for (let j = 0; j < relief.wide; j++) for (let i = 0; i < relief.long; i++) {
@@ -125,10 +126,11 @@ export function smear(clay: Clay, work: Handwork, lies: Lies): void {
         const s = (k / 5) * far;
         h = Math.max(h, relief.at(u - along * s, v - (side * s) / scale) * (1 - 0.13 * k + 0.05 * finger));
       }
+      smoothly[cell] = h;
       if (h > LEAST) h += below ** 3 * Math.max(0, finger - 0.45) * 1.8 * runs;
     }
     if (h > LEAST) {
-      h += dab.rough * dab.thick * 0.28 * (wander(u * 420, v * scale * 420, 1 + chance(name) * 7) - 0.35);
+      h += dab.rough * dab.thick * 0.28 * smooth(LEAST, 0.4 * dab.thick, h) * (wander(u * 420, v * scale * 420, 1 + chance(name) * 7) - 0.35);
       h *= 1 - 0.35 * age.old * (work.stuff === 'soap' ? 1 + age.by.water : age.by.water);
     }
     if (gone > 0 && h > 0) h = ends(h, dab, { u, v, gone, why: why!, name, off: Math.hypot(u - hurt.u, Math.atan2(Math.sin(v - hurt.v), Math.cos(v - hurt.v)) * scale), stuff: work.stuff, scale });
@@ -139,7 +141,7 @@ export function smear(clay: Clay, work: Handwork, lies: Lies): void {
     }
     heights[cell] = Math.max(0, h);
   }
-  skinOver(clay, work, relief, heights, lies);
+  skinOver(clay, work, relief, { heights, smoothly }, lies);
   if (work.stuff === 'egg') yolk(clay, places[Math.floor(places.length * 0.4)]!, lies, relief);
   if (work.stuff === 'soap') foam(clay, name, relief, heights, lies);
 }
@@ -170,7 +172,7 @@ function ends(h: number, { thick, wide }: Dab, { u, v, gone, why, name, off, stu
 
 const ROUND = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]] as const;
 
-function skinOver(clay: Clay, work: Handwork, relief: Relief, heights: Float64Array, { bed, age, under = null }: Lies): void {
+function skinOver(clay: Clay, work: Handwork, relief: Relief, { heights, smoothly }: { readonly heights: Float64Array; readonly smoothly: Float64Array }, { bed, age, under = null }: Lies): void {
   const name = `${work.stuff} ${work.from}`;
   const dab = DABS[work.stuff] ?? DABS['putty']!;
   const [dirt, wet] = [dirtOf(age, dab.sticky), wetOf(age)];
@@ -187,17 +189,20 @@ function skinOver(clay: Clay, work: Handwork, relief: Relief, heights: Float64Ar
       // Its edge runs between the places, not along them.
       let [x, y, n] = [0, 0, 0];
       for (const [a, b] of ROUND) {
-        if (i + a < 0 || i + a >= relief.long || !((heights[relief.row(j + b) * relief.long + i + a] ?? 0) > LEAST)) continue;
-        [x, y, n] = [x + a, y + b, n + 1];
+        const next = relief.row(j + b) * relief.long + i + a;
+        if (i + a < 0 || i + a >= relief.long || !((heights[next] ?? 0) > LEAST)) continue;
+        const [here, there] = [smoothly[cell]!, smoothly[next]!];
+        const far = here < LEAST && there > LEAST ? (LEAST - here) / (there - here) : 0.62;
+        [x, y, n] = [x + a * far, y + b * far, n + 1];
       }
-      if (n > 0) [u, v] = [u + (0.62 * x * relief.du) / n, v + (0.62 * y * relief.dv) / n];
+      if (n > 0) [u, v] = [u + (x * relief.du) / n, v + (y * relief.dv) / n];
     }
     const grain = wander(u * 240, v * scale * 240, chance(name) * 3);
     let look: Look = lookNow(work.stuff, age, clamp(0.25 + 0.5 * grain + 0.25 * smooth(0, dab.thick, h)));
     // Two colours of putty want to be kneaded longer than anybody has patience.
     if (work.stuff === 'putty' && age.old < 0.75 && wander(u * 90 + v * scale * 60, v * scale * 210, 5) > 0.46 + 0.4 * mixed) look = ['plaster', 'turquoise', 118];
     if (work.stuff === 'egg' && h < dab.thick * 0.3 && age.by.heat * age.old > 0.05) look = ['porcelain', 'brown', 100];
-    bed.on(u, v, h > LEAST ? h + (under?.at(u, v) ?? 0) : -0.0004, at, out);
+    bed.on(u, v, h > LEAST ? h + (under?.at(u, v) ?? 0) : -0.00005, at, out);
     return points[cell] = clay.point(at, out, u, v * scale, look, { open: mix(0.55, 1, smooth(0, dab.thick * 0.6, h)), dirt: dirt * (0.4 + grain) * smooth(dab.thick * 1.3, 0, h), wet: glossy ? 0.35 : wet });
   };
   const rows = bed.round ? relief.wide : relief.wide - 1;
