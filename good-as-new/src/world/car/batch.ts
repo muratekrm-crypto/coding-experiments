@@ -11,13 +11,12 @@
  */
 import { BufferAttribute, BufferGeometry, Frustum, Matrix4, Object3D, Skeleton, SkinnedMesh, Sphere, Vector3 } from 'three';
 import type { Box3, PerspectiveCamera, Scene } from 'three';
-import type { Book } from '../render/book.ts';
-import { mergeStill } from '../render/merge.ts';
-import { UNPAINTED } from '../render/palette.ts';
 import type { QualityName } from '../render/quality.ts';
 import { CASTS } from '../render/shadows.ts';
 import type { SceneMaterial } from '../render/materials.ts';
 import { coarser } from './coarse.ts';
+import { atOnce } from './steps.ts';
+import type { Steps } from './steps.ts';
 
 /** How many pixels a simpler copy may be off. The same numbers as in render/model.ts. */
 const PIXELS_OFF: Readonly<Record<QualityName, number>> = { low: 2.4, medium: 1.2, high: 0.7 };
@@ -25,45 +24,68 @@ const PIXELS_OFF: Readonly<Record<QualityName, number>> = { low: 2.4, medium: 1.
 const SPECK: Readonly<Record<QualityName, number>> = { low: 3.2, medium: 2, high: 1.3 };
 /** A hose or a lead shows every corner of its outline against whatever is behind it, so its copies count as so many times further off. */
 const BENT = 2;
+/** Metres a copy may be off that only throws the shadow. The same numbers as in render/thrower.ts. */
+const SHADE_OFF: Readonly<Record<QualityName, number>> = { low: 0.006, medium: 0.004, high: 0.003 };
 /** Metres: what is smaller throws no shadow that anybody would miss. */
 const NO_SHADE = 0.016;
 /** Metres round the view in which parts are already drawn, so one that comes into view is there. */
 const MARGIN = 0.05;
+/** How much more room a list of triangles gets than it needs just now. */
+const SPARE = 1.15;
 
 /** Something with a place in the world: the object of a part, or a bone worked out from two of them. */
 export interface Placed { readonly matrixWorld: Matrix4 }
 
-export interface PieceOptions {
+/** A part as its model has it. */
+export interface Form {
   name: string;
   /** Best first, with how far each is off in metres. */
   levels: readonly { geometry: BufferGeometry; error: number }[];
-  /** What it moves with. */
-  at: Placed;
   /** One slice of something longer. */
   cut?: boolean;
   /** Always as it is. Simpler copies only know shapes: of what is there for its colours they'd leave a patch, or nothing. */
   painted?: boolean;
-  /** A second thing it hangs on, with how much each vertex belongs to that one, 0 to 1. */
-  other?: { at: Placed; share: (level: number) => Float32Array };
+  /** For what hangs on two things: how much each vertex of a copy belongs to the second, 0 to 1. */
+  share?: (level: number) => Float32Array;
+  /** It goes with something that bends. */
+  rides?: boolean;
 }
 
-/** One part of a batch: where its vertices and triangles are. */
-export interface Piece {
+/** Where the vertices and triangles of a part are in its sheet. */
+export interface Outline {
   readonly name: string;
-  readonly at: Placed;
   /** Vertices of all levels. */
   readonly from: number;
   readonly count: number;
-  readonly spans: readonly { from: number; count: number; error: number }[];
+  /** Triangles of each level. Those that are `own` have vertices of their own, the others use those of the finest. */
+  readonly spans: readonly { from: number; count: number; error: number; own: boolean }[];
   readonly ball: Sphere;
-  /** Null if it bends between two things: then no box is true for long. */
+  /** Null for what bends, and for what goes with it: then no box is true for long. */
   readonly box: Box3 | null;
+}
+
+/** The vertices and triangles of many parts, as their model has them. All cars have the same one, so nobody writes into it. */
+export interface Sheet {
+  readonly name: string;
+  readonly outlines: readonly Outline[];
+  /** Its index has the triangles of every copy of every part. */
+  readonly geometry: BufferGeometry;
+  /** Its parts may change their shape. */
+  readonly soft: boolean;
+}
+
+/** One part of a batch. */
+export interface Piece extends Outline {
+  readonly at: Placed;
   shown: boolean;
   /** Off the car. */
   loose: boolean;
   /** Never simpler: something can be seen that its copies leave out. */
   whole: boolean;
 }
+
+/** What a part moves with, and the second thing it hangs on, if there is one. */
+export interface Hung { at: Placed; other?: Placed }
 
 /** Copies the places of all parts for the graphics card. There is nothing to bind: vertices are in the part's own space. */
 class Places extends Skeleton {
@@ -96,15 +118,24 @@ class Drawing extends SkinnedMesh<BufferGeometry, SceneMaterial> {
   constructor(name: string, whole: BufferGeometry, material: SceneMaterial, places: Places, choose: (() => void) | null) {
     const geometry = new BufferGeometry();
     for (const [key, attribute] of Object.entries(whole.attributes)) geometry.setAttribute(key, attribute);
-    const all = whole.index as BufferAttribute;
-    geometry.setIndex(new BufferAttribute(new (all.array.constructor as Uint32ArrayConstructor)(all.count), 1));
-    geometry.setDrawRange(0, 0);
     super(geometry, material);
     this.name = name;
+    this.room(whole, 0);
+    geometry.setDrawRange(0, 0);
     this.bind(places, new Matrix4());
     this.boundingSphere = new Sphere(new Vector3(), Infinity);
     this.frustumCulled = false;
     this.#choose = choose;
+  }
+
+  /** A list with room for so many corners. It grows with what is to be seen: all parts in all their copies never are. */
+  room({ index: all }: BufferGeometry, corners: number): BufferAttribute {
+    const { geometry } = this;
+    if (geometry.index === null || geometry.index.count < corners) {
+      const List = (all as BufferAttribute).array.constructor as Uint32ArrayConstructor;
+      geometry.setIndex(new BufferAttribute(new List(Math.max(3, Math.ceil(corners * SPARE))), 1));
+    }
+    return geometry.index as BufferAttribute;
   }
 
   /** The parts answer for themselves. */
@@ -130,73 +161,104 @@ export interface Eye {
   hidesBox(box: Box3, place: Matrix4): boolean;
 }
 
+/** Puts parts on a sheet, one after the other. */
+export function* sheetOf(name: string, forms: readonly Form[], soft = false): Steps<Sheet> {
+  const total = forms.reduce((sum, { levels }) => levels.reduce((all, { geometry }) => all + geometry.getAttribute('position').count, sum), 0);
+  const whole = {
+    position: new Float32Array(total * 3), normal: new Int8Array(total * 4), uv: new Float32Array(total * 2), mat: new Uint8Array(total * 4), mask: new Uint8Array(total * 4),
+    skinIndex: new Uint16Array(total * 4), skinWeight: new Uint8Array(total * 4),
+  };
+  const lists: { from: number; index: ArrayLike<number> }[] = [];
+  const outlines: Outline[] = [];
+  /** Forms that hang on two things have the second one of each behind all the first ones. */
+  let second = forms.length;
+  let [vertex, corner] = [0, 0];
+  for (const [i, { name: part, levels, share, cut = false, painted = false, rides = false }] of forms.entries()) {
+    const from = vertex;
+    const counts = share === undefined ? 1 : BENT;
+    const spans: Outline['spans'][number][] = [];
+    const add = (index: ArrayLike<number>, first: number, error: number, own: boolean) => {
+      spans.push({ from: corner, count: index.length, error: error * counts, own });
+      lists.push({ from: first, index });
+      corner += index.length;
+    };
+    const other = share === undefined ? i : second++;
+    levels.forEach(({ geometry, error }, level) => {
+      const { count } = geometry.getAttribute('position');
+      for (const key of ['position', 'uv', 'mat', 'mask'] as const) whole[key].set(geometry.getAttribute(key).array, vertex * geometry.getAttribute(key).itemSize);
+      evened(geometry.getAttribute('normal').array, whole.normal, vertex * 4);
+      const shares = share?.(level);
+      for (let v = 0, o = vertex * 4; v < count; v++, o += 4) {
+        const w = shares === undefined ? 0 : Math.round((shares[v] as number) * 255);
+        whole.skinIndex[o] = i;
+        whole.skinIndex[o + 1] = other;
+        whole.skinWeight[o] = 255 - w;
+        whole.skinWeight[o + 1] = w;
+      }
+      add((geometry.index as BufferAttribute).array, vertex, error, true);
+      vertex += count;
+    });
+    const first = (levels[0] as { geometry: BufferGeometry }).geometry;
+    if (first.boundingSphere === null) first.computeBoundingSphere();
+    if (levels.length === 1 && !painted) for (const { index, error } of coarser(first, cut)) add(index, from, error, false);
+    outlines.push({ name: part, from, count: vertex - from, spans, ball: (first.boundingSphere as Sphere).clone(), box: share === undefined && !rides ? boxOf(first) : null });
+    yield;
+  }
+  const index = total > 65535 ? new Uint32Array(corner) : new Uint16Array(corner);
+  let to = 0;
+  for (const list of lists) for (let k = 0; k < list.index.length; k++) index[to++] = (list.index[k] as number) + list.from;
+  const geometry = new BufferGeometry();
+  for (const [key, array] of Object.entries(whole)) geometry.setAttribute(key, new BufferAttribute(array, array.length / total, BYTES_OF_ONE.has(key)));
+  geometry.setIndex(new BufferAttribute(index, 1));
+  yield;
+  return { name, outlines, geometry, soft };
+}
+/** Attributes whose whole numbers stand for shares of one. */
+const BYTES_OF_ONE: ReadonlySet<string> = new Set(['normal', 'mask', 'skinWeight']);
+
+/** Ways that are one unit long. */
+function evened(from: ArrayLike<number>, to: Int8Array, at: number): void {
+  for (let i = 0; i < from.length; i += 4) {
+    const [x, y, z] = [Math.max((from[i] as number) / 127, -1), Math.max((from[i + 1] as number) / 127, -1), Math.max((from[i + 2] as number) / 127, -1)];
+    const one = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+    to[at + i] = Math.round(x * one * 127);
+    to[at + i + 1] = Math.round(y * one * 127);
+    to[at + i + 2] = Math.round(z * one * 127);
+  }
+}
+
+/** What each car has of its own: dirt, and where the corners are of what can change its shape. */
+const OWN = ['mat', 'mask'] as const;
+
 export class Batch {
+  readonly sheet: Sheet;
   readonly pieces: readonly Piece[];
-  readonly geometry: BufferGeometry;
+  /** The vertices as they are on this car. All that never changes is the sheet's. */
+  readonly geometry = new BufferGeometry();
   readonly seen: Drawing;
   readonly shade: Drawing;
   readonly loose: Drawing;
-  /** The triangles of every copy of every part. */
-  readonly #whole: Uint32Array;
   readonly #places: Places;
   /** Which level of each part is in `seen` now, -1 for none. */
   readonly #now: Int8Array;
   readonly #eye: () => Eye | null;
   #stale = true;
+  #quality: QualityName = 'high';
 
-  constructor(name: string, parts: readonly PieceOptions[], material: SceneMaterial, book: Book, eye: () => Eye | null) {
-    const places: Placed[] = parts.map(({ at }) => at);
-    const second = parts.map(({ other }) => (other === undefined ? -1 : places.push(other.at) - 1));
-    const whole = mergeStill(parts.flatMap(({ levels }) => levels.map(({ geometry }) => ({ geometry, slots: UNPAINTED }))), book);
-    const total = whole.getAttribute('position').count;
-    const joints = new Uint16Array(total * 4);
-    const weights = new Uint8Array(total * 4);
-    const simpler: { index: Uint32Array; to: number }[] = [];
-    let [vertex, corner] = [0, 0];
-    let extra = (whole.index as BufferAttribute).count;
-    this.pieces = parts.map(({ name: part, at, levels, other, cut = false, painted = false }, i): Piece => {
-      const from = vertex;
-      const counts = other === undefined ? 1 : BENT;
-      const spans: Piece['spans'][number][] = levels.map(({ geometry, error }, level) => {
-        const { count } = geometry.getAttribute('position');
-        const share = other?.share(level);
-        for (let v = 0; v < count; v++) {
-          const o = (vertex + v) * 4;
-          joints[o] = i;
-          joints[o + 1] = second[i] as number < 0 ? i : second[i] as number;
-          const w = Math.round((share?.[v] ?? 0) * 255);
-          weights[o] = 255 - w;
-          weights[o + 1] = w;
-        }
-        vertex += count;
-        const span = { from: corner, count: (geometry.index as BufferAttribute).count, error: error * counts };
-        corner += span.count;
-        return span;
-      });
-      const first = (levels[0] as { geometry: BufferGeometry }).geometry;
-      if (first.boundingSphere === null) first.computeBoundingSphere();
-      if (levels.length === 1 && !painted) {
-        for (const { index, error } of coarser(first, cut)) {
-          simpler.push({ index: index.map((v) => v + from), to: extra });
-          spans.push({ from: extra, count: index.length, error: error * counts });
-          extra += index.length;
-        }
-      }
-      return { name: part, at, from, count: vertex - from, spans, ball: (first.boundingSphere as Sphere).clone(), box: other === undefined && at instanceof Object3D ? boxOf(first) : null, shown: true, loose: false, whole: false };
-    });
-    whole.setAttribute('skinIndex', new BufferAttribute(joints, 4));
-    whole.setAttribute('skinWeight', new BufferAttribute(weights, 4, true));
-    this.geometry = whole;
-    const list = new Uint32Array(extra);
-    list.set((whole.index as BufferAttribute).array);
-    for (const { index, to } of simpler) list.set(index, to);
-    this.#whole = list;
-    this.#now = new Int8Array(parts.length).fill(-1);
+  /** `hung`: what each part of the sheet moves with on this car. */
+  constructor(sheet: Sheet, hung: readonly Hung[], material: SceneMaterial, eye: () => Eye | null) {
+    this.sheet = sheet;
+    const { geometry: whole, soft, name } = sheet;
+    for (const [key, attribute] of Object.entries(whole.attributes) as [string, BufferAttribute][]) this.geometry.setAttribute(key, attribute);
+    for (const key of soft ? [...OWN, 'position'] : OWN) this.geometry.setAttribute(key, (whole.getAttribute(key) as BufferAttribute).clone());
+    this.geometry.setIndex(whole.index);
+    this.pieces = sheet.outlines.map((outline, i) => ({ ...outline, at: (hung[i] as Hung).at, shown: true, loose: false, whole: false }));
+    this.#now = new Int8Array(hung.length).fill(-1);
     this.#eye = eye;
-    this.#places = new Places(places);
-    this.seen = new Drawing(name, whole, material, this.#places, () => this.#look());
-    this.shade = new Drawing(`${name} shade`, whole, material, this.#places, null);
-    this.loose = new Drawing(`${name} loose`, whole, material, this.#places, null);
+    this.#places = new Places([...hung.map(({ at }) => at), ...hung.flatMap(({ other }) => other ?? [])]);
+    this.seen = new Drawing(name, this.geometry, material, this.#places, () => this.#look());
+    this.shade = new Drawing(`${name} shade`, this.geometry, material, this.#places, null);
+    this.loose = new Drawing(`${name} loose`, this.geometry, material, this.#places, null);
     this.shade.layers.set(CASTS);
     this.loose.layers.enable(CASTS);
     this.loose.visible = false;
@@ -234,7 +296,11 @@ export class Batch {
     const eye = this.#eye();
     let changed = this.#stale;
     if (eye !== null) {
-      const { camera, height } = eye;
+      const { camera, height, quality } = eye;
+      if (quality !== this.#quality) {
+        this.#quality = quality;
+        this.#stale = changed = true;
+      }
       camera.updateMatrixWorld();
       frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       const pixels = height / (2 * Math.tan((camera.fov * Math.PI) / 360));
@@ -246,32 +312,42 @@ export class Batch {
       }
     } else if (changed) for (let i = 0; i < this.pieces.length; i++) this.#now[i] = (this.pieces[i] as Piece).shown ? 0 : -1;
     if (!changed) return;
-    let count = 0;
-    const list = this.seen.geometry.index as BufferAttribute;
+    lists.seen.length = lists.shade.length = lists.loose.length = 0;
     for (let i = 0; i < this.pieces.length; i++) {
       const level = this.#now[i] as number;
       const piece = this.pieces[i] as Piece;
-      if (level >= 0 && !piece.loose) count = this.#copy(list, piece.spans[level] as { from: number; count: number }, count);
+      if (level >= 0 && !piece.loose) lists.seen.push(piece.spans[level] as Span);
+      if (!this.#stale || !piece.shown) continue;
+      if (piece.loose) lists.loose.push(piece.spans[0] as Span);
+      else if (piece.ball.radius > NO_SHADE) lists.shade.push(this.#shadowOf(piece));
     }
-    commit(this.seen, count);
+    this.#draw(this.seen, lists.seen);
     if (!this.#stale) return;
     this.#stale = false;
-    let [shaded, off] = [0, 0];
-    for (const piece of this.pieces) {
-      if (!piece.shown) continue;
-      const span = piece.spans[Math.min(1, piece.spans.length - 1)] as { from: number; count: number };
-      if (piece.loose) off = this.#copy(this.loose.geometry.index as BufferAttribute, piece.spans[0] as { from: number; count: number }, off);
-      else if (piece.ball.radius > NO_SHADE) shaded = this.#copy(this.shade.geometry.index as BufferAttribute, span, shaded);
-    }
-    commit(this.shade, shaded);
-    commit(this.loose, off);
-    this.loose.visible = off > 0;
+    this.#draw(this.shade, lists.shade);
+    this.#draw(this.loose, lists.loose);
+    this.loose.visible = lists.loose.length > 0;
   }
 
-  #copy(list: BufferAttribute, { from, count }: { from: number; count: number }, at: number): number {
-    const to = list.array;
-    for (let c = 0; c < count; c++) to[at + c] = this.#whole[from + c] as number;
-    return at + count;
+  /** The coarsest copy whose shadow nobody can tell from its own, and never the finest where there is another. */
+  #shadowOf({ spans }: Piece): Span {
+    const most = SHADE_OFF[this.#quality];
+    return spans.findLast(({ error }, level) => level > 1 && error <= most) ?? spans[Math.min(1, spans.length - 1)]!;
+  }
+
+  /** From now on this mesh draws these triangles. */
+  #draw(mesh: Drawing, spans: readonly Span[]): void {
+    const { geometry } = this.sheet;
+    let count = 0;
+    for (const span of spans) count += span.count;
+    const list = mesh.room(geometry, count);
+    const [from, to] = [(geometry.index as BufferAttribute).array, list.array];
+    let at = 0;
+    for (const { from: first, count: many } of spans) for (let c = first; c < first + many; c++) to[at++] = from[c] as number;
+    list.clearUpdateRanges();
+    list.addUpdateRange(0, count);
+    list.needsUpdate = true;
+    mesh.geometry.setDrawRange(0, count);
   }
 
   /** Says that vertices of a part have changed. */
@@ -284,15 +360,19 @@ export class Batch {
   }
 
   dispose(): void {
-    for (const mesh of [this.seen, this.shade, this.loose]) {
-      mesh.removeFromParent();
-      mesh.geometry.dispose();
+    for (const { geometry } of [this.seen, this.shade, this.loose]) {
+      // What a geometry still has when it goes, the graphics card forgets. Other cars go on using the sheet.
+      for (const [key, attribute] of Object.entries(this.sheet.geometry.attributes)) if (geometry.getAttribute(key) === attribute) geometry.deleteAttribute(key);
+      geometry.dispose();
     }
-    this.geometry.dispose();
+    for (const mesh of [this.seen, this.shade, this.loose]) mesh.removeFromParent();
     this.#places.dispose();
   }
 }
 
+type Span = Outline['spans'][number];
+/** What is drawn, while it is being worked out. */
+const lists = { seen: [] as Span[], shade: [] as Span[], loose: [] as Span[] };
 const frustum = new Frustum();
 const view = new Matrix4();
 const ball = new Sphere();
@@ -323,16 +403,8 @@ function beside(m: readonly number[], axis: number, x: number, y: number, z: num
   return Math.max(low - along, 0, along - high);
 }
 
-/** A part with all the copies its model brought, as one shape in its own space: whoever bends it has to bend them all. */
-export function copiesOf({ geometry }: Batch, { from, count, spans }: Piece): BufferGeometry {
-  const all = new BufferGeometry();
-  for (const [name, { array, itemSize, normalized }] of Object.entries(geometry.attributes) as [string, BufferAttribute][]) {
-    all.setAttribute(name, new BufferAttribute(array.slice(from * itemSize, (from + count) * itemSize), itemSize, normalized));
-  }
-  const list = (geometry.index as BufferAttribute).array;
-  all.setIndex(spans.flatMap((span) => Array.from(list.subarray(span.from, span.from + span.count), (corner) => corner - from)));
-  return all;
-}
+/** A part with all the copies its model brought, as one shape: whoever bends it has to bend them all. */
+export const copiesOf = (levels: Form['levels']): Sheet => atOnce(sheetOf('', [{ name: '', levels, painted: true }]));
 
 /** Metres from a point to a box. */
 function awayFrom(point: Vector3, { min, max }: Box3, { elements: m }: Matrix4): number {
@@ -360,12 +432,4 @@ function levelOf({ shown, loose, whole, ball: own, box, at, spans }: Piece, now:
   if (whole) return level;
   while (level < spans.length - 1 && (spans[level + 1] as { error: number }).error * perMetre <= PIXELS_OFF[quality] * crowded * (now > level ? 1.25 : 1)) level++;
   return level;
-}
-
-function commit(mesh: Drawing, count: number): void {
-  const index = mesh.geometry.index as BufferAttribute;
-  index.clearUpdateRanges();
-  index.addUpdateRange(0, count);
-  index.needsUpdate = true;
-  mesh.geometry.setDrawRange(0, count);
 }

@@ -92,6 +92,8 @@ The bench room at 1920×1080, `wide` (the most expensive view; limits in bracket
 
 Some frames cost more. One that refreshes a side of a reflection draws everything `mirrored` again, here up to 70,000 triangles. At 2560×1440 `high` takes 134 MB.
 
+Things that stand still cost next to nothing between two pictures, and nobody has to say so: `src/world/render/still.ts` remembers what every place was made from, and `scene.updateMatrixWorld(false)`, which the stage calls in every picture, passes over whatever hasn't moved. The same call without a word (`object.updateMatrixWorld()`) works out all of it anew, as three.js always did, so say `false` in anything that runs every frame.
+
 Shadow maps are cheap if you say what stands still: `stage.join(object, { still: true })` for the building and everything merged. The sun's map draws those once and from then on only copies them, every frame while `stage.moving` is true and the sun shines, and draws what may move on top. The hand lamp's map can't be kept, so big still meshes are cut into cells of two metres and only those in the beam are drawn, on `low` only up to 3.5 m away. After you change something still, call `stage.touch()`. Set `moving` to false while nothing that throws a shadow moves. On `medium` and `high` an edge grows soft with the distance between a thing and its shadow (`shadows.ts`, `softness`): the beam of the roof lies on the floor like a cloud, a bolt's shadow stays sharp. Wide edges are read from a second map of half the size, which costs 12 MB. Reflections are refreshed one face per frame after a change; mark only big things as `mirrored`, small ones cost much there and nobody misses them.
 
 ### Coarser copies

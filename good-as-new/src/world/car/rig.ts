@@ -75,15 +75,12 @@ export class Rig {
   /** Slots and bolts of the car that no model has. */
   readonly missing: readonly string[];
   readonly #models: readonly Model[];
-  readonly #rest = new Map<Object3D, Matrix4>();
+  readonly #rests: Rests;
 
-  /** The models have to hang under `root`, in their first pose. */
-  constructor(spec: CarSpec, models: readonly Model[], root: Object3D) {
+  constructor(spec: CarSpec, models: readonly Model[], rests: Rests) {
     this.#models = models;
-    root.updateWorldMatrix(true, true);
-    const back = root.matrixWorld.clone().invert();
+    this.#rests = rests;
     const missing: string[] = [];
-    for (const model of models) model.traverse((node) => this.#rest.set(node, new Matrix4().multiplyMatrices(back, node.matrixWorld)));
     for (const [id, slot] of Object.entries(spec.slots)) {
       const node = this.node(`slot:${id}`);
       if (node === null) {
@@ -125,19 +122,24 @@ export class Rig {
     return null;
   }
 
-  /** Something new that hangs on a node of a model. */
-  note(node: Object3D): void {
-    if (node.parent === null) throw new Error(`${node.name} hangs on nothing`);
-    node.updateMatrix();
-    this.#rest.set(node, new Matrix4().multiplyMatrices(this.rest(node.parent), node.matrix));
-  }
-
   /** Where a node stands on the finished car, in the space of the car. */
   rest(node: Object3D): Matrix4 {
-    const found = this.#rest.get(node);
+    const found = this.#rests.get(node.name);
     if (found === undefined) throw new Error(`${node.name} is no part of this car`);
     return found;
   }
+}
+
+/** Where every node stands on a finished car, by its name. All cars of a model have the same ones. */
+export type Rests = ReadonlyMap<string, Matrix4>;
+
+/** `root` has the models under it, in their first pose. */
+export function restsOf(root: Object3D, models: readonly Model[]): Rests {
+  root.updateWorldMatrix(true, true);
+  const back = root.matrixWorld.clone().invert();
+  const rests = new Map<string, Matrix4>();
+  for (const model of models) model.traverse(({ name, matrixWorld }) => { if (name !== '') rests.set(name, new Matrix4().multiplyMatrices(back, matrixWorld)); });
+  return rests;
 }
 
 /** Whether nothing that it hangs on is hidden. */

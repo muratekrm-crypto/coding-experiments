@@ -2,8 +2,10 @@
  * What one finds things out with, besides one's fingers: it stands beside the dish, a hand takes it, has it
  * for as long as it likes, and puts it back where it was. Nothing here comes flying, and nothing is ever lost.
  */
-import { Matrix4, Object3D, Quaternion, Ray, Vector3 } from 'three';
+import { Box3, Matrix4, Mesh, Object3D, Quaternion, Ray, Vector3 } from 'three';
+import type { BufferAttribute, BufferGeometry } from 'three';
 import type { Pointer } from '../../../input/pointer.ts';
+import { Sparse } from '../../../world/fx/sparse.ts';
 import type { Stage } from '../../../world/render/stage.ts';
 import { clamp, soft } from '../../ease.ts';
 import type { Hold } from '../../holds.ts';
@@ -50,6 +52,8 @@ const [CLOSES, OPENS, SETTLES] = [0.13, 0.1, 0.16];
 /** Metres from the shoulder to a wrist that still holds something with ease. */
 const ARM = 0.66;
 const THERE = 0.007;
+/** Metres a simpler copy may be off, for the simplest quality. In a hand everything is whole. */
+const SPARES = 0.0016;
 const LATE = 0.6;
 
 const [m, n] = [new Matrix4(), new Matrix4()];
@@ -60,6 +64,17 @@ export const lookOut = (): Vector3 => RIGHT.clone().multiplyScalar(-0.86).add(AH
 /** Upright, with that way of a thing turned to where a hand looks. */
 export function towards(faces: Vector3, out = lookOut()): Quaternion {
   return new Quaternion().setFromAxisAngle(UP, Math.atan2(out.x, out.z) - Math.atan2(faces.x, faces.z));
+}
+
+/** The biggest mesh of a thing: its shadow does for all of it. */
+function biggest(object: Object3D): Mesh<BufferGeometry> | null {
+  let [best, size] = [null as Mesh<BufferGeometry> | null, -1];
+  object.traverse((child) => {
+    if (!(child instanceof Mesh)) return;
+    const long = new Box3().setFromBufferAttribute((child as Mesh<BufferGeometry>).geometry.getAttribute('position') as BufferAttribute).getSize(new Vector3()).length();
+    if (long > size) [best, size] = [child as Mesh<BufferGeometry>, long];
+  });
+  return best;
 }
 
 /** Past the edge of the picture by this share of it a shoulder is out of it, and all the cloth round it. */
@@ -86,6 +101,7 @@ export class Piece {
   /** Seen from it, where a hand takes it. */
   readonly #grip: Matrix4;
   readonly #pointer: Pointer;
+  readonly #spare: Sparse | null;
   /** Seconds it has been on its way home alone, from there. */
   #alone: { t: number; readonly at: Vector3; readonly turned: Quaternion } | null = null;
   held = false;
@@ -93,6 +109,13 @@ export class Piece {
   constructor(spec: PieceSpec, object: Object3D, grip: Matrix4, pointer: Pointer) {
     [this.spec, this.object, this.#grip, this.#pointer] = [spec, object, grip, pointer];
     object.matrixAutoUpdate = false;
+    const shadow = biggest(object);
+    this.#spare = shadow === null ? null : new Sparse(object, { off: SPARES, shadow });
+  }
+
+  /** Few triangles while it stands there, where there are few to spend. */
+  spares(on: boolean): void {
+    if (this.#spare !== null) this.#spare.on = on && !this.held;
   }
 
   /** The hand, as a goal, that has this piece there. `side` of the hand is the right one. */
@@ -347,6 +370,9 @@ export class Kit implements Verb {
 
   /** Every frame, in a hand or not. */
   shows(dt: number): void {
-    for (const piece of this.pieces.values()) piece.show(dt, this.work.limbs.right);
+    for (const piece of this.pieces.values()) {
+      piece.show(dt, this.work.limbs.right);
+      piece.spares(this.#stage.quality === 'low');
+    }
   }
 }

@@ -2,6 +2,7 @@
  * The same hands as in `../lab.ts`, with everything they find out with, on a car whose time goes on. What it
  * can't tell is how it looks.
  */
+import '../../../src/world/render/still.ts';
 import { readFileSync } from 'node:fs';
 import { Matrix4, Vector3 } from 'three';
 import { Foley } from '../../../src/audio/foley.ts';
@@ -122,7 +123,7 @@ export async function lab({ game = arrived(), at = 'bay_front', done = 0, cuts =
     for (const event of rules.game.drain()) events.push(event);
     view.update(rules.car, signals(run), FRAME);
     verbs.show();
-    scene.updateMatrixWorld();
+    scene.updateMatrixWorld(false);
     if (hall !== null) {
       const now = signals(run);
       machine.hear(now, player.rig.eye.toArray());
@@ -228,7 +229,7 @@ export async function lab({ game = arrived(), at = 'bay_front', done = 0, cuts =
       verbs.frame(FRAME);
       verbs.step(FRAME);
       verbs.show();
-      scene.updateMatrixWorld();
+      scene.updateMatrixWorld(false);
     },
     /** The next car in books of its own, in the body that is there. */
     swap(next: Game): void {

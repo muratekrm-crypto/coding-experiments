@@ -289,7 +289,10 @@ class Pours implements Job {
     vessel.hold(this.#verb.over(this.#at, this.#flow), into, 'hold pours');
     const t = work.time * Math.PI * 2;
     if (squeezed) into.at.y += 0.0012 * this.#flow * Math.sin(t * 11);
-    return wants || vessel.tilt > Math.min(LEANS, vessel.points) || this.#flow > 0.03;
+    const goes = wants || vessel.tilt > Math.min(LEANS, vessel.points) || this.#flow > 0.03;
+    // The last drop. Without this an upright bottle would go on dripping for ever.
+    if (!goes) this.#verb.flow = 0;
+    return goes;
   }
 
   /** Click, and it squirts; clack, and it draws breath. */
