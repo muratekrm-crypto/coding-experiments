@@ -156,15 +156,24 @@ export const life = (play) => {
     /** The shutter comes down for the last time. One line, and the name of the shop. */
     end: async () => {
       await follow([[1.7, 1.2], [1.7, 2.8]]);
+      await until('she has gone', ({ people }) => people.every((one) => one.who !== 'bride'), 60);
+      // A hand on the chain, and one hears them. Whoever has said that they come past does so first.
+      const plays = (scene) => ({ story }) => story.scenes.some((one) => one.startsWith(`${scene}:`));
+      await toTheChain();
+      await uses('chain');
+      await until('they come', plays('they all come past'), 30);
+      await step(12);
+      await shot('23-past');
+      await until('they have gone past', (now) => !plays('they all come past')(now), 120);
       await closes();
       await until('that was it', ({ stage }) => stage === 'over', 5);
-      await shot('23-over');
+      await shot('24-over');
       await until('everything has been said', ({ visit }) => visit.over, 90);
       await step(4);
-      await shot('24-last-line');
+      await shot('25-last-line');
       await until('the name of the shop', ({ covered }) => covered, 20);
       await step(1);
-      await shot('25-title');
+      await shot('26-title');
     },
   };
 };

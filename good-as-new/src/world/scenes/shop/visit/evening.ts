@@ -16,6 +16,8 @@ type Lays = <T>(is: 'tin' | 'leaves', paper: { readonly answer: Promise<T | null
 
 /** So much of the way of the shutter is a pull and not a hand that slips. */
 const PULL = 0.2;
+/** Lower than that nobody sees any more what goes by out there. */
+const SEES = 0.4;
 /** Seconds in the dark before the calendar is there, before the next leaf goes by itself, and how long one falls. */
 const [DARK, LEAF, FALLS] = [5, 7, 0.35] as const;
 
@@ -131,11 +133,21 @@ export class Evening {
         this.#goal = chain.goal;
         this.#next = DARK;
         return;
+      // It has been announced, and nobody goes by a shutter that is down.
+      case 'convoy.passed':
+        if (this.#days.stage === 'open') this.#up();
+        return;
       // It is light outside, and somebody stands before it.
       case 'day.began':
-        if (event.number > 1) chain.pull(1);
-        this.#goal = chain.goal;
+        if (event.number > 1) this.#up();
+        else this.#goal = chain.goal;
     }
+  }
+
+  #up(): void {
+    const { chain } = this.#shop;
+    chain.pull(1);
+    this.#goal = chain.goal;
   }
 
   step(dt: number): void {
@@ -144,6 +156,7 @@ export class Evening {
     this.#goal = goal;
     const { stage } = this.#days;
     if (stage === 'open' && this.#pulled > PULL) this.#nobodyWaits();
+    if (stage === 'open' && goal < SEES && this.#days.convoy?.past === null) this.#up();
     const { eye } = this.#shop.player.rig;
     if (this.#looks !== null && Math.hypot(eye.x - this.#looks.x, eye.z - this.#looks.z) > AWAY) this.#looks.close();
     const today = this.#today;
