@@ -21,7 +21,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { ENDING_SHOW } from '../../src/content/ending.ts';
 import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
-import { expect, fullDisk, layoutProblems, test } from './fixtures.ts';
+import { expect, fullDisk, layoutProblems, test, windowAt } from './fixtures.ts';
 import { AT_THE_PASS, FULLEST, LATE, MATRIX, SCREENS, focusInView, fullHud, hudLook, hudWords, smallText, staged } from './layoutkit.ts';
 import { CELLS, FIXTURE_CELLS, MATRIX_LANGS, type Cell, type MatrixLang } from './matrixcells.ts';
 import { AXIS, PAD, plugInPad } from './pad.ts';
@@ -50,23 +50,6 @@ const frames = (page: Page, secs = 0.5, fps = 4): Promise<void> => page.evaluate
 
 /** The world drawn once, as it stands. */
 const draw = (page: Page): Promise<void> => page.evaluate(() => window.__hts!.draw());
-
-/**
- * The window at another size, and the page told of it. The page hears of its size in a frame of its own (the resize event), and the
- * game then gives its canvas the new size, which empties it: a picture drawn before that is wiped, and with the clock frozen no other
- * follows it.
- */
-async function windowAt(page: Page, width: number, height: number): Promise<void> {
-  const is = page.viewportSize();
-  if (is?.width === width && is.height === height) return;
-  await page.evaluate(() => {
-    const w = window as Window & { __heard?: boolean };
-    w.__heard = false;
-    window.addEventListener('resize', () => (w.__heard = true), { once: true });
-  });
-  await page.setViewportSize({ width, height });
-  await page.waitForFunction(() => (window as Window & { __heard?: boolean }).__heard === true);
-}
 
 /** Transitions shown where they were going (a player sees them a moment later). */
 const finish = (page: Page): Promise<void> =>

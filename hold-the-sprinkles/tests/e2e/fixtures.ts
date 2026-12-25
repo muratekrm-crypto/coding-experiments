@@ -141,6 +141,24 @@ export async function pixelAt(page: Page, x: number, y: number): Promise<number[
 }
 
 /**
+ * The window at another size, and the page told of it. The page hears of its size in a frame of its own (the resize
+ * event), a moment after `setViewportSize` is over; only then do the game's words and its camera take the new size,
+ * and its canvas, which that empties. What is measured or drawn sooner is the old window's, and with the clock frozen
+ * no other frame follows. For a page that is loaded; before the first `goto` a bare `setViewportSize` will do.
+ */
+export async function windowAt(page: Page, width: number, height: number): Promise<void> {
+  const is = page.viewportSize();
+  if (is?.width === width && is.height === height) return;
+  await page.evaluate(() => {
+    const w = window as Window & { __heard?: boolean };
+    w.__heard = false;
+    window.addEventListener('resize', () => (w.__heard = true), { once: true });
+  });
+  await page.setViewportSize({ width, height });
+  await page.waitForFunction(() => (window as Window & { __heard?: boolean }).__heard === true);
+}
+
+/**
  * Turns the wheel over the middle of a list and waits until the list has come to rest somewhere else. The browser glides
  * there in its own time, which is long on a busy machine; a list that cannot move that way never answers.
  */

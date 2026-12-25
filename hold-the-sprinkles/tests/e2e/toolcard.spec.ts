@@ -13,7 +13,7 @@ import { TOOLS, TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TO
 import { setLocale, tIn, type Locale } from '../../src/i18n/index.ts';
 import { deriveStats } from '../../src/sim/catalog.ts';
 import { toolFoot } from '../../src/ui/tooldata.ts';
-import { expect, test } from './fixtures.ts';
+import { expect, test, windowAt } from './fixtures.ts';
 import { LATE, staged } from './layoutkit.ts';
 
 // The world is painted only when a picture is taken (paint.ts): it reads the page's boxes.
@@ -130,7 +130,7 @@ test('with any tool in the hand, and the lane lock on, the card has its name on 
   const found: string[] = [];
   let seen = 0;
   for (const [w, h, textScale] of CARD_SIZES) {
-    await page.setViewportSize({ width: w, height: h });
+    await windowAt(page, w, h);
     await page.evaluate((ts) => window.__hts!.settings({ textScale: ts }), textScale);
     for (const lang of ['en', 'tr'] as Locale[]) {
       await page.evaluate((l) => window.__hts!.locale(l), lang);

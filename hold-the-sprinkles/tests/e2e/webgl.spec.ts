@@ -14,7 +14,7 @@ import { TR } from '../../src/content/strings/tr.ts';
 import { tIn, type Locale, type StrKey } from '../../src/i18n/index.ts';
 import { PICTURE_BACK, PICTURE_WAIT } from '../../src/ui/picture.ts';
 import { decodePng } from '../../tools/png.ts';
-import { PROD_URL, expect, fullDisk, layoutProblems, test } from './fixtures.ts';
+import { PROD_URL, expect, fullDisk, layoutProblems, test, windowAt } from './fixtures.ts';
 import { smallText } from './layoutkit.ts';
 
 const SHOTS = process.env.HTS_WEBGL_SHOTS ?? '';
@@ -160,8 +160,7 @@ test.describe('without WebGL 2', () => {
         [1280, 720],
         [3440, 1440],
       ] as const) {
-        await page.setViewportSize({ width: w, height: h });
-        await page.waitForTimeout(100);
+        await windowAt(page, w, h);
         expect(await layoutProblems(page), `${loc} at ${w} x ${h}`).toEqual([]);
         const small = await smallText(page, '.title-screen', 100, loc === 'pseudo');
         expect(small.problems, `${loc} at ${w} x ${h}`).toEqual([]);
@@ -192,8 +191,7 @@ test.describe('without WebGL 2', () => {
         [1280, 720],
         [3440, 1440],
       ] as const) {
-        await page.setViewportSize({ width: w, height: h });
-        await page.waitForTimeout(100);
+        await windowAt(page, w, h);
         expect(await layoutProblems(page), `at ${w} x ${h}`).toEqual([]);
         expect((await smallText(page, '.title-screen')).problems, `at ${w} x ${h}`).toEqual([]);
       }
@@ -375,7 +373,7 @@ test.describe('a picture lost while playing', () => {
       [1280, 720],
       [3440, 1440],
     ] as const) {
-      await page.setViewportSize({ width: w, height: h });
+      await windowAt(page, w, h);
       for (const loc of ['en', 'tr', 'pseudo'] as const) {
         await page.evaluate((loc) => {
           window.__hts!.locale(loc);
@@ -400,7 +398,7 @@ test.describe('a picture lost while playing', () => {
       }
     }
     // back in the window it was lost in, after all that: drawn as before the loss, and honest
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await windowAt(page, 1280, 800);
     await page.evaluate(() => window.__hts!.locale('en'));
     await restoreContext(page);
     // (the first frame back makes the diner's picture again and counts that too, room.spec.ts: the one after it is compared)

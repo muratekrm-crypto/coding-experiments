@@ -1717,8 +1717,8 @@ Numbered, newest last. One or two sentences of reasoning each.
     - Its words are made when it shows: one notice waiting names every page issued meanwhile, leaves
       out pages opened meanwhile, and is not shown at all if none are left. Queued per page, the
       second notice would have been dropped as a repeat while the first waited. It names up to three
-      pages; past that it counts them ("4 new pages in the Employee Handbook. ..."), so it stays one
-      short line.
+      pages (two since D557); past that it counts them ("4 new pages in the Employee Handbook. ..."), so
+      it stays one short line.
     - Until it is opened, a new page has a still cherry dot in the index and on the break card's
       Handbook button. The brief allows only two interface hints to loop, so the dot does not blink.
       The handbook opens on the first new page, otherwise on the page last shown.
@@ -9218,3 +9218,30 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Held by* `tests/rules/farlook.test.ts` 'keep their share of a piece in a pixel that takes in all of it
     and more, and stop at its ends' and 'cover on a long piece, seen from afar, the share of its length they
     are drawn on'; and the far colours in `tests/e2e/field.spec.ts`.
+- **D557. What the first verify from a clean clone found: two tests that measured the wrong thing, and a
+  hint too long for the largest text (M7, job M7-6, 2026-12-24; UI-004, CMF-030; changes D145, adds to D545
+  and D554).**
+  - *What was found.* 7809913a, cloned afresh: `npm ci` went through, and of `npm run verify`'s 14 steps 13
+    passed. Of the 603 browser tests 584 passed, 17 are left out on purpose, and two failed. Both faults
+    were in the tests.
+  - *The window's new size.* A page hears of its size in a frame of its own, a moment after the window was
+    changed. A title test with finished shifts measured before that, with the words and the camera of the
+    size before. Proof: a page kept deaf to that event shows the same two findings, to the pixel. Every test
+    that changes the window of a loaded page now waits for it (`windowAt` in `tests/e2e/fixtures.ts`).
+  - *The walk after the ending.* Since D554 the whole-game test rings the bell with its eyes up, toward the
+    Pass, and then walked that way: into the counter, 0.04 m. It turns round first now. In every other
+    direction the same step goes 3 to 8 m.
+  - *The longest words.* The layout tests put up the longest thing each piece of the display can say, but
+    filled some of it with stand-ins: a page's title as `{title}`, "LMB" in a Turkish hint, one English zone
+    for both languages. They take all of it from the language now, the longest names there are. The longest
+    hint, three new pages of the handbook by name, has 123 letters in English and 126 in Turkish, where 96
+    and 104 were measured before.
+  - *That hint was too long.* At 150% text in a 1280 x 720 window it took five lines and reached the
+    reticle. A hint now names two new pages at most and counts more (`HINT_TITLES_MAX` in
+    `src/ui/handbookdata.ts`; it was three): "3 new pages in the Employee Handbook. Press H to read them."
+    The handbook marks each of them until it is read (D145).
+  - *Rejected:* trying a failed test again, for it would hide the next one of its kind; smaller letters or a
+    wider line for that hint, since what stands beside it needs its room at 150%.
+  - *Held by* `tests/e2e/title.spec.ts`, `tests/e2e/wholegame.spec.ts`, `tests/e2e/hudlayout.spec.ts` 'at
+    150% in 1280 x 720' in both languages, and `tests/rules/handbookdata.test.ts` 'names the pages just
+    issued in one hint, one or several, and says where to read them on a gamepad'.

@@ -5,7 +5,7 @@
 
 import type { Page } from '@playwright/test';
 import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
-import { expect, test } from './fixtures.ts';
+import { expect, test, windowAt } from './fixtures.ts';
 import { PAD, padPress, plugInPad } from './pad.ts';
 import { LAST_ONE, PLUCK } from './stage.ts';
 
@@ -88,7 +88,7 @@ const seen = (page: Page): Promise<{ over: string[]; outside: number; scrolls: n
 test('the menu, the time cards and the language switch leave the whole donut to be seen, in windows of every common shape', async ({ page }) => {
   await title(page);
   for (const [w, h] of [[1280, 800], [1280, 720], [1536, 730], [1920, 950], [900, 1000]] as const) {
-    await page.setViewportSize({ width: w, height: h });
+    await windowAt(page, w, h);
     expect(await seen(page), `${w} x ${h}`).toEqual({ over: [], outside: 0, scrolls: 0 });
   }
 });
@@ -142,7 +142,7 @@ test.describe('with shifts saved', () => {
       for (const lang of ['en', 'tr'] as const) {
         await page.evaluate((l) => window.__hts!.locale(l), lang);
         for (const [w, h] of WINDOWS) {
-          await page.setViewportSize({ width: w, height: h });
+          await windowAt(page, w, h);
           expect(await seen(page), `${what}, ${lang}, ${w} x ${h}${pad ? ', a gamepad' : ''}`).toEqual({ over: [], outside: 0, scrolls: 0 });
         }
       }
@@ -205,7 +205,7 @@ test.describe('with shifts saved', () => {
       for (const lang of ['en', 'tr'] as const) {
         await page.evaluate((l) => window.__hts!.locale(l), lang);
         for (const [w, h] of [...WINDOWS, [1440, 790], [1024, 640], [900, 1000], [800, 600]] as const) {
-          await page.setViewportSize({ width: w, height: h });
+          await windowAt(page, w, h);
           const wrong = await page.evaluate(() => {
             const seen = (q: string): Element[] => [...document.querySelectorAll(q)].filter((e) => e.checkVisibility() && e.textContent !== '');
             const list: string[] = [];

@@ -204,11 +204,10 @@ describe('the Employee Handbook', () => {
     expect(issuedHint([P('ants'), P('away')], false)).toEqual({ key: 'hint.hbPages', title: 'Ant colonies, Time away', n: 2 });
     expect(issuedHint([P('ants'), P('away')], true).key).toBe('hint.hbPagesPad');
     expect(t('hint.hbPages', { title: 'Ant colonies, Time away', key: 'H' })).toBe('New pages in the Employee Handbook: Ant colonies, Time away. Press H to read them.');
-    // up to three are named; more are counted, so the hint stays one short line
-    expect(issuedHint([P('brush'), P('ants'), P('away')], false)).toEqual({ key: 'hint.hbPages', title: 'The Pastry Brush, Ant colonies, Time away', n: 3 });
-    const four = [P('brush'), P('ants'), P('away'), P('scraper')];
-    expect(issuedHint(four, false)).toEqual({ key: 'hint.hbMany', title: '', n: 4 });
-    expect(issuedHint(four, true).key).toBe('hint.hbManyPad');
+    // up to two are named; more are counted, so the hint stays short (D557)
+    const three = [P('brush'), P('ants'), P('away')];
+    expect(issuedHint(three, false)).toEqual({ key: 'hint.hbMany', title: '', n: 3 });
+    expect(issuedHint(three, true).key).toBe('hint.hbManyPad');
     expect(t('hint.hbMany', { n: 4, key: 'H' })).toBe('4 new pages in the Employee Handbook. Press H to read them.');
     setLocale('tr');
     expect(t('hint.hbMany', { n: 4, key: 'H' })).toBe("Personel El Kitabı'nda 4 yeni sayfa var. Okumak için H tuşuna basın.");

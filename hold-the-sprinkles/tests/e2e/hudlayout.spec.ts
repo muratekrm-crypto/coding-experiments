@@ -17,7 +17,7 @@ import type { Page } from '@playwright/test';
 import { SPAWN } from '../../src/content/pass.ts';
 import { t, tIn, type Locale } from '../../src/i18n/index.ts';
 import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
-import { expect, layoutProblems, test } from './fixtures.ts';
+import { expect, layoutProblems, test, windowAt } from './fixtures.ts';
 import { FULLEST, LATE, fitHud, fullHud, hudLook, hudWords, settle, smallText, staged } from './layoutkit.ts';
 
 // The world is painted only when a picture is taken (paint.ts): what is measured is the display's boxes and words.
@@ -96,7 +96,7 @@ test('at every text size from 80 to 150% in steps of five, in both languages, wh
       [1280, 800],
       [1024, 768],
     ] as const) {
-      await page.setViewportSize({ width: w, height: h });
+      await windowAt(page, w, h);
       for (let ts = 80; ts <= 150; ts += 5) {
         await page.evaluate((n) => window.__hts!.settings({ textScale: n }), ts);
         for (const hint of [false, true]) {
@@ -266,7 +266,7 @@ test('the text size and the window scale the interface together: the smaller of 
     [1920, 1200, 150, 16 * 1.5 * 1.5],
   ];
   for (const [w, h, ts, px] of sizes) {
-    await page.setViewportSize({ width: w, height: h });
+    await windowAt(page, w, h);
     await page.evaluate((ts) => window.__hts!.settings({ textScale: ts }), ts);
     await page.waitForFunction((px) => Math.abs(parseFloat(getComputedStyle(document.documentElement).fontSize) - px) < 0.01, px);
   }

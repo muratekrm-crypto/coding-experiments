@@ -244,8 +244,11 @@ export function controlLines(sim: Sim, bindings: Readonly<Record<string, readonl
   return out;
 }
 
-/** The most pages a hint names; more are counted instead, so the hint stays one short line. */
-export const HINT_TITLES_MAX = 3;
+/**
+ * The most pages a hint names; more are counted instead, so the hint stays short: with three of the longest titles it
+ * reached the reticle in a 1280 x 720 window at 150% text (D557).
+ */
+export const HINT_TITLES_MAX = 2;
 
 /**
  * The hint for pages just issued (HANDBOOK indices, at least one): their titles (or, past

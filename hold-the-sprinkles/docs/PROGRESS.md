@@ -1056,6 +1056,13 @@ the work does not wait for the answer.
   order, D474 and D475), M7-20 (D483 to D485), M7-21 (D486 to D489), M7-28 (D491 and D492), M7-22 (D503 to
   D510), M7-23 (D511), M7-29 (D515), M7-24 (D516), M7-27 (D518 to D524), M7-4b (D527), M7-31 (D529 to D531)
   and M7-30 (D537, D552 and D553).
+- 2026-12-24, about 23:55 UTC (main session, M7-6): the first `npm ci && npm run verify` from a clean clone,
+  of 7809913a: 13 of 14 steps in 9,583 s, with two of 603 browser tests failed. Both faults were in the
+  tests, not in the game, and are mended; on the way a hint turned out too long for 150% text in a 1280 x
+  720 window, and names two new pages of the handbook at most now (D557). All 85 pictures of its matrix at
+  1280 x 800 and the contact sheets of every other size and language were looked at: no fault. Every browser
+  spec touched passed on the mended tree, the whole game, the matrix and the layout among them, and `npm run
+  check`, 11 of 11 steps. Next: the same again from a fresh clone.
 - 2026-12-24, about 20:30 UTC (main session, M7-6 begun): the gallery's thirteen pictures and the layout's
   thirteen were taken anew from the finished game and looked at, and the two other engines tried with it:
   the whole shift replayed in Firefox 162 and WebKitGTK 2.52 with the same state after all 27 parts, 36

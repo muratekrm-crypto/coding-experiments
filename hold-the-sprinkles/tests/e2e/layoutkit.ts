@@ -10,6 +10,7 @@ import { MILESTONES } from '../../src/content/milestones.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
 import { EN } from '../../src/content/strings/en.ts';
 import { PSEUDO_FILLER, milestoneLineKey, tIn, type Locale } from '../../src/i18n/index.ts';
+import { HINT_TITLES_MAX } from '../../src/ui/handbookdata.ts';
 import { painting } from './paint.ts';
 
 /** The six window sizes of the screenshot matrix (docs/SPEC.md, verification layer 7). */
@@ -79,21 +80,35 @@ export async function settle(page: Page): Promise<void> {
 // --- the longest thing each piece of the heads-up display can say -----------------------------------------
 
 const KEYS = Object.keys(EN) as (keyof typeof EN)[];
-/** Stands for a key cap in a string: put back as one in the page. */
+/** Stands on both sides of a key's name in a string: put back as a key cap in the page. */
 const CAP = '\u0001';
-/** Values for the placeholders, wide ones. */
-const FILL: Record<string, string> = { key: CAP, use: CAP, back: CAP, zone: 'Hundreds & Thousands', v: '$999.9K', m: '20', n: '9,999', money: '$999.9K' };
+const capped = (key: string): string => CAP + key + CAP;
 
 function longest(loc: Locale, keys: readonly string[], params: Record<string, string> = {}): string {
   let best = '';
   for (const k of keys) {
-    const s = tIn(loc, k as keyof typeof EN, { ...FILL, ...params });
+    const s = tIn(loc, k as keyof typeof EN, params);
     if (s.length > best.length) best = s;
   }
   return best;
 }
 
 const named = (re: RegExp): string[] => KEYS.filter((k) => re.test(k));
+
+/** Values for the placeholders, the widest the game puts there: names as `loc` has them, and as many of the handbook's pages as one hint names. */
+function widest(loc: Locale): Record<string, string> {
+  const pages = named(/^hb\.[a-zA-Z0-9]+\.title$/).map((k) => tIn(loc, k as keyof typeof EN)).sort((a, b) => b.length - a.length);
+  return {
+    zone: longest(loc, named(/^zone\.[a-z]+\.name$/)),
+    tool: longest(loc, named(/^tool\.[a-zA-Z0-9]+\.name$/)),
+    title: pages.slice(0, HINT_TITLES_MAX).reduce((a, b) => tIn(loc, 'fmt.list', { a, b })),
+    v: '$999.9K',
+    m: '20',
+    n: '9,999',
+    money: '$999.9K',
+  };
+}
+
 const HINT_KEYS = [
   ...named(/^hint\./),
   'hud.catalogFar', 'hud.creditPaid', 'hud.fanAim', 'hud.fanCooling', 'hud.fanEdge', 'hud.lunchRush', 'hud.notCertified', 'hud.pinned', 'hud.reported', 'hud.reviewAmended', 'hud.rideOn', 'hud.ringBell', 'hud.ticketBack', 'hud.ticketGone', 'hud.tweezersOnly', 'hud.waypointReached', 'hud.fanFar', 'hud.credit', 'hud.certified', 'hud.zoneDone', 'hud.zoneDoneNoBonus', 'party.open', 'party.up', 'hud.toolNotOwned',
@@ -148,15 +163,17 @@ const HOPPER = Math.round(
 /** The longest words each piece can show in `loc`. */
 export function hudWords(loc: Locale): HudWords {
   const item = longest(loc, named(/^cat\.[a-zA-Z0-9.]+\.name$/));
+  const wide = widest(loc);
   const hopper = HOPPER.toLocaleString(loc === 'tr' ? 'tr' : 'en');
   return {
-    hint: longest(loc, HINT_KEYS, { key: 'G', use: 'LMB', name: longest(loc, named(/^party\.[a-zA-Z0-9]+\.name$/)), tool: longest(loc, named(/^tool\.[a-zA-Z0-9]+\.name$/)) }),
-    prompt: longest(loc, PROMPT_KEYS, { name: longest(loc, named(/^music\.[a-z]+$/)) }),
+    // the hint line names its keys in plain words, a prompt on caps; the button that uses a tool is a gamepad's in a hint
+    hint: longest(loc, HINT_KEYS, { ...wide, key: 'G', use: 'RT', name: longest(loc, named(/^party\.[a-zA-Z0-9]+\.name$/)) }),
+    prompt: longest(loc, PROMPT_KEYS, { ...wide, key: capped('E'), use: capped(tIn(loc, 'key.lmb')), back: capped('E'), name: longest(loc, named(/^music\.[a-z]+$/)) }),
     stat: tIn(loc, 'hud.stat', { item, v: '13.6 cm' }),
     piece: longest(loc, named(/^piece\./)),
     fund: tIn(loc, 'party.next', { money: '$999.9K' }),
     fork: longest(loc, named(/^fork\.(none|faint|warm|warmer|hot|candy)$/)),
-    tool: longest(loc, named(/^tool\.[a-zA-Z0-9]+\.name$/)),
+    tool: wide.tool!,
     pouch: longest(loc, ['hud.pouch', 'hud.hopper', 'hud.hooked']),
     held: hopper,
     cap: tIn(loc, 'hud.pouchCap', { cap: hopper }),
@@ -207,15 +224,15 @@ export async function fullHud(page: Page, w: HudWords, banner = false): Promise<
       };
       const rich = (e: HTMLElement, text: string): void => {
         e.textContent = '';
-        const parts = text.split(cap);
-        parts.forEach((p, i) => {
-          if (p) e.append(p);
-          if (i < parts.length - 1) {
-            const k = document.createElement('kbd');
-            k.className = 'keycap';
-            k.textContent = 'E';
-            e.append(k);
+        text.split(cap).forEach((p, i) => {
+          if (i % 2 === 0) {
+            if (p) e.append(p);
+            return;
           }
+          const k = document.createElement('kbd');
+          k.className = 'keycap';
+          k.textContent = p;
+          e.append(k);
         });
       };
       const up = (s: string, text?: string): HTMLElement => {
