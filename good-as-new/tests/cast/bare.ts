@@ -68,6 +68,7 @@ export interface KeptBare {
   readonly you: readonly number[];
   readonly ahead: readonly number[];
   readonly shoves: boolean;
+  readonly shoved: boolean;
   readonly speed: number;
   readonly troupe: TroupeNow;
 }
@@ -88,6 +89,10 @@ export class Bare implements Room {
   #lanes: readonly Lane[] = [];
   #blocked = NaN;
   #shoves = false;
+  /** Somebody has had his shoulder against this one. */
+  #shoved = false;
+  /** Nobody has come with it, and it stays. */
+  #parked = false;
   #speed = 0;
   #moves = false;
   #places = placesOf(KEKLIK, new Matrix4());
@@ -137,10 +142,11 @@ export class Bare implements Room {
   }
 
   #rolls(): void {
+    if (this.#parked) return;
     const { shop: { bench: { hasCar } }, game: { state: { days } } } = this.stage;
     if (hasCar && this.#car === null) {
       this.#car = { z: BEFORE, to: 0, who: days.callers.findLast(({ stage }) => stage === 'in')?.who ?? null };
-      this.#speed = 0;
+      [this.#speed, this.#shoved] = [0, false];
     }
     if (this.#car === null) {
       const waits = days.callers.find(({ stage, how }) => stage === 'door' && how !== 'foot');
@@ -157,7 +163,7 @@ export class Bare implements Room {
     // And once it rolls it rolls, whoever is still behind it.
     if (left === 0) this.#speed = 0;
     else if (!pushed) this.#speed = Math.min(DRIVES, this.#speed + 0.8 * POSE);
-    else this.#speed = this.#shoves || (this.#speed > 0 && this.#speed < DRIVES) ? Math.min(0.8, this.#speed + 0.5 * POSE) : 0;
+    else this.#speed = this.#shoved ? Math.min(0.8, this.#speed + 0.5 * POSE) : 0;
     this.#car.z += Math.sign(left) * Math.min(Math.abs(left), this.#speed * POSE);
     this.#places = placesOf(KEKLIK, new Matrix4().makeTranslation(0, 0, this.#car.z));
     const { z, to } = this.#car;
@@ -189,6 +195,7 @@ export class Bare implements Room {
 
   /** A car stands in the bay, whatever the game says. */
   parks(): void {
+    this.#parked = true;
     this.#stands({ z: 0, to: 0, who: null });
   }
 
@@ -205,14 +212,14 @@ export class Bare implements Room {
   }
 
   save(): KeptBare {
-    return structuredClone({ car: this.#car, you: this.you.toArray(), ahead: this.ahead.toArray(), shoves: this.#shoves, speed: this.#speed, troupe: this.troupe.save() });
+    return structuredClone({ car: this.#car, you: this.you.toArray(), ahead: this.ahead.toArray(), shoves: this.#shoves, shoved: this.#shoved, speed: this.#speed, troupe: this.troupe.save() });
   }
 
-  load({ car, you, ahead, shoves, speed, troupe }: KeptBare): void {
+  load({ car, you, ahead, shoves, shoved, speed, troupe }: KeptBare): void {
     this.#stands(car);
     this.you.fromArray(you);
     this.ahead.fromArray(ahead);
-    this.#shoves = shoves;
+    [this.#shoves, this.#shoved] = [shoves, shoved];
     this.#speed = speed;
     this.troupe.load(troupe);
   }
@@ -262,6 +269,7 @@ export class Bare implements Room {
 
   /** The car in the bay goes, whatever the game says. */
   drives(): void {
+    this.#parked = false;
     this.#stands({ z: 0, to: 12, who: null });
   }
 
@@ -276,7 +284,7 @@ export class Bare implements Room {
 
   tell(who: PersonId, what: string, much: number): void {
     this.told.push({ who, what, much });
-    if (what === 'pushes') this.#shoves = much > 0;
+    if (what === 'pushes') [this.#shoves, this.#shoved] = [much > 0, this.#shoved || much > 0];
     if (what === 'door') this.ways.block('door', much > 0.5 && this.#car !== null ? doorSolid(0, this.#car.z, 0) : null);
   }
 }
