@@ -76,10 +76,13 @@ export default async (play) => {
   };
 
   await begin(play);
+  const ready = (await state()).programs;
   await gan('send', { shutter: 0.96, to: { x: 1.7, z: 2.6, yaw: 180 } });
   await until('somebody comes', ({ cars }) => cars[0]?.spot === 'bay' && cars[0].rpm < 5, 60);
   const first = (await state()).cars[0].id;
   await works('1');
+  const later = (await state()).programs;
+  console.log(`${ready} programs for the graphics card before the first car, ${later} with a hand in it`);
 
   // ---- Closed in the middle of a pull ----
   await pulls('+0.1', false);
