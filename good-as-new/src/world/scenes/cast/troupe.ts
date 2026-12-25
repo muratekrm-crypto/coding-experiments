@@ -51,7 +51,10 @@ export interface TroupeNow {
 
 /** Not people, although they do things: light, the street, a cat. */
 const NOBODY: ReadonlySet<string> = new Set(['shop', 'street', 'cat', 'gap', 'rain', 'tow']);
-const SITS: Intent = { who: 'sabri', does: 'sabri.sits', at: 'stool', with: null, looks: 'nothing', says: null, since: -1 };
+const FIRST: readonly Intent[] = [
+  { who: 'sabri', does: 'sabri.sits', at: 'stool', with: null, looks: 'nothing', says: null, since: -1 },
+  { who: 'hayri', does: 'hayri.shoes', at: 'outside', with: null, looks: 'floor', says: null, since: -1 },
+];
 /** Where people come from: the first of these that you can't see. The street goes on to the left, to the arch. */
 const FROM: readonly (readonly [number, number])[] = [[-5.6, 9.4], [6.4, 9.4], [-9, 9.7], [-14, 9.9], [-20, 10], [-30, 10]];
 /** How far a beat is ahead of the clock that is told to wait. */
@@ -97,8 +100,7 @@ export class Troupe {
 
   pass(dt: number, { people, story, facts }: Directs): void {
     const here = new Set<PersonId>();
-    // Before the first shutter goes up nobody is anybody yet, but the old man has been sitting there all along.
-    const all = !facts.open && facts.number === 0 && !people.some(({ who }) => who === 'sabri') ? [...people, SITS] : people;
+    const all = facts.open ? people : [...people, ...this.#early(people, facts.number)];
     for (const intent of all) {
       if (NOBODY.has(intent.who)) continue;
       here.add(intent.who);
@@ -121,7 +123,7 @@ export class Troupe {
         one.leaves = true;
         if (one.plays.now.asked?.at !== 'away' && !one.plays.now.rides && !this.#boards(one)) one.plays.asks({ does: 'any.leaves', at: 'away', with: null, looks: null, since: story.now });
       }
-      one.plays.pass(dt, speaker === who ? null : speaker);
+      one.plays.pass(dt, speaker === who ? null : speaker, this.#stirs(who));
       if (one.mouth !== null) {
         const { x, y, z } = this.face(who)!;
         one.mouth.move([x, y, z]);
@@ -132,6 +134,28 @@ export class Troupe {
       const gone = one.leaves || asked?.at === 'away';
       if (gone && (rides ? room.car(who) === null : one.plays.at.z > 6 && !room.sees(one.plays.at))) this.#leaves(who);
     }
+  }
+
+  /** Somebody else who walks through the shop, as long as one sees him. */
+  #stirs(who: PersonId): PersonId | null {
+    for (const [other, { person: { puppet }, plays }] of this.all) if (other !== who && !puppet.still && !plays.now.rides && this.#company.room.sees(plays.at)) return other;
+    return null;
+  }
+
+  /**
+   * Before a shutter goes up nobody is anybody yet. But the old man has been sitting there all along, and on the
+   * first morning somebody has been standing outside since eight. Nobody sees him sit down who has just gone home.
+   */
+  #early(people: readonly Intent[], number: number): Intent[] {
+    const { room } = this.#company;
+    return FIRST.filter(({ who, at }) => {
+      if (people.some((one) => one.who === who && one.at !== 'away')) return false;
+      if (number === 0) return true;
+      if (who !== 'sabri') return false;
+      if (this.all.has(who)) return this.all.get(who)!.plays.now.asked?.at === 'stool';
+      const [x, , z] = SPOTS[at].at;
+      return (x - room.you.x) * room.ahead.x + (z - room.you.z) * room.ahead.z < 0;
+    });
   }
 
   /** He is on his way into his car, and the last word about him was that he drives off. */

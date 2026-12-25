@@ -44,6 +44,8 @@ export const opening: readonly Scene[] = [
       { name: 'caught', does: [{ who: 'hayri', does: 'hayri.hat in hands', at: 'gate', with: 'hat', says: 'hayri.opening.3' }] },
       { name: 'who he is', does: [{ who: 'hayri', does: 'hayri.stands', at: 'gate', with: 'hat', says: 'hayri.opening.4' }] },
       { name: 'the pump', does: [{ who: 'shop', does: 'shop.pump on' }, { who: 'sabri', does: 'sabri.raps', at: 'stool', looks: 'you' }], until: { any: [{ on: 'engine.started' }, { after: 4 }] } },
+      // It is loud, so nobody hears him come.
+      { name: 'he comes', does: [{ who: 'sabri', does: 'sabri.stands', at: 'you', looks: 'you' }] },
       { name: 'the pump stops', does: [{ who: 'shop', does: 'shop.pump off' }, { who: 'sabri', does: 'sabri.booms', at: 'you', says: 'sabri.opening.2' }] },
       { name: 'both have heard it', quiet: true, does: [{ who: 'hayri', does: 'hayri.hears him', with: 'hat', looks: 'hat' }] },
       { name: 'in', order: 'greet', quiet: true, does: [{ who: 'hayri', does: 'hayri.pushes', at: 'tail', looks: 'car' }] },

@@ -75,7 +75,7 @@ export const at_wheel = (a: Actor, side: 'r' | 'l') => {
 
 /** What somebody has with him is held as one holds it while one goes or stands about with it. */
 const carried = (at: Spot['at'], fingers: Spot['fingers'], palm: Spot['palm'], grip: Spot['grip'], elbow: Spot['elbow'] = [0.8, -0.9, -0.4]): Spot => ({ from: 'chest', at, fingers, palm, grip, elbow } as Spot);
-const CARRIED: Readonly<Partial<Record<ThingName, Spot>>> = {
+export const CARRIED: Readonly<Partial<Record<ThingName, Spot>>> = {
   tea: carried([8, -14, 21], [-0.55, 0.1, 0.85], [-0.8, 0.1, -0.5], 'glass'),
   lid: carried([8, -14, 21], [-0.55, 0.1, 0.85], [-0.8, 0.1, -0.5], 'hold'),
   thermos: carried([9, -15, 17], [-0.6, 0.1, 0.8], [-0.8, 0.1, -0.6], 'hold'),
@@ -152,12 +152,13 @@ const goes: Clip = clip(['body'], function* (a, { at = 'ahead', yaw }) {
   yield* a.walk(at, yaw ?? null);
 });
 
-/** Somebody comes through where he stands: half a step out of the way, a nod, and he stays there. */
-const lets_pass: Clip = clip(['body', 'eyes'], function* (a) {
-  const spot = a.stage.around.ways?.aside(a.stage, a.puppet.moves.root) ?? null;
-  a.look('you');
+/** Somebody comes through where he stands: half a step out of the way, or to where he has been asked to go, a nod, and he stays there. `how`: who it is. */
+const lets_pass: Clip = clip(['body', 'eyes'], function* (a, { at, how: who = 'you' }) {
+  const spot = at !== undefined ? a.where(at).setY(0) : a.stage.around.ways?.aside(a.stage, a.puppet.moves.root) ?? null;
+  a.look(who);
   a.bend({ waist: [3, 0, 0], chest: [6, 0, 0], shoulders: [3.5, 3.5, -1.5], neck: [-2, 0, 0], head: [3, 0, 0] }, { over: 4, lead: 'head' });
-  if (spot !== null) {
+  if (at !== undefined && spot !== null) yield* a.walk(spot, a.puppet.moves.yaw);
+  else if (spot !== null) {
     a.stage.walk([spot], a.puppet.moves.yaw);
     yield* a.still();
   }

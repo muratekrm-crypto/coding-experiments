@@ -45,16 +45,16 @@ const AT_THE_HAT = { r: { ...POSES.brim.r, at: [15.2, 16, 10] }, l: { ...POSES.b
  * The hat goes round through his hands, a hand's breadth at a time: the left one lets go, feels its
  * way up the brim and pulls it down through the right one. Until he notices that you are looking.
  */
-const hat_brim: Clip = clip(HANDS, function* (a) {
+const hat_brim: Clip = clip(HANDS, function* (a, { times }) {
   if (a.has('hat') !== 'r') return;
   for (const side of ['r', 'l'] as const) a.hand(side, AT_THE_HAT[side], { over: 8 });
   a.look('hat');
   a.bend({ neck: [-3, 0, 0], head: [-4, 0, 2] }, { over: 9 });
   yield 9;
-  const most = a.pick([3, 4]);
+  const most = times ?? a.pick([3, 4]);
   for (let i = 0; i < most; i++) {
     const last = i === most - 1;
-    if (i === 1) a.look('car.bonnet');
+    if (i === 1 && !last) a.look('car.bonnet');
     if (last) a.look('hat');
     yield* feeds(a, i === 0 ? 38 : a.between(46, 64), last);
     yield a.between(2, 7);

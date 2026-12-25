@@ -10,7 +10,8 @@
  * Whoever plans keeps an arm's length from things if there is room, and squeezes past if there
  * isn't. People are no part of the first plan, because they will be somewhere else by then: `ahead`
  * tells a walker who is in front of him right now. `Actor.walk` goes round whoever stands, and of
- * two who meet one steps into a `nook` until the other has passed. You always go first.
+ * two who meet one steps into a `nook` until the other has passed. You always go first. Where the way
+ * round is a long one, whoever stands there is asked to make room (`asks`, `makes_room`).
  */
 import { Box3, Vector3 } from 'three';
 import type { Object3D } from 'three';
@@ -28,6 +29,8 @@ const APART = 0.56;
 const TALL = 1.7;
 /** Farther than this nobody in the street walks in one go; a search that finds nothing has to end. */
 const MOST = 24_000;
+/** Metres that somebody goes to let somebody else through. */
+const ROOM = 4.5;
 
 const at = (i: number): number => i * CELL;
 const cell = (x: number): number => Math.round(x / CELL);
@@ -78,6 +81,7 @@ const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1,
 export class Ways implements Paths {
   readonly #plan: FloorPlan;
   readonly #blocks = new Map<string, Solid>();
+  readonly #asked = new Map<unknown, { who: unknown; line: readonly Vector3[] }>();
   readonly #people = new Map<unknown, { where: () => Vector3 | null; still: () => boolean }>();
   /** What a step into a cell costs, for as long as nothing is moved. */
   readonly #costs = new Map<number, number>();
@@ -104,6 +108,7 @@ export class Ways implements Paths {
 
   forget(who: unknown): void {
     this.#people.delete(who);
+    this.#asked.delete(who);
   }
 
   /** Does a body of this size fit here? */
@@ -118,7 +123,7 @@ export class Ways implements Paths {
    * somebody stands on it. `round`: also round everybody where he is now.
    */
   way(who: unknown, from: Vector3, to: Vector3, round = false): Vector3[] {
-    const all = this.#others(who);
+    const all = this.others(who);
     const others = round ? all : all.filter((p) => flatly(p, to) < APART);
     const goal = this.#nearest(to, others);
     const start = this.#nearest(from, others);
@@ -137,7 +142,7 @@ export class Ways implements Paths {
 
   /** Is there nobody else on this place? */
   free(who: unknown, place: Vector3): boolean {
-    return this.#others(who).every((p) => flatly(p, place) >= APART);
+    return this.others(who).every((p) => flatly(p, place) >= APART);
   }
 
   /** Who is in front of him on the next two metres, and how much room there is until then. */
@@ -168,7 +173,7 @@ export class Ways implements Paths {
     const line = from.clone().sub(comes).setY(0);
     if (line.lengthSq() < 1e-6) return null;
     line.normalize();
-    const others = this.#others(who);
+    const others = this.others(who);
     const room = (side: 1 | -1): Vector3 | null => {
       let best: Vector3 | null = null;
       for (let far = 0.1; far < 0.64; far += 0.05) {
@@ -184,9 +189,50 @@ export class Ways implements Paths {
     return flatly(a, from) >= flatly(b, from) ? a : b;
   }
 
+  /** "May I?" Whoever stands in the way of `who`, who wants to go along there, is asked once. */
+  asks(who: unknown, other: unknown, line: readonly Vector3[]): void {
+    this.#asked.set(other, { who, line });
+  }
+
+  /**
+   * Whether somebody has asked `who` to make room, and where he goes for it: the nearest place he gets to that
+   * isn't on the other one's way. Null if nobody has, or there is none.
+   */
+  makes_room(who: unknown, from: Vector3): { at: Vector3; for: unknown } | null {
+    const asked = this.#asked.get(who);
+    if (asked === undefined) return null;
+    this.#asked.delete(who);
+    const line = new Path([...asked.line]);
+    const off = (x: number, z: number): boolean => {
+      for (let far = 0; far <= line.length; far += 0.15) if (flatly(line.at(far), { x, z }) < APART) return false;
+      return true;
+    };
+    const others = this.others(who);
+    const start = this.#nearest(from, others);
+    const known = new Map<number, number>([[key(...start), 0]]);
+    const queue = new Queue();
+    queue.push({ key: key(...start), cost: 0 });
+    while (!queue.empty) {
+      const k = queue.pop();
+      const cost = known.get(k)!;
+      const [i, j] = [Math.floor(k / 8192) - 4096, (k % 8192) - 4096];
+      if (cost > ROOM) return null;
+      if (off(at(i), at(j))) return { at: new Vector3(at(i), 0, at(j)), for: asked.who };
+      for (const [a, b] of AROUND) {
+        const step = this.#cost(i + a, j + b, others);
+        const next = key(i + a, j + b);
+        const all = cost + step * Math.hypot(a, b) * CELL;
+        if (step === Infinity || (known.get(next) ?? Infinity) <= all) continue;
+        known.set(next, all);
+        queue.push({ key: next, cost: all });
+      }
+    }
+    return null;
+  }
+
   /** Where he steps when you come so close that he would have to be walked through; `null` while nobody does. */
   aside(who: unknown, from: Vector3): Vector3 | null {
-    const others = this.#others(who);
+    const others = this.others(who);
     const near = others.find((p) => flatly(p, from) < APART);
     if (near === undefined) return null;
     const away = from.clone().sub(near).setY(0);
@@ -200,7 +246,8 @@ export class Ways implements Paths {
     return null;
   }
 
-  #others(who: unknown): Vector3[] {
+  /** Where everybody else is. */
+  others(who: unknown): Vector3[] {
     const all: Vector3[] = [];
     for (const [other, { where }] of this.#people) {
       const p = other === who ? null : where();
@@ -328,7 +375,7 @@ export class Ways implements Paths {
   }
 }
 
-const flatly = (a: Vector3, b: Vector3): number => Math.hypot(a.x - b.x, a.z - b.z);
+const flatly = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** What a car needs on the floor, standing at `x`, `z` with its nose to `yaw`. */
 export const carSolid = (x: number, z: number, yaw: number, [wide, long]: readonly [number, number] = [1.6, 4.05]): Solid =>

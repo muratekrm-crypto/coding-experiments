@@ -30,6 +30,12 @@ export function thingOf(thing: Thing | null): ThingName | null {
   return (THING_NAMES as readonly string[]).includes(name) ? name as ThingName : null;
 }
 
+/** Movements that find what they need by themselves, and know where it belongs afterwards. */
+const FINDS: ReadonlySet<string> = new Set(['takes', 'drinks', 'puts', 'hands_over', 'receives', 'tray', 'tea_watched', 'thermos']);
+export const finds = (does: ActId): boolean => FINDS.has(ACTS[does].like);
+/** Where somebody gets what he takes along, if he is near it. */
+export const HOMES: Readonly<Partial<Record<ThingName, string>>> = { tea: 'tea', newspaper: 'tea', rod: 'bench_top', spanner: 'bench_top' };
+
 /** Nothing one does: one is there, or gets there, or opens one's mouth, and the voice does the rest. */
 const NOTHING: ReadonlySet<string> = new Set(['stands', 'talks', 'goes', 'world']);
 /** What takes one's feet. Whoever sits gets up for it. */
@@ -51,12 +57,15 @@ const ABOUT: ReadonlySet<string> = new Set(['turns', 'points', 'listens', 'nods'
 /** What is given to somebody, or got from them. */
 const TO_YOU: ReadonlySet<string> = new Set(['hands_over', 'receives', 'pays', 'drops', 'touches_you']);
 
+/** Seconds that one round takes of what goes round and round: a scene says how long somebody is at it. */
+const ROUND: Readonly<Record<string, number>> = { hat_brim: 2 };
+
 /** What a scene calls something, and where that is for a pair of eyes. What it calls `hands` are yours. */
 const AIMS: Readonly<Record<string, At>> = { hands: 'your hands', car: 'car.bonnet', engine: 'car.engine', street: [0.3, 1.35, 13], glass: 'tea', part: 'your hands', spanner: 'your hands', key: 'car.key', card: 'card', cat: 'cat' };
 export const aim = (looks: string): At => AIMS[looks] ?? looks;
 
 export function movementOf(does: ActId, at: SpotId, thing: Thing | null, looks: string | null): Movement | null {
-  const { like, how } = ACTS[does];
+  const { like, how, takes } = ACTS[does];
   if (like === 'talks' && how !== undefined) return { clip: 'behind_hand', args: { how } };
   if (NOTHING.has(like) || !(like in CLIPS)) return null;
   const { hand, seat, lean } = REACH[at] ?? {};
@@ -65,7 +74,7 @@ export function movementOf(does: ActId, at: SpotId, thing: Thing | null, looks: 
   if (clip === 'leans') return lean === undefined ? null : { clip, args: { at: lean } };
   const held = thingOf(thing);
   const args: Args = {
-    ...(how !== undefined && { how }), ...(held !== null && { with: held }),
+    ...(how !== undefined && { how }), ...(clip in ROUND && { times: Math.max(1, Math.round(takes / ROUND[clip]!)) }), ...(held !== null && { with: held }),
     ...(TO_YOU.has(clip) ? { at: 'you' } : ABOUT.has(clip) ? (looks === null ? {} : { at: aim(looks) }) : hand === undefined ? {} : { at: hand }),
   };
   if (clip === 'looks_into') return { clip, args: { ...args, at: 'car.engine' } };

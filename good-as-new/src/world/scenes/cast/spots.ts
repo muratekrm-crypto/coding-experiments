@@ -34,37 +34,73 @@ export function towards(from: Vector3, to: Vector3, now: number): number {
   return Math.abs(off) <= ASIDE ? now : yaw - Math.sign(off) * NOT_QUITE;
 }
 
-/** Beside something that is taken: the nearest place round it where one fits and is out of your way. */
-function beside(who: unknown, at: Vector3, from: Vector3, room: Room): Vector3 {
+/** So far round it one looks for another place, metres. */
+const ROUND = [0.1, 0.2, 0.3, 0.45, 0.6, 0.9, 1.2] as const;
+
+/**
+ * Where a spot is taken, or in the edge of something: the nearest place round it where one fits and is
+ * out of your way. Whoever has something before him would rather take a step back from it than to the side.
+ */
+function beside(who: unknown, at: Vector3, from: Vector3, room: Room, back: number | null): Vector3 {
   const fits = (p: Vector3): boolean => flat(p, room.you) >= APART && room.ways.fits(p.x, p.z) && room.ways.free(who, p);
   if (fits(at)) return at;
   let [best, least] = [at, Infinity];
-  for (const far of [0.35, 0.6, 0.9, 1.2]) {
+  for (const far of ROUND) {
     for (let i = 0; i < 16; i++) {
       const p = at.clone().add(ahead(i * 22.5, far));
-      const cost = far + 0.15 * flat(p, from);
+      const cost = far + (back === null ? 0.15 * flat(p, from) : 0.01 * Math.abs(between(back, i * 22.5)));
       if (cost < least && fits(p)) [best, least] = [p, cost];
     }
-    if (least < Infinity) break;
+    if (least < Infinity && far >= least) break;
   }
   return best;
 }
 
-/** An arm's length from you, where you can see him without turning round, and on the side he comes from. */
+/** Of so many places beside you the way there is worked out. */
+const TRIED = 5;
+/** Metres that somebody would rather walk than speak to the back of your head. */
+const BEHIND = 1.6;
+
+/** Nobody stands with his back between you and somebody else you are looking at: degrees, how far away, and in metres how much he minds. */
+const [HIDES, SIGHT, MINDS] = [17, 7, 2.2] as const;
+
+/**
+ * An arm's length from you, where you can see him without turning round, and on the side he comes from.
+ * But nobody walks round the whole pit for that when he sits a step behind you: he comes up behind you, then.
+ */
 function withYou(who: unknown, from: Vector3, room: Room): Vector3 {
   const { you } = room;
   const yours = yawOf(room.ahead);
-  let [best, least] = [you.clone().setY(0).add(ahead(yours, WITH_YOU)), Infinity];
-  for (let i = -5; i <= 5; i++) {
+  const others = room.ways.others(who).map((p) => p.clone().sub(you).setY(0)).filter((p) => p.length() > 0.5 && p.length() < SIGHT && Math.abs(between(yours, yawOf(p))) < 60).map(yawOf);
+  const hides = (i: number): boolean => others.some((yaw) => Math.abs(between(yaw, yours + i * 24)) < HIDES);
+  const found: { at: Vector3; cost: number }[] = [];
+  for (let i = -7; i <= 7; i++) {
     for (const far of [WITH_YOU, WITH_YOU + 0.3]) {
-      const p = you.clone().setY(0).add(ahead(yours + i * 24, far));
-      if (!room.ways.fits(p.x, p.z) || !room.ways.free(who, p)) continue;
+      const at = you.clone().setY(0).add(ahead(yours + i * 24, far));
+      if (!room.ways.fits(at.x, at.z) || !room.ways.free(who, at)) continue;
       // Not in front of your nose, and not behind your ear.
-      const cost = flat(p, from) + Math.abs(Math.abs(i) - 2) * 0.22 + (far > WITH_YOU ? 0.4 : 0);
-      if (cost < least) [best, least] = [p, cost];
+      found.push({ at, cost: Math.abs(Math.abs(i) - 2) * 0.22 + (far > WITH_YOU ? 0.4 : 0) + (Math.abs(i) > 5 ? BEHIND : 0) + (hides(i) ? MINDS : 0) });
     }
   }
+  found.sort((a, b) => a.cost + flat(a.at, from) - b.cost - flat(b.at, from));
+  let [best, least] = [you.clone().setY(0).add(ahead(yours, WITH_YOU)), Infinity];
+  const tried: Vector3[] = [];
+  for (const { at, cost } of found) {
+    if (cost + flat(at, from) >= least || tried.length === TRIED) break;
+    // Its neighbour is reached the same way.
+    if (tried.some((one) => flat(one, at) < 0.5)) continue;
+    tried.push(at);
+    const all = cost + long(from, room.ways.way(who, from, at, true), at);
+    if (all < least) [best, least] = [at, all];
+  }
   return best;
+}
+
+/** Metres there, and what is missing in the end counts three times. */
+function long(from: Vector3, points: readonly Vector3[], to: Vector3): number {
+  let [sum, last] = [0, from];
+  for (const point of points) [sum, last] = [sum + flat(last, point), point];
+  return sum + 3 * flat(last, to);
 }
 
 const flat = (a: Vector3, b: Vector3): number => Math.hypot(a.x - b.x, a.z - b.z);
@@ -102,6 +138,6 @@ export function standAt(spot: SpotId, { who, me, from, to, stays, sits }: Wants,
   // Before a chair and not in it.
   const before = seat !== null && !sits ? room.seat(seat) : null;
   if (before !== null) at.copy(before.at).setY(0).add(ahead(before.yaw, 0.46));
-  const free = fixed === true ? at : beside(me, at, from, room);
+  const free = beside(me, at, from, room, fixed === true ? yaw + 180 : null);
   return { at: free, yaw: to === null || fixed === true ? stays ?? yaw : towards(free, to, yaw), seat: null };
 }

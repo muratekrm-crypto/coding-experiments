@@ -14,7 +14,11 @@ import { between, yawOf } from '../../people/puppet-moves.ts';
 import { chance } from '../../people/puppet-rig.ts';
 import { eyesOf, freshEyes, looksAt } from './eyes.ts';
 import type { EyesNow } from './eyes.ts';
-import { GOES_ITSELF, HOLDS, ITSELF, ON_FEET, aim, isFirst, movementOf } from './movement.ts';
+import { CARRIED } from '../../people/clips/basics.ts';
+import { SIDES } from '../../people/puppet-rig.ts';
+import type { ThingName } from '../../people/clips/things.ts';
+import { GOES_ITSELF, HOLDS, HOMES, ITSELF, ON_FEET, aim, finds, isFirst, movementOf, thingOf } from './movement.ts';
+import type { Movement } from './movement.ts';
 import { REACH } from './reach.ts';
 import type { Room } from './room.ts';
 import { standAt, towards } from './spots.ts';
@@ -24,7 +28,8 @@ import type { SaysNow } from './speech.ts';
 type Asked = Pick<Intent, 'does' | 'at' | 'with' | 'looks' | 'since'>;
 /** The seat behind it. */
 const WHEEL = 'car.seat';
-type Stage = 'ends' | 'goes' | 'does' | 'rests';
+/** `gets`: takes what he needs along. */
+type Stage = 'ends' | 'gets' | 'goes' | 'does' | 'rests';
 
 /** Plain JSON, and with `Person.save()` all there is to know of him. */
 export interface PerformerNow {
@@ -38,14 +43,18 @@ export interface PerformerNow {
   tries: number;
   /** It has been done already, before he went there: a fright doesn't wait. */
   did: boolean;
+  /** What still has to be done before what he was asked for is done: a hat comes off, a glass finds a place. */
+  next: Movement[];
   goal: { at: readonly [number, number, number]; yaw: number; seat: string | null } | null;
   /** Where you were when he set out to come to you. */
   you: readonly [number, number] | null;
   eyes: EyesNow;
   /** He sits at the wheel, and goes wherever that goes. */
   rides: boolean;
-  /** Seconds for which whom he means has been behind him. */
+  /** Seconds for which whom he means has been behind him, somebody has stood on his toes, and he has stood where he only made room. */
   behind: number;
+  close: number;
+  off: number;
   says: SaysNow | null;
   /** How often he has drawn from his luck. */
   luck: number;
@@ -56,23 +65,34 @@ const ENDS = 1.3;
 const MOST = 14;
 /** On the way for longer than that, he isn't on the way any more. */
 const WAY = 26;
-const TRIES = 3;
+const TRIES = 4;
+/** And whoever has a secret for you keeps it for so long. */
+const BURSTS = 11;
 /** From the street to between the posts, with two breathers. */
 const PUSHES = 34;
 /** Metres and degrees within which one is there already. */
 const THERE = 0.34;
 const TURNED = 42;
+/** Further than that one doesn't go without what one is asked to have with one. */
+const FAR = 1.1;
+/** One arm. */
+const REACHES = 1.05;
+/** What stays with somebody whatever he does. */
+const STAYS: ReadonlySet<ThingName> = new Set(['hat', 'cap', 'tray']);
 /** You have gone somewhere else, and he comes along. */
 const FOLLOWS = 1.35;
 /** So far round nobody turns his head for long. */
 const NECK = 62;
+/** Seconds that somebody bears a stranger's shoulder, and that he waits until he goes back to where he stood. */
+const BEARS = 0.9;
+const BACK = 2.4;
 /** At the height of a face, so that whoever goes there doesn't look at his shoes. */
 const FACE = 1.35;
 
 export class Performer {
   readonly who: PersonId;
   readonly person: Person;
-  now: PerformerNow = { asked: null, from: null, stage: 'rests', time: 0, tries: 0, did: false, goal: null, you: null, eyes: freshEyes(), rides: false, behind: 0, says: null, luck: 0 };
+  now: PerformerNow = { asked: null, from: null, stage: 'rests', time: 0, tries: 0, did: false, next: [], goal: null, you: null, eyes: freshEyes(), rides: false, behind: 0, close: 0, off: 0, says: null, luck: 0 };
   readonly #room: Room;
   #luck: () => number;
   readonly #seed: number;
@@ -82,6 +102,11 @@ export class Performer {
     this.#luck = this.#from(0);
     // What he does by himself the director knows better.
     person.waits(false);
+    // Out in the street a hat is on a head.
+    if (person.things.fits('hat')) {
+      person.things.hide('hat');
+      person.things.wear('hat');
+    }
   }
 
   #from(drawn: number): () => number {
@@ -100,7 +125,7 @@ export class Performer {
   /** Whether he has got to where he was sent, or as good as. */
   get arrived(): boolean {
     const { stage, goal } = this.now;
-    return (stage !== 'ends' && stage !== 'goes') || goal === null || Math.hypot(goal.at[0] - this.at.x, goal.at[2] - this.at.z) < 2.2;
+    return stage === 'does' || stage === 'rests' || goal === null || Math.hypot(goal.at[0] - this.at.x, goal.at[2] - this.at.z) < 2.2;
   }
 
   /** On the way, or in the middle of it: it isn't done yet. */
@@ -118,6 +143,8 @@ export class Performer {
     if (place === null) this.person.place(at, yaw);
     else this.person.placeSeated(place);
     this.now.goal = { at: [at.x, at.y, at.z], yaw, seat };
+    const has = thingOf(intent.with);
+    if (has !== null && (has === 'hat' || CARRIED[has] !== undefined) && !finds(intent.does)) this.person.things.hold(has, this.person.manner.hand);
   }
 
   /** At the wheel, from one moment to the next: he has come with the car. */
@@ -150,11 +177,11 @@ export class Performer {
     const { now, person } = this;
     const { asked: was, goal } = now;
     now.asked = asked;
-    [now.did, now.tries] = [false, 0];
+    [now.did, now.tries, now.next] = [false, 0, []];
     now.goal = null;
     now.from = was?.at ?? null;
-    const { like } = ACTS[asked.does];
-    if (like === 'talks' && was !== null && was.at === asked.at) {
+    const { like, how } = ACTS[asked.does];
+    if (like === 'talks' && how === undefined && was !== null && was.at === asked.at) {
       now.goal = goal;
       return;
     }
@@ -220,9 +247,62 @@ export class Performer {
       this.#arrives();
       return;
     }
+    if (now.tries === 0 && this.#packs(far)) return;
     now.tries++;
     person.do('goes', { at: [at.x, FACE, at.z], yaw });
+    if (asked.at === 'away' || asked.at === 'outside') person.do('wears');
     this.#stage('goes');
+  }
+
+  // ---- What he has with him
+
+  /** Before he sets off: what isn't wanted any more stays here, and what is wanted comes along. True if he has to reach for it first. */
+  #packs(far: number): boolean {
+    const { now, person: { things }, person } = this;
+    const { does, with: named } = now.asked!;
+    const wants = thingOf(named);
+    now.tries = 1;
+    for (const side of SIDES) {
+      const has = things.in(side);
+      if (has !== null && has !== wants && !STAYS.has(has)) this.#lays(has);
+    }
+    if (wants === null || CARRIED[wants] === undefined || finds(does) || far < FAR || things.where(wants) !== null) return false;
+    const home = HOMES[wants];
+    if (home !== undefined && this.#within(this.#room.where(home))) {
+      person.do('takes', { with: wants, at: home });
+      this.#stage('gets');
+      return true;
+    }
+    things.hold(wants, things.in(person.manner.hand) === null ? person.manner.hand : person.manner.hand === 'r' ? 'l' : 'r');
+    return false;
+  }
+
+  #within(place: Vector3 | null): boolean {
+    return place !== null && Math.hypot(place.x - this.at.x, place.z - this.at.z) < REACHES;
+  }
+
+  /** Small things go into a pocket. The rest is put where he stands, and if there is nothing to put it on he keeps it. */
+  #lays(thing: ThingName): void {
+    const { things } = this.person;
+    if (CARRIED[thing] === undefined) {
+      things.hide(thing);
+      return;
+    }
+    const { hand } = REACH[this.now.from ?? 'you'] ?? {};
+    const place = hand === undefined ? null : this.#room.where(hand);
+    if (this.#within(place) && place!.y > 0.3 && place!.y < 1.2) things.leave(thing, place!, this.person.puppet.moves.yaw);
+    else if (!this.#room.sees(this.at.clone().setY(1))) things.hide(thing);
+  }
+
+  /** What comes before what he was asked for, now that he is there. */
+  #prepares(): Movement[] {
+    const { now, person: { things } } = this;
+    const { does, at, with: named } = now.asked!;
+    const wants = thingOf(named);
+    if (wants === 'hat' && things.where('hat') === 'worn' && things.lent('hat') === null) return [{ clip: 'bares', args: {} }];
+    const { hand } = REACH[at] ?? {};
+    if (wants !== 'tea' || finds(does) || hand === undefined || !SIDES.includes(things.where('tea') as never)) return [];
+    return [{ clip: 'puts', args: { with: 'tea', at: hand } }];
   }
 
   #does(): void {
@@ -230,14 +310,24 @@ export class Performer {
     // What is done before the way is done where that begins.
     const movement = movementOf(does, isFirst(does) && !this.now.did ? this.now.from ?? at : at, thing, looks);
     if (movement?.clip === 'gets_in') this.now.rides = false;
-    if (movement !== null && !(movement.clip === 'sits' && this.person.puppet.moves.sits)) this.person.do(movement.clip, movement.args);
+    this.now.next = this.#prepares();
+    if (movement !== null && !(movement.clip === 'sits' && this.person.puppet.moves.sits)) this.now.next.push(movement);
+    this.#follows();
     this.#stage('does');
+  }
+
+  /** One after the other. False if there is nothing left to do. */
+  #follows(): boolean {
+    const movement = this.now.next.shift();
+    if (movement === undefined) return false;
+    this.person.do(movement.clip, movement.args);
+    return true;
   }
 
   // ---- Time
 
-  /** `speaker`: whoever has the word, if it isn't him. */
-  pass(dt: number, speaker: PersonId | null): void {
+  /** `speaker`: whoever has the word, if it isn't him. `stirs`: whoever walks about. */
+  pass(dt: number, speaker: PersonId | null, stirs: PersonId | null): void {
     const { now, person } = this;
     now.time += dt;
     if (now.rides) {
@@ -249,21 +339,27 @@ export class Performer {
         if (person.busy && now.time < ENDS) break;
         this.#goes();
         break;
+      case 'gets':
+        if (person.busy && now.time < WAY) break;
+        this.#goes();
+        break;
       case 'goes':
         if (now.you !== null && now.time > 1 && Math.hypot(this.#room.you.x - now.you[0], this.#room.you.z - now.you[1]) > FOLLOWS) this.#goes();
         else if (!person.busy && person.still) this.#got();
         else if (now.time > WAY) this.#arrives();
         break;
       case 'does':
-        if (!person.busy) this.#done();
-        else if (!HOLDS.has(ACTS[now.asked!.does].like) && now.time > ACTS[now.asked!.does].takes * 2 + MOST) person.ends();
+        if (!person.busy) {
+          if (!this.#follows()) this.#done();
+        } else if (!HOLDS.has(ACTS[now.asked!.does].like) && now.time > ACTS[now.asked!.does].takes * 2 + MOST) person.ends();
         break;
       case 'rests':
         this.#rests(dt, speaker);
     }
+    if (person.still && !person.puppet.moves.sits && !now.rides && now.stage !== 'goes') this.#makes_room(dt);
     const { asked } = now;
     const about = asked === null ? null : asked.looks;
-    const looks = looksAt(now.eyes, dt, { about, speaker, speaks: now.says !== null && !now.says.done, looks: eyesOf(this.who), luck: this.#luck });
+    const looks = looksAt(now.eyes, dt, { about, speaker, stirs, speaks: now.says !== null && !now.says.done, looks: eyesOf(this.who), luck: this.#luck });
     person.look(looks === null ? null : aim(looks));
     person.pass(dt);
   }
@@ -302,6 +398,31 @@ export class Performer {
     this.#goes();
   }
 
+  /** Somebody wants to come through, or stands too close. You are somebody else's business: a scene knows what he does then. */
+  #makes_room(dt: number): void {
+    const { now, person } = this;
+    const { ways } = this.#room;
+    const room = ways.makes_room(person, this.at);
+    if (room !== null) {
+      person.do('lets_pass', { at: [room.at.x, FACE, room.at.z], how: (room.for as Person).name });
+      now.off = 0;
+      return;
+    }
+    if (person.busy) return;
+    now.close = ways.aside(person, this.at) === null ? 0 : now.close + dt;
+    if (now.close > BEARS) {
+      now.close = 0;
+      person.do('lets_pass');
+      return;
+    }
+    const { goal, stage } = now;
+    const away = stage === 'rests' && goal !== null && goal.seat === null && Math.hypot(goal.at[0] - this.at.x, goal.at[2] - this.at.z) > THERE * 2 && ways.free(person, new Vector3(...goal.at));
+    now.off = away ? now.off + dt : 0;
+    if (now.off < BACK) return;
+    [now.off, now.did, now.tries] = [0, true, 1];
+    this.#goes();
+  }
+
   /** Nobody talks over his shoulder for long. */
   #rests(dt: number, speaker: PersonId | null): void {
     const { now, person } = this;
@@ -326,9 +447,12 @@ export class Performer {
   /** A new sentence. True as soon as he may open his mouth: once he is there, or if it is loud enough to be heard from anywhere. */
   readies(speech: NonNullable<Intent['says']>, waited: number): boolean {
     if (this.now.says?.since === speech.since) return true;
-    // A noise is done with the whole body, and that has to be there.
-    const there = speech.bubbles.some((text) => pieces(text).some(({ noise }) => noise !== null)) ? !['ends', 'goes'].includes(this.now.stage) : this.arrived;
-    if (!there && speech.mood !== 'loud' && waited < WAY) return false;
+    const { asked, stage } = this.now;
+    // What is said behind a hand is said close to you, and a noise is done with the whole body: that has to be there.
+    const secret = asked !== null && ACTS[asked.does].like === 'talks' && ACTS[asked.does].how !== undefined;
+    const whole = secret || speech.bubbles.some((text) => pieces(text).some(({ noise }) => noise !== null));
+    const there = whole ? stage === 'does' || stage === 'rests' : this.arrived;
+    if (!there && (speech.mood !== 'loud' || secret) && waited < (secret ? BURSTS : WAY)) return false;
     this.now.says = begins(speech);
     return true;
   }

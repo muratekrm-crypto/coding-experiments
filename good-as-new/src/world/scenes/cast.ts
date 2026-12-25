@@ -182,6 +182,12 @@ export class Cast implements Part {
     return called(who, aboutOf(game.state, { who, job: null }, game.content.people ?? {}, look === 'fog' ? 'grey' : look), this.#told);
   }
 
+  /** Whoever is saying something just now. */
+  get speaker(): PersonId | null {
+    const { now } = this.director.story.mouth;
+    return now === null || !this.troupe.all.has(now.who) ? null : now.who;
+  }
+
   /** Something you have done that nobody here can see by themselves: a tray that you take, a no. */
   does(event: YouEvent): void {
     this.#yours.does(event);

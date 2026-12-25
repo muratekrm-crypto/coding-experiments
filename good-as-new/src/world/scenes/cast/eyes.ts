@@ -36,7 +36,7 @@ export const freshEyes = (): EyesNow => ({ on: true, left: 4, hears: null, late:
 const some = ([low, high]: readonly [number, number], luck: () => number): number => low + (high - low) * luck();
 
 /** What to look at now by its name; null lets them find something themselves. */
-export function looksAt(now: EyesNow, dt: number, { about, speaker, speaks, looks, luck }: { about: string | null; speaker: PersonId | null; speaks: boolean; looks: Looks; luck: () => number }): string | null {
+export function looksAt(now: EyesNow, dt: number, { about, speaker, stirs, speaks, looks, luck }: { about: string | null; speaker: PersonId | null; stirs: PersonId | null; speaks: boolean; looks: Looks; luck: () => number }): string | null {
   if (speaker !== now.hears) [now.hears, now.late] = [speaker, looks.late * (0.7 + 0.8 * luck())];
   now.late -= dt;
   now.left -= dt;
@@ -46,5 +46,7 @@ export function looksAt(now: EyesNow, dt: number, { about, speaker, speaks, look
     now.left = some(now.on ? looks.at : looks.off, luck) * (speaks && !now.on ? 0.6 : 1);
   }
   if (speaker !== null && now.late <= 0) return now.on ? speaker : about ?? speaker;
+  // Nobody goes on looking at you while somebody else walks through the shop.
+  if (stirs !== null && speaker === null && !speaks && (about === null || about === 'you')) return now.on ? stirs : about;
   return now.on ? about : null;
 }

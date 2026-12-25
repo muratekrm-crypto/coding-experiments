@@ -51,6 +51,9 @@ export interface Args {
   readonly how?: string;
   readonly much?: number;
 }
+/** Metres more than that nobody goes round somebody who only has to step aside. */
+const LONG_WAY = 2.2;
+
 export interface Clip {
   readonly layers: readonly Layer[];
   readonly script: (a: Actor, args: Args) => Script;
@@ -87,6 +90,7 @@ export interface Paths {
   ahead(who: unknown, from: Vector3, yaw: number): Met | null;
   nook(who: unknown, from: Vector3, comes: Vector3): Vector3 | null;
   aside(who: unknown, from: Vector3): Vector3 | null;
+  asks(who: unknown, other: unknown, line: readonly Vector3[]): void;
 }
 
 export interface Around {
@@ -514,6 +518,7 @@ export class Actor {
         this.glance(() => met.at().setY(1.45), 14);
         yield* this.until(() => this.puppet.still, 14);
         if (!met.stands) yield* met.first ? this.#lets(met) : this.#goes_first(met);
+        else if (this.#detour(place) > LONG_WAY) yield* this.#asks(met, place, tries);
         stage.yields(1);
         if (this.on && goes(true).distanceTo(moves.root) < 0.2) yield* this.hold(this.between(10, 24));
       }
@@ -522,6 +527,40 @@ export class Actor {
       yield 1;
     }
     stage.yields(1);
+  }
+
+  /** Metres by which the way round everybody is longer than the one through them. What is missing at the end of it counts as well. */
+  #detour(place: Vector3): number {
+    const { stage, puppet: { moves: { root } } } = this;
+    const long = (points: readonly Vector3[]): number => {
+      let [sum, last] = [0, root];
+      for (const point of points) [sum, last] = [sum + last.distanceTo(point), point];
+      return sum + 4 * last.distanceTo(place);
+    };
+    const { ways } = stage.around;
+    return ways === undefined ? 0 : long(ways.way(stage, root.clone(), place, true)) - long(ways.way(stage, root.clone(), place));
+  }
+
+  /** "May I?" With the eyebrows, and a hand that says where to. Whoever stands there makes room, and you do if you like. */
+  *#asks(met: Met, place: Vector3, tries: number): Script {
+    const { stage, puppet: { moves } } = this;
+    const { ways } = stage.around;
+    const you = met.who === 'you';
+    this.glance(() => met.at().setY(1.5), 30);
+    this.mien({ brows: [0.9, 0.9], lids: [0.2, 0.2] }, { over: 3 });
+    this.hit({ head: [-7, 0, 5] }, { long: 1.5, at: 2 });
+    if (!you) ways?.asks(stage, met.who, [moves.root.clone(), ...ways.way(stage, moves.root.clone(), place)]);
+    const side = this.free(this.right) ? this.right : this.left;
+    if (tries > 1 && this.free(side)) this.hand(side, { from: 'waist', at: [20, 10, 26], fingers: [0.5, 0, 0.8], palm: [0, 1, 0.2], elbow: [0.9, -0.8, -0.2], grip: 'open' }, { over: 5, at: 2 });
+    const { yaw } = moves;
+    yield 6;
+    // Whoever plays has all the time in the world, and he hasn't.
+    yield* this.until(() => {
+      const now = ways?.ahead(stage, moves.root, yaw) ?? null;
+      return now === null || now.who !== met.who || now.room > 0.9;
+    }, you ? 30 : 54);
+    this.mien({ brows: [0, 0], lids: [0, 0] }, { over: 5 });
+    if (tries > 1) this.hand(side, null, { over: 7 });
   }
 
   /** Somebody comes the other way. He makes room, looks at him, and waits until he has passed. */

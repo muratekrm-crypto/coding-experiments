@@ -97,7 +97,7 @@ export class Bare implements Room {
   #walks(): void {
     const { shop, outside, game: { state } } = this.stage;
     const { days } = state;
-    const [x, y, z] = days.stage !== 'open' ? [1.55, 0, 2.7] : outside ? [0.5, 0, 7.6] : shop.bench.hasCar ? YOU[shop.bench.book.spot] ?? YOU['front']! : [-1.2, 0, 0.9];
+    const [x, y, z] = days.stage !== 'open' || !(outside || shop.bench.hasCar) ? [1.55, 0, 2.7] : outside ? [0.5, 0, 7.6] : YOU[shop.bench.book.spot] ?? YOU['front']!;
     const to = new Vector3(x, y + 1.6, z).sub(this.you);
     const far = to.length();
     this.#moves = far > 0.05;

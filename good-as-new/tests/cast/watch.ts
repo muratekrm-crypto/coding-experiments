@@ -1,0 +1,140 @@
+/**
+ * Looks at everybody while a game is lived, and measures what a pair of eyes would stumble over: a foot
+ * that slides, somebody who stands in a bench or in somebody else, and somebody who waits for nothing.
+ */
+import { Vector3 } from 'three';
+import { ACTS } from '../../src/content/story/acts.ts';
+import type { PersonId } from '../../src/sim/index.ts';
+import type { Side } from '../../src/world/people/puppet-rig.ts';
+import { SIDES } from '../../src/world/people/puppet-rig.ts';
+import type { Stage } from '../../tools/story/stage.ts';
+import { boneAt } from '../puppet/people.ts';
+import { Bare } from './bare.ts';
+import { POSE } from './bare.ts';
+
+/** Metres that a sole may give, and that two people keep between their middles. */
+const SLIDES = 0.006;
+const SINKS = 0.02;
+const APART = 0.42;
+/** Half a shoulder: whoever leans against something is close to it. */
+const SLIM = 0.13;
+/** Seconds: a shoulder that brushes another one is no accident yet, and nobody is on the way for longer than that. */
+const BRUSH = 0.6;
+const WAY = 24;
+const SPEECHLESS = 20;
+
+export interface Wrong {
+  /** Seconds of play. */
+  readonly at: number;
+  readonly who: string;
+  readonly what: string;
+  readonly much: number;
+}
+
+interface Known {
+  readonly carries: Record<Side, Vector3 | null>;
+  /** Seconds that something has lasted. */
+  readonly lasts: Map<string, number>;
+  readonly last: Vector3;
+  seen: boolean;
+}
+
+export class Watch {
+  readonly bare: Bare;
+  readonly wrong: Wrong[] = [];
+  /** How often everybody did what. */
+  readonly did = new Map<string, number>();
+  poses = 0;
+  readonly #known = new Map<PersonId, Known>();
+  #since = -1;
+  #waited = 0;
+
+  static async on(stage: Stage): Promise<Watch> {
+    return new Watch(await Bare.on(stage));
+  }
+
+  private constructor(bare: Bare) {
+    this.bare = bare;
+    bare.onPose = () => this.#looks();
+  }
+
+  #says(who: string, what: string, much: number): void {
+    const { now } = this.bare.stage.director.story;
+    const before = this.wrong.findLast((one) => one.who === who && one.what === what);
+    // The same thing for a while is one thing, as bad as its worst moment.
+    if (before !== undefined && now - before.at < 4) {
+      if (much > before.much) this.wrong[this.wrong.indexOf(before)] = { ...before, much, at: now };
+    } else this.wrong.push({ at: now, who, what, much });
+  }
+
+  #lasts(known: Known, what: string, is: boolean, most: number): number {
+    const lasts = is ? (known.lasts.get(what) ?? 0) + POSE : 0;
+    known.lasts.set(what, lasts);
+    return lasts > most ? lasts : 0;
+  }
+
+  #looks(): void {
+    const { bare } = this;
+    this.poses++;
+    const p = new Vector3();
+    for (const [who, { person, plays, leaves }] of bare.troupe.all) {
+      const { puppet } = person;
+      const { moves } = puppet;
+      const { asked, stage, rides } = plays.now;
+      const doing = `${asked?.does ?? 'nothing'} @${asked?.at} ${stage}${person.doing.length > 0 ? ` (${person.doing.join()})` : ''}`;
+      let known = this.#known.get(who);
+      if (known === undefined || !known.seen) {
+        this.#known.set(who, known = { carries: { r: null, l: null }, lasts: new Map(), last: moves.root.clone(), seen: true });
+        if (bare.stage.director.facts.open && !rides && bare.sees(moves.root.clone().setY(1.2)) && this.poses > 3) this.#says(who, `is there from one moment to the next, ${doing}`, 0);
+      }
+      const key = `${asked?.does}`;
+      if (stage === 'does' && plays.now.time < POSE * 1.5) this.did.set(key, (this.did.get(key) ?? 0) + 1);
+      if (!Number.isFinite(moves.root.x + boneAt(puppet, 'head').y)) this.#says(who, `is nowhere, ${doing}`, 1);
+      if (!moves.sits && !rides && flat(known.last, moves.root) > 0.35) this.#says(who, `jumps, ${doing}`, flat(known.last, moves.root));
+      known.last.copy(moves.root);
+      for (const side of SIDES) {
+        const foot = moves.feet[side];
+        const ball = boneAt(puppet, `toe_${side}`);
+        const was = known.carries[side];
+        if (!foot.planted || foot.pitch < 0 || moves.seated > 0.05 || rides) known.carries[side] = null;
+        else if (was === null) known.carries[side] = ball;
+        else if (flat(ball, was) > SLIDES) this.#says(who, `a foot slides, ${doing}`, flat(ball, was));
+        if (moves.seated < 0.05 && !rides && ball.y < -SINKS) this.#says(who, `sinks, ${doing}`, -ball.y);
+      }
+      if (moves.sits || rides) continue;
+      const inside = bare.ways.fits(moves.root.x, moves.root.z, SLIM);
+      const stuck = this.#lasts(known, 'in', !inside && person.still, BRUSH);
+      if (stuck > 0) this.#says(who, `stands in something, ${doing}`, stuck);
+      for (const [other, { person: { puppet: { moves: theirs } } }] of bare.troupe.all) {
+        if (other <= who || theirs.sits) continue;
+        const both = this.#lasts(known, other, flat(moves.root, theirs.root) < APART, BRUSH);
+        if (both > 0) this.#says(who, `stands in ${other}, ${doing}`, both);
+      }
+      const close = this.#lasts(known, 'you', bare.you.y > 1 && flat(moves.root, bare.you) < APART, BRUSH);
+      if (close > 0) this.#says(who, `stands in you, ${doing}`, close);
+      const far = this.#lasts(known, 'way', stage === 'goes', WAY);
+      if (far > 0) this.#says(who, `is on the way for ever, ${doing}`, far);
+      const gone = this.#lasts(known, 'gone', leaves || asked?.at === 'away', 60);
+      if (gone > 0) this.#says(who, `goes and never gets away, ${doing}`, gone);
+      p.copy(moves.root);
+    }
+    for (const [who, known] of this.#known) if (!bare.troupe.all.has(who)) {
+      if (known.seen && bare.stage.director.facts.open && bare.sees(known.last.clone().setY(1.2)) && known.last.z < 20) this.#says(who, 'is gone from one moment to the next', 0);
+      known.seen = false;
+    }
+    const speech = bare.stage.director.story.mouth.now;
+    if (speech === null || speech.since !== this.#since) [this.#since, this.#waited] = [speech?.since ?? -1, 0];
+    const says = speech === null ? null : bare.troupe.all.get(speech.who)?.plays.now.says ?? null;
+    if (speech !== null && (says === null || says.since !== speech.since)) this.#waited += POSE;
+    if (this.#waited > SPEECHLESS) this.#says(speech!.who, `never gets to say "${speech!.bubbles[0]}"`, this.#waited);
+  }
+
+  /** What there is to say about it, the worst first. */
+  report(): string[] {
+    return this.wrong.map(({ at, who, what, much }) => `${at.toFixed(1).padStart(7)} ${who} ${what}: ${much.toFixed(3)}`);
+  }
+}
+
+const flat = (a: Vector3, b: Vector3): number => Math.hypot(a.x - b.x, a.z - b.z);
+/** Acts that were asked for and whose movement is one of ours. */
+export const isMoved = (does: keyof typeof ACTS): boolean => ACTS[does].like !== 'world';

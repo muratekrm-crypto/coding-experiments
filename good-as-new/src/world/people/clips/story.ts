@@ -9,7 +9,7 @@ import type { Side } from '../puppet-rig.ts';
 import { clip } from './actor.ts';
 import type { Actor, Clip, Script } from './actor.ts';
 import { clutched, other, raps, to } from './basics.ts';
-import { puts_on } from './hat.ts';
+import { puts_on, takes_off } from './hat.ts';
 import type { Out, Spot, Touch, Where } from './spots.ts';
 import { GLASS_HIGH } from './things.ts';
 import type { ThingName } from './things.ts';
@@ -46,6 +46,7 @@ const caught: Clip = clip(['body', 'hands', 'face', 'eyes'], function* (a) {
   a.bend({ waist: [2, 0, 0], chest: [4, 0, to(side) * -3], shoulders: [8, 8, 1], head: [-2, 0, to(side) * -8], heels: [22, 22], shift: [0, 4, 0] }, { over: 2, lead: 'all' });
   a.hand(side, spot([27, 1, 21], [-0.35, 0.55, 0.75], [-0.6, 0.1, -0.7], 'pinch'), { over: 3, how: 'quick' });
   if (a.has('hat') === other(side)) a.hand(other(side), spot([5, -15, 20], [-0.75, -0.1, 0.65], [-0.6, 0.2, -0.75], 'brim', [1, -0.5, -0.5]), { over: 3 });
+  else a.hand(other(side), spot([7, -13, 23], [-0.6, 0.3, 0.75], [-0.7, 0.1, -0.7], 'pinch'), { over: 3, how: 'quick' });
   yield 7;
   // The eyes first, and nothing else of him.
   a.look('you');
@@ -70,6 +71,7 @@ const caught: Clip = clip(['body', 'hands', 'face', 'eyes'], function* (a) {
   a.glance(`hand ${side}`, 7);
   yield 6;
   a.hand(side, a.has('hat') === other(side) ? { ...clutched(side), at: [17.5, -11, 5] } as Where : 'before_belly', { over: 9 });
+  if (a.has('hat') !== other(side)) a.hand(other(side), 'side', { over: 10 });
   a.bend({ shoulders: [3, 3, 1], waist: [-3, 0, 0], chest: [-2, 0, 0], neck: [-3, 0, 0], head: [-3, 0, to(side) * 3] }, { over: 9 });
   yield* a.hold(14);
   a.mouth(null);
@@ -104,6 +106,21 @@ const behind_hand: Clip = clip(['hands', 'body', 'eyes'], function* (a, { how = 
   yield 3;
   a.bend({ head: [-3, 0, 0] }, { over: 5 });
   yield* a.hold(9);
+});
+
+/** Inside, and before somebody: the hat comes off. */
+const bares: Clip = clip(['hands', 'eyes', 'body'], function* (a) {
+  yield* takes_off(a, a.manner.hand);
+  yield 2;
+});
+/** On with it: he goes. It stays there. */
+const wears: Clip = clip(['hands'], function* (a) {
+  if (typeof a.has('hat') !== 'string' || a.has('hat') === 'worn') return;
+  yield* puts_on(a);
+  const { things } = a.stage;
+  things.hide('hat');
+  things.wear('hat');
+  yield 6;
 });
 
 // ---- Time, beaten with a hand
@@ -1102,5 +1119,5 @@ const tray: Clip = clip(['hands', 'eyes', 'body'], function* (a, { how = 'puts',
 });
 
 export const STORY = {
-  caught, behind_hand, counts, thermos, rod, touches_you, drops, handle, shutter, fiddles, reads, raps: knocks, draws, broom, pats, eats, shoe, boot, fans, tray,
+  caught, behind_hand, bares, wears, counts, thermos, rod, touches_you, drops, handle, shutter, fiddles, reads, raps: knocks, draws, broom, pats, eats, shoe, boot, fans, tray,
 } as const satisfies Readonly<Record<string, Clip>>;

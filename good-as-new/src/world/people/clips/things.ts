@@ -90,6 +90,11 @@ export class Things {
     return null;
   }
 
+  /** What he has put down somewhere, and where. */
+  *lying(): Generator<readonly [ThingName, readonly [number, number, number]]> {
+    for (const [name, now] of this.#now) if (now.is === 'left') yield [name, now.at];
+  }
+
   hold(thing: ThingName, side: Side): void {
     const before = this.#now.get(thing) ?? { is: 'gone' };
     if (before.is !== 'held') this.#home.set(thing, before);
