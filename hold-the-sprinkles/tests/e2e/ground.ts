@@ -287,17 +287,19 @@ export interface Frame {
   cam: Cam;
 }
 
-export async function open(page: Page, preset: Preset, scale = 0): Promise<void> {
+/** `plate`: the shift is served as this one (content/plates.ts). */
+export async function open(page: Page, preset: Preset, scale = 0, plate = 0): Promise<void> {
   await page.goto(`./?test=1&fresh&preset=${preset}`);
   await page.waitForFunction(() => window.__hts?.ready === true);
-  await page.evaluate((scale) => {
+  await page.evaluate(([scale, plate]) => {
     const h = window.__hts!;
     h.freeze(true);
+    if (plate > 0) h.plate(plate);
     h.overlay('none');
     h.command({ t: 'tool', tool: 0 });
     if (scale > 0) h.settings({ renderScale: scale });
     document.getElementById('ui')!.style.opacity = '0';
-  }, scale);
+  }, [scale, plate]);
 }
 
 /** Stand in zone `zone` where the longest run of its untouched tiles lies ahead along +u (`rows` rows either side too), near v = 0. */

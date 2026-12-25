@@ -1,85 +1,12 @@
 // Leaving a shift that cannot be saved (src/app/shift.ts, D534): it is not left without asking, whatever kept it from
 // being saved; the player is told that saves fail for as long as they do; and nothing is asked when nothing would be
-// lost. The desk below is the shift's keeper as src/main.ts puts it together, with the page's side written down.
+// lost. The desk (desk.ts) is the shift's keeper as src/main.ts puts it together.
 
 import { describe, expect, it } from 'vitest';
-import { ShiftManager, type ShiftParts } from '../../src/app/shift.ts';
-import { Slots } from '../../src/app/slots.ts';
-import { MemoryLocks } from '../../src/platform/locks.ts';
-import { MemoryRecords, type StorageTrouble } from '../../src/platform/storage.ts';
-import type { Sim } from '../../src/sim/index.ts';
-import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { t } from '../../src/i18n/index.ts';
-import { shiftTime, type TitleScreen, type TitleState } from '../../src/ui/title.ts';
-import { newSim, run, worldFor } from './helpers.ts';
-
-/** A store whose writes fail for as long as `down` says why. */
-class Disk extends MemoryRecords {
-  down: StorageTrouble | null = null;
-  override commit(...args: Parameters<MemoryRecords['commit']>): Promise<void> {
-    this.failNext = this.down;
-    return super.commit(...args);
-  }
-}
-
-interface Desk {
-  shift: ShiftManager;
-  /** What the page was told, in order: 'halt', 'stays', 'ended'. */
-  calls: string[];
-  /** The questions asked over the break card: their lines. */
-  asked: string[][];
-  /** What was asked on the title. */
-  onTitle: string[][];
-  /** What the player was told about saving. */
-  told: (StorageTrouble | null)[];
-  title: () => TitleState;
-  sim: () => Sim;
-}
-
-/** `answers`: what the player presses when asked over the break card, one by one. */
-async function desk(store: MemoryRecords | null, answers: string[] = []): Promise<Desk> {
-  const calls: string[] = [];
-  const asked: string[][] = [];
-  const onTitle: string[][] = [];
-  const told: (StorageTrouble | null)[] = [];
-  let sim = newSim();
-  let state: TitleState | null = null;
-  const title = {
-    render: (s: TitleState) => (state = s),
-    show: () => undefined,
-    ask: (lines: string[]) => (onTitle.push(lines), Promise.resolve('cancel')),
-    say: () => Promise.resolve(),
-  };
-  const parts: ShiftParts = {
-    slots: new Slots(store, new MemoryLocks(new Set())),
-    title: title as unknown as TitleScreen,
-    worldFor,
-    newSeed: () => HOUSE_SEED,
-    drawSeed: () => HOUSE_SEED,
-    newSim: (w) => newSim(w.seed),
-    secondsSim: (_prev, w) => newSim(w.seed),
-    gesture: () => undefined,
-    releasePointer: () => undefined,
-    began: (b) => (sim = b.sim),
-    halt: () => calls.push('halt'),
-    stays: () => calls.push('stays'),
-    ended: () => calls.push('ended'),
-    ask: (lines) => {
-      asked.push([...lines]);
-      const a = answers.shift();
-      if (a === undefined) throw new Error(`a question nobody expected: ${lines.join(' ')}`);
-      return Promise.resolve(a);
-    },
-    picture: () => undefined,
-    extras: () => ({ yaw: 0, pitch: 0, ui: { seenLocker: false, visited: [] } }),
-    sim: () => sim,
-    trouble: (k) => told.push(k),
-  };
-  const shift = new ShiftManager(parts);
-  await shift.startNow(1);
-  await shift.save();
-  return { shift, calls, asked, onTitle, told, title: () => state!, sim: () => sim };
-}
+import { shiftTime } from '../../src/ui/title.ts';
+import { Disk, desk } from './desk.ts';
+import { run } from './helpers.ts';
 
 describe('a shift that cannot be saved', () => {
   for (const why of ['full', 'failed'] as const) {
@@ -170,6 +97,6 @@ describe('a shift that cannot be saved', () => {
     await d.shift.secondsAfterShift();
     expect(d.shift.slot).toBeNull();
     // the finished shift was not saved, but it is what the Second Helping follows
-    expect(d.onTitle).toEqual([[t('dlg.seconds'), t('dlg.secondsNoCrew')]]);
+    expect(d.onTitle).toEqual([[t('dlg.seconds'), t('dlg.secondsPlate')]]);
   });
 });

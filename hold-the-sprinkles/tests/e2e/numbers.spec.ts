@@ -19,10 +19,12 @@ import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { BTN_GUST, BTN_POUR, BTN_USE } from '../../src/sim/state.ts';
 import { expect, test } from './fixtures.ts';
 import { noPainting } from './paint.ts';
-import { IN_ZONE, LAST_ONE, PLUCK } from './stage.ts';
+import { ALL_CERTS, IN_ZONE, LAST_ONE, PLUCK, own } from './stage.ts';
 import { barePowers, strayDifferences, strictShaders } from './strict.ts';
 
-const HELP = `
+/** (`plate`: every shift staged is served as this one, content/plates.ts) */
+const help = (plate: number): string => `
+  const plate = ${plate};
   const USE = ${BTN_USE}, POUR = ${BTN_POUR}, GUST = ${BTN_GUST}, R = ${R_MAJOR}, r = ${R_TUBE};
   // n frames of a sixtieth of a second with these buttons held
   const hold = (n, buttons, mf = 0, turn = 0) => {
@@ -31,7 +33,7 @@ const HELP = `
       h.play(1, { mf, yaw: c.yaw + turn, aimYaw: c.yaw + turn, aimPitch: c.pitch, buttons }, 1 / 60);
     }
   };
-  const from = (name) => { h.fixture(name); h.overlay('none'); };
+  const from = (name) => { h.fixture(name); h.plate(plate); h.overlay('none'); };
   const tool = (n) => h.command({ t: 'tool', tool: n });
   // the nearest piece in reach under the reticle
   const aim = () => {
@@ -46,6 +48,9 @@ const HELP = `
 const SCENES: readonly (readonly [string, string])[] = [
   ['the first look at the Pass', ''],
   ['a find on the glaze', `h.uncoverFind(0, 'crew'); const at = h.findsView(0).lies; h.teleport(at[0] + 1.5 / R, at[1]); h.lookAt(at[0], at[1], 0.1); h.advance(1, 10);`],
+  // (a kind of several models in one: a piece of it outlined, then in the air)
+  ['the nuts close by', `h.newGame(7); h.plate(plate); h.overlay('none'); ${own([ALL_CERTS], { tutorial: false })} ${IN_ZONE(7)}`],
+  ['one of them plucked', `hold(4, USE);`],
   ['a sprinkle plucked', `from('5min'); tool(0); aim(); hold(4, USE);`],
   ['brushed', `from('30min'); tool(1); aim(); hold(20, USE, 0, 0.01);`],
   ['poured out at the Pass', `hold(90, USE, 0.6, 0.02); h.teleport(-0.7 / R, 0.7 / r); h.lookAt(-1.6 / R, -0.5 / r, 0.55); h.advance(0.5, 10); hold(20, POUR);`],
@@ -88,8 +93,31 @@ const SCENES: readonly (readonly [string, string])[] = [
   ['the party after it', `h.advance(${ENDING_SHOW.ticket - ENDING_SHOW.lower}, 10);`],
 ];
 
+/**
+ * The scenes in which something of the second order's own is drawn (its ground, its pieces, the crust the tubes run through), which are staged for it
+ * too. What the others are about is the same whatever is on the plate.
+ */
+const OF_THE_PLATE: readonly string[] = [
+  'the nuts close by', 'one of them plucked', 'a sprinkle plucked', 'brushed', 'poured out at the Pass',
+  'popping candy close by, with the patterns on', 'a popping candy plucked', 'popping candy set off',
+  'setting off down a tube', 'in the pipe', 'the far mouth open', 'the vac at work',
+  'on the Glazier, seen from behind', 'photo mode, as high and as wide as it goes', 'photo mode, low at the edge of the frosting', 'the same, through its narrowest picture',
+  'ants close by', 'a gust of the fan', 'rock candy close by', 'a piece of it plucked', "at the frosting's edge",
+  'Last Call', 'the last one, with every decoration paid for', 'the bell is due', 'the plate lifted, the party under way',
+];
+
+/** What is wrong with the text of shaders, before any of them has drawn. */
+function readThem(sources: readonly string[], plain: readonly string[]): void {
+  expect(plain.map(nameOf), 'shaders that could not be made to note anything').toEqual([]);
+  for (const s of sources) {
+    expect(strayDifferences(s), `differences between pixels that may have parted: ${nameOf(s)}`).toEqual([]);
+    expect(barePowers(s), `powers of their own: ${nameOf(s)}`).toEqual([]);
+    expect(s.match(/^\s*flat\s.*/gm) ?? [], `passed on flat: ${nameOf(s)}`).toEqual([]);
+  }
+}
+
 /** A shader by what comes into it. */
-const nameOf = (source: string): string => (source.match(/^in [^;]+/gm) ?? []).join(', ') + ' ... ' + (source.match(/^uniform \w+ \w+/gm) ?? []).slice(-3).join(', ');
+const nameOf = (source: string): string => (source.match(/^in [^;]+/gm) ?? []).join(', ') + ' ... ' + (source.match(/^uniform \w+ \w+/gm) ?? []).slice(-3).join(', ') + ' ... ' + (source.match(/^#define [A-Z_]+ 1$/gm) ?? []).join(', ');
 
 async function look(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -105,26 +133,31 @@ async function look(page: Page): Promise<void> {
   });
 }
 
-for (const preset of ['high', 'low'] as const)
-  test(`every draw call of a shift, from the first look to the party, asks its shader only what has an answer (${preset})`, async ({ page }) => {
+for (const [preset, plate, what] of [['high', 0, ''], ['low', 0, ''], ['high', 1, ', of the second order'], ['low', 1, ', of the second order']] as const)
+  test(`every draw call of a shift, from the first look to the party, asks its shader only what has an answer (${preset}${what})`, async ({ page }) => {
     test.setTimeout(1_200_000);
     await noPainting(page, { fromTheStart: true });
     await page.addInitScript(strictShaders);
     await page.goto(`./?test=1&fresh&preset=${preset}`);
     await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.compiled(), null, { timeout: 180_000 });
-    const { sources, plain } = await page.evaluate(() => window.__strict);
+    let { sources, plain } = await page.evaluate(() => window.__strict);
     expect(sources.length, 'shaders').toBeGreaterThan(12);
-    expect(plain.map(nameOf), 'shaders that could not be made to note anything').toEqual([]);
-    for (const s of sources) {
-      expect(strayDifferences(s), `differences between pixels that may have parted: ${nameOf(s)}`).toEqual([]);
-      expect(barePowers(s), `powers of their own: ${nameOf(s)}`).toEqual([]);
-      expect(s.match(/^\s*flat\s.*/gm) ?? [], `passed on flat: ${nameOf(s)}`).toEqual([]);
-    }
-
+    // (of the second order only what is made for it: the rest is the first's, read and drawn in its own run)
+    const before = plate ? sources.length : 0;
     await page.evaluate(() => window.__hts!.freeze(true));
+    if (plate) {
+      await page.evaluate((plate) => window.__hts!.plate(plate), plate);
+      await page.waitForFunction(() => window.__hts!.compiled(), null, { timeout: 180_000 });
+      ({ sources, plain } = await page.evaluate(() => window.__strict));
+      expect(sources.length - before, 'shaders made for the second order').toBeGreaterThan(2);
+    }
+    readThem(sources.slice(before), plain);
+
     const faults: string[] = [];
+    for (const name of plate ? OF_THE_PLATE : []) expect(SCENES.map(([what]) => what), 'the scenes staged for the second order').toContain(name);
     for (const [what, code] of SCENES) {
-      await page.evaluate(([help, code]) => new Function('h', help + code)(window.__hts!), [HELP, code]);
+      if (plate && !OF_THE_PLATE.includes(what)) continue;
+      await page.evaluate(([help, code]) => new Function('h', help + code)(window.__hts!), [help(plate), code]);
       await look(page);
       const found = await page.evaluate(() => window.__strict.found.splice(0));
       for (const f of found) {
@@ -138,13 +171,13 @@ for (const preset of ['high', 'low'] as const)
     }
     expect(faults).toEqual([]);
     const drawn = await page.evaluate(() => window.__strict.drawn);
-    expect(sources.filter((_, k) => !drawn.includes(k)).map(nameOf), 'shaders that no scene here drew').toEqual([]);
+    expect(sources.filter((_, k) => k >= before && !drawn.includes(k)).map(nameOf), 'shaders that no scene here drew').toEqual([]);
   });
 
 // The two pictures whose camera is not the player's, and in which the frosting draws candy far larger than life (src/render/afar.ts):
 // the flight at every size of it, with patterns on the pieces, and the title.
-for (const preset of ['high', 'low'] as const)
-  test(`the cold open's flight and the title ask their shaders only what has an answer (${preset})`, async ({ page }) => {
+for (const [preset, plate, what] of [['high', 0, ''], ['low', 0, ''], ['high', 1, ', of the second order'], ['low', 1, ', of the second order']] as const)
+  test(`the cold open's flight and the title ask their shaders only what has an answer (${preset}${what})`, async ({ page }) => {
     test.setTimeout(600_000);
     await noPainting(page, { fromTheStart: true });
     await page.addInitScript(strictShaders);
@@ -158,6 +191,7 @@ for (const preset of ['high', 'low'] as const)
     await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.compiled(), null, { timeout: 180_000 });
     await page.evaluate(() => window.__hts!.freeze(true));
     await page.evaluate(() => window.__hts!.settings({ colourBlind: true }));
+    if (plate) await page.evaluate((plate) => window.__hts!.plate(plate), plate);
     await page.getByText(/clock in/i).first().click();
     let gone = 0;
     for (const t of [1, 5.6, 6.3, 7.2, 8, 8.4, 9.8, 12.6]) {

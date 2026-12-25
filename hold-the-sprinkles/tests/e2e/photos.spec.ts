@@ -13,6 +13,7 @@ import type { Page } from '@playwright/test';
 import { CATALOG } from '../../src/content/catalog.ts';
 import { FINDS } from '../../src/content/finds.ts';
 import { HANDBOOK } from '../../src/content/handbook.ts';
+import { PLATE_BAGEL, PLATE_DONUT } from '../../src/content/plates.ts';
 import { PAGE_PHOTO, fromStart } from '../../src/ui/handbookdata.ts';
 import { PROD_URL, expect, test } from './fixtures.ts';
 import { photograph } from './layoutkit.ts';
@@ -157,6 +158,53 @@ test.describe('the photographs', () => {
     expect(after.hash).toBe(before.hash);
     expect(after.held).toEqual(before.held);
     expect(after.frame.equals(before.frame), 'the same picture to the byte').toBe(true);
+  });
+
+  test('those that show pieces of what is on the plate are taken again when another is served, and only those; back on the donut they are as they were', async ({ page }) => {
+    await shift(page);
+    await photograph(page);
+    const taken = (): Promise<Record<string, string>> => page.evaluate(() => window.__hts!.photos().taken);
+    /** The same shift on another plate, and what the booth takes for it by itself. */
+    const serve = (plate: number): Promise<void> =>
+      page.evaluate(async (plate) => {
+        const h = window.__hts!;
+        h.plate(plate);
+        h.overlay('none');
+        while (h.photos().left > 0) {
+          h.draw();
+          await new Promise((r) => setTimeout(r, 5));
+        }
+      }, plate);
+    /** How many channels of each picture differ from the page's first ones, and how many by more than a tenth. (All of them are too much to hand over: they are kept, and looked at, in the page.) */
+    const apart = (): Promise<Record<string, [number, number]>> =>
+      page.evaluate(async () => {
+        const w = window as Window & { __first?: Record<string, Uint8ClampedArray> };
+        const now: Record<string, Uint8ClampedArray> = {};
+        for (const [id, url] of Object.entries(window.__hts!.photos().taken)) {
+          const map = await createImageBitmap(await (await fetch(url)).blob(), { premultiplyAlpha: 'none' });
+          const g = new OffscreenCanvas(map.width, map.height).getContext('2d', { willReadFrequently: true })!;
+          g.drawImage(map, 0, 0);
+          now[id] = g.getImageData(0, 0, map.width, map.height).data;
+          map.close();
+        }
+        const first = (w.__first ??= now);
+        return Object.fromEntries(Object.entries(now).map(([id, a]) => [id, [a.filter((x, i) => x !== first[id][i]).length, a.filter((x, i) => Math.abs(x - first[id][i]) > 25).length]]));
+      });
+    const donut = await taken();
+    await apart();
+    const again = (now: Record<string, string>, was: Record<string, string>): string[] => Object.keys(now).filter((id) => now[id] !== was[id]).toSorted();
+    await serve(PLATE_BAGEL);
+    const bagel = await taken();
+    const ids = again(bagel, donut);
+    const other = await apart();
+    console.log(`[photos] taken again for the second order: ${ids.map((id) => `${id} ${other[id].join('/')}`).join(', ')}`);
+    expect(Object.keys(bagel).toSorted(), 'none is lost').toEqual(ALL.toSorted());
+    expect(ids).toEqual(expect.arrayContaining(['tweezers.multi', 'carry.tub', 'crew.ants']));
+    expect(ids.length).toBeLessThan(ALL.length / 4);
+    for (const id of ids) expect(other[id][1], `${id}: is another picture`).toBeGreaterThan(100);
+    await serve(PLATE_DONUT);
+    expect(again(await taken(), bagel)).toEqual(ids);
+    expect(Object.entries(await apart()).filter(([, [n]]) => n > 0)).toEqual([]);
   });
 
   test('a lost picture costs none of them: those taken stay, those on their way are taken again when it is back', async ({ page }) => {

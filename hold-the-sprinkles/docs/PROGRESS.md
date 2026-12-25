@@ -18,7 +18,7 @@
 
 **Status: M7's exit was met on 2026-12-25: every requirement is done with evidence or cut with a reason,
 `npm run verify` is green from a clean clone, and `docs/FINAL_REPORT.md` went out. The stretch goals S-1 to
-S-4 (`docs/JOBS.md`) come next (D558).**
+S-4 (`docs/JOBS.md`) are built since (D558 to D566); a full verify with them in comes next.**
 
 **Working, with no usage limit since 2026-12-20 (D339): the next job starts as soon as one is
 finished, with no "continue" needed and no asking (D320, D339), two at a time where they keep to their own
@@ -1066,9 +1066,11 @@ the work does not wait for the answer.
   work since the last autosave. It now leaves a copy in `localStorage` as it goes, and the slot opens with
   that.
 - S-3, the photo mode, is merged (2026-12-25; D563): P or the break card's button; its pictures are in
-  `docs/screenshots/s3/`. S-4 (the second order, a bagel) runs in two jobs on a groundwork of the main
-  session's, the look (S-4b) and the words and screens (S-4a), and the three come to the main branch
-  together; then a demo, and a full verify with all four goals in.
+  `docs/screenshots/s3/`.
+- S-4, the second order, is merged (2026-12-25; D564 to D566): a finished shift's Second Helping can be an
+  everything bagel, with or without the crew; its pictures are in `docs/screenshots/s4/`. All four stretch
+  goals are built. Next: a demo of the bagel, the kept save of schema 11, and a full verify with all four
+  in, which turns OOS-021 to OOS-024 done (D558).
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): the graphics pass the
   user asked for (D468). Merged: M7-20 (the diner as a real room and its light), M7-21 (the tools in the
   hand and the Pass), M7-28 (the ride down a tube), M7-22 (glaze, candy, shadows, the donut from afar),

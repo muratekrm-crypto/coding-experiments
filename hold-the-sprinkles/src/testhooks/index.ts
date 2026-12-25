@@ -24,6 +24,7 @@ import { CATALOG } from '../content/catalog.ts';
 import { ACHIEVEMENTS } from '../content/achievements.ts';
 import { TICKETS } from '../content/tickets.ts';
 import { PERKS, STAR_SOURCES } from '../content/perks.ts';
+import { PLATES } from '../content/plates.ts';
 import { FINDS, HAIR_INDEX } from '../content/finds.ts';
 import { starsEarned, starsFree } from '../sim/stars.ts';
 import { ZONES } from '../content/zones.ts';
@@ -294,6 +295,8 @@ export interface TestHooks {
    * looking. Returns where it stopped.
    */
   fixture(name: PointName, seed?: number, opts?: { ticket?: boolean; here?: boolean }): { tick: number; remaining: number; hash: string };
+  /** Staging only: serve the shift on screen as this plate (content/plates.ts, PLATES), as if it had begun on it. */
+  plate(plate: number): void;
   /** In Last Call: the unfinished tiles nearest the player first, as the map lists them (empty before and after it). */
   left(max?: number): LeftList;
   settings(patch: Partial<Settings>): void;
@@ -694,6 +697,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         review: s.review,
         // the kind of shift (0 first, 1 Second Helping, 2 No Crew)
         mode: s.mode,
+        plate: s.plate,
         // `?fresh&coldopen`: the clock-in card is up and its click plays the cold open
         coldDue: shifts?.coldDue() ?? false,
         // the buttons the last tick was stepped with (sim/state.ts BTN_*)
@@ -1244,6 +1248,13 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const { sim, input } = played ?? buildFixture(name, seed, opts);
       gm.setSim(sim, input.aimYaw, input.aimPitch);
       return { tick: sim.s.tick, remaining: sim.s.remaining, hash: hashState(sim.s) };
+    },
+    plate(plate) {
+      const gm = need();
+      if (!PLATES[plate]) throw new Error(`no plate ${plate}`);
+      const { sim, parts } = gm;
+      sim.s.plate = plate;
+      gm.setSim(sim, parts.controls.yaw, parts.controls.pitch);
     },
     left(max = 8) {
       const gm = need();

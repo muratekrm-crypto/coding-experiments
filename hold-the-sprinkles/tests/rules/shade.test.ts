@@ -4,7 +4,8 @@
 // them, on pieces lying where the grid's rules put them, and their mean is held against the formula.
 
 import { describe, expect, it } from 'vitest';
-import { TOPPINGS } from '../../src/content/toppings.ts';
+import { PLATES } from '../../src/content/plates.ts';
+import type { ToppingDef } from '../../src/content/toppings.ts';
 import { EVENLY, PIECE_SHADOW, paintedShape, shadeOf, touchMost, touchOf, touchReach } from '../../src/render/shapes.ts';
 import { DENSITY, DU, DV, GU, R_MAJOR, R_TUBE, slotFx, slotFy, slotHash, slotRot } from '../../src/sim/geom.ts';
 import { hash32 } from '../../src/sim/hash.ts';
@@ -13,6 +14,9 @@ const smooth = (a: number, b: number, x: number): number => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
+
+/** The kinds of every plate (src/content/plates.ts). */
+const KINDS: readonly ToppingDef[] = PLATES.flatMap((p) => p.toppings);
 
 /** A quarter of a cell, metres, on the crest of the donut: one place for a piece. */
 const SUB_U = (R_MAJOR * DU) / 4;
@@ -24,8 +28,7 @@ const SUB_V = (R_TUBE * DV) / 4;
  * `touch`: what the pieces round about leave of the light from all round; `atFoot` and `clear`: the same right by a piece, and farther off
  * than its touch reaches.
  */
-function shadeBetween(topping: number, n: number, slope: number, px = 0.004): { mean: number; lit: number; dark: number; touch: number; atFoot: number; clear: number } {
-  const tp = TOPPINGS[topping];
+function shadeBetween(tp: ToppingDef, n: number, slope: number, px = 0.004): { mean: number; lit: number; dark: number; touch: number; atFoot: number; clear: number } {
   const { a, b, h } = paintedShape(tp);
   const { high } = shadeOf(tp);
   const share = n * SUB_U * SUB_V;
@@ -107,26 +110,25 @@ function shadeBetween(topping: number, n: number, slope: number, px = 0.004): { 
 
 describe('the shadows of the pieces (M7-22)', () => {
   it('darken the glaze from afar, where pieces are too small to draw, as much as they do close by', () => {
-    for (let t = 0; t < TOPPINGS.length; t++) {
-      const { high, perMetre, rim } = shadeOf(TOPPINGS[t]);
+    for (const tp of KINDS) {
+      const { high, perMetre, rim } = shadeOf(tp);
       let sum = 0;
       for (const slope of [0.15, 0.47, 0.8]) {
         for (const n of [DENSITY, DENSITY * 0.5]) {
-          const drawn = shadeBetween(t, n, slope).mean;
+          const drawn = shadeBetween(tp, n, slope).mean;
           const formula = 1 - Math.exp(-n * Math.max(0, high * (PIECE_SHADOW.least + PIECE_SHADOW.slope * slope) * perMetre + rim));
-          expect(Math.abs(formula - drawn), `${TOPPINGS[t].id}, ${n} a square metre, slope ${slope}: drawn ${drawn}, formula ${formula}`).toBeLessThan(0.02);
+          expect(Math.abs(formula - drawn), `${tp.id}, ${n} a square metre, slope ${slope}: drawn ${drawn}, formula ${formula}`).toBeLessThan(0.02);
           sum += formula - drawn;
         }
       }
-      expect(Math.abs(sum / 6), `${TOPPINGS[t].id}, on average`).toBeLessThan(0.008);
+      expect(Math.abs(sum / 6), `${tp.id}, on average`).toBeLessThan(0.008);
     }
   });
 
   it('are dark all round where a piece touches the glaze, and the same from afar as close by', () => {
-    for (let t = 0; t < TOPPINGS.length; t++) {
-      const tp = TOPPINGS[t];
+    for (const tp of KINDS) {
       for (const n of [DENSITY, DENSITY * 0.5]) {
-        const { touch, atFoot, clear } = shadeBetween(t, n, 0.47);
+        const { touch, atFoot, clear } = shadeBetween(tp, n, 0.47);
         const formula = Math.exp(-n * (1 + EVENLY * n * SUB_U * SUB_V) * touchOf(tp));
         expect(Math.abs(formula - touch), `${tp.id}, ${n} a square metre: drawn ${touch}, formula ${formula}`).toBeLessThan(0.006);
         // (a thin curl has light under it: its line is fainter, but it has one)
@@ -136,10 +138,10 @@ describe('the shadows of the pieces (M7-22)', () => {
   });
 
   it('lie on the side away from the lamp', () => {
-    for (let t = 0; t < TOPPINGS.length; t++) {
-      const { lit, dark } = shadeBetween(t, DENSITY * 0.2, 0.47);
-      expect(dark, `${TOPPINGS[t].id}: the glaze beside a piece, on the far side`).toBeGreaterThan(0.12);
-      expect(lit, `${TOPPINGS[t].id}: on the lamp's side`).toBeLessThan(0.3 * dark);
+    for (const tp of KINDS) {
+      const { lit, dark } = shadeBetween(tp, DENSITY * 0.2, 0.47);
+      expect(dark, `${tp.id}: the glaze beside a piece, on the far side`).toBeGreaterThan(0.12);
+      expect(lit, `${tp.id}: on the lamp's side`).toBeLessThan(0.3 * dark);
     }
   });
 });

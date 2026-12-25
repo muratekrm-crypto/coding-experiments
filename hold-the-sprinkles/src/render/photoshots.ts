@@ -54,7 +54,9 @@ import {
   wideMouth,
   windUpKey,
 } from './shopmodels.ts';
+import { PLATES, PLATE_DONUT } from '../content/plates.ts';
 import { TOOL_TUNING } from '../content/tools.ts';
+import { kindOn, laid, served } from './bits.ts';
 
 /** Put `other` into `b`, moved, turned about the upright and made larger. */
 function put(b: MeshBuilder, other: MeshBuilder, x = 0, y = 0, z = 0, turn = 0, size = 1): MeshBuilder {
@@ -90,14 +92,27 @@ function tweezers(b: MeshBuilder, open: number, soft = false): MeshBuilder {
 /** One sprinkle on the counter. */
 function sprinkle(b: MeshBuilder, k: number, x: number, y: number, turn: number, len = 0.07, r = 0.0135): MeshBuilder {
   b.mat('plastic', JIMMIES[k], 0.65).push().translate(x, y, r).rotate(2, turn);
-  jimmy(b, len, r, 12);
+  if (!laid(b, k, len, r)) jimmy(b, len, r, 12);
   return b.pop();
+}
+
+/** A model of a topping's pieces, of the first kind on the plate. */
+function plateful(model: (kind: number) => MeshBuilder): MeshBuilder {
+  served.laid++;
+  return model(kindOn(served.plate, 0));
+}
+/** The ants' box, with its crumbs. */
+function box(): MeshBuilder {
+  served.laid++;
+  return colonyModel(true, served.plate);
 }
 
 /** An ant with a sprinkle of this colour over its head. */
 function ant(k: number): MeshBuilder {
   const { b } = antModel(true);
   const from = b.col.length / 4;
+  served.laid++;
+  if (served.plate !== PLATE_DONUT) return b.place(antPiece(kindOn(served.plate, 0), true, 0, linearRgb(PLATES[served.plate].toppings[0].variants[k].color)));
   b.place(antPiece(0, true));
   const c = linearRgb(JIMMIES[k]);
   for (let i = from; i < b.col.length / 4; i++) for (let d = 0; d < 3; d++) b.col[i * 4 + d] *= c[d];
@@ -228,7 +243,7 @@ const ITEMS: Record<string, Photo> = {
   'ride.unlock': {
     turn: 0.65,
     high: 0.4,
-    solid: (b) => void b.place(bodyModel()).place(candyModel()).place(deckModel(1.4)),
+    solid: (b) => void b.place(bodyModel()).place(plateful(candyModel)).place(deckModel(1.4)),
     glass: (b) => void b.place(glassModel()),
   },
   'ride.deck': { turn: 0.55, high: 0.4, solid: (b) => void deck(b, 1.5) },
@@ -289,7 +304,7 @@ const ITEMS: Record<string, Photo> = {
     turn: 0.55,
     high: 0.45,
     solid: (b) => {
-      b.place(colonyModel());
+      b.place(box());
       for (const [k, x, y, a] of [[0, 0.5, 0.02, 0.1], [2, 0.42, -0.3, 0.3], [4, 0.36, 0.38, 2.8]] as const) put(b, ant(k), x, y, 0, a, 3.2);
     },
   },
@@ -297,8 +312,8 @@ const ITEMS: Record<string, Photo> = {
     turn: 0.55,
     high: 0.45,
     solid: (b) => {
-      put(b, colonyModel(), 0.12, -0.33);
-      put(b, colonyModel(), -0.12, 0.42, 0, -0.35, 0.92);
+      put(b, box(), 0.12, -0.33);
+      put(b, box(), -0.12, 0.42, 0, -0.35, 0.92);
       put(b, ant(3), 0.62, -0.1, 0, 0.2, 3);
     },
   },

@@ -6,8 +6,8 @@
 // triangles besides (`fine` false).
 
 import type { BufferAttribute, BufferGeometry } from 'three';
-import { TOPPINGS } from '../content/toppings.ts';
-import { addBit, against, bitColours, bitSize, deepColours, fills, tint } from './bits.ts';
+import { PLATES, PLATE_DONUT } from '../content/plates.ts';
+import { addBit, against, bitColours, bitSize, deepColours, fills, kindOf, tint } from './bits.ts';
 import { MeshBuilder, curve, linearRgb, rect, shape } from './build.ts';
 import { jimmy, seeded } from './glaziermodel.ts';
 
@@ -26,6 +26,8 @@ const KRAFT = '#C99E6E';
 const KRAFT_IN = '#8F6A45';
 const LINEN = '#FBF8F0';
 const PICK = '#E3BE86';
+/** What a plate's crumbs have the colours of: the first four kinds of piece on it, from the Pass outward. */
+export const crumbsOn = (plate: number): string[] => PLATES[plate].toppings.slice(0, 4).flatMap((t) => t.variants.map((v) => v.color));
 const JIMMIES = ['#E8364F', '#FF8A2B', '#FFD23F', '#3DBE6C', '#3D8BFF', '#9B5DE5', '#FF7FB2', '#FFF4E0'];
 
 type Row = readonly number[];
@@ -295,7 +297,8 @@ export function streamModel(topping = 0, safe = false): MeshBuilder {
     const r = TUBE.r * (0.56 + 0.24 * rnd());
     b.push().translate(Math.cos(a) * r, Math.sin(a) * r, TUBE.from + 0.03 + (h - 0.06) * q);
     against(b, topping, a, 0.75 + (rnd() - 0.5) * 0.5, 0.5, rnd);
-    addBit(b, topping, cols[Math.floor(rnd() * cols.length)], 0.82);
+    const variant = Math.floor(rnd() * cols.length);
+    addBit(b, topping, cols[variant], 0.82, { variant });
     b.pop();
   }
   return b;
@@ -336,7 +339,8 @@ export function whirlModel(topping = 0, safe = false): MeshBuilder {
     const r = wall * (i % 4 === 0 ? 0.42 + 0.3 * rnd() : 0.8 + 0.18 * rnd());
     b.push().translate(Math.cos(a) * r, Math.sin(a) * r, DOME.z + h * DOME.r);
     against(b, topping, a, 0.24 + (rnd() - 0.5) * 0.4, 1.1, rnd);
-    addBit(b, topping, cols[Math.floor(rnd() * cols.length)], 0.9, { whole: true });
+    const variant = Math.floor(rnd() * cols.length);
+    addBit(b, topping, cols[variant], 0.9, { whole: true, variant });
     b.pop();
   }
   // the draught pipe up the middle
@@ -368,9 +372,10 @@ export function domeGlass(): MeshBuilder {
 /** Half the box's width at its foot. */
 const BOX = 0.2;
 
-/** An ant colony: a kraft takeaway box, its lid not quite shut, a door cut in the foot of each side under a striped awning, a hill of crumbs at its corner, a cherry pennant on a pick. */
-export function colonyModel(fine = true): MeshBuilder {
+/** An ant colony: a kraft takeaway box, its lid not quite shut, a door cut in the foot of each side under a striped awning, a hill of crumbs at its corner (with bits in it of what lies on this plate), a cherry pennant on a pick. */
+export function colonyModel(fine = true, plate: number = PLATE_DONUT): MeshBuilder {
   const b = new MeshBuilder();
+  const candy = plate === PLATE_DONUT ? JIMMIES : crumbsOn(plate);
   const h = 0.29;
   // wider at the top, as such boxes are; dark inside where the lid gapes
   const sec = (z: number, w: number, r: number): { at: number[]; u: number[]; v: number[]; line: ReturnType<typeof rect> } => ({ at: [0, 0, z], u: [1, 0, 0], v: [0, 1, 0], line: rect(w * 2, w * 2, r, 1) });
@@ -425,7 +430,7 @@ export function colonyModel(fine = true): MeshBuilder {
   for (let i = 0; i < (fine ? 44 : 8); i++) {
     const a = rnd() * TAU;
     const r = rnd() ** 0.6 * 1.3;
-    b.mat(i % 3 === 0 ? 'plastic' : 'paper', i % 3 === 0 ? JIMMIES[Math.floor(rnd() * 8)] : ['#EBC38A', '#D49A58', '#F2DFC2'][i % 5 % 3], 0.3);
+    b.mat(i % 3 === 0 ? 'plastic' : 'paper', i % 3 === 0 ? candy[Math.floor(rnd() * candy.length)] : ['#EBC38A', '#D49A58', '#F2DFC2'][i % 5 % 3], 0.3);
     b.push().translate(hx + Math.cos(a) * r * 0.088, hy + Math.sin(a) * r * 0.088, Math.max(0.003, lump(a, Math.min(1, r)) + 0.003)).rotate(2, rnd() * TAU).rotate(1, rnd() - 0.5);
     const big = 0.0075 + rnd() * 0.009;
     b.scale(big, big * 0.85, big * 0.75).turn([[0, -1], [1, 0], [0, 1]], 4).pop();
@@ -594,20 +599,20 @@ const HELD = 0.85;
 
 /** What of a piece of this topping an ant shows: half its length, its thickness and its height as it is held (metres), how it is tipped (radians), and where its middle is. */
 export function antHolds(topping: number): { half: [number, number, number]; tip: number; at: [number, number, number]; upright: boolean } {
-  const { shape, length } = TOPPINGS[topping];
+  const { shape, length } = kindOf(topping);
   const [x, y, z] = bitSize(topping).map((c) => (c / 2) * HELD);
   // a rod is held up over the head, as leafcutters do, so that the ant is seen behind it; a flat piece like a sail
-  if (shape === 'jimmy' || shape === 'curl') return { half: [x, y, z], tip: 0.5, at: [0.026, 0, 0.043], upright: false };
-  if (shape === 'quin' || shape === 'star' || shape === 'leaf') return { half: [x, z, y], tip: 0.12, at: [0.014, 0, 0.019 + y], upright: true };
+  if (shape === 'jimmy' || shape === 'curl' || shape === 'drop' || shape === 'crescent') return { half: [x, y, z], tip: 0.5, at: [0.026, 0, 0.043], upright: false };
+  if (shape === 'quin' || shape === 'star' || shape === 'leaf' || shape === 'ring' || shape === 'scale' || shape === 'slice') return { half: [x, z, y], tip: 0.12, at: [0.014, 0, 0.019 + y], upright: true };
   return { half: [x, y, z], tip: 0, at: [0.35 * Math.min(0.03, length / 2), 0, 0.021 + z], upright: false };
 }
 
-/** What an ant carries: a piece of this topping, white (it takes its colour from where it was picked up). */
-export function antPiece(topping: number, fine: boolean): MeshBuilder {
+/** What an ant carries: a piece of this topping, white (it takes its colour from where it was picked up), or of the colour `c` (linear); `variant`: of a kind that has a model a colour. */
+export function antPiece(topping: number, fine: boolean, variant = 0, c: readonly number[] = [1, 1, 1]): MeshBuilder {
   const { tip, at, upright } = antHolds(topping);
   const b = new MeshBuilder().push().translate(at[0], at[1], at[2]).rotate(1, -tip);
   if (upright) b.rotate(0, Math.PI / 2);
-  addBit(b, topping, [1, 1, 1], HELD, { whole: true, far: !fine });
+  addBit(b, topping, c, HELD, { whole: true, far: !fine, variant });
   return b.pop();
 }
 

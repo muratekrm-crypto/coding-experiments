@@ -10,8 +10,9 @@
 // their exports only (app/nowebgl.ts; job M7-1).
 
 import type { Card } from '../app/slots.ts';
+import { PLATES, PLATE_DONUT } from '../content/plates.ts';
 import { ZONES } from '../content/zones.ts';
-import { LOCALES, LOCALE_NAMES, fmtDuration, fmtInt, fmtMoney, fmtPercent, fmtWhen, getLocale, modeKey, t, type Locale } from '../i18n/index.ts';
+import { LOCALES, LOCALE_NAMES, fmtDuration, fmtInt, fmtMoney, fmtPercent, fmtWhen, getLocale, modeKey, plateWordKey, t, type Locale } from '../i18n/index.ts';
 import type { UiNav } from '../platform/input.ts';
 import type { QualityChoice } from '../platform/quality.ts';
 import { TOTAL_SPRINKLES } from '../sim/geom.ts';
@@ -303,7 +304,10 @@ export class TitleScreen {
         el('dt', '', row).textContent = t(k);
         el('dd', '', row).textContent = v;
       };
-      line('card.shiftTime', shiftTime(info.tick));
+      // what was ordered stands beside the time on it: a line of its own would make the card taller than the smallest
+      // window has room for. (A save of another version may hold an order this one has no name for: its time alone.)
+      const time = shiftTime(info.tick);
+      line('card.shiftTime', PLATES[info.plate ?? PLATE_DONUT] ? t('card.shiftValue', { time, order: t(plateWordKey(info.plate)) }) : time, 'shift');
       if (info.endTick >= 0) line('card.finished', shiftTime(info.endTick), 'finished');
       const cleared = 1 - info.remaining / TOTAL_SPRINKLES;
       line('card.cleared', t('card.clearedValue', { pct: fmtPercent(cleared), n: fmtInt(info.remaining) }));

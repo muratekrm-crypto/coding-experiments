@@ -12,18 +12,18 @@
   "name": "hour",
   "slot": 2,
   "tick": 218400,
-  "remaining": 31109821,
+  "remaining": 31126932,
   "schema": 10,
   "endTick": -1,
-  "money": 43468952
+  "money": 19864874
  },
  {
   "name": "bell",
   "slot": 3,
-  "tick": 946260,
+  "tick": 955800,
   "remaining": 0,
   "schema": 10,
-  "endTick": 943847,
+  "endTick": 953390,
   "money": 0
  }
 ]

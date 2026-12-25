@@ -27,7 +27,7 @@ export const BUILDS = [
   { name: 'schema7', commit: '2af40b25', writer: 'slots', plan: { seed: HOUSE, points: [early, hour, { name: 'bell', slot: 3, until: 'bell' }] } },
   { name: 'schema8', commit: '3303a3c4', writer: 'slots', plan: { seed: HOUSE, points: [early, hour, { name: 'bell', slot: 3, until: 'bell' }] } },
   { name: 'schema9', commit: '3fcafc48', writer: 'slots', plan: { seed: HOUSE, points: [early, hour, { name: 'bell', slot: 3, until: 'bell' }] } },
-  { name: 'schema10', commit: '4c14898b', writer: 'slots', plan: { seed: HOUSE, points: [early, hour, { name: 'bell', slot: 3, until: 'bell' }] } },
+  { name: 'schema10', commit: 'a2e1a907', writer: 'slots', plan: { seed: HOUSE, points: [early, hour, { name: 'bell', slot: 3, until: 'bell' }] } },
 ];
 
 const here = resolve(import.meta.dirname);

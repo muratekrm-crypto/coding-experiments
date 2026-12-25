@@ -11,7 +11,7 @@ import { CanvasTexture, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, SRG
 import { COLD_SHOTS, coldEase as ease, type ColdTimeline } from '../content/coldopen.ts';
 import { passProp, SPAWN } from '../content/pass.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE, ringAt, surfaceFrame, surfacePoint, uvOfPoint } from '../sim/geom.ts';
-import { getLocale, t } from '../i18n/index.ts';
+import { t, wordsTurn } from '../i18n/index.ts';
 import { COUNTER_Y } from './backdrop.ts';
 import { MeshBuilder } from './build.ts';
 import { FIGURE, SEAT } from './customer.ts';
@@ -207,8 +207,8 @@ export class ColdOpenView {
   private readonly stampCanvas: HTMLCanvasElement;
   private readonly paperTex: CanvasTexture;
   private readonly stampTex: CanvasTexture;
-  /** What the canvases hold: the language they were drawn in, and whether the paper is lit. */
-  private drawnLang = '';
+  /** What the canvases hold: which words they were drawn in (i18n/index.ts, wordsTurn), and whether the paper is lit. */
+  private drawnWords = -1;
   private drawnLit = false;
   /** The last print and stamp drawn (geometry rebuilt only when they change). */
   private shownPrint = -1;
@@ -265,10 +265,10 @@ export class ColdOpenView {
     }
   }
 
-  /** The canvases, drawn again when the language changed or the paper is lit or put out. */
+  /** The canvases, drawn again when the words changed (the language, the plate) or the paper is lit or put out. */
   private draw(lit: boolean): void {
-    const lang = getLocale();
-    if (lang === this.drawnLang && lit === this.drawnLit) return;
+    const words = wordsTurn();
+    if (words === this.drawnWords && lit === this.drawnLit) return;
     const g = this.paperCanvas.getContext('2d');
     const gs = this.stampCanvas.getContext('2d');
     if (!g || !gs) return;
@@ -281,13 +281,13 @@ export class ColdOpenView {
       g.fillRect(0, 0, CW, CH);
       g.globalCompositeOperation = 'source-over';
     }
-    if (lang !== this.drawnLang) {
+    if (words !== this.drawnWords) {
       gs.clearRect(0, 0, CW, CH);
       checkStamp(() => t('ticket.order.stamp'))(gs, CW, CH);
       this.stampTex.needsUpdate = true;
     }
     this.paperTex.needsUpdate = true;
-    this.drawnLang = lang;
+    this.drawnWords = words;
     this.drawnLit = lit;
   }
 

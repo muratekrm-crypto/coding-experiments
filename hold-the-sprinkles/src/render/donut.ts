@@ -16,11 +16,12 @@
 // candy is painted in its own colour (the candy texture says which slot it is).
 
 import { BufferAttribute, BufferGeometry, Data3DTexture, DataUtils, GLSL3, Group, HalfFloatType, LinearFilter, Mesh, RGBAFormat, RawShaderMaterial, Sphere, Vector2, Vector3, Vector4, type IUniform } from 'three';
-import { TOPPINGS } from '../content/toppings.ts';
+import { PLATES, PLATE_DONUT, type PlateDef } from '../content/plates.ts';
 import { ZONES } from '../content/zones.ts';
 import { TAU } from '../sim/dmath.ts';
 import { DENSITY, DV, GU, GV, R_MAJOR, R_TUBE, TV, V_MAX } from '../sim/geom.ts';
 import { AFAR_GLSL, STREWN_GLSL, afarUniform } from './afar.ts';
+import { CRUST_CELLS, CRUST_LOOK, LARGER, SPREAD_CELLS, STEEPEST, crustTexture, lobeTexture, spreadTexture } from './bagelcrust.ts';
 import { linearRgb } from './build.ts';
 import { CAST } from './castmap.ts';
 import { CRUMB_CELLS, DOUGH_LOOK, crumbTexture, dripTexture } from './crust.ts';
@@ -31,10 +32,10 @@ import { MARKS } from './marks.ts';
 import { PATTERN_GLSL } from './pattern.ts';
 import { TONE } from './tone.ts';
 import { RING_NOISE, RING_NOISE_GLSL } from './ringnoise.ts';
-import { EVENLY, FAR_DEPTHS, FAR_ELEVATIONS, PIECE_SHADOW, PIECE_TOUCH, candyFarColour, farLookOf, paintedShape, paintedFaces, shadeOf, touchMost, touchOf } from './shapes.ts';
+import { EVENLY, FAR_DEPTHS, FAR_ELEVATIONS, PIECE_SHADOW, PIECE_TOUCH, candyFarColour, farLookOf, holeOf, paintedShape, paintedFaces, shadeOf, touchMost, touchOf } from './shapes.ts';
 import { ZONE_BLEND_GLSL, srgbOf } from './zoneblend.ts';
 
-import { PALETTE_ALL, PALETTE_OWN, PALETTE_TWO, type WorldTextures } from './worldtex.ts';
+import { PALETTE_ALL, PALETTE_MARK, PALETTE_OWN, PALETTE_TWO, type WorldTextures } from './worldtex.ts';
 
 /** Mesh resolution over the frosting: one quad per tile. The instance shader needs these to sit exactly on the facets. */
 export const MESH_U = 512;
@@ -213,6 +214,11 @@ uniform vec4 uGuide;           // edge of the previous lane: a point on it (cell
 uniform vec4 uGuideS;          // strength, unused, and the player (cell x, cell y) it fades around
 uniform sampler2D uDrip;       // the drip line (crust.ts): cell rows of glaze past the last on the rim's side and on the hole's, and how these change
 uniform sampler2D uCrumb;      // the sponge (crust.ts): its slope both ways, how pale, how open
+#ifdef BAGEL
+uniform sampler2D uSpread;     // the cream cheese (bagelcrust.ts): its slope both ways, how high, how thin
+uniform sampler2D uCrust;      // the crust under it: its slope both ways, how light it is baked, where a blister stands
+uniform float uZoneHole[11];   // the hole in a painted piece (a ring of chilli), metres across half of it
+#endif
 uniform vec4 uTrail[${FEEDBACK_CAPS.trailPoints}];   // the glossy trail (trail.ts): per point its centre (cell x, y), radius (metres) and when it was laid
 uniform vec4 uTrailWay[${FEEDBACK_CAPS.trailPoints}];   // ... the way it was drawn (cos, sin in metres along u, v), what laid it (trail.ts WET_*), a seed
 uniform vec4 uTrailK;          // the trail's clock now, how long a point stays wet, how many points, how strong
@@ -338,7 +344,12 @@ vec3 variantColor(uint zone, uint roll, vec2 d, vec2 ax, float span, float w) {
   if (id < 0.5) return p.rgb;
   float ww = w / span;
   float mask = patternMask(id, dot(d, ax) / span, dot(d, vec2(-ax.y, ax.x)) / span, ww, ww);
+#ifdef BAGEL
+  // (what is cream-coloured of a piece, a chilli's rim and its seeds, has no mark on it: the mark's colour is that of all its faces together)
+  return mix(p.rgb, texelFetch(uPalette, ivec2(${PALETTE_MARK} + int((roll * n) >> 8u), int(zone)), 0).rgb, mask);
+#else
   return mix(p.rgb, patternMark(p.rgb), mask);
+#endif
 }
 
 // A face of a painted piece (its top 0, its side to either hand 1 and 2) is lighter or darker than the piece, as those of what is cut, broken or grown
@@ -356,7 +367,28 @@ const vec3 WORK_AT = vec3(0.468, 0.986, 0.312);
 const float WORK_JOIN = 0.1;
 // ... and with how much of an untouched donut's pieces left some way about there is no edge of work to look for.
 const float WORK_NONE = 0.92;
+#ifdef BAGEL
+// (cream cheese lies thick on the crust: its edge is broad, turns over faster and faster, and stops at CHEESE_FOOT lips' widths past the line)
+const float LIP_W = 0.21;
+const float LIP_MOST = 0.42;
+const float CHEESE_FOOT = 0.35;
+float lipLean(float x) {
+  float t = clamp((x + 1.15) / (CHEESE_FOOT + 1.15), 0.0, 1.0);
+  return x > CHEESE_FOOT ? 0.0 : t * t * (0.25 + 1.5 * t * t);
+}
+const float DRIP_ROUND = 1.1;
+const float SPREAD_CELLS = ${SPREAD_CELLS}.0;
+const float CRUST_CELLS = ${CRUST_CELLS}.0;
+const float LARGER = ${LARGER}.0;
+const float SPREAD_STEEP = ${((STEEPEST.spread * 255) / 127).toFixed(4)};
+const float CRUST_STEEP = ${((STEEPEST.crust * 255) / 127).toFixed(4)};
+const float CRUST_LEAST = ${CRUST_LOOK.least.toFixed(3)};
+const float CRUST_TONE = ${CRUST_LOOK.tone.toFixed(3)};
+const float CRUST_PATCH = ${CRUST_LOOK.patch.toFixed(3)};
+const float CRUST_BLISTER = ${CRUST_LOOK.blister.toFixed(3)};
+#else
 const float LIP_W = 0.11;
+const float LIP_MOST = 0.3;
 // How the lip leans toward the cleaned side, x lips' widths past the line: a rounded bank, and a slight swell at its foot.
 float lipLean(float x) {
   float b = clamp(1.0 - abs(x + 0.1) / 0.75, 0.0, 1.0);
@@ -364,6 +396,7 @@ float lipLean(float x) {
   return b * b * (3.0 - 2.0 * b) * 1.15 - s * s * 0.3;
 }
 const float DRIP_ROUND = 0.42;
+#endif
 const float SHADE_K = 0.8;
 // ... and how much of the light from all round a crowd of them keeps from the glaze between, standing about it on every side.
 const float CROWD = 0.12;
@@ -551,6 +584,7 @@ void main() {
   float steep = 0.0;
   float lip = 1e3;      // metres to where it ends: more than nothing on the glaze, less on the bare dough
   float iced = 1.0;
+  float fpLip = 0.0;
   if (!onGrid) {
     // (a curve through the table's steps: straight from one to the next, a round corner is seen to have corners of its own)
     int step0 = int(floor(cx - 0.5));
@@ -563,7 +597,7 @@ void main() {
     vec2 line = vec2(a.x + f * f * (3.0 - 2.0 * f) * (b.x - a.x) + f * o * (o * a.y - f * b.y), 6.0 * f * o * (b.x - a.x) + o * (1.0 - 3.0 * f) * a.y - f * (2.0 - 3.0 * f) * b.y);
     steep = line.y * CELL_H / m.x;
     lip = (line.x - min(pastA, pastB)) * CELL_H * inversesqrt(1.0 + steep * steep);
-    float fpLip = 0.5 * (length(dcx * m) + length(dcy * m));
+    fpLip = 0.5 * (length(dcx * m) + length(dcy * m));
     iced = smoothstep(-0.6 * fpLip, 0.6 * fpLip, lip);
   }
 
@@ -675,7 +709,11 @@ void main() {
                     textureLod(uPieces, (cw + vec2(2.0, -2.0)) * inv, 2.0).a, textureLod(uPieces, (cw + vec2(-2.0, 2.0)) * inv, 2.0).a);
   float aboutMost = max(max(about.x, about.y), max(about.z, about.w));
   float aboutLeast = min(min(about.x, about.y), min(about.z, about.w));
+#ifdef BAGEL
+  bool some = aboutMost > 0.0;      // (the cheese below the last row is there as long as what lies in it, and is wiped off with that)
+#else
   bool some = onGrid && aboutMost > 0.0;
+#endif
   float past = some ? -2.0 : 1.0;
   float atLip = 0.0;
   vec2 clearDir = vec2(0.0);   // the way to the cleaned side
@@ -696,7 +734,10 @@ void main() {
   }
   // how wide a pixel is across the line, and so how wide the lip has to be to be seen: no less than a pixel or so, up to a point
   float acrossW = max(abs(dot(clearDir, ex)) + abs(dot(clearDir, ey)), 1e-4);
-  float lipW = clamp(1.1 * acrossW, LIP_W, 0.3);
+#ifdef BAGEL
+  if (!onGrid) acrossW = max(acrossW, fpLip);
+#endif
+  float lipW = clamp(1.1 * acrossW, LIP_W, LIP_MOST);
   float bare = smoothstep(-0.7 * lipW, 0.3 * lipW, past);
   // (where a pixel is wider than the lip, by how many pieces lie under it)
   bare = mix(bare, 1.0 - smoothstep(0.0, 0.4, dens / (m.x * m.y * uDensity)), calm * smoothstep(0.3, 0.8, acrossW));
@@ -826,6 +867,9 @@ void main() {
       vec3 part = vec3(1.0, 0.0, 0.0);
       if (best < pxEff) {
         cov = clamp(0.5 - best / pxEff, 0.0, 1.0);
+#ifdef BAGEL
+        if (uZoneHole[zone] > 0.0) cov *= clamp(0.5 + (length(bestD) - uZoneHole[zone]) / pxEff, 0.0, 1.0);
+#endif
         col = isCandy(bestCS.x, bestCS.y, uint(bestCS.z)) ? uCandyFar : variantColor(zone, slotRoll(bestH), bestD, bestAx, span, pxEff) * faceTone(zone, bestH, 0u);
       }
       // Pieces have height: at a low angle the ones nearer the camera hide the ground behind them, over
@@ -998,6 +1042,10 @@ void main() {
     // (it stands out from that by what the pieces about it happen to be, which keeps a grain in the sugar: as soft as the ground it is
     // counted over is wide, and as strong from far off, where thousands lie under it and their chances even out, as from nearer by)
     float grain = clamp(0.28 * wide * sqrt(under9), 0.9, 3.2) * (1.0 - smoothstep(0.02, 0.14, abs(zFree)));
+#ifdef BAGEL
+    // (salt comes in white, pink, blue and smoked, farther apart than the colours of any candy)
+    grain *= 0.68;
+#endif
     // (mixed as light, all the colours of a zone's candy come to grey; the eye that made out the pieces a moment ago keeps their colour)
     colB = mix(colM, max(vivid(all, 1.0 + 0.55 * whole) + (colM - all) * grain, vec3(0.0)), far);
     colG = max(colB + (own - all) * ownK, vec3(0.0));
@@ -1073,26 +1121,58 @@ void main() {
   float workedW = 0.0;
   if (onGrid && farOff > 0.0) workedW = worked(textureLod(uPieces, cw * inv, log2(max(2.0, fpc))).a * kf);
   float clean = bare * (1.0 - max(workedW, fillM) * farOff);
+#ifdef BAGEL
+  // Cream cheese is wiped off, down to the crust, and between the two there is an edge, a little ragged as the cheese was spread, where the
+  // donut's glaze goes from dull to wet over a hand's breadth. From here on what is clean is what is crust, below the cheese too.
+  float row = onGrid || sideA ? cy : cy - uCyWrap;
+  const vec2 spreadAt = vec2(1.0 / SPREAD_CELLS);
+  vec4 spread = textureGrad(uSpread, vec2(cx, row) * spreadAt, dcx * spreadAt, dcy * spreadAt);
+  vec4 sweeps = textureGrad(uSpread, vec2(cx, row) * (spreadAt / LARGER), dcx * (spreadAt / LARGER), dcy * (spreadAt / LARGER));
+  const vec2 crustAt = vec2(1.0 / CRUST_CELLS);
+  vec4 baked = textureGrad(uCrust, vec2(cx, row) * crustAt, dcx * crustAt, dcy * crustAt);
+  vec4 patches = textureGrad(uCrust, vec2(cx, row) * (crustAt / LARGER), dcx * (crustAt / LARGER), dcy * (crustAt / LARGER));
+  past += (spread.b - 0.25) * 0.09 * atLip * (1.0 - smoothstep(0.02, 0.12, acrossW));
+  float wiped = smoothstep(-0.6 * acrossW, 0.6 * acrossW, past - CHEESE_FOOT * lipW);
+  wiped = mix(wiped, bare, calm * smoothstep(0.3, 0.8, acrossW)) * (1.0 - max(workedW, fillM) * farOff);
+  float crusty = 1.0 - iced * (1.0 - wiped);
+  clean = crusty;
+#else
   // (the glaze shines between pieces larger than life, half as much as where they are gone)
   clean = max(clean, 0.5 * strewnK);
+#endif
 
   // A slow swell on the surface, so that reflections move. Seen from far off a pixel covers many swells: they average out to
   // a flat surface a little rougher, instead of breaking the reflection into blotches.
   float still = 1.0 - smoothstep(0.1, 0.8, fpc);
+#ifndef BAGEL
   float row = onGrid || sideA ? cy : cy - uCyWrap;    // (it goes on over the drips and the dough on either side)
+#endif
   vec3 sw = ringNoiseD(cc.x, RN_SWELL, row * ${RING_NOISE.swell}, vec2(0.0));
   vec2 tilt = sw.yz * (0.022 * still);
   // (under the skin that mirrors the room the glaze is poured more unevenly than that: its body takes the light in soft cushions)
   vec2 poured = sw.yz * (CUSHION * (1.0 - smoothstep(0.8, 3.0, fpc)));
+#ifdef BAGEL
+  // the cheese as the knife left it, in strokes as wide as a stride and in sweeps as wide as a room; and the crust's own bumps and blisters
+  vec2 knife = (spread.rg - 0.502) * SPREAD_STEEP + (sweeps.rg - 0.502) * (0.42 * SPREAD_STEEP);
+  vec2 bumps = (baked.rg - 0.502) * CRUST_STEEP + (patches.rg - 0.502) * (0.3 * CRUST_STEEP);
+  tilt += mix(knife, bumps, crusty);
+  poured *= 1.0 - crusty;
+  bankA *= 1.0 - crusty;
+#else
   // pieces that are gone have left their beds in it, so shallow that only what the glaze mirrors shows them
   tilt += dentA * (BED_K * bare * (1.0 - smoothstep(0.15, 0.6, pxEff / BANK_W)));
+#endif
   tilt += bankA * (BANK_K * (1.0 - smoothstep(0.35, 0.9, pxEff / BANK_W)));
   // The lip along the edge of work: covered glaze ends in a rounded bank, a finger high, that falls to the cleaned glaze.
   // Off to where a pixel is as wide as it, it is a line of light on the lamp's side and of shade on the other.
   float x = past / lipW;
   float bank = clamp(1.0 - abs(x + 0.1) / 0.75, 0.0, 1.0);
   bank = bank * bank * (3.0 - 2.0 * bank);
+#ifdef BAGEL
+  float edgeK = LIP_W / lipW * (1.0 - smoothstep(0.35, 1.0, acrossW)) * atLip;
+#else
   float edgeK = onGrid ? LIP_W / lipW * (1.0 - smoothstep(0.35, 1.0, acrossW)) * atLip : 0.0;
+#endif
   // (A pixel sees a strip of it, and from farther off the lip leans a good way over under one pixel. A light mirrored in it is a line thinner than
   // that and would break into dots: the strip is taken in four parts, below.)
   vec2 level = tilt;
@@ -1103,19 +1183,49 @@ void main() {
   tilt += clearDir * dot(leans, vec4(0.25));
   // ... and lies in the light, or in its own shade where the lamp is behind it
   float behind = max(-dot(clearDir, toLamp), 0.0);
+#ifdef BAGEL
+  // (as thick as it is, it lays a shadow on the crust, and holds light off close under it whatever way it faces)
+  float lipShade = max(smoothstep(-0.5, 0.3, x) * (1.0 - smoothstep(0.35, 0.6 + 1.6 * behind, x)) * min(1.6 * behind, 1.0), 0.6 * exp(-7.0 * abs(x - CHEESE_FOOT))) * edgeK;
+#else
   float lipShade = smoothstep(-0.4, 0.2, x) * (1.0 - smoothstep(0.4, 1.7, x)) * behind * edgeK;
+#endif
 
   // the glaze rolls over where it ends
   float roll = onGrid ? 0.0 : 1.0 - clamp(lip / DRIP_ROUND, 0.0, 1.0);
   vec2 outward = normalize(vec2(-steep, sideA ? 1.0 : -1.0));
+#ifdef BAGEL
+  roll *= 1.0 - crusty;
+#endif
   tilt += outward * (roll * roll * 1.9);
 
+#ifdef BAGEL
+  // The cheese is one colour through, a breath lighter where it stands thin along a stroke. The crust is its zone's, toasted darker and lighter in
+  // specks, in blisters and in patches metres wide, and below the last row it goes over into one that is the same all round the bagel.
+  float below = onGrid ? 0.0 : min(pastA, pastB) * CELL_H;
+  vec3 base = frost * (0.97 + 0.05 * spread.b + 0.1 * spread.a);
+  if (crusty > 0.0) {
+    float tone = CRUST_LEAST + CRUST_TONE * baked.b + CRUST_PATCH * (patches.b - 0.5) + CRUST_BLISTER * baked.a;
+    vec3 toast = mix(tint, uDough, smoothstep(1.0, 14.0, below));
+    // (what is baked darker is redder as well, and what is baked less more golden)
+    vec3 crust = toast * mix(vec3(tone, tone * tone, tone * tone * tone), vec3(tone), step(1.0, tone));
+    base = mix(base, crust, crusty);
+  }
+#else
   // cleaned glaze is wet through: its colour is deeper and clearer than under the dust of sugar that lies between the pieces
   vec3 base = mix(mix(frost, tint, 0.1), frost * mix(vec3(1.0), frost, 0.3), clean);
+#endif
   // worked glaze with only a few pieces left on it is smeared, a shade darker (sugar dust): read from afar
   // as not yet clean, where the pieces themselves are too small to see
   base *= 1.0 - 0.18 * workedW * (1.0 - fillM) * farOff;
 
+#ifdef BAGEL
+  float cheeseEdge = max(-lip, 0.0);
+  float under = (1.0 - iced) * (1.0 - wiped) * exp(-cheeseEdge * 1.5);
+  // (in a trough between two ridges less of the room is seen)
+  float trough = mix(clamp(0.8 + 0.8 * spread.b, 0.0, 1.12) * clamp(0.9 + 0.4 * sweeps.b, 0.0, 1.1), 1.0, crusty);
+  // (and what light there is has been through the cheese: its shade is deeper in colour, not grey)
+  base *= mix(vec3(1.0), 0.3 + 0.7 * frost / max(max(frost.r, frost.g), max(frost.b, 1e-3)), clamp(1.7 * (1.0 - trough), 0.0, 1.0));
+#else
   // The dough: a fried skin, paler toward the glaze, with its bumps, crumbs and pores (crust.ts), a little darker and lighter in soft
   // patches a metre or two wide that calm down from afar.
   float below = max(-lip, 0.0);
@@ -1132,31 +1242,54 @@ void main() {
     tilt = mix((crumb.rg - 0.502) * 1.3, tilt, iced);
   }
   float dry = 1.0 - iced;
+#endif
 
   // How much of the lamp's light reaches this place, and of the light from all round.
   float shadeM = 1.0 - exp(-nPerM2 * max(fl.y * slant * fl.z + fl.w, 0.0));
   float shade = onGrid ? mix(shadeM, shadeA, wA) * SHADE_K * (1.0 - strewnK) : 0.0;
+#ifndef BAGEL
   float under = dry * exp(-below * 2.2);          // the dough under the glaze's edge
+#endif
   float lamp = (1.0 - shade) * (1.0 - held.r) * (1.0 - 0.6 * lipShade) * (1.0 - 0.75 * under) * farLamp;
   float touched = onGrid ? mix(exp(-nPerM2 * evenly * mix(uZoneShape[zone0].w, uZoneShape[zone0 + 1].w, zoneK)), touchA, wA) * (1.0 - CROWD * fillM) : 1.0;
   touched = mix(touched, 1.0, strewnK);
+#ifdef BAGEL
+  touched *= trough;
+#endif
   float open = touched * (1.0 - 0.6 * held.g) * (1.0 - 0.25 * lipShade) * (1.0 - 0.35 * under) * farOpen;
 
   vec3 Ng = normalize(N + Tu * tilt.x + Tv * tilt.y);
   vec3 Nb = normalize(N + Tu * (tilt.x + poured.x) + Tv * (tilt.y + poured.y));     // its body's
   float ndv = max(dot(Ng, V), 0.0);
+#ifdef BAGEL
+  // (what the crust mirrors is as soft as its shine: a bump lights up on one side, and does not break the room in it to pieces)
+  vec3 Nm = normalize(N + Tu * (tilt.x - 0.75 * crusty * bumps.x) + Tv * (tilt.y - 0.75 * crusty * bumps.y));
+#else
+#define Nm Ng
+#endif
   // reflectance of sugar glaze head-on is a few percent (a wet coat over it when clean); at a grazing look it is held to 0.4 so far
   // glaze keeps its zone's colour
+#ifdef BAGEL
+  // (cream cheese has the soft light of a satin on it; the crust was boiled and shines)
+  float fr = mix(min(0.6 * fresnel(0.04, ndv), 0.06), min(fresnel(0.05, ndv), 0.17), clean);
+#else
   float fr = min(fresnel(mix(0.045, 0.1, clean), ndv), 0.4);
   // ... and covered glaze has little of the room in it, scuffed as it is and with pieces lying all over it. On a pale
   // frosting that hardly shows; over a deep one the full few percent of a bright room would lie as a grey light.
   fr *= mix(mix(0.3, 1.0, smoothstep(0.1, 0.45, dot(frost, LUMA))), 1.0, clean);
   fr = mix(0.3 * (1.0 - pore) * fresnel(0.02, ndv), fr, iced);
+#endif
   // Light goes into the glaze and comes back out coloured, farther on: it keeps its colour in the shade instead of going
   // grey, and where it is thin, at a lip, it glows.
   float kw = clamp(dot(Nb, uKeyDir) * 0.5 + 0.5, 0.0, 1.0);
   float thin = max(bank * edgeK, roll * iced);
+#ifdef BAGEL
+  thin = max(thin, 0.5 * spread.a) * (1.0 - crusty);
+#endif
   vec3 sss = base * mix(vec3(1.0), base, 0.6) * (uKeyCol * (kw * (1.0 - 0.6 * held.r)) + uFillCol * 0.5) * (0.16 + 0.16 * thin) * open;
+#ifdef BAGEL
+  sss *= 1.0 - 0.7 * crusty;
+#endif
   // (in the shade it is what comes through the glaze that is seen: a deeper colour, not a greyer one)
   vec3 pure = base / max(max(base.r, max(base.g, base.b)), 1e-3);
   vec3 glaze = (base * mix(vec3(1.0), pure, 0.6 * (1.0 - lamp * touched)) * diffuseShaded(Nb, lamp) * open + sss) * (1.0 - fr);
@@ -1165,14 +1298,22 @@ void main() {
   // covered glaze a dull scuffed sheen. That contrast is the reward. (What the glaze shows is softer than its
   // swell bends it, so a lamp is one glow in it and never a row of streaks; where the swells are too far off to be seen
   // one by one, they blur what the glaze shows instead.)
+#ifdef BAGEL
+  float rough = mix(0.6, mix(0.5, 0.42, still), clean);
+#else
   float rough = mix(0.9, mix(0.55, mix(0.34, 0.17, still), clean * clean), iced);
+#endif
   float spec = open * (1.0 - 0.75 * max(held.r, shade));
   // covered glaze is rough and mostly hidden: the room's outline is all it shows; the whole room comes in
   // as the glaze is cleaned
-  vec3 rdir = reflect(-V, Ng);
+  vec3 rdir = reflect(-V, Nm);
   reflW = turning(edgeK > 0.0 ? reflect(-V, normalize(N + Tu * level.x + Tv * level.y)) : rdir);
   vec3 mirrored = envLite(rdir, rough) * (fr * spec);
+#ifdef BAGEL
+  float roomIn = smoothstep(0.35, 0.65, clean);
+#else
   float roomIn = smoothstep(0.35, 0.65, clean) * iced;
+#endif
   if (roomIn > 0.0) {
     // The zone's own colour wins, at every time of day. Head-on a tenth of the room lies on the glaze and at a low angle four tenths, and
     // the room is ten times as bright as a deep glaze: left as it is, cream walls lay over violet like milk. So a wall only makes the glaze a
@@ -1198,7 +1339,11 @@ void main() {
   // the lamp overhead, small and soft in what does not show the room, and on every rounded edge
   float sharp = mix(16.0, 48.0, max(clean, thin));
   float hot = specTerm(Ng, V, uKeyDir, sharp / (1.0 + 0.25 * sharp * turns * turns));
+#ifdef BAGEL
+  glaze += uKeyCol * (hot * spec * (mix(0.05, 0.15, clean) + 0.05 * thin));
+#else
   glaze += uKeyCol * (hot * spec * (mix(0.06 * (1.0 - roomIn), 0.06, clean) * iced + 0.09 * thin));
+#endif
 
   // The glossy trail an area tool leaves (trail.ts): the glaze it just cleaned is wet, its reflections
   // sharper and brighter, drying from each patch's edge inward. Only as far as the glaze about this pixel is
@@ -1531,7 +1676,16 @@ export interface DonutUniforms {
   [name: string]: IUniform;
 }
 
-export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, hdr: boolean): { group: Group; uniforms: DonutUniforms } {
+export interface DonutMesh {
+  group: Group;
+  /** What is set from outside, on whichever plate: the same numbers whether the donut or the bagel is on screen. */
+  uniforms: DonutUniforms;
+  /** Put a plate on screen (content/plates.ts): its ground is made the first time it is. */
+  serve(plate: PlateDef): void;
+}
+
+/** Everything the ground reads of a plate's zones and of the pieces that lie on each. */
+function groundOf(plate: PlateDef): Record<string, IUniform> {
   const zoneShape: Vector4[] = [new Vector4(0.03, 0.01, 0.02, 0.5)];
   const zoneFar: Vector4[] = [new Vector4(0.002, 0, 0, 0)];
   const zoneMade: Vector4[] = [new Vector4(0, 20, 0, 0)];
@@ -1551,8 +1705,8 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
   const zoneTint: Vector4[] = [new Vector4(1, 1, 1, 1)];
   const zoneFrost: Vector3[] = [new Vector3(1, 1, 1)];
   const zoneCap: Vector2[] = [new Vector2(0, 0)];
-  for (const z of ZONES) {
-    const tp = TOPPINGS[z.topping];
+  for (const z of plate.zones) {
+    const tp = plate.toppings[z.topping];
     const p = paintedShape(tp);
     zoneShape.push(new Vector4(p.a, p.b, p.h, touchOf(tp)));
     afar.push(afarUniform(tp));
@@ -1581,6 +1735,25 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
   seenTex.minFilter = LinearFilter;
   seenTex.magFilter = LinearFilter;
   seenTex.needsUpdate = true;
+  return {
+    uZoneShape: { value: zoneShape },
+    uZoneFar: { value: zoneFar },
+    uZoneMade: { value: zoneMade },
+    uZoneMade2: { value: zoneMade2 },
+    uSeen: { value: seenTex },
+    uZoneTint: { value: zoneTint },
+    uZoneFaces: { value: zoneFaces },
+    uZoneFrost: { value: zoneFrost },
+    uZoneCap: { value: zoneCap },
+    uAfarShape: { value: afar },
+  };
+}
+
+/** The crust a bagel has all round below its last row of seeds, wherever its zones are. */
+export const BAGEL_CRUST = '#C4813F';
+
+export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, hdr: boolean): DonutMesh {
+  const ground = groundOf(PLATES[PLATE_DONUT]);
   const dough = linearRgb('#D9A05B');
   const doughShadow = linearRgb('#B5793A');
   const uniforms: DonutUniforms = {
@@ -1592,18 +1765,9 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     uPieces: { value: tex.pieces },
     uTileData: { value: tex.tileData },
     uPalette: { value: tex.palette },
-    uZoneShape: { value: zoneShape },
-    uZoneFar: { value: zoneFar },
-    uZoneMade: { value: zoneMade },
-    uZoneMade2: { value: zoneMade2 },
-    uSeen: { value: seenTex },
-    uZoneTint: { value: zoneTint },
-    uZoneFaces: { value: zoneFaces },
-    uZoneFrost: { value: zoneFrost },
-    uZoneCap: { value: zoneCap },
+    ...ground,
     uZoneField: { value: tex.zoneField },
     uAfar: { value: new Vector4(0, 0, 0, 0) },
-    uAfarShape: { value: afar },
     uDensity: { value: DENSITY },
     uCyWrap: { value: CY_WRAP },
     uDough: { value: new Vector3(dough[0], dough[1], dough[2]) },
@@ -1631,6 +1795,33 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     uniforms,
     defines: hdr ? { HDR_TARGET: 1 } : {},
   });
+  const grounds = new Map<PlateDef, RawShaderMaterial>([[PLATES[PLATE_DONUT], material]]);
+  const meshes: Mesh[] = [];
+  const serve = (plate: PlateDef): void => {
+    let its = grounds.get(plate);
+    if (its === undefined) {
+      const crust = linearRgb(BAGEL_CRUST);
+      const holes = [0, ...plate.zones.map((z) => (plate.toppings[z.topping].shape === 'ring' ? holeOf(plate.toppings[z.topping]) : 0))];
+      its = new RawShaderMaterial({
+        glslVersion: GLSL3,
+        vertexShader: VERT,
+        fragmentShader: FRAG,
+        // (whatever both plates have is the very same entry: set once, it is set for both)
+        uniforms: {
+          ...uniforms,
+          ...groundOf(plate),
+          uZoneHole: { value: holes },
+          uDough: { value: new Vector3(crust[0], crust[1], crust[2]) },
+          uDrip: { value: lobeTexture() },
+          uSpread: { value: spreadTexture() },
+          uCrust: { value: crustTexture() },
+        },
+        defines: { ...material.defines, BAGEL: 1 },
+      });
+      grounds.set(plate, its);
+    }
+    for (const mesh of meshes) mesh.material = its;
+  };
   const group = new Group();
   group.matrixAutoUpdate = false;
   const rows: [number, number] = [0, 0];
@@ -1644,6 +1835,7 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     mesh.matrixAutoUpdate = false;
     mesh.renderOrder = 3;
     group.add(mesh);
+    meshes.push(mesh);
   });
-  return { group, uniforms };
+  return { group, uniforms, serve };
 }

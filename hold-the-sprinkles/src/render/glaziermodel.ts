@@ -512,7 +512,8 @@ export function layerModel(n: number, topping = 0, safe = false): MeshBuilder {
     if (q.nx > 0.7 && rnd() < 0.6) continue;
     b.push().translate(q.x - q.nx * 0.001, q.y - q.ny * 0.001, z0 + LAYER * rnd());
     against(b, topping, Math.atan2(q.ny, q.nx), (rnd() - 0.5) * 2.4, 0.5, rnd);
-    addBit(b, topping, cols[Math.floor(rnd() * cols.length)], 1.1 + rnd() * 0.15, { far: true });
+    const variant = Math.floor(rnd() * cols.length);
+    addBit(b, topping, cols[variant], 1.1 + rnd() * 0.15, { far: true, variant });
     b.pop();
   }
   return b.shade(1);
@@ -553,7 +554,8 @@ export function heapModel(topping = 0, safe = false): MeshBuilder {
   for (let i = fills(topping, 84); i > 0; i--) {
     const [x, y] = inside(0.04 + rnd() * 0.92, 0.03 + rnd() * 0.94);
     b.push().translate(x, y, high(x, y) + 0.004).rotate(2, rnd() * Math.PI * 2).rotate(1, (rnd() - 0.5) * 0.5).rotate(0, (rnd() - 0.5) * 0.5);
-    addBit(b, topping, cols[Math.floor(rnd() * cols.length)], 1.1 + rnd() * 0.15, { far: true });
+    const variant = Math.floor(rnd() * cols.length);
+    addBit(b, topping, cols[variant], 1.1 + rnd() * 0.15, { far: true, variant });
     b.pop();
   }
   return b;

@@ -7,11 +7,10 @@ import { CATALOG } from '../../src/content/catalog.ts';
 import { CONTROL_ROWS, CONTROLS_UNLISTED, HANDBOOK } from '../../src/content/handbook.ts';
 import { MOMENTS } from '../../src/content/moments.ts';
 import { STAT_DEFAULTS } from '../../src/content/stats.ts';
-import { EN } from '../../src/content/strings/en.ts';
-import { TR } from '../../src/content/strings/tr.ts';
 import { WORLD_GEN, ZONES } from '../../src/content/zones.ts';
 import { hbControlKey, hbLineKey, hbTitleKey } from '../../src/i18n/index.ts';
 import { ACTIONS } from '../../src/platform/input.ts';
+import { WORDS } from './tables.ts';
 
 describe('the Employee Handbook table', () => {
   it('has a page for every system so far, each issued by something real, in a few short lines in both languages', () => {
@@ -35,7 +34,7 @@ describe('the Employee Handbook table', () => {
         if ('moment' in o) expect(MOMENTS.map((m) => m.id), p.id).toContain(o.moment);
       }
       const i = HANDBOOK.indexOf(p);
-      for (const table of [EN, TR] as Record<string, string>[]) {
+      for (const { table } of WORDS) {
         expect(table[hbTitleKey(i)].length, p.id).toBeLessThanOrEqual(22);
         for (let l = 1; l <= p.lines; l++) expect(table[hbLineKey(i, l)].length, `${p.id} line ${l}`).toBeLessThanOrEqual(180);
         // and no line past the last one the table counts
@@ -65,7 +64,7 @@ describe('the Employee Handbook table', () => {
     for (const a of ACTIONS) expect(listed.includes(a) !== CONTROLS_UNLISTED.includes(a), a).toBe(true);
     expect(CONTROLS_UNLISTED).toEqual([]);
     for (let i = 0; i < CONTROL_ROWS.length; i++) {
-      for (const table of [EN, TR] as Record<string, string>[]) expect(table[hbControlKey(i)].length, CONTROL_ROWS[i].id).toBeLessThanOrEqual(30);
+      for (const { table } of WORDS) expect(table[hbControlKey(i)].length, CONTROL_ROWS[i].id).toBeLessThanOrEqual(30);
     }
   });
 });

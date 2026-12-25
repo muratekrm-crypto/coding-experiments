@@ -1899,6 +1899,8 @@ button:focus-visible,
   font-weight: 700;
   font-size: 1rem;
   text-align: center;
+  /* a hint a little too long for one line breaks in two of a length, not before its last word (a key's name, alone) */
+  text-wrap: balance;
   opacity: 0;
   visibility: hidden;
   transition:

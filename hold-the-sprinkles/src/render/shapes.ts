@@ -8,9 +8,10 @@
 // A ball is the half of one that faces the eye, whichever way that is (facingBall): a rounder outline for a third of the triangles.
 
 import { BufferAttribute, BufferGeometry } from 'three';
-import { POPPING_CANDY, TOPPINGS, type ToppingDef } from '../content/toppings.ts';
-import { ZONES } from '../content/zones.ts';
+import { PLATES } from '../content/plates.ts';
+import { POPPING_CANDY, type ToppingDef } from '../content/toppings.ts';
 import { hash32, unit } from '../sim/hash.ts';
+import { BIG_SEEDS, bagelModel, ballAxes } from './bagelmodels.ts';
 import { linearRgb } from './build.ts';
 import { PATTERNS } from './pattern.ts';
 
@@ -67,9 +68,15 @@ export function sugared(a: readonly number[]): [number, number, number] {
   return [a[0] * k, a[1] * k, a[2] * k];
 }
 
-/** The colour (linear) of the glaze a topping lies on: its zone's frosting. */
+/** The colour (linear) of the glaze a topping lies on: its zone's frosting, on the plate that has it. */
 export function groundOf(tp: ToppingDef): [number, number, number] {
-  return linearRgb((ZONES.find((z) => TOPPINGS[z.topping].id === tp.id) ?? ZONES[0]).frosting);
+  const { zones, toppings } = PLATES.find((p) => p.toppings.includes(tp)) ?? PLATES[0];
+  return linearRgb((zones.find((z) => toppings[z.topping].id === tp.id) ?? zones[0]).frosting);
+}
+
+/** How many models a kind has, one for each of its colours, or one for them all. */
+export function modelsOf(tp: ToppingDef): number {
+  return tp.shape === 'seed' ? BIG_SEEDS : 1;
 }
 
 /**
@@ -79,10 +86,15 @@ export function groundOf(tp: ToppingDef): [number, number, number] {
  */
 const ROASTED = [0.92, 0.57, 0.19] as const;
 const LIGHTER = 0.7;
+/** The ribs of a caraway seed, the stripes of a sunflower's, the flesh of a chilli (tones 3). */
+export const CREAM = [0.9, 0.8, 0.58] as const;
 export const TONED_GLSL = /* glsl */ `
 vec3 toned(vec3 a, float t, float kind) {
   // (on a face seen from its edge, thinner than a pixel, what comes between its corners can fall just below nothing)
   t = max(t, 0.0);
+#ifdef BAGEL
+  if (kind > 2.5) return t < 1.0 ? a * t * mix(a / max(max(a.r, max(a.g, a.b)), 1e-3), vec3(1.0), t) : mix(a, vec3(${CREAM.map((x) => x.toFixed(3)).join(', ')}), min(t - 1.0, 1.0));
+#endif
   vec3 deep = kind > 1.5 ? a * vec3(t, t * sqrt(t), t * t) : a * t * mix(a / max(max(a.r, max(a.g, a.b)), 1e-3), vec3(1.0), t);
   vec3 pale = kind > 1.5 ? mix(a, vec3(${ROASTED.map((x) => x.toFixed(3)).join(', ')}), min(t - 1.0, 1.0)) : a * (1.0 + ${LIGHTER.toFixed(3)} * (t - 1.0));
   return t < 1.0 ? deep : pale;
@@ -90,6 +102,7 @@ vec3 toned(vec3 a, float t, float kind) {
 `;
 export function toned(a: readonly number[], t: number, kind: number): [number, number, number] {
   const most = Math.max(a[0], a[1], a[2], 1e-3);
+  if (kind > 2.5) return [0, 1, 2].map((c) => (t < 1 ? a[c] * t * (a[c] / most + (1 - a[c] / most) * t) : a[c] + (CREAM[c] - a[c]) * Math.min(t - 1, 1))) as [number, number, number];
   const deep = kind > 1.5 ? [t, t * Math.sqrt(t), t * t] : [0, 1, 2].map((c) => t * (a[c] / most + (1 - a[c] / most) * t));
   const at = (c: number): number => (t < 1 ? a[c] * deep[c] : kind > 1.5 ? a[c] + (ROASTED[c] - a[c]) * Math.min(t - 1, 1) : a[c] * (1 + LIGHTER * (t - 1)));
   return [at(0), at(1), at(2)];
@@ -247,6 +260,7 @@ function facingBall(t: Tri, lod: number): void {
 
 /** Where a ball of a topping stands (field.ts, uBall): its radius and how high its middle is, metres; 0 for what is no ball. */
 export function ballOf(tp: ToppingDef): [number, number] {
+  if (tp.shape === 'bean' || tp.shape === 'corn') return [tp.length / 2, (tp.length / 2) * ballAxes(tp)[2] - tp.thickness * SINK];
   return tp.shape === 'bead' || tp.shape === 'pearl' ? [tp.length / 2, tp.length / 2 - tp.thickness * SINK] : [0, 0];
 }
 
@@ -565,26 +579,32 @@ export const LOD_COUNT = 3;
 
 /** True for shapes thin enough to need both faces drawn. */
 export function isThinShape(shape: ToppingDef['shape']): boolean {
-  return shape === 'curl' || shape === 'leaf';
+  return shape === 'curl' || shape === 'leaf' || shape === 'scale' || shape === 'slice';
 }
+
+/** Shapes whose models are the bagel's (bagelmodels.ts), and balls that are not the donut's. */
+const BAGEL_SHAPES: ReadonlySet<ToppingDef['shape']> = new Set(['drop', 'crescent', 'scale', 'ring', 'seed', 'slice', 'block']);
 
 /**
  * Build the model of one topping at one level of detail (0 = closest).
  * The sink value pushes pieces a little into the glaze so they sit in it, not on it.
+ * `which`: of a kind with a model for each of its colours (modelsOf), the one of that colour.
  */
-export function buildSprinkleGeometry(tp: ToppingDef, lod: number): BufferGeometry {
+export function buildSprinkleGeometry(tp: ToppingDef, lod: number, which = 0): BufferGeometry {
   if (ballOf(tp)[0] > 0) {
     const t = new Tri();
     facingBall(t, lod);
     return t.geometry();
   }
+  // (these come with nothing under the ground, and with the tones of each level's own faces)
+  if (BAGEL_SHAPES.has(tp.shape)) return lod === 0 ? sprinkleModel(tp, 0, which) : fitOutline(sprinkleModel(tp, lod, which), ownOutline(tp, which), true);
   if (lod === 0 || (lod === 1 && tp.shape === 'leaf')) return aboveTheGlaze(sprinkleModel(tp, 0));
   if (tp.shape === 'leaf') return leafFromAfar(fitOutline(sprinkleModel(tp, lod), outlineOf(tp)), sprinkleModel(tp, 0));
   return shadeLike(fitOutline(sprinkleModel(tp, lod), outlineOf(tp)), sprinkleModel(tp, 0));
 }
 
 /** The closest model with its underside, for a piece in the air. */
-export const wholeSprinkle = (tp: ToppingDef): BufferGeometry => sprinkleModel(tp, 0);
+export const wholeSprinkle = (tp: ToppingDef, which = 0): BufferGeometry => sprinkleModel(tp, 0, which, true);
 
 /**
  * A model without the triangles that lie under the glaze however the piece leans (the field's shader tips it by up to 0.15
@@ -611,17 +631,40 @@ function aboveTheGlaze(geo: BufferGeometry): BufferGeometry {
 const outlines = new Map<string, Outline>();
 const farOutlines = new Map<string, Outline>();
 
+/** The mean of the outlines of a kind's models (of the one, where it has one). */
+function meanOutline(of: readonly Outline[]): Outline {
+  if (of.length === 1) return of[0];
+  const mean = (x: (o: Outline) => number): number => of.reduce((s, o) => s + x(o), 0) / of.length;
+  const side = mean((o) => o.side);
+  const tall = Math.max(...of.map((o) => o.tall));
+  return {
+    top: mean((o) => o.top),
+    side,
+    tall,
+    above: Array.from({ length: PROFILE }, (_, k) => mean((o) => o.side * aboveAt(o, (k / (PROFILE - 1)) * tall)) / side),
+    hides: of[0].hides.map((_, e) => mean((o) => o.hides[e])),
+  };
+}
+
+/** The outline of the model of one of a kind's colours. */
+function ownOutline(tp: ToppingDef, which: number): Outline {
+  const key = `${tp.id}:${which}`;
+  let o = outlines.get(key);
+  if (!o) outlines.set(key, (o = silhouette(sprinkleModel(tp, -1, which))));
+  return o;
+}
+
 /** A topping's outline seen from above and from the side (silhouette of its closest model), lying flat: what its other models are fitted to. */
 export function outlineOf(tp: ToppingDef): Outline {
   let o = outlines.get(tp.id);
-  if (!o) outlines.set(tp.id, (o = silhouette(sprinkleModel(tp, -1))));
+  if (!o) outlines.set(tp.id, (o = meanOutline(Array.from({ length: modelsOf(tp) }, (_, i) => ownOutline(tp, i)))));
   return o;
 }
 
 /** A topping's outline with the ground it hides seen at each of FAR_ELEVATIONS (Outline.hides): what the far field covers the glaze with. */
 export function farOutlineOf(tp: ToppingDef): Outline {
   let o = farOutlines.get(tp.id);
-  if (!o) farOutlines.set(tp.id, (o = silhouette(sprinkleModel(tp, -1), 64, FAR_ELEVATIONS)));
+  if (!o) farOutlines.set(tp.id, (o = meanOutline(Array.from({ length: modelsOf(tp) }, (_, i) => silhouette(sprinkleModel(tp, -1, i), 64, FAR_ELEVATIONS)))));
   return o;
 }
 
@@ -629,8 +672,9 @@ export function farOutlineOf(tp: ToppingDef): Outline {
  * A farther level of detail, scaled so that its outline covers what the closest model's covers from above
  * and from the side: across (x and y) for the area from above, then up (z) for the area from the side. The
  * pieces do not grow or shrink, nor cover more or less of the glaze at any angle, as they change level.
+ * `toned`: its corners keep the tones they have.
  */
-function fitOutline(geo: BufferGeometry, near: Outline): BufferGeometry {
+function fitOutline(geo: BufferGeometry, near: Outline, toned = false): BufferGeometry {
   const s = silhouette(geo);
   if (!(s.top > 0)) return geo;
   const sh = Math.sqrt(near.top / s.top);
@@ -645,7 +689,8 @@ function fitOutline(geo: BufferGeometry, near: Outline): BufferGeometry {
     const nx = n[i] / sh;
     const ny = n[i + 1] / sh;
     const nz = n[i + 2] / sz;
-    const l = Math.hypot(nx, ny, nz) || 1;
+    let l = Math.hypot(nx, ny, nz) || 1;
+    if (toned) l /= Math.hypot(n[i], n[i + 1], n[i + 2]) || 1;
     n[i] = nx / l;
     n[i + 1] = ny / l;
     n[i + 2] = nz / l;
@@ -730,8 +775,14 @@ function leafFromAfar(geo: BufferGeometry, model: BufferGeometry): BufferGeometr
 const SINK = 0.12;
 
 /** A topping's model all round: 0 the closest; -1: finer than any that is drawn, for measuring (a ball's outline is a circle). */
-export function sprinkleModel(tp: ToppingDef, lod: number): BufferGeometry {
+export function sprinkleModel(tp: ToppingDef, lod: number, which = 0, whole = false): BufferGeometry {
   const t = new Tri();
+  if (BAGEL_SHAPES.has(tp.shape)) {
+    const { pos, nor } = bagelModel(tp, lod, which, whole);
+    t.pos.push(...pos);
+    t.nor.push(...nor);
+    return t.geometry();
+  }
   const L = tp.length;
   const T = tp.thickness;
   const sink = T * SINK;
@@ -751,6 +802,17 @@ export function sprinkleModel(tp: ToppingDef, lod: number): BufferGeometry {
       if (lod < 0) ball(t, L / 2, 28, 16, sink);
       else ball(t, L / 2, 12, 7, sink);
       break;
+    case 'bean':
+    case 'corn': {
+      ball(t, L / 2, lod < 0 ? 28 : 12, lod < 0 ? 16 : 7, 0);
+      // drawn in to its own axes, about its middle
+      const k = ballAxes(tp);
+      for (let i = 0; i < t.pos.length; i += 3) {
+        for (let c = 0; c < 3; c++) t.pos[i + c] = (t.pos[i + c] - (c === 2 ? L / 2 : 0)) * k[c] + (c === 2 ? ballOf(tp)[1] : 0);
+        [t.nor[i], t.nor[i + 1], t.nor[i + 2]] = norm([t.nor[i] / k[0], t.nor[i + 1] / k[1], t.nor[i + 2] / k[2]]);
+      }
+      break;
+    }
     case 'star':
       if (lod <= 0) star(t, L / 2, T, true);
       else if (lod === 1) star(t, L / 2, T, false);
@@ -780,7 +842,7 @@ export function sprinkleModel(tp: ToppingDef, lod: number): BufferGeometry {
 
 /** Shapes that stand in their own sight: a low look at a crumpled leaf takes in the near sides of its folds, and not what lies behind them. */
 function foldsOver(shape: ToppingDef['shape']): boolean {
-  return shape !== 'jimmy' && shape !== 'quin' && shape !== 'bead' && shape !== 'pearl';
+  return shape !== 'jimmy' && shape !== 'quin' && shape !== 'bead' && shape !== 'pearl' && shape !== 'drop' && shape !== 'bean' && shape !== 'corn';
 }
 
 /** How much of the triangle at `i` of a model the rest of it leaves in sight, looked at along (dx, dy, dz) from the eye's side: of three points on it, so many thirds. */
@@ -825,14 +887,15 @@ const faces = new Map<string, Face[]>();
 const LOOK_AFAR = Math.PI / 36;
 const LOOK_DEEP = 2.5;
 /** What the eye sees of a piece from afar, face by face, every way round. */
-function facesSeen(tp: ToppingDef): Face[] {
-  let out = faces.get(tp.id);
+function facesSeen(tp: ToppingDef, which: number): Face[] {
+  const key = `${tp.id}:${which}`;
+  let out = faces.get(key);
   if (out) return out;
   out = [];
-  const g = sprinkleModel(tp, 0);
+  const g = sprinkleModel(tp, 0, which);
   const p = g.getAttribute('position').array as Float32Array;
   const n = g.getAttribute('normal').array as Float32Array;
-  const outline = outlineOf(tp);
+  const outline = ownOutline(tp, which);
   const thin = isThinShape(tp.shape);
   const folded = foldsOver(tp.shape);
   const ce = Math.cos(LOOK_AFAR);
@@ -860,7 +923,7 @@ function facesSeen(tp: ToppingDef): Face[] {
     all += w;
   }
   for (const f of out) f.share /= all;
-  faces.set(tp.id, out);
+  faces.set(key, out);
   return out;
 }
 
@@ -893,14 +956,15 @@ function faceColour(tp: ToppingDef, a: readonly number[], tone: number, ground: 
 /**
  * The colour (linear) a piece of this colour comes to over all its faces, as they are seen from afar, on glaze of the colour `ground`; and
  * with a colour-blind pattern's mark on it (pattern.ts), of the colour `mark`, as much of that as covers what is seen: a half is more than
- * half of a nut from the side, and what lies in the arms of a star is hardly seen.
+ * half of a nut from the side, and what lies in the arms of a star is hardly seen. `which` of its colours it is counts where each has a model of its own.
  */
-export function tonedMean(tp: ToppingDef, a: readonly number[], ground: readonly number[], mark: readonly number[] = a, pattern = 0): [number, number, number] {
+export function tonedMean(tp: ToppingDef, a: readonly number[], ground: readonly number[], mark: readonly number[] = a, pattern = 0, which = 0): [number, number, number] {
+  const model = which % modelsOf(tp);
   if (tp.finish.tones === 0 && pattern === 0) return [a[0], a[1], a[2]];
-  const p = sprinkleModel(tp, 0).getAttribute('position').array as Float32Array;
+  const p = sprinkleModel(tp, 0, model).getAttribute('position').array as Float32Array;
   const out: [number, number, number] = [0, 0, 0];
   const c: [number, number, number] = [0, 0, 0];
-  for (const f of facesSeen(tp)) {
+  for (const f of facesSeen(tp, model)) {
     const on = markOn(tp, p, f.first, pattern);
     faceColour(tp, a, f.tone, ground, c);
     for (let k = 0; k < 3; k++) out[k] += f.share * (1 - on) * c[k];
@@ -914,18 +978,19 @@ export function tonedMean(tp: ToppingDef, a: readonly number[], ground: readonly
 const LUM = [0.2126, 0.7152, 0.0722] as const;
 const lumOf = (c: readonly number[]): number => LUM[0] * c[0] + LUM[1] * c[1] + LUM[2] * c[2];
 
-/** How bright a face of a tone is against the mean of the whole piece (tonedMean), over the topping's colours. */
-export function toneShare(tp: ToppingDef, tone: number): number {
+/** How bright a face of a tone is against the mean of the whole piece (tonedMean), over the topping's colours, or for one of them (`only`). */
+export function toneShare(tp: ToppingDef, tone: number, only = -1): number {
   const ground = groundOf(tp);
   const c: [number, number, number] = [0, 0, 0];
   let face = 0;
   let piece = 0;
-  for (const v of tp.variants) {
+  tp.variants.forEach((v, i) => {
+    if (only >= 0 && i !== only) return;
     const a = sugared(linearRgb(v.color));
     faceColour(tp, a, tone, ground, c);
     face += lumOf(c);
-    piece += lumOf(tonedMean(tp, a, ground));
-  }
+    piece += lumOf(tonedMean(tp, a, ground, a, 0, i));
+  });
   return face / piece;
 }
 
@@ -950,7 +1015,20 @@ function toneSpread(tp: ToppingDef): number {
   const c: [number, number, number] = [0, 0, 0];
   let sum = 0;
   let of = 0;
-  for (const f of facesSeen(tp)) {
+  // (where each colour has a model of its own, each has its own faces, and its own brightness to spread about)
+  const models = modelsOf(tp);
+  if (models > 1) {
+    const each = own.map((a, i) => {
+      const lum = facesSeen(tp, i % models).map((f) => {
+        faceColour(tp, a, f.tone, ground, c);
+        return [f.share, lumOf(c)];
+      });
+      const mean = lum.reduce((s, [w, l]) => s + w * l, 0);
+      return Math.sqrt(lum.reduce((s, [w, l]) => s + w * (l / mean - 1) ** 2, 0));
+    });
+    return each.reduce((s, x) => s + x, 0) / each.length;
+  }
+  for (const f of facesSeen(tp, 0)) {
     let t = 0;
     for (const a of own) {
       faceColour(tp, a, f.tone, ground, c);
@@ -967,7 +1045,7 @@ function toneSpread(tp: ToppingDef): number {
  * it (src/render/pattern.ts), as they are on the painted piece's 2 (a + b) beyond the instanced range.
  */
 export function patternSpan(tp: ToppingDef): number {
-  return tp.shape === 'crystal' ? tp.length * 0.8 : tp.length;
+  return tp.shape === 'crystal' || tp.shape === 'block' ? tp.length * 0.8 : tp.length;
 }
 
 /**
@@ -984,7 +1062,7 @@ export function paintedShape(tp: ToppingDef): { a: number; b: number; h: number 
   const o = farOutlineOf(tp);
   const top = o.top;
   const k = 4 - Math.PI;
-  const b = p.a === 0 || top >= Math.PI * l * l ? Math.sqrt(top / Math.PI) : (4 * l - Math.sqrt(16 * l * l - 4 * k * top)) / (2 * k);
+  const b = p.a === 0 || top >= Math.PI * l * l ? Math.sqrt(top / Math.PI + holeOf(tp) ** 2) : (4 * l - Math.sqrt(16 * l * l - 4 * k * top)) / (2 * k);
   // and as tall as makes the pieces it paints in front hide as much of the ground behind as the model does
   // seen 12 degrees up, about where pieces are painted (donut.ts looks toward the eye for pieces within b of a
   // point, over h cot E): h (1.27 a + 2 b) cot E = hides - top
@@ -992,6 +1070,11 @@ export function paintedShape(tp: ToppingDef): { a: number; b: number; h: number 
   const e = FAR_ELEVATIONS.indexOf(12);
   const side = Math.max(0, o.hides[e] - o.top) * Math.tan((12 * Math.PI) / 180);
   return { a, b, h: side / (1.27 * a + 2 * b) };
+}
+
+/** The hole a painted piece shows the ground through, metres across half of it: a ring's, less what its rib and its seeds fill of that. */
+export function holeOf(tp: ToppingDef): number {
+  return tp.shape === 'ring' ? tp.length * 0.28 : 0;
 }
 
 function paintedBase(tp: ToppingDef): { a: number; b: number; h: number } {
@@ -1012,6 +1095,23 @@ function paintedBase(tp: ToppingDef): { a: number; b: number; h: number } {
       return { a: tp.length * 0.16, b: tp.length * 0.3, h: tp.thickness };
     case 'crystal':
       return { a: tp.length * 0.1, b: tp.length * 0.3, h: tp.thickness * 1.2 };
+    case 'drop':
+    case 'crescent':
+      return { a: tp.length / 2 - tp.thickness / 2, b: tp.thickness / 2, h: tp.thickness };
+    case 'seed':
+      return { a: tp.length * 0.25, b: tp.length * 0.25, h: tp.thickness };
+    case 'bean':
+      return { a: tp.length * 0.1, b: tp.length * 0.4, h: tp.length * 0.76 };
+    case 'corn':
+      return { a: 0, b: tp.length / 2, h: tp.length * 0.9 };
+    case 'ring':
+      return { a: 0, b: tp.length * 0.46, h: tp.thickness };
+    case 'scale':
+      return { a: tp.length * 0.12, b: tp.length * 0.36, h: tp.thickness };
+    case 'slice':
+      return { a: tp.length * 0.22, b: tp.length * 0.26, h: tp.thickness };
+    case 'block':
+      return { a: tp.length * 0.05, b: tp.length * 0.35, h: tp.thickness };
   }
 }
 
@@ -1055,6 +1155,15 @@ const SHADES: Record<ToppingDef['shape'], readonly [perMetre: number, rim: numbe
   curl: [1.2, 0.7e-4],
   crystal: [1.52, 0.65e-4],
   leaf: [1.52, -4.8e-4],
+  drop: [1.51, -1.55e-4],
+  crescent: [1.17, 1.8e-4],
+  scale: [1.54, -3e-4],
+  bean: [1.74, -0.35e-4],
+  ring: [1.72, -7.15e-4],
+  corn: [1.73, -1.65e-4],
+  seed: [1.56, -1.2e-4],
+  slice: [1.57, -3.6e-4],
+  block: [1.93, -2.95e-4],
 };
 
 /**
@@ -1069,6 +1178,7 @@ export function shadeOf(tp: ToppingDef): { high: number; perMetre: number; rim: 
   switch (tp.shape) {
     case 'quin':
     case 'star':
+    case 'ring':
       high = T + 0.45 * b;
       break;
     case 'leaf':
@@ -1398,6 +1508,28 @@ export const EVENLY = 0.42;
 /** The elevations, degrees, the far field's look of a piece is kept at (seenTable): closer together low down, where it changes most. */
 export const FAR_ELEVATIONS = [2, 6, 12, 24, 45, 90];
 
+/** The mean of how a kind's models are seen: each counts as much as another, its tops and its sides by how much of it they are. */
+function meanSeen(of: readonly Seen[][][]): Seen[][] {
+  return of[0].map((row, e) => row.map((_, d) => {
+    const all = of.map((x) => x[e][d]);
+    const tops = all.reduce((s, x) => s + x.top, 0);
+    const sides = all.length - tops;
+    const top = (f: (x: Seen) => number): number => all.reduce((s, x) => s + x.top * f(x), 0) / Math.max(tops, 1e-9);
+    const side = (f: (x: Seen) => number): number => all.reduce((s, x) => s + (1 - x.top) * f(x), 0) / Math.max(sides, 1e-9);
+    const [to, tu] = [top((x) => x.topOut), top((x) => x.topUp)];
+    const [so, sa, su] = [side((x) => x.sideOut), side((x) => x.sideAcross), side((x) => x.sideUp)];
+    const tl = Math.hypot(to, tu) || 1;
+    const sl = Math.hypot(so, sa, su) || 1;
+    return {
+      top: tops / all.length,
+      topOut: to / tl, topUp: tops > 0 ? tu / tl : 1,
+      sideOut: sides > 0 ? so / sl : 1, sideAcross: sa / sl, sideUp: su / sl,
+      topContact: tops > 0 ? top((x) => x.topContact) : 1, sideContact: sides > 0 ? side((x) => x.sideContact) : 1,
+      topRho: tops > 0 ? top((x) => x.topRho) : 1, sideRho: sides > 0 ? side((x) => x.sideRho) : 1,
+    };
+  }));
+}
+
 /**
  * What the far field needs of a topping's closest model: its outline and the ground it hides at each of
  * FAR_ELEVATIONS (farOutlineOf), and how it is seen at each of FAR_ELEVATIONS past each of FAR_DEPTHS of pieces
@@ -1406,5 +1538,7 @@ export const FAR_ELEVATIONS = [2, 6, 12, 24, 45, 90];
 export function farLookOf(tp: ToppingDef): Outline & { seen: Seen[][] } {
   const o = farOutlineOf(tp);
   const elev = FAR_ELEVATIONS.map((e) => (Math.min(e, 89.9) * Math.PI) / 180);
+  const models = modelsOf(tp);
+  if (models > 1) return { ...o, seen: meanSeen(Array.from({ length: models }, (_, i) => seenTable(sprinkleModel(tp, -1, i), tp.thickness, tp.finish.foot, false, ownOutline(tp, i), elev, FAR_DEPTHS, foldsOver(tp.shape), (t) => toneShare(tp, t, i)))) };
   return { ...o, seen: seenTable(sprinkleModel(tp, -1), tp.thickness, tp.finish.foot, isThinShape(tp.shape), o, elev, FAR_DEPTHS, foldsOver(tp.shape), tp.finish.tones > 0 ? (t) => toneShare(tp, t) : undefined) };
 }

@@ -92,6 +92,23 @@ automation, hidden finds, an ending.
 | The finds | hot and cold detectors (*Cozy Grove*'s dowsing rod, the Dowsing Machine of the *Pokémon* games) | the brief's layer, with its own fork, shelf, tags and lines |
 | The interface | the big button and store column of clicker games (*Cookie Clicker*); per-part percentages of washing sims | own: a first-person view with a rolling counter, a pouch, wages, tickets on a rail and a catalog at a locker |
 
+## The second order (job S-4, 2026-12-25)
+
+The everything bagel's own names: its ten zones and ten kinds, in both languages, and the order itself. 13 web
+searches in the same way, the names in quotes, with a word such as game, brand, trademark, place, street, dizi, oyun
+or marka. They were checked before any was written into the game, so nothing had to be renamed there.
+
+| Name | Found | Verdict |
+|---|---|---|
+| Everything bagel; "hold everything" | a common food and a common order; an everything bagel is a prop of the film *Everything Everywhere All at Once* (2022). Two small web games about bagels (a clicker, a shop) | kept: the brief's own words; nothing of the film is used (no black ring, no joke about the universe) |
+| The Seed Bank (zone 7, as first proposed) | a tabletop game of that name, a SEEDBANK trademark application, and firms that sell seeds | not used: The Seedy Part (nothing found) |
+| The Other End (zone 10, as first proposed) | a puzzle game of that name on Steam, and a jam game | not used: The Expensive End (nothing found) |
+| The Salt Flats (zone 9, as first proposed) | the everyday name of real places | not used: Rock Salt Ridge (nothing found; there is a Salt Ridge in Oregon) |
+| The Plain, Rye Side, Onion Row, Poppy Thousands, Chilli Quarter, Garlic Reach | no game, brand or place of the name (*The Plains* is a visual novel) | kept |
+| Pepper District | none of the name (Pepper Park is a quarter of the online game *Neocron*) | kept: a plain word and a plain word |
+| Sade Ova, Çavdar Yakası, Soğan Sokağı, Binbir Haşhaş, Acı Mahalle, Karabiber Semti, Çekirdek Köşesi, Sarımsak Burnu, Kaya Tuzu Sırtı, Pahalı Uç | no game, series, brand or place of the name; the streets and quarters of Turkish television (Cennet Mahallesi, Çukur) are others | kept |
+| the kinds (sesame seeds, peppercorns, coarse salt and so on) | plain names of food | not searched |
+
 ## Sources
 
 - *Order Up!*: <https://en.wikipedia.org/wiki/Order_Up!>, <https://www.giantbomb.com/games/3030-20924/>
@@ -113,3 +130,7 @@ automation, hidden finds, an ending.
 - Jimmies: <https://trademark.justia.com/873/80/crunchy-87380686.html>,
   <https://almanac.com/fact/why-do-some-people-call-ice-cream>
 - Kazı kazan: <https://www.cnnturk.com/haberleri/kazi-kazan>
+- The second order: <https://en.wikipedia.org/wiki/Everything_bagel>, <https://thegamecrafter.com/games/seed-bank>,
+  <https://trademark.justia.com/985/50/seedbank-98550093.html>, <https://store.steampowered.com/app/5436490>,
+  <https://hyrothesecond.itch.io/the-other-end-demo>, <https://enigma-phoebus.itch.io/the-plains-visual-novel>,
+  <https://wiki.techhaven.org/Pepper_Park>

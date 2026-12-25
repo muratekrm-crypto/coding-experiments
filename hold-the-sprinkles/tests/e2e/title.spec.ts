@@ -4,6 +4,7 @@
 // taken or written by being shown. The benchmark behind the title still times the view at work (D452).
 
 import type { Page } from '@playwright/test';
+import { PLATE_BAGEL } from '../../src/content/plates.ts';
 import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { expect, test, windowAt } from './fixtures.ts';
 import { PAD, padPress, plugInPad } from './pad.ts';
@@ -175,6 +176,20 @@ test.describe('with shifts saved', () => {
     await copied(page, '1/', '2/');
     await copied(page, '1/', '3/');
     await inSight(page, 'three finished shifts', [5, 5, 5]);
+  });
+
+  test('and so when what the cards hold is the second order: three bagels under way, and three finished', async ({ page }) => {
+    test.setTimeout(300_000);
+    for (const [what, stage, buttons] of [
+      ['three bagels', `h.freeze(true); h.fixture('4h'); h.plate(${PLATE_BAGEL});`, 4],
+      ['three finished bagels', `${LAST_ONE} h.plate(${PLATE_BAGEL}); h.overlay('none'); ${PLUCK} h.command({ t: 'bell' }); h.advance(0.5, 10);`, 5],
+    ] as const) {
+      await played(page, stage);
+      await copied(page, '1/', '2/');
+      await copied(page, '1/', '3/');
+      await inSight(page, what, [buttons, buttons, buttons]);
+      await expect(page.locator('.timecard[data-slot="3"] .tc-line.shift dd')).toHaveText(/ · Bagel$/);
+    }
   });
 
   test('and so with a slot in trouble, whose card is wider than the others: its save damaged; a finished shift in it and one that failed kept aside (D539)', async ({ page }) => {

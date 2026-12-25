@@ -14,18 +14,20 @@ import { FINDS } from '../../src/content/finds.ts';
 import { MILESTONES } from '../../src/content/milestones.ts';
 import { PARTY } from '../../src/content/party.ts';
 import { PERKS } from '../../src/content/perks.ts';
+import { PLATE_DONUT } from '../../src/content/plates.ts';
 import { TOOLS } from '../../src/content/tools.ts';
 import { ZONES } from '../../src/content/zones.ts';
-import { achKey, catKey, detectLocale, findKey, milestoneLineKey, partyKey, perkKey, pseudo, setLocale, tableKeys, ticketNoteKey, ticketOrderKey, toolNameKey, zoneNameKey } from '../../src/i18n/index.ts';
+import { achKey, catKey, detectLocale, findKey, milestoneLineKey, partyKey, perkKey, pseudo, setLocale, setPlate, tableKeys, ticketNoteKey, ticketOrderKey, toolNameKey, zoneNameKey } from '../../src/i18n/index.ts';
 import { perkRule } from '../../src/ui/perkdata.ts';
 import { SETTING_SECTIONS } from '../../src/ui/settings.ts';
+import { WORDS } from './tables.ts';
 
 const en = EN as Record<string, string>;
 const tr = TR as Record<string, string>;
 const placeholders = (s: string): string[] => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
-/** Strings that are the same in both languages on purpose: templates with no words of their own (their numbers are formatted for each language). */
-const SAME_IN_BOTH = new Set(['hud.pouchCap', 'hud.stat', 'ticket.progress', 'ticket.colourOrder', 'fmt.list', 'lf.zoneCount', 'unit.cm', 'unit.m', 'unit.km', 'unit.mult', 'unit.deg', 'find.bonus', 'find.cash', 'hb.ctl.none']);
+/** Strings that are the same in both languages on purpose: templates with no words of their own (their numbers are formatted for each language), and the words both have. */
+const SAME_IN_BOTH = new Set(['hud.pouchCap', 'hud.stat', 'ticket.progress', 'ticket.colourOrder', 'card.shiftValue', 'fmt.list', 'lf.zoneCount', 'unit.cm', 'unit.m', 'unit.km', 'unit.mult', 'unit.deg', 'find.bonus', 'find.cash', 'hb.ctl.none', 'plate.donut.name', 'plate.donut.word', 'plate.bagel.word']);
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -82,7 +84,7 @@ describe('string table', () => {
   it('keeps catalog text inside its limits: names 22 characters, descriptions two short lines, flavour one line', () => {
     for (const item of CATALOG) {
       if (item.planned) continue;
-      for (const table of [en, tr]) {
+      for (const { table } of WORDS) {
         const name = table[catKey(item, 'name')];
         const desc = table[catKey(item, 'desc')];
         const flavour = table[catKey(item, 'flavour')];
@@ -107,9 +109,9 @@ describe('string table', () => {
     const check = (role: string, limit: number, text: string): void => {
       if ([...text].length > limit || text.includes('\n')) over.push(`${role} (${[...text].length} > ${limit}): ${text}`);
     };
-    for (const loc of ['en', 'tr'] as const) {
-      setLocale(loc);
-      const table = loc === 'en' ? en : tr;
+    for (const { name: loc, loc: lang, plate, table } of WORDS) {
+      setLocale(lang);
+      setPlate(plate);
       for (const item of CATALOG) {
         if (item.planned) continue;
         check(`${loc} ${item.id} name`, NAME, table[catKey(item, 'name')]);
@@ -143,6 +145,7 @@ describe('string table', () => {
       ZONES.forEach((_, z) => check(`${loc} zone ${z + 1} name`, NAME, table[zoneNameKey(z + 1)]));
     }
     setLocale('en');
+    setPlate(PLATE_DONUT);
     expect(over).toEqual([]);
   });
 
@@ -158,7 +161,7 @@ describe('string table', () => {
   it('keeps ticket text inside its limits: the order two lines of the check, the note one line', () => {
     for (let k = 0; k < TICKETS.length; k++) {
       const def = TICKETS[k];
-      for (const table of [en, tr]) {
+      for (const { table } of WORDS) {
         // the count as printed, with its thousands separators
         const order = table[ticketOrderKey(k)].replace('{n}', def.count.toLocaleString('en-US'));
         const note = table[ticketNoteKey(k)];
@@ -184,8 +187,8 @@ describe('string table', () => {
 
   it('can draw every character of every string in every bundled face', () => {
     const chars = new Set<string>();
-    for (const table of [en, tr]) for (const v of Object.values(table)) for (const ch of v) chars.add(ch);
-    for (const v of Object.values(en)) for (const ch of pseudo(v)) chars.add(ch);
+    for (const { table } of WORDS) for (const v of Object.values(table)) for (const ch of v) chars.add(ch);
+    for (const { loc, table } of WORDS) if (loc === 'en') for (const v of Object.values(table)) for (const ch of pseudo(v)) chars.add(ch);
     chars.delete('\n');
     const css = readFileSync('src/ui/fonts.css', 'utf8');
     const faces = new Map<string, string[]>();

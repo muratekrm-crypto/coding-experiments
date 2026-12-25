@@ -1,7 +1,10 @@
 // The ten toppings. Every one of them counts as a "sprinkle" (Handbook, rule 4).
 // Variants are what colour orders ask for and what same-colour perks chain through.
 
-export type ToppingShape = 'jimmy' | 'quin' | 'bead' | 'star' | 'pearl' | 'nut' | 'curl' | 'crystal' | 'leaf';
+/** The donut's shapes, and those only the bagel has (plates.ts; src/render/bagelmodels.ts). */
+export type ToppingShape =
+  | 'jimmy' | 'quin' | 'bead' | 'star' | 'pearl' | 'nut' | 'curl' | 'crystal' | 'leaf'
+  | 'drop' | 'crescent' | 'scale' | 'bean' | 'ring' | 'corn' | 'seed' | 'slice' | 'block';
 
 export interface VariantDef {
   /** String key suffix: variant.<topping>.<key> */
@@ -37,8 +40,8 @@ export interface FinishDef {
   metal: number;
   /** A coat of pearl: pink and green toward its edge (0..1). */
   pearl: number;
-  /** What the tones of its model's faces do (src/render/shapes.ts: a nut's cut side, a crystal's facets): 0 nothing, 1 darker and clearer, 2 roasted browner and paler within. */
-  tones: 0 | 1 | 2;
+  /** What the tones of its model's faces do (src/render/shapes.ts: a nut's cut side, a crystal's facets): 0 nothing, 1 darker and clearer, 2 roasted browner and paler within, 3 (the bagel's) darker, and cream-coloured in its ribs, stripes and flesh. */
+  tones: 0 | 1 | 2 | 3;
   /** How clear it is: what of the glaze under it its deep faces show. */
   clear: number;
   /** How much of the light reaches its foot, where it meets the glaze, and the glaze round that: little under what is thick, most under a thin curl. */

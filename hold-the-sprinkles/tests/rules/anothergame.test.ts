@@ -8,6 +8,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ENGINE_IDLE_AFTER, dripGain, engineLevel, zipLevel } from '../../src/audio/sfx.ts';
 import { TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_VAC } from '../../src/content/tools.ts';
+import { PLATES } from '../../src/content/plates.ts';
 import { TRAVEL } from '../../src/content/travel.ts';
 import { cellPieces, pieceColours } from '../../src/render/worldtex.ts';
 import { cellAt, ringAt, surfDist, tileAt, tileCenterU, tileCenterV } from '../../src/sim/geom.ts';
@@ -211,6 +212,12 @@ const KEPT: readonly (readonly [why: string, ...where: RegExp[]])[] = [
     /^renderer\.glazier\.(tank\.(of|upTo|links\.\d+)\.\d+|heaped|safe|wide\.halves\.(split|count))$/,
     /^renderer\.party\.((solids|cloths)\.(ends\.\d+|up)|platesOld)$/,
   ],
+  [
+    'what a plate that was on screen before is drawn with (renderer.ts serve): made once, and off the screen until that plate is back',
+    /^renderer\.plateAssets\.bagel$/,
+    /^renderer\.(highlight\.made|fx\.airs)\.\[object Object\]/,
+    /^renderer\.(tunnel\.platefuls|placed\.(boxesOn|ants\.(materials|(fine|plain|far)\.platefuls)))\.1$/,
+  ],
   ["how much spray a blast of candy may set off at once: a tenth of a second's worth at most, as after any pause", /^renderer\.blastRate\.tokens$/],
   [
     "what a frame hands to its parts and the ants' trails, made once: filled before they are read, and read only as far as they are filled",
@@ -279,24 +286,29 @@ function watch(g: OpenGame, secs: number, inp: Partial<InputFrame>): string[] {
   return out;
 }
 
-let used: OpenGame;
-let fresh: OpenGame;
-/** What the last game had under way as it was left. */
-let left: Record<string, number | boolean>;
-/** Of the next game, on the page used and on the fresh one: what is under way after its first frame, where the stragglers of the tiles finished in it go, and what is seen and heard from it on. */
-let begun: Record<string, number | boolean>[];
-let leapTo: number[][][];
-let went: string[][];
-/** What the used page keeps besides, after that first frame. */
-let kept: string[];
+interface Change {
+  used: OpenGame;
+  /** What the last game had under way as it was left. */
+  left: Record<string, number | boolean>;
+  /** Of the next game, on the page used and on the fresh one: what is under way after its first frame, where the stragglers of the tiles finished in it go, and what is seen and heard from it on. */
+  begun: Record<string, number | boolean>[];
+  leapTo: number[][][];
+  went: string[][];
+  /** What the used page keeps besides, after that first frame. */
+  kept: string[];
+}
 
-beforeAll(async () => {
-  openStubPage();
-  used = await openGame(crewed(5));
-  busyShift(used);
-  left = underWay(used);
-  fresh = await openGame(newSim());
+/** From a busy shift on this plate (content/plates.ts) to another one, on a donut; and that one on a page just opened. */
+async function change(plate: number): Promise<Change> {
+  const last = crewed(5);
+  last.s.plate = plate;
+  const used = await openGame(last);
+  const fresh = await openGame(newSim());
   const both = [used, fresh];
+  // (the pieces' colours are laid out as the settings are applied, which a stub page leaves out, and as another plate comes)
+  for (const g of both) g.renderer['applyToppingLook']();
+  busyShift(used);
+  const left = underWay(used);
   for (const g of both) {
     g.game.setSim(nextGame(), 0, -0.5);
     // a purchase, a plaque, a colony's move and a far piece of candy in its first tick, each heard by what came before
@@ -305,25 +317,53 @@ beforeAll(async () => {
     say(g, { t: 'buy', item: 'brush.unlock', level: 1, mc: 0 }, { t: 'achievement', index: 4 }, { t: 'colonyMoved', index: 0 }, { t: 'pop', cell: cellAt(p.u + 30 / ringAt(p.v), p.v), chain: 0, n: 1 });
     for (const src of [SRC_FLIES, SRC_BOTS, SRC_BRUSH]) say(g, { t: 'tileDone', tile: tileAt(p.u, p.v), src, n: 0, bonus: 0 });
   }
-  went = both.map((g) => watch(g, FRAME, {}));
-  begun = both.map(underWay);
-  leapTo = both.map((g) => g.renderer.fx.uLeapTo.value.map((at) => at.toArray()));
+  const went = both.map((g) => watch(g, FRAME, {}));
+  const begun = both.map(underWay);
+  const leapTo = both.map((g) => g.renderer.fx.uLeapTo.value.map((at) => at.toArray()));
   const parts = both.map((g) => ({ game: g.game, renderer: g.renderer, sfx: g.sfx, hud: g.hud, controls: g.controls }));
-  kept = differences(parts[0], parts[1], '', []);
+  const kept = differences(parts[0], parts[1], '', []);
   both.forEach((g, i) => {
     went[i].push(...watch(g, 0.2, { buttons: BTN_USE }));
     g.controls.queue({ t: 'tool', tool: TOOL_BRUSH });
     went[i].push(...watch(g, 1, { buttons: BTN_USE, mf: 1 }));
   });
-}, 120_000);
+  return { used, left, begun, leapTo, went, kept };
+}
 
-describe('another game on screen', () => {
+/** The page used, its last game a donut. */
+let used: OpenGame;
+const changes: Change[] = [];
+
+beforeAll(async () => {
+  openStubPage();
+  for (let plate = 0; plate < PLATES.length; plate++) changes.push(await change(plate));
+  used = changes[0].used;
+}, 240_000);
+
+describe.each(PLATES.map((p, i) => [p.id, i] as const))('another game on screen after a %s', (_, last) => {
   it('starts with none of what the last one had under way', () => {
+    const { left, begun, leapTo } = changes[last];
     expect(Object.keys(left).filter((k) => !left[k]), 'not under way in the last game, so not looked at here').toEqual([]);
     expect(begun[0]).toEqual(begun[1]);
     expect(leapTo[0]).toEqual(leapTo[1]);
   });
 
+  it('is seen and heard as on a page just opened', () => {
+    const { went } = changes[last];
+    const all = went[1].join(', ');
+    for (const sound of ['room', 'crew', 'brush', '"tick0"', '"stamp"', '"plaque"', '"tile"', '"pickup"', '"pop0"', '"fill"', 'pull', 'skitter']) expect(all).toContain(sound);
+    expect(went[0]).toEqual(went[1]);
+  });
+
+  it('finds nothing else kept on the page but what need not go', () => {
+    const fine = KEPT.flatMap(([, ...where]) => where);
+    const more = changes[last].kept.filter((x) => !fine.some((r) => r.test(x.slice(0, x.indexOf(':')))));
+    expect(more, 'kept from the last game: let it go in setSim (renderer.ts settle, sfx.ts reset, hud.ts newShift), or add it to KEPT with why it need not').toEqual([]);
+  });
+
+});
+
+describe('another game on screen', () => {
   it('shows its own sprinkles in the far field, though only the cells that differ from the last one on the same world were filled again (job M7-10)', () => {
     const was = newSim();
     used.game.setSim(was, 0, -0.5);
@@ -342,18 +382,6 @@ describe('another game on screen', () => {
       }
       expect(wrong).toBe(0);
     }
-  });
-
-  it('is seen and heard as on a page just opened', () => {
-    const all = went[1].join(', ');
-    for (const sound of ['room', 'crew', 'brush', '"tick0"', '"stamp"', '"plaque"', '"tile"', '"pickup"', '"pop0"', '"fill"', 'pull', 'skitter']) expect(all).toContain(sound);
-    expect(went[0]).toEqual(went[1]);
-  });
-
-  it('finds nothing else kept on the page but what need not go', () => {
-    const fine = KEPT.flatMap(([, ...where]) => where);
-    const more = kept.filter((x) => !fine.some((r) => r.test(x.slice(0, x.indexOf(':')))));
-    expect(more, 'kept from the last game: let it go in setSim (renderer.ts settle, sfx.ts reset, hud.ts newShift), or add it to KEPT with why it need not').toEqual([]);
   });
 
   it('says its own count, to those the display is read out to, from the first frame of its cold open: the wheels roll up to it', () => {

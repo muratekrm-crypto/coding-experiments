@@ -28,9 +28,8 @@ import {
   type IUniform,
   type PerspectiveCamera,
 } from 'three';
-import { TOPPINGS } from '../content/toppings.ts';
+import { PLATES, PLATE_DONUT, type PlateDef } from '../content/plates.ts';
 import { TRAVEL } from '../content/travel.ts';
-import { ZONES } from '../content/zones.ts';
 import { hash32, unit } from '../sim/hash.ts';
 import { linearRgb } from './build.ts';
 import { HASH, HEADER, LIGHTING } from './glsl.ts';
@@ -175,9 +174,16 @@ const float LIP = ${PIPE.lip.toFixed(3)};
 const float EVERY = ${(PIPE_LENGTH / PIPE.bands).toFixed(4)};
 const float BAND = ${PIPE.band.toFixed(3)};
 const float TURN = 6.283185307179586;
+#ifdef BAGEL
+// (a bagel is boiled and baked, not fried: a paler, closer crumb under a browner crust)
+const vec3 CRUMB = ${c('#F8E6C0')};
+const vec3 PORE = ${c('#D2A263')};
+const vec3 CRUST = ${c('#A8602A')};
+#else
 const vec3 CRUMB = ${c('#FFE3A8')};
 const vec3 PORE = ${c('#CE8D42')};
 const vec3 CRUST = ${c('#D69350')};
+#endif
 const vec3 BRASS = ${c('#F2C463')};
 const vec3 BROWN = ${c('#965F20')};         // ... where it mirrors nothing bright
 const vec3 SMEAR = ${c('#D29A4A')};         // ... and going by too fast to be seen as more than a tone, as light as the wall
@@ -458,6 +464,11 @@ export class TunnelView {
   private readonly looks: number[] = new Array<number>(9).fill(0);
   private riding = false;
   private side = 1;
+  /** The plate on screen, and what is made of each that has been: the wall's material, the candy, the zones' frostings. */
+  private plate: number = PLATE_DONUT;
+  private readonly platefuls = new Map<number, { wall: RawShaderMaterial; candy: InstancedBufferGeometry; frostings: readonly (readonly number[])[] }>();
+  private readonly wall: Mesh;
+  private readonly candy: Mesh;
 
   constructor(shared: Record<string, IUniform>) {
     this.uniforms = {
@@ -475,9 +486,12 @@ export class TunnelView {
     const wall = new BufferGeometry();
     wall.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
     // drawn over whatever is there, and into depth: nearer than anything of the world's
-    const mat = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: WALL_VERT, fragmentShader: WALL_FRAG, uniforms: this.uniforms, depthFunc: AlwaysDepth });
+    const mat = this.wallOn(PLATE_DONUT);
     const pieces = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: CANDY_VERT, fragmentShader: CANDY_FRAG, uniforms: this.uniforms });
-    const meshes = [new Mesh(wall, mat), new Mesh(candyAlong(), pieces)];
+    const candy = candyAlong(PLATES[PLATE_DONUT]);
+    const meshes = [new Mesh(wall, mat), new Mesh(candy, pieces)];
+    [this.wall, this.candy] = meshes;
+    this.platefuls.set(PLATE_DONUT, { wall: mat, candy, frostings: frostingsOf(PLATES[PLATE_DONUT]) });
     meshes.forEach((m, k) => {
       m.frustumCulled = false;
       m.matrixAutoUpdate = false;
@@ -486,6 +500,19 @@ export class TunnelView {
     });
     this.scene.matrixAutoUpdate = false;
     this.scene.matrixWorldAutoUpdate = false;
+  }
+
+  private wallOn(plate: number): RawShaderMaterial {
+    return new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: WALL_VERT, fragmentShader: WALL_FRAG, uniforms: this.uniforms, depthFunc: AlwaysDepth, defines: plate === PLATE_DONUT ? {} : { BAGEL: 1 } });
+  }
+
+  /** Another plate is on screen (content/plates.ts): the pipe goes through that, and its pieces are carried along. */
+  serve(plate: number): void {
+    let its = this.platefuls.get(plate);
+    if (its === undefined) this.platefuls.set(plate, (its = { wall: this.wallOn(plate), candy: candyAlong(PLATES[plate]), frostings: frostingsOf(PLATES[plate]) }));
+    this.plate = plate;
+    this.wall.material = its.wall;
+    this.candy.geometry = its.candy;
   }
 
   /** For tests: how nearly the rider looks straight down the pipe, 1 for just so (the cosine of the angle between). */
@@ -535,8 +562,9 @@ export class TunnelView {
     }
     this.zones[0] = f.from;
     this.zones[1] = f.to;
-    const from = FROSTINGS[f.from];
-    const to = FROSTINGS[f.to];
+    const { frostings } = this.platefuls.get(this.plate)!;
+    const from = frostings[f.from];
+    const to = frostings[f.to];
     (u.uFrom.value as Vector3).set(from[0], from[1], from[2]);
     (u.uTo.value as Vector3).set(to[0], to[1], to[2]);
   }
@@ -563,7 +591,7 @@ const lightOf = (c: readonly number[]): number => 0.2126 * c[0] + 0.7152 * c[1] 
  * the whole view.
  */
 const RING_LIGHT = 0.22;
-const FROSTINGS: readonly (readonly number[])[] = [ZONES[0], ...ZONES].map((z) => {
+const frostingsOf = ({ zones }: PlateDef): readonly (readonly number[])[] => [zones[0], ...zones].map((z) => {
   const c = linearRgb(z.frosting);
   if (lightOf(c) >= RING_LIGHT) return c;
   const tint = linearRgb(z.glazeTint);
@@ -572,8 +600,8 @@ const FROSTINGS: readonly (readonly number[])[] = [ZONES[0], ...ZONES].map((z) =
 });
 
 /** The candy that is carried along: each piece its own place, way of tumbling and colour, all from its number. */
-function candyAlong(): InstancedBufferGeometry {
-  const jimmy = TOPPINGS[0];
+function candyAlong({ toppings }: PlateDef): InstancedBufferGeometry {
+  const jimmy = toppings[0];
   const one = wholeSprinkle(jimmy);
   const geo = new InstancedBufferGeometry();
   // (the model rests on the glaze: here it turns about its own middle)

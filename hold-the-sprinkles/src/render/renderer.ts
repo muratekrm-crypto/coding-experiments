@@ -9,7 +9,7 @@ import { TITLE_SHOT } from '../content/title.ts';
 import { FEEDBACK } from '../content/feedback.ts';
 import { PASS_PROPS } from '../content/pass.ts';
 import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_VAC } from '../content/tools.ts';
-import { TOPPINGS } from '../content/toppings.ts';
+import { PLATES, PLATE_DONUT, type PlateDef } from '../content/plates.ts';
 import { ZONES } from '../content/zones.ts';
 import type { Settings } from '../platform/settings.ts';
 import { saw } from '../platform/sights.ts';
@@ -38,8 +38,9 @@ import { Room, STEPS, type RoomQuality } from './room.ts';
 import { TableSeven, type SevenQuality } from './seven.ts';
 import { SPOT, SpotlightClock } from './spotlight.ts';
 import { AFAR_FIELD, afarAt, afarTitle, type Afar } from './afar.ts';
-import { makeDonut, type DonutUniforms } from './donut.ts';
-import { Highlight, SprinkleField, makeToppingAssets, pieceAsset, setCandyFizz, setToppingColours, type FieldQuality, type ToppingAssets } from './field.ts';
+import { kindOn, served } from './bits.ts';
+import { makeDonut, type DonutMesh, type DonutUniforms } from './donut.ts';
+import { Highlight, SprinkleField, makePlateAssets, makeToppingAssets, pieceAsset, setCandyFizz, setToppingColours, type FieldQuality, type ToppingAssets } from './field.ts';
 import { Effects, FLAG_MOUTH, POST_FLIGHT, POST_MOUTHS, POUR_PIECES_PER_FRAME, SWARM_FLIGHT, SWARM_MOUTH, VAC_FLIGHT, WIND_ALPHA, WIND_ALPHA_CALM, pourWidth } from './fx.ts';
 import { BLAST_RATE, BURST_RATE, BURST_SIZE, POP_FX_RANGE, Rate, RateCap, SPARKS_PER_POP, SPARK_RATE, SPARK_WIDTH, blastAzimuth, inBlast, type Planned } from './pops.ts';
 import { Hand, type HandMotion } from './hand.ts';
@@ -493,7 +494,11 @@ export class GameRenderer {
   glowPhase = 0;
   glowSwell = 0;
 
-  private readonly assets: ToppingAssets[];
+  /** The plate on screen, what its pieces are drawn with, and the same of every plate that has been there. */
+  private plate: PlateDef = PLATES[PLATE_DONUT];
+  private assets: ToppingAssets[];
+  private readonly plateAssets = new Map<string, ToppingAssets[]>();
+  private readonly ground: DonutMesh;
   private readonly donut: DonutUniforms;
   private readonly donutGroup: Group;
   /** For tests (null in play): the light held at a time of day, as the share removed that brings it. */
@@ -656,7 +661,9 @@ export class GameRenderer {
     const trail = new GlossTrail();
     Object.assign(this.shared, Juice.uniforms(sheens, trail));
     this.assets = makeToppingAssets(this.shared, false);
+    this.plateAssets.set(this.plate.id, this.assets);
     const donut = makeDonut(this.shared, this.tex, false);
+    this.ground = donut;
     this.donut = donut.uniforms;
     this.donutGroup = donut.group;
     this.field = new SprinkleField(this.assets, this.tex, PRESETS.high.field);
@@ -718,8 +725,44 @@ export class GameRenderer {
     return this.lost;
   }
 
-  /** Put a game on screen: its world's textures, the near field, the Pass with its signs; and nothing of the last game's (settle). */
+  /**
+   * Another plate is on screen (content/plates.ts): the ground, the pieces wherever they are drawn, and what is coloured
+   * after either. What only that plate needs is made the first time it is served and kept: a shift on the donut makes nothing
+   * of the bagel's, and going from one to the other and back makes nothing twice. (The rules know nothing of it.)
+   */
+  private serve(plate: PlateDef): void {
+    if (plate === this.plate) return;
+    this.plate = plate;
+    const known = this.plateAssets.get(plate.id);
+    this.assets = known ?? makePlateAssets(plate.toppings, this.shared, false, this.plateAssets.get(PLATES[PLATE_DONUT].id)!);
+    this.plateAssets.set(plate.id, this.assets);
+    this.field.serve(this.assets);
+    this.highlight.serve(this.assets);
+    this.fx.serve(this.assets);
+    this.tex.serve(plate);
+    this.under.serve(plate);
+    this.ground.serve(plate);
+    this.applyToppingLook();
+    const at = PLATES.indexOf(plate);
+    this.placed.serve(at);
+    this.tunnel.serve(at);
+    // the menus' photographs that show any of the last plate's pieces are taken again
+    served.plate = at;
+    if (this.photoOrders !== null && this.photosOfPieces.size > 0) {
+      const again = new Map(this.booth?.rest);
+      for (const id of this.photosOfPieces) again.set(id, this.photos.get(id)!);
+      this.photograph(again, this.photoOrders);
+    }
+    // (its shaders are compiled as the others were, those that no picture has asked for before that)
+    if (known === undefined && this.compiled) {
+      this.compiled = false;
+      void this.compileAhead();
+    }
+  }
+
+  /** Put a game on screen: its plate, its world's textures, the near field, the Pass with its signs; and nothing of the last game's (settle). */
   setWorld(sim: Sim): void {
+    this.serve(PLATES[sim.s.plate]);
     this.tex.setWorld(sim);
     // a shift loaded or begun starts in its own time of day at once
     this.daylight.snap(this.dayHeld ?? lightShare(sim));
@@ -846,10 +889,17 @@ export class GameRenderer {
     return this.booth?.left ?? 0;
   }
 
+  /** Every photograph the booth has been asked for, on whose orders, and which of them show pieces of what is on the plate. */
+  private readonly photos = new Map<string, Photo>();
+  private photoOrders: BoothOrders | null = null;
+  private readonly photosOfPieces = new Set<string>();
+
   /** Photograph these for the menus (photos.ts), in place of what the booth still had to do. */
   photograph(photos: Iterable<[string, Photo]>, orders: BoothOrders): void {
     this.booth?.close();
-    this.booth = new PhotoBooth(this.gl, this.shared, photos, orders);
+    this.photoOrders = orders;
+    for (const [id, photo] of photos) this.photos.set(id, photo);
+    this.booth = new PhotoBooth(this.gl, this.shared, photos, orders, this.photosOfPieces);
   }
 
   /**
@@ -1008,7 +1058,7 @@ export class GameRenderer {
   private applyToppingLook(): void {
     const patterns = this.colourBlind && !this.patternsHeldOff;
     this.tex.setPalette(this.colourBlind, patterns);
-    setToppingColours(this.assets, this.colourBlind, patterns);
+    setToppingColours(this.assets, this.plate.toppings, this.colourBlind, patterns);
   }
 
   /** For tests: draw the colour-blind palette without its patterns (true), or as the settings say (false). */
@@ -1025,7 +1075,7 @@ export class GameRenderer {
   /** For tests: the variants drawn with a pattern, on the instanced pieces and in the painted field's palette. */
   patternsDrawn(): { near: number; painted: number } {
     let near = 0;
-    for (let i = 0; i < TOPPINGS.length; i++) for (const p of this.assets[i].uniforms.uVarPattern.value as number[]) if (p > 0) near++;
+    for (let i = 0; i < this.plate.toppings.length; i++) for (const p of this.assets[i].uniforms.uVarPattern.value as number[]) if (p > 0) near++;
     return { near, painted: this.tex.patternsInPalette() };
   }
 
@@ -1245,7 +1295,7 @@ export class GameRenderer {
         const h = slotHash(ev.cell, ev.slot);
         const pu = slotU(ev.cell, ev.slot, h);
         const pv = slotV(ev.cell, ev.slot, h);
-        surfacePoint(pu, pv, TOPPINGS[topping].thickness * 0.5, _p);
+        surfacePoint(pu, pv, this.plate.toppings[topping].thickness * 0.5, _p);
         surfaceFrame(pu, pv, _f);
         held = this.hand.pluck(sim.d.pluckRate, _p[0], _p[1], _p[2], _v3.set(_f[6], _f[7], _f[8]), this.reducedMotion);
       }
@@ -2148,7 +2198,7 @@ export class GameRenderer {
       g.yaw = view.rideYaw;
       g.deckWidth = sim.d.deckWidth;
       g.fill = sim.d.hopperCap > 0 ? sim.s.hopperN / sim.d.hopperCap : 0;
-      g.topping = ZONES[sim.world.tileZone[tileAt(view.u, view.v)] - 1].topping;
+      g.topping = kindOn(sim.s.plate, ZONES[sim.world.tileZone[tileAt(view.u, view.v)] - 1].topping);
       g.safe = this.colourBlind;
       g.driver = ph ? ph.driver : view.third > 0.35;
       g.speed = Math.abs(p.rideV);

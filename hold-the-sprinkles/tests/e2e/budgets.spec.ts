@@ -193,6 +193,10 @@ test('the densest views at High: under 200 draw calls, 1.2 million triangles and
     const rides = await page.evaluate(() => ((window.__hts!.state().levels as Record<string, number>)['ride.unlock'] ?? 0) > 0);
     found.push([`zone ${id} (${key}) untouched`, await densest(page, 120, 40, stands)]);
     if (rides) found.push([`zone ${id} untouched, from the Glazier`, await densest(page, 120, 40, stands, true)]);
+    // ... and the same ground on the second order: as many pieces in the same places, with models of their own
+    await page.evaluate(() => window.__hts!.plate(1));
+    found.push([`zone ${id} of the second order untouched`, await densest(page, 60, 20, stands)]);
+    if (rides) found.push([`zone ${id} of the second order untouched, from the Glazier`, await densest(page, 60, 20, stands, true)]);
   }
   // four hours in: the crew and everything of theirs, and what is still covered by then
   await everythingOut(page, '4h');

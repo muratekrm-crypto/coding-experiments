@@ -5,11 +5,13 @@
 // colour-blind palette and its patterns, as lit and as seen with each common kind of colour blindness (M6-13).
 // Where the frosting blends from one zone's colour to the next (src/render/zoneblend.ts; M6-7), the same
 // margins hold wherever a piece can lie on the blend: up to its zone's blendCap each way.
+// Everything about colours holds for each plate (src/content/plates.ts), the donut's and the bagel's, by the same margins.
 
 import { describe, expect, it } from 'vitest';
 import { DAYLIGHT } from '../../src/content/daylight.ts';
+import { PLATES, PLATE_DONUT, type PlateDef } from '../../src/content/plates.ts';
 import { TOPPINGS } from '../../src/content/toppings.ts';
-import { ZONES } from '../../src/content/zones.ts';
+import { ZONES, type ZoneDef } from '../../src/content/zones.ts';
 import { STAGE_LIGHT, blankLight, hexLinear, mixLight, type Light } from '../../src/render/daylight.ts';
 import { PAINT } from '../../src/render/diner.ts';
 import { lightOn } from '../../src/render/rig.ts';
@@ -110,21 +112,22 @@ for (let i = 1; i < STAGE_LIGHT.length; i++) {
  * mixed toward the zone before (`dir` -1) or after (+1), every hundredth of the way up to `cap`, as the shader
  * mixes it. Linear colours.
  */
-function blendsUpTo(zone: number, dir: -1 | 1, cap: number): { t: number; frost: [number, number, number] }[] {
+function blendsUpTo(zones: readonly ZoneDef[], zone: number, dir: -1 | 1, cap: number): { t: number; frost: [number, number, number] }[] {
   const out: { t: number; frost: [number, number, number] }[] = [];
-  for (let k = 1; k <= Math.round(cap * 100); k++) out.push({ t: k / 100, frost: blendFrosting(zone + (dir * k) / 100) });
+  for (let k = 1; k <= Math.round(cap * 100); k++) out.push({ t: k / 100, frost: blendFrosting(zone + (dir * k) / 100, zones) });
   return out;
 }
 
 /** The zones each zone blends toward, with its cap that way. */
-const NEIGHBOURS = ZONES.flatMap((z) =>
-  ([
-    [-1, z.blendCap[0]],
-    [1, z.blendCap[1]],
-  ] as const)
-    .filter(([dir]) => z.id + dir >= 1 && z.id + dir <= ZONES.length)
-    .map(([dir, cap]) => ({ z, dir: dir as -1 | 1, cap })),
-);
+const neighbours = (zones: readonly ZoneDef[]) =>
+  zones.flatMap((z) =>
+    ([
+      [-1, z.blendCap[0]],
+      [1, z.blendCap[1]],
+    ] as const)
+      .filter(([dir]) => z.id + dir >= 1 && z.id + dir <= zones.length)
+      .map(([dir, cap]) => ({ z, dir: dir as -1 | 1, cap })),
+  );
 
 describe('the light on the glaze', () => {
   it('stays at nine tenths of the morning\'s or more, facing up and tilted, in every stage and on the way between (D168)', () => {
@@ -168,13 +171,18 @@ describe('the light on the glaze', () => {
   });
 });
 
-describe('the palette', () => {
+describe('the donut\'s palette', () => {
   it('uses the brief\'s starting values where they belong', () => {
     expect(ZONES[0].frosting).toBe('#FF9EC0');
     expect(TOPPINGS[0].variants.map((v) => v.color)).toEqual(['#E8364F', '#FF8A2B', '#FFD23F', '#3DBE6C', '#3D8BFF', '#9B5DE5']);
     // the diner's own (render/diner.ts): the counter's mint, the booths' teal, cherry, butter, chrome, the neon's aqua and pink
     expect([PAINT.counter, PAINT.booth, PAINT.cherry, PAINT.butter, PAINT.chrome, PAINT.aquaTube, PAINT.pinkTube]).toEqual(['#BFE3D0', '#1F7A78', '#D7263D', '#FFD25A', '#C9CED6', '#3FE0D0', '#FF4FA3']);
   });
+});
+
+describe.each(PLATES.map((p) => [p.id, p] as const))('the palette of the %s', (_, plate) => {
+  const { zones: ZONES, toppings: TOPPINGS } = plate;
+  const NEIGHBOURS = neighbours(ZONES);
 
   it('gives every zone a frosting of its own', () => {
     for (const a of ZONES) {
@@ -216,13 +224,30 @@ describe('the palette', () => {
     }
   });
 
+  it('tells every zone\'s cleaned ground from every other\'s, as lit: 11 or more apart, and 14 from the next zone\'s', () => {
+    let low = { d: 1e9, at: '' };
+    for (const { when, l } of LIGHTS) {
+      const seen = ZONES.map((z) => litLab(z.glazeTint, l));
+      for (const [i, a] of seen.entries()) {
+        for (const [j, b] of seen.entries()) {
+          if (j <= i) continue;
+          const d = dE(a, b);
+          const at = `${when}: zones ${i + 1} and ${j + 1}`;
+          expect(d, at).toBeGreaterThanOrEqual(j === i + 1 ? 14 : 11);
+          if (d < low.d) low = { d, at };
+        }
+      }
+    }
+    console.log(`two cleaned grounds, nearest as lit: ${low.d.toFixed(1)} (${low.at})`);
+  });
+
   it('lets every aim mark stand 12 or more from every frosting and from its cleaned glaze, in every time of day and on the way between, whichever way its rim is turned; more with the high-contrast reticle', () => {
     const shown = (c: readonly number[]): [number, number, number] => lab(toneMap([c[0], c[1], c[2]]).map((x) => Math.min(1, Math.max(0, x))));
     const least = Math.min(...Object.values(MARK_OF));
     for (const { when, l } of LIGHTS) {
       const light = lightOn(l, UP);
       for (const z of ZONES) {
-        const under = [hexLinear(z.frosting), hexLinear(z.glazeTint), ...NEIGHBOURS.filter((n) => n.z === z).map((n) => blendFrosting(z.id + n.dir * n.cap))];
+        const under = [hexLinear(z.frosting), hexLinear(z.glazeTint), ...NEIGHBOURS.filter((n) => n.z === z).map((n) => blendFrosting(z.id + n.dir * n.cap, ZONES))];
         for (const [i, a] of under.entries()) {
           const lit = [a[0] * light[0], a[1] * light[1], a[2] * light[2]];
           const bare = shown(lit);
@@ -245,7 +270,7 @@ describe('the palette', () => {
     let lowMean = { d: 1e9, at: '' };
     for (const { z, dir, cap } of NEIGHBOURS) {
       const kinds = TOPPINGS[z.topping].variants;
-      for (const { t, frost } of blendsUpTo(z.id, dir, cap)) {
+      for (const { t, frost } of blendsUpTo(ZONES, z.id, dir, cap)) {
         for (const { when, l } of LIGHTS) {
           const f = seenLab(frost, l, NORMAL);
           const d = kinds.map((v) => dE(litLab(v.color, l), f));
@@ -268,8 +293,8 @@ describe('the palette', () => {
     for (let z = 1; z < ZONES.length; z++) {
       for (let k = 0; k <= 100; k++) {
         const zb = z + k / 100;
-        const f = blendFrosting(zb);
-        const g = blendTint(zb);
+        const f = blendFrosting(zb, ZONES);
+        const g = blendTint(zb, ZONES);
         expect(dE(lab(g), lab(f)), `zone ${zb.toFixed(2)} on the tables`).toBeGreaterThanOrEqual(10);
         for (const { when, l } of LIGHTS) {
           const d = dE(seenLab(g, l, NORMAL), seenLab(f, l, NORMAL));
@@ -286,7 +311,7 @@ describe('the palette', () => {
     for (const { z, dir, cap } of NEIGHBOURS) {
       if (cap >= 1) continue;
       const next = Math.round((cap + 0.05) * 100) / 100;
-      const frost = blendFrosting(z.id + dir * next);
+      const frost = blendFrosting(z.id + dir * next, ZONES);
       const kinds = TOPPINGS[z.topping].variants;
       const fails = LIGHTS.some(({ l }) => {
         const d = kinds.map((v) => dE(litLab(v.color, l), seenLab(frost, l, NORMAL)));
@@ -319,7 +344,9 @@ describe('the palette', () => {
 //   - Two pieces of a zone are told apart by their colours (20 or more), or by their patterns: different
 //     ones, each seen (a plain piece against a patterned one counts, the plain one being its own pattern).
 // With normal sight the colours alone tell every two pieces of a zone apart, as the display colours do.
-describe('the colour-blind palette, as lit and as seen with each kind of colour blindness', () => {
+describe.each(PLATES.map((p) => [p.id, p] as const))('the colour-blind palette of the %s, as lit and as seen with each kind of colour blindness', (_, plate: PlateDef) => {
+  const { zones: ZONES, toppings: TOPPINGS } = plate;
+  const NEIGHBOURS = neighbours(ZONES);
   const MARGIN = 20;
   const zones = ZONES.map((z) => {
     const kinds = TOPPINGS[z.topping].variants;
@@ -377,7 +404,7 @@ describe('the colour-blind palette, as lit and as seen with each kind of colour 
     for (const { z, dir, cap } of NEIGHBOURS) {
       const kinds = TOPPINGS[z.topping].variants;
       const base = kinds.map((v) => hexLinear(v.safeColor));
-      for (const { t, frost } of blendsUpTo(z.id, dir, cap)) {
+      for (const { t, frost } of blendsUpTo(ZONES, z.id, dir, cap)) {
         for (const [name, vis] of Object.entries(VISIONS)) {
           for (const { when, l } of LIGHTS) {
             const f = seenLab(frost, l, vis);
@@ -425,7 +452,7 @@ describe('the colour-blind palette, as lit and as seen with each kind of colour 
     console.log(`lowest two pieces apart by colour: ${low.d.toFixed(1)} (${low.at}); by their patterns: ${[...byPattern].join(', ') || 'none'}`);
   });
 
-  it('fixes D282\'s finding: zone 1\'s purple stands 20 or more from the pink frosting by its colour alone', () => {
+  it.runIf(plate === PLATES[PLATE_DONUT])('fixes D282\'s finding: zone 1\'s purple stands 20 or more from the pink frosting by its colour alone', () => {
     const z = zones[0];
     const j = z.kinds.findIndex((v) => v.key === 'purple');
     for (const [name, vis] of Object.entries(VISIONS)) {

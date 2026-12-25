@@ -2,7 +2,7 @@
 // which height, and the lattice it lies on. What it looks like is read from the picture by tests/e2e/glaze.spec.ts and afar.spec.ts.
 
 import { describe, expect, it } from 'vitest';
-import { TOPPINGS } from '../../src/content/toppings.ts';
+import { PLATES } from '../../src/content/plates.ts';
 import { AFAR_COLS, AFAR_FIELD, AFAR_FROM, AFAR_GLSL, AFAR_LEVELS, AFAR_PIXEL, AFAR_ROD, AFAR_SCALE, afarAt, afarTitle, afarUniform, type Afar } from '../../src/render/afar.ts';
 import { COLD_OPEN } from '../../src/content/coldopen.ts';
 import { coldCamera } from '../../src/render/coldopen.ts';
@@ -92,7 +92,7 @@ describe('candy larger than life', () => {
     // pieces keep to the four blocks looked at: half a block's room about the middle, less how far they lie off it
     const jitter = Number(/AFAR_JIT = ([\d.]+)/.exec(AFAR_GLSL)![1]);
     const block = Number(u) * 0.2608;
-    for (const tp of TOPPINGS) {
+    for (const tp of PLATES.flatMap((p) => p.toppings)) {
       const s = afarUniform(tp);
       const round = s.w < 2;
       expect(((round ? s.x + s.y : Math.max(s.x, s.y)) * AFAR_SCALE) / block, tp.id).toBeLessThan(1 - jitter / 2);

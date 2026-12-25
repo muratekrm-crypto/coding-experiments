@@ -21,7 +21,8 @@ Handbook or ask anyone how to buy things: the third check depends on it.
 
 Later modes come late in a shift: `npm run demo:saves` writes shift files at 30 min, 2 h (the tubes and the
 zipline), Last Call (the Glazier and the fan) and the last sprinkle; open one with a time card's Import on the title
-screen (Time cards), in an empty slot or one you can spare.
+screen (Time cards), in an empty slot or one you can spare. Each comes twice: `hold-the-sprinkles-bagel-2h.json` is the
+same shift on the second order, the everything bagel, which a finished shift's Second Helping offers.
 
 **Also, if you can.** With a real gamepad: the browser starts sound only at a key press or a click; does the title
 screen say so, and does the sound start after one? (Untested on a real pad.) After a menu closes, or the window

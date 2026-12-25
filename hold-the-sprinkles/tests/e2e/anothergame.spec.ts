@@ -9,7 +9,8 @@ import { passProp } from '../../src/content/pass.ts';
 import { TOOL_BRUSH } from '../../src/content/tools.ts';
 import { DU, DV, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, TU, TU_SHIFT, TV, V_MAX } from '../../src/sim/geom.ts';
 import { BTN_USE } from '../../src/sim/state.ts';
-import { expect, test } from './fixtures.ts';
+import { decodePng } from '../../tools/png.ts';
+import { expect, refusePointerLock, test } from './fixtures.ts';
 import { own } from './stage.ts';
 
 // The world is painted only when a picture is taken (paint.ts): it reads the page and the renderer's own counts.
@@ -197,4 +198,57 @@ test("a shift left in the middle of a tube ride, for one that sets off down a tu
   const [b0, b1] = await ride(2.9, 40);
   expect(b0).toEqual(a0);
   expect(b1).toEqual(a1);
+});
+
+/** Pixels of 480,000 that two pages may draw another way in the same picture. */
+const FEW = 5;
+
+/** How many pixels of two pictures are not the same. */
+function apart(a: Uint8Array, b: Uint8Array): number {
+  let n = 0;
+  for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) n++;
+  return n;
+}
+
+test('a donut and the second order look as they did, to the last bit, once the other has been on screen, and as on any page; and what each is drawn with is made once', async ({ browser, baseURL }) => {
+  test.setTimeout(400_000);
+  // the clearing at the Pass close by; where the frosting ends; and a long way over the glaze
+  const VIEWS = ['h.teleport(0.02, 0.05); h.look(0.4, -0.6);', 'h.teleport(0.4, 1.95); h.look(1.2, -0.35);', 'h.teleport(1.7, -0.3); h.look(2.2, -0.12);'];
+  /** New shifts of these plates one after another on a page of their own: how each is seen from each place, and what the graphics card holds by then. */
+  const served = async (plates: readonly number[]): Promise<{ seen: Uint8Array[]; held: [number, number] }[]> => {
+    const context = await browser.newContext({ baseURL, viewport: { width: 1280, height: 800 } });
+    await context.addInitScript(refusePointerLock);
+    const page = await context.newPage();
+    await page.goto('./?test=1&fresh&preset=test');
+    await page.waitForFunction(() => window.__hts?.ready === true);
+    await inPage(page, "h.freeze(true); document.getElementById('ui').style.opacity = '0';");
+    const out: { seen: Uint8Array[]; held: [number, number] }[] = [];
+    for (const plate of plates) {
+      await inPage(page, `h.newGame(7); h.plate(${plate}); h.overlay('none');`);
+      await page.waitForFunction(() => window.__hts!.compiled());
+      const seen: Uint8Array[] = [];
+      for (const at of VIEWS) {
+        await inPage(page, `${at} h.advance(0.5, 4); h.draw();`);
+        // (left of the hand)
+        seen.push(decodePng(await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: 600, height: 800 } })).rgba);
+      }
+      const { textures, geometries } = await page.evaluate(() => window.__hts!.render());
+      out.push({ seen, held: [textures, geometries] });
+    }
+    await context.close();
+    return out;
+  };
+  const plain = await served([0, 0, 0, 1]);
+  const mixed = await served([0, 1, 0, 1]);
+  console.log(`[another game] textures and geometries held: a donut three times ${plain.slice(0, 3).map((x) => x.held.join(' and ')).join(', ')}, then the second order ${plain[3].held.join(' and ')}; one after the other ${mixed.map((x) => x.held.join(' and ')).join(', ')}`);
+  VIEWS.forEach((at, k) => {
+    expect(apart(mixed[2].seen[k], mixed[0].seen[k]), `pixels of a donut after the second order that are not as before it: ${at}`).toBe(0);
+    expect(apart(mixed[3].seen[k], mixed[1].seen[k]), `of the second order again: ${at}`).toBe(0);
+    expect(apart(mixed[1].seen[k], mixed[0].seen[k]), `the second order is another plate: ${at}`).toBeGreaterThan(100_000);
+    // (where two pieces cross, a pixel in half a million comes out another way from one page to the next, whatever was on it)
+    expect(apart(mixed[2].seen[k], plain[2].seen[k]), `of a donut on another page: ${at}`).toBeLessThanOrEqual(FEW);
+    expect(apart(mixed[3].seen[k], plain[3].seen[k]), `of the second order on another page: ${at}`).toBeLessThanOrEqual(FEW);
+  });
+  expect(mixed[3].held, 'held by the graphics card after both twice, as after three donuts and the second order').toEqual(plain[3].held);
+  expect(mixed[3].held[0], 'and no texture more than after both once').toBe(mixed[1].held[0]);
 });

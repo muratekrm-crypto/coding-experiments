@@ -31,7 +31,7 @@ const RIM_CELL = ((R_MAJOR + R_TUBE * Math.sin(V_MAX)) * Math.PI * 2) / GU;
 const HOLE_CELL = ((R_MAJOR - R_TUBE * Math.sin(V_MAX)) * Math.PI * 2) / GU;
 
 /** Random numbers in order, from a seed. */
-function dice(seed: number): () => number {
+export function dice(seed: number): () => number {
   let s = seed;
   return () => {
     s = hash32(s + 0x9e3779b9);
@@ -43,7 +43,7 @@ function dice(seed: number): () => number {
  * The line with every corner filled that a ball of radius r, rolled along it over the bare dough, cannot reach into: glaze runs into a
  * corner and stands in it round. (Pushed out by the ball, and back in by it.)
  */
-function filled(line: Float64Array, cell: number, r: number): Float64Array {
+export function filled(line: Float64Array, cell: number, r: number): Float64Array {
   const n = line.length;
   const reach = Math.floor(r / cell);
   const ball = Array.from({ length: reach + 1 }, (_, k) => Math.sqrt(r * r - (k * cell) ** 2));
@@ -91,8 +91,13 @@ function dripSide(seed: number, cell: number): Float64Array {
 
 /** The drip line: per step round the ring, how many cell rows of glaze there are past the last on the rim's side and on the hole's, and how many more each has a cell further on. */
 export function dripLine(): Float32Array {
+  return lineTable(dripSide(4021, RIM_CELL), dripSide(977, HOLE_CELL));
+}
+
+/** A line on the rim's side and one on the hole's, metres below the last row at each step round the ring, as the shader reads them. */
+export function lineTable(rim: Float64Array, hole: Float64Array): Float32Array {
   const n = DRIP_STEPS;
-  const sides = [dripSide(4021, RIM_CELL), dripSide(977, HOLE_CELL)];
+  const sides = [rim, hole];
   const out = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) {
     sides.forEach((s, k) => {
@@ -116,8 +121,7 @@ export function dripTexture(): DataTexture {
 }
 
 /** Smooth noise 0..1 on a tile of N texels with `cells` lattice steps a side, which closes on itself; added to `out` times k. */
-function addNoise(out: Float32Array, cells: number, seed: number, k: number): void {
-  const N = CRUMB_SIZE;
+export function addNoise(out: Float32Array, cells: number, seed: number, k: number, N: number = CRUMB_SIZE): void {
   const at = new Float32Array(cells * cells);
   for (let i = 0; i < at.length; i++) at[i] = unit(hash32(seed + i * 7919));
   const step = cells / N;
@@ -141,10 +145,9 @@ function addNoise(out: Float32Array, cells: number, seed: number, k: number): vo
   }
 }
 
-/** What of a tile changes slowly across it, more than its mean: an even blur, three times over, of a sixteenth of its width. */
-function slowly(a: Float32Array): Float32Array {
-  const N = CRUMB_SIZE;
-  const R = N / 32 - 2;
+/** What of a tile changes slowly across it, more than its mean: an even blur, three times over, of a sixteenth of its width (or R texels to either side). */
+export function slowly(a: Float32Array, N: number = CRUMB_SIZE, reach: number = N / 32 - 2): Float32Array {
+  const R = Math.floor(reach);
   let from = Float32Array.from(a);
   let to = new Float32Array(a.length);
   for (let pass = 0; pass < 6; pass++) {

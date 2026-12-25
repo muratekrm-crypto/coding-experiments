@@ -7,9 +7,9 @@
 // - every sprinkle is drawn where the rules have it, and where two overlap, one lies whole over the other: the same one in the near field's
 //   picture and in the frosting's.
 
-import { TOPPINGS } from '../../src/content/toppings.ts';
-import { ZONES } from '../../src/content/zones.ts';
-import { paintedShape } from '../../src/render/shapes.ts';
+import { PLATES } from '../../src/content/plates.ts';
+import type { ToppingDef } from '../../src/content/toppings.ts';
+import { paintedShape, sprinkleModel } from '../../src/render/shapes.ts';
 import { DU, DV, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, TU, TU_SHIFT, TV, V_MAX, ringAt, slotFx, slotFy, slotHash, slotRoll, slotRot, variantOfRoll } from '../../src/sim/geom.ts';
 import { decodePng } from '../../tools/png.ts';
 import { expect, test } from './fixtures.ts';
@@ -19,6 +19,9 @@ import { own } from './stage.ts';
 test.use({ paint: 'looked at' });
 
 const DEG = Math.PI / 180;
+
+/** The donut, and the second order (content/plates.ts): cheese on a crust, with pieces of its own. What is held of the one is held of the other. */
+const SERVED = [[0, ''], [1, ', the second order']] as const;
 
 // ---- the edge of work ----
 
@@ -42,9 +45,9 @@ function evenly(line: [number, number][], ds: number): [number, number][] {
   return out;
 }
 
-test('the edge of work is a smooth line, no staircase of tiles', async ({ page }) => {
+for (const [plate, called] of SERVED) test(`the edge of work is a smooth line, no staircase of tiles${called}`, async ({ page }) => {
   test.setTimeout(240_000);
-  await open(page, 'test');
+  await open(page, 'test', 0, plate);
   // From the middle of the clearing at the Pass, where whole tiles are taken out of the first zone, a look all round: as it is, and with no
   // sprinkle left about it. Where the two pictures begin to differ is the foot of the glaze that is left.
   const YAWS = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => k * 45 * DEG);
@@ -151,9 +154,9 @@ test('the edge of work is a smooth line, no staircase of tiles', async ({ page }
   expect(longest, 'the longest straight run along the tiles, metres').toBeLessThan(0.9);
 });
 
-test('the lip along the edge of work runs round every corner of what is left', async ({ page }) => {
+for (const [plate, called] of SERVED) test(`the lip along the edge of work runs round every corner of what is left${called}`, async ({ page }) => {
   test.setTimeout(240_000);
-  await open(page, 'test');
+  await open(page, 'test', 0, plate);
   // Four tiles left alone in a cleared place. (The first three zones: tiles are taken only where the zone is certified.)
   const at = await page.evaluate<{ ti: number; tj: number }>(`(() => {
     const h = window.__hts;
@@ -216,12 +219,16 @@ test('the lip along the edge of work runs round every corner of what is left', a
 
 // ---- the whole donut ----
 
-for (const preset of ['low', 'high'])
-  test(`the whole donut from above is candy that can be made out, and no static (${preset})`, async ({ page }) => {
+for (const [preset, plate, called] of [['low', 0, ''], ['high', 0, ''], ['high', 1, ', the second order']] as const)
+  test(`the whole donut from above is candy that can be made out, and no static (${preset}${called})`, async ({ page }) => {
     test.setTimeout(240_000);
     await page.goto(`./?test=1&fresh&coldopen&preset=${preset}`);
     await page.waitForFunction(() => window.__hts?.ready === true);
-    await page.evaluate(() => window.__hts!.freeze(true));
+    await page.evaluate((plate) => {
+      const h = window.__hts!;
+      h.freeze(true);
+      if (plate) h.plate(plate);
+    }, plate);
     await page.getByText(/clock in/i).first().click();
     await page.addStyleTag({ content: '#ui { opacity: 0 !important; }' });
     const at = async (dt: number): Promise<Frame> => {
@@ -278,9 +285,10 @@ const lab = (hex: string): [number, number, number] => labOf([1, 3, 5].map((i) =
 const lum = (rgba: Uint8Array, i: number): number => 0.2126 * LIN[rgba[i]] + 0.7152 * LIN[rgba[i + 1]] + 0.0722 * LIN[rgba[i + 2]];
 
 /** The pixels of a part of the picture that are plainly of one of a topping's colours, by colour: nearer it in hue and strength than the frosting or any other. */
-function pixelsOf(rgba: Uint8Array, cam: Cam, zone: number, far: number): number[][] {
-  const tp = TOPPINGS[ZONES[zone - 1].topping];
-  const colours = [...tp.variants.map((v) => lab(v.color)), lab(ZONES[zone - 1].frosting)];
+function pixelsOf(rgba: Uint8Array, cam: Cam, plate: number, zone: number, far: number): number[][] {
+  const { zones, toppings } = PLATES[plate];
+  const tp = toppings[zones[zone - 1].topping];
+  const colours = [...tp.variants.map((v) => lab(v.color)), lab(zones[zone - 1].frosting)];
   const out: number[][] = tp.variants.map(() => []);
   for (let y = Math.round(H * 0.4); y < H; y++)
     for (let x = 0; x < HAND_X; x++) {
@@ -302,10 +310,10 @@ function pixelsOf(rgba: Uint8Array, cam: Cam, zone: number, far: number): number
   return out;
 }
 
-test('every topping has a highlight brighter than its own colour', async ({ page }) => {
+for (const [plate, called] of SERVED) test(`every topping has a highlight brighter than its own colour${called}`, async ({ page }) => {
   test.setTimeout(400_000);
-  await open(page, 'high');
-  for (const z of ZONES) {
+  await open(page, 'high', 0, plate);
+  for (const z of PLATES[plate].zones) {
     await spot(page, z.id, 2);
     await page.evaluate(() => {
       const h = window.__hts!;
@@ -314,11 +322,11 @@ test('every topping has a highlight brighter than its own colour', async ({ page
       h.draw();
     });
     const f = await frame(page);
-    const tp = TOPPINGS[z.topping];
+    const tp = PLATES[plate].toppings[z.topping];
     // (its deepest colour: on white nothing is brighter)
     const own = tp.variants.map((v) => lum(new Uint8Array([1, 3, 5].map((i) => parseInt(v.color.slice(i, i + 2), 16))), 0));
     const k = own.indexOf(Math.min(...own));
-    const seen = pixelsOf(f.rgba, f.cam, z.id, 4)[k].map((i) => lum(f.rgba, i)).sort((a, b) => a - b);
+    const seen = pixelsOf(f.rgba, f.cam, plate, z.id, 4)[k].map((i) => lum(f.rgba, i)).sort((a, b) => a - b);
     const mid = seen[Math.floor(seen.length * 0.5)];
     const top = seen[Math.floor(seen.length * 0.995)];
     console.log(`${tp.id} (${tp.variants[k].key}): ${seen.length} pixels, ${mid.toFixed(3)} in the middle, ${top.toFixed(3)} at its brightest (${(top / mid).toFixed(2)}), its own colour ${own[k].toFixed(3)} (${(top / own[k]).toFixed(2)})`);
@@ -329,6 +337,7 @@ test('every topping has a highlight brighter than its own colour', async ({ page
 });
 
 test('gold leaf shows another light from another side, as metal does', async ({ page }) => {
+  const { zones: ZONES, toppings: TOPPINGS } = PLATES[0];
   test.setTimeout(240_000);
   await open(page, 'high');
   const seen: Record<string, number> = {};
@@ -385,10 +394,41 @@ interface Over {
   inside: number;
 }
 
+/**
+ * How far inside a kind's outline from above a point is (metres; outside, below nothing), from the piece's middle, along it and across: a capsule as
+ * the frosting paints it, or, for what has one end unlike the other (a seed), the line round its closest model.
+ */
+function insideOf(tp: ToppingDef): (x: number, y: number) => number {
+  if (tp.shape !== 'drop') {
+    const { a, b } = paintedShape(tp);
+    return (x, y) => b - Math.hypot(x - Math.max(-a, Math.min(a, x)), y);
+  }
+  const at = sprinkleModel(tp, 0).getAttribute('position');
+  const all = Array.from({ length: at.count }, (_, i): [number, number] => [at.getX(i), at.getY(i)]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  /** The points that turn left all the way: half the line round them. */
+  const half = (points: [number, number][]): [number, number][] => {
+    const line: [number, number][] = [];
+    for (const p of points) {
+      for (; line.length > 1; line.pop()) {
+        const [q, r] = [line[line.length - 1], line[line.length - 2]];
+        if ((q[0] - r[0]) * (p[1] - r[1]) - (q[1] - r[1]) * (p[0] - r[0]) > 1e-12) break;
+      }
+      line.push(p);
+    }
+    return line.slice(0, -1);
+  };
+  const round = [...half(all), ...half([...all].reverse())];
+  return (x, y) =>
+    Math.min(
+      ...round.map((p, i) => {
+        const q = round[(i + 1) % round.length];
+        return ((q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0])) / Math.hypot(q[0] - p[0], q[1] - p[1]);
+      }),
+    );
+}
+
 /** The sprinkles whose outlines a point (cell coordinates) lies in or within 6 mm of; `cells`: which of a cell's sixteen places have one, by cell. */
-function overAt(zone: number, cx: number, cy: number, cells: Map<number, number>): Over[] {
-  const tp = TOPPINGS[ZONES[zone - 1].topping];
-  const { a, b } = paintedShape(tp);
+function overAt(tp: ToppingDef, insideIt: (x: number, y: number) => number, cx: number, cy: number, cells: Map<number, number>): Over[] {
   const mu = ringAt(cy * DV - V_MAX) * DU;
   const mv = R_TUBE * DV;
   const out: Over[] = [];
@@ -406,18 +446,19 @@ function overAt(zone: number, cx: number, cy: number, cells: Map<number, number>
       const dy = (cy - (y >> 2) - slotFy(slot, h)) * mv;
       const c = Math.cos(slotRot(h));
       const s = Math.sin(slotRot(h));
-      const along = Math.max(-a, Math.min(a, dx * c + dy * s));
-      const inside = b - Math.hypot(dx - along * c, dy - along * s);
+      const inside = insideIt(dx * c + dy * s, dy * c - dx * s);
       if (inside > -0.006) out.push({ layer: (slot & 1) | ((slot >> 1) & 2), variant: variantOfRoll(slotRoll(h), tp.variants.length), inside });
     }
   return out;
 }
 
-test('sprinkles are drawn where the rules have them, and where two overlap one lies whole over the other, near and painted alike', async ({ page }) => {
+for (const [plate, called, zones] of [[0, '', [3, 1]], [1, ', the second order', [6, 1]]] as const) test(`sprinkles are drawn where the rules have them, and where two overlap one lies whole over the other, near and painted alike${called}`, async ({ page }) => {
   test.setTimeout(300_000);
-  await open(page, 'high');
-  // round flat pieces and long ones
-  for (const zone of [3, 1]) {
+  await open(page, 'high', 0, plate);
+  // round flat pieces and long ones (of the second order round ones and long flat ones: peppercorns and sesame)
+  for (const zone of zones) {
+    const tp = PLATES[plate].toppings[PLATES[plate].zones[zone - 1].topping];
+    const insideIt = insideOf(tp);
     const at = await spot(page, zone, 3);
     // which places have a sprinkle, on the tiles round the player
     const cells = new Map(
@@ -451,7 +492,7 @@ test('sprinkles are drawn where the rules have them, and where two overlap one l
     }
     await page.evaluate(() => window.__hts!.field(null));
     const cam = pictures[0].cam;
-    const colours = TOPPINGS[ZONES[zone - 1].topping].variants.map((v) => lab(v.color));
+    const colours = tp.variants.map((v) => lab(v.color));
     const far = (rgba: Uint8Array, i: number, k: number): number => {
       const p = labOf([LIN[rgba[i]], LIN[rgba[i + 1]], LIN[rgba[i + 2]]]);
       return Math.hypot((p[0] - colours[k][0]) * 0.5, p[1] - colours[k][1], p[2] - colours[k][2]);
@@ -465,7 +506,7 @@ test('sprinkles are drawn where the rules have them, and where two overlap one l
       for (let x = Math.round(W * 0.12); x < HAND_X * 0.9; x++) {
         const g = hitAt(cam, x, y, W, H, 4);
         if (!g) continue;
-        const over = overAt(zone, g.cx, g.cy, cells);
+        const over = overAt(tp, insideIt, g.cx, g.cy, cells);
         const i = (y * W + x) * 4;
         if (over.length === 1 && over[0].inside > 0.004) {
           one.n++;

@@ -40,7 +40,8 @@ import {
   UnsignedByteType,
   type WebGLRenderer,
 } from 'three';
-import { TOPPINGS, type ToppingDef } from '../content/toppings.ts';
+import { PLATES, type PlateDef } from '../content/plates.ts';
+import type { ToppingDef } from '../content/toppings.ts';
 import { WORLD_GEN, ZONES } from '../content/zones.ts';
 import { popcount16 } from '../sim/hash.ts';
 import { GU, GU_SHIFT, GV, TILES, TU, TU_SHIFT, TV, slotHash, slotRoll, variantOfRoll } from '../sim/geom.ts';
@@ -56,11 +57,12 @@ export const TILE_FLAG_INSTANCED = 1;
 export const TILE_FLAG_DONE = 2;
 export const TILE_FLAG_GLOW = 4;
 
-/** Columns of the palette texture, and where in it the two colours that stand for all are, the mean, and each variant's with its pattern's mark mixed in. */
-export const PALETTE_W = 17;
+/** Columns of the palette texture, and where in it the two colours that stand for all are, the mean, each variant's with its pattern's mark mixed in, and the mark's own on each. */
+export const PALETTE_W = 23;
 export const PALETTE_TWO = 7;
 export const PALETTE_ALL = 10;
 export const PALETTE_OWN = 11;
+export const PALETTE_MARK = 17;
 
 /**
  * Two values and the share of the second that have the mean, the spread and the lean (the first three moments) of these
@@ -137,18 +139,18 @@ const SRGB_LUT = (() => {
 function farColour(tp: ToppingDef, i: number, colourBlind: boolean, marked: boolean): [number, number, number] {
   const v = tp.variants[i];
   const c = sugared(linearRgb(colourBlind ? v.safeColor : v.color));
-  return tonedMean(tp, c, groundOf(tp), patternMark(c), marked ? v.pattern : 0);
+  return tonedMean(tp, c, groundOf(tp), patternMark(c), marked ? v.pattern : 0, i);
 }
 
 /**
  * The colours a piece is drawn in far off, linear: per zone (row) and variant (6 per row), as the near
- * field draws it, and in colour-blind mode with its pattern's mark on it.
+ * field draws it, and in colour-blind mode with its pattern's mark on it. (The donut's, or another plate's.)
  */
-export function pieceColours(colourBlind: boolean, patterns: boolean): { cols: Float32Array; n: Uint8Array } {
+export function pieceColours(colourBlind: boolean, patterns: boolean, plate: PlateDef = PLATES[0]): { cols: Float32Array; n: Uint8Array } {
   const cols = new Float32Array((ZONES.length + 1) * 18);
   const n = new Uint8Array(ZONES.length + 1);
   for (let z = 1; z <= ZONES.length; z++) {
-    const tp = TOPPINGS[ZONES[z - 1].topping];
+    const tp = plate.toppings[plate.zones[z - 1].topping];
     n[z] = tp.variants.length;
     for (let i = 0; i < n[z]; i++) cols.set(farColour(tp, i, colourBlind, patterns), z * 18 + i * 3);
   }
@@ -229,6 +231,8 @@ export class WorldTextures {
   private colours = pieceColours(false, false);
   /** The world (and its grid) the pieces texture was filled from, and each cell's pieces as they were then. */
   private piecesSim: Sim | null = null;
+  /** What is on the plate: whose colours all this is in. */
+  private plate = PLATES[0];
   private readonly piecesRem = new Uint16Array(GU * GV);
   private readonly dataBytes = new Uint8Array(TILES * 4);
   private readonly paletteBytes = new Uint8Array(PALETTE_W * 16 * 4);
@@ -344,12 +348,18 @@ export class WorldTextures {
     this.mask.needsUpdate = true;
   }
 
+  /** Another plate is on the counter: from the next setPalette and setWorld on, all of it is in that one's colours (and nothing is kept of the last one's). */
+  serve(plate: PlateDef): void {
+    this.plate = plate;
+    this.piecesSim = null;
+  }
+
   /** Colours of the toppings; the colour-blind option swaps in the safe palette and (normally) its patterns. */
   setPalette(colourBlind: boolean, patterns = colourBlind): void {
     const b = this.paletteBytes;
     b.fill(0);
     for (let z = 1; z <= ZONES.length; z++) {
-      const tp = TOPPINGS[ZONES[z - 1].topping];
+      const tp = this.plate.toppings[this.plate.zones[z - 1].topping];
       const put = (at: number, x: number, c: number): void => {
         b[at + c] = SRGB_LUT[Math.round(Math.min(1, Math.max(0, x)) * SRGB_STEPS)];
       };
@@ -363,12 +373,16 @@ export class WorldTextures {
       // the variants again with their marks mixed in, their mean, and the two that stand for all of them
       // (a mark and the rest of its piece count as two)
       const cols = tp.variants.map((_, i) => farColour(tp, i, colourBlind, patterns));
-      const marks = tp.variants.map((v) => tonedMean(tp, patternMark(sugared(linearRgb(colourBlind ? v.safeColor : v.color))), groundOf(tp)));
+      const marks = tp.variants.map((v, i) => {
+        const mark = patternMark(sugared(linearRgb(colourBlind ? v.safeColor : v.color)));
+        return tonedMean(tp, mark, groundOf(tp), mark, 0, i);
+      });
       for (let c = 0; c < 3; c++) {
         const x: number[] = [];
         const share: number[] = [];
         cols.forEach((col, i) => {
           put((z * PALETTE_W + PALETTE_OWN + i) * 4, col[c], c);
+          put((z * PALETTE_W + PALETTE_MARK + i) * 4, marks[i][c], c);
           const k = patterns && tp.variants[i].pattern > 0 ? Math.min(1, Math.max(0, (lins[i][c] - col[c]) / (lins[i][c] - marks[i][c] || 1))) : 0;
           x.push(col[c] + (lins[i][c] - col[c]) * MARK_APART, col[c] + (marks[i][c] - col[c]) * MARK_APART);
           share.push((1 - k) / n, k / n);
@@ -378,7 +392,7 @@ export class WorldTextures {
       }
     }
     this.palette.needsUpdate = true;
-    const next = pieceColours(colourBlind, patterns);
+    const next = pieceColours(colourBlind, patterns, this.plate);
     if (next.cols.some((x, i) => x !== this.colours.cols[i])) {
       this.colours = next;
       // every cell's far colour changes with the palette
@@ -436,7 +450,7 @@ export class WorldTextures {
     this.glowShare = glowShareOf(sim);
     const lin = this.linBytes;
     const data = this.dataBytes;
-    const cols = ZONES.map((z) => hexBytes(z.frosting));
+    const cols = this.plate.zones.map((z) => hexBytes(z.frosting));
     for (let t = 0; t < TILES; t++) {
       const z = w.tileZone[t];
       const c = cols[z - 1];

@@ -546,7 +546,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   surfaces): the Glazier and its driver with a face, the busbots, the ants and their boxes, the inlets, the
   posts and tubes, the flies, the housefly, the party, the hand at the drip and at the ending. *Ran
   2026-12-23, merged* (D511).
-- **S-4** (stretch) The second order: "one everything bagel, hold everything".
+- **S-4** (stretch) The second order: "one everything bagel, hold everything". In two jobs on files of their
+  own (D340), after a groundwork commit (D564): **S-4a** its words, how it is ordered and saved, its screens
+  and its ending; **S-4b** its look. *Ran 2026-12-25, merged* (D564 to D566).
 - **LG-9** The last late-game band, and room (D249): the best-payback policy's longest gap on seed 22
   under 4 minutes (4:10 now) with every other band still met under D237; room on the tightest edges
   (seed 33's share at 4:00, finds pace on house and seed 33, the best gaps of house, 33 and 44); the

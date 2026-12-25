@@ -105,6 +105,8 @@ export function newerFirst(a: Pick<SaveRecord, 'tick' | 'order' | 'savedAt'>, b:
 export interface CardInfo {
   seed: number;
   mode: number;
+  /** What was ordered (content/plates.ts); missing on cards written before there was a choice: the donut. */
+  plate?: number;
   tick: number;
   remaining: number;
   money: number;
@@ -211,7 +213,7 @@ function infoOf(rec: SaveRecord): CardInfo | null {
     const n = (x: unknown): number => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
     const certs = Array.isArray(h.zoneCert) ? (h.zoneCert as unknown[]).slice(1).filter((x) => x === 1).length : 0;
     const endTick = typeof h.endTick === 'number' && Number.isFinite(h.endTick) ? h.endTick : -1;
-    return { seed: n(h.seed), mode: n(h.mode), tick: n(h.tick), remaining: n(h.remaining), money: n(h.money), earned: n(h.earned), zones: certs, savedAt: rec.savedAt, order: orderOf(rec), endTick };
+    return { seed: n(h.seed), mode: n(h.mode), plate: n(h.plate), tick: n(h.tick), remaining: n(h.remaining), money: n(h.money), earned: n(h.earned), zones: certs, savedAt: rec.savedAt, order: orderOf(rec), endTick };
   } catch {
     return null;
   }

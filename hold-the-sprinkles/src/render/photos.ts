@@ -32,6 +32,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { DAYLIGHT } from '../content/daylight.ts';
+import { served } from './bits.ts';
 import { MeshBuilder } from './build.ts';
 import { STAGE_LIGHT } from './daylight.ts';
 import { roomHarmonics } from './harmonics.ts';
@@ -110,7 +111,11 @@ export class PhotoBooth {
   private flying = 0;
   private rested = REST;
 
-  constructor(gl: WebGLRenderer, scene: Record<string, IUniform>, photos: Iterable<[string, Photo]>, orders: BoothOrders) {
+  /** The pictures that show some of what lies on the plate: added to as they are taken. */
+  private readonly ofPieces: Set<string>;
+
+  constructor(gl: WebGLRenderer, scene: Record<string, IUniform>, photos: Iterable<[string, Photo]>, orders: BoothOrders, ofPieces: Set<string>) {
+    this.ofPieces = ofPieces;
     this.gl = gl;
     this.orders = orders;
     this.waiting = [...photos];
@@ -164,6 +169,11 @@ export class PhotoBooth {
     return this.waiting.length + this.flying;
   }
 
+  /** Those that are. */
+  get rest(): readonly [string, Photo][] {
+    return this.waiting;
+  }
+
   /** Take the next picture, if one is waiting, the booth is open and not too many are on their way: once a frame. */
   step(): void {
     this.rested++;
@@ -208,7 +218,9 @@ export class PhotoBooth {
     });
     const target = this.target;
     const b = new MeshBuilder();
+    const { laid } = served;
     photo.solid(b);
+    if (served.laid > laid) this.ofPieces.add(id);
     const geo = b.geometry();
     let glass: BufferGeometry | null = null;
     if (photo.glass) {

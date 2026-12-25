@@ -12,12 +12,15 @@
 // than the closest spacing do not walk through each other.
 
 import { BufferAttribute, DoubleSide, DynamicDrawUsage, GLSL3, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, RawShaderMaterial, Vector3, type BufferGeometry, type IUniform } from 'three';
+import { PLATE_DONUT } from '../content/plates.ts';
 import { TOPPINGS } from '../content/toppings.ts';
 import { ZONES } from '../content/zones.ts';
+import { kindOf, kindOn } from './bits.ts';
 import { linearRgb, type MeshBuilder } from './build.ts';
 import { antFar, antHolds, antModel, antPiece } from './crewmodel.ts';
 import { HEADER, LIGHTING } from './glsl.ts';
 import type { Making } from './making.ts';
+import { CREAM, modelsOf } from './shapes.ts';
 
 /** A trail's half width, metres, and where its files walk: the inner and the outer one of a lane. */
 export const TRAIL_HALF = 0.1;
@@ -143,12 +146,14 @@ void main() {
 `;
 
 /** How each zone's piece is held (crewmodel.ts, `antHolds`), for the ants far off, whose piece is a ball drawn out to its size: its half sizes and how it is tipped, and where its middle is. */
-const HOLDS = ZONES.map((z) => antHolds(z.topping));
+type Hold = ReturnType<typeof antHolds>;
+const holdsOn = (plate: number): Hold[] => ZONES.map((z) => antHolds(kindOn(plate, z.topping)));
 /** A shader's list with one of these for each zone, by its number (the first stands for no zone). */
-const byZone = (vec: string, name: string, of: (h: (typeof HOLDS)[number]) => readonly number[]): string =>
-  `const ${vec} ${name}[${HOLDS.length + 1}] = ${vec}[${HOLDS.length + 1}](${[HOLDS[0], ...HOLDS].map((h) => `${vec}(${of(h).map(glsl).join(', ')})`).join(', ')});`;
+const byZone = (holds: Hold[], vec: string, name: string, of: (h: Hold) => readonly number[]): string =>
+  `const ${vec} ${name}[${holds.length + 1}] = ${vec}[${holds.length + 1}](${[holds[0], ...holds].map((h) => `${vec}(${of(h).map(glsl).join(', ')})`).join(', ')});`;
 
-const ANT_VERT = /* glsl */ `
+/** The ants' shader, with how they hold what lies on this plate. */
+const antVert = (holds: Hold[]): string => /* glsl */ `
 ${HEADER}
 in vec3 position;
 in vec3 normal;
@@ -163,8 +168,8 @@ uniform sampler2D uPalette;
 out vec3 vN;
 out vec3 vWorld;
 out vec4 vCol;
-${byZone('vec4', 'HALF', (h) => [...h.half, h.tip])}
-${byZone('vec3', 'HELD', (h) => h.at)}
+${byZone(holds, 'vec4', 'HALF', (h) => [...h.half, h.tip])}
+${byZone(holds, 'vec3', 'HELD', (h) => h.at)}
 void main() {
   vec3 at = position;
   vec3 n = normal;
@@ -175,6 +180,11 @@ void main() {
     int zone = kind >> 3;
     int of = int(aMove.x + 0.5) - ${PIECE};
     vCol.rgb *= texelFetch(uPalette, ivec2(kind & 7, zone), 0).rgb;
+#ifdef BAGEL
+    // (some faces are paler than the piece, whatever its colour: a stripe, a rib; and of a zone whose colours have a model each only one is there)
+    vCol.rgb = mix(vCol.rgb, vec3(${CREAM.map(glsl).join(', ')}), vCol.a);
+    if (aMove.y < -0.5 && int(-aMove.y - 0.5) != (kind & 7)) zone = -1;
+#endif
     if (aAhead.w < -0.5 || (of > 0 && of != zone)) at = vec3(0.0, 0.0, 0.01);
     else if (of <= 0) {
       vec4 h = HALF[zone];
@@ -250,6 +260,9 @@ class Files {
   readonly most: number;
   /** Whether anything from a zone is on its way at this level, this frame. */
   readonly from = new Uint8Array(ZONES.length + 1);
+  /** The plate on screen, and the pieces' geometries on each that has been. */
+  private plate: number = PLATE_DONUT;
+  private readonly platefuls = new Map<number, BufferGeometry[]>();
   /** How many there are, and how many of them carry something: these come first in the lists. */
   n = 0;
   carriers = 0;
@@ -266,9 +279,7 @@ class Files {
     this.up = new Float32Array(most * 4);
     this.parts = [this.at, this.ahead, this.up].map((a) => new InstancedBufferAttribute(a, 4).setUsage(DynamicDrawUsage) as InstancedBufferAttribute);
     const mesh = (): Mesh => {
-      const g = new InstancedBufferGeometry();
-      ['aAt', 'aAhead', 'aUp'].forEach((name, i) => g.setAttribute(name, this.parts[i]));
-      const m = new Mesh(g, material);
+      const m = new Mesh(this.blank(), material);
       m.visible = false;
       m.matrixAutoUpdate = false;
       m.frustumCulled = false;
@@ -276,6 +287,50 @@ class Files {
     };
     this.mesh = mesh();
     this.pieces = carry === 'on them' ? [] : [undefined, ...ZONES].map(mesh);
+    this.platefuls.set(this.plate, this.pieces.map((m) => m.geometry));
+  }
+
+  /** The ants there are this frame, with no model yet. */
+  private blank(): InstancedBufferGeometry {
+    const g = new InstancedBufferGeometry();
+    ['aAt', 'aAhead', 'aUp'].forEach((name, i) => g.setAttribute(name, this.parts[i]));
+    return g;
+  }
+
+  /** Another plate is on screen: what they carry from here on is its. */
+  serve(plate: number, material: RawShaderMaterial): void {
+    this.plate = plate;
+    this.mesh.material = material;
+    let its = this.platefuls.get(plate);
+    if (its === undefined) this.platefuls.set(plate, (its = this.pieces.map(() => this.blank())));
+    this.pieces.forEach((m, i) => {
+      m.visible = false;
+      m.geometry = its[i];
+      m.material = material;
+    });
+  }
+
+  /** The piece carried from a zone, as this plate has it: of a kind whose colours have a model each, all of them, each marked with its own. */
+  private piece(zone: number): BufferGeometry {
+    const kind = kindOn(this.plate, ZONES[zone - 1].topping);
+    const b = antPiece(kind, this.fine);
+    const colours = modelsOf(kindOf(kind));
+    const ends = [b.pos.length / 3];
+    for (let v = 1; v < colours; v++) ends.push(b.append(antPiece(kind, this.fine, v)).pos.length / 3);
+    const move = new Float32Array((b.pos.length / 3) * 2);
+    for (let i = 0; i < move.length; i += 2) move[i] = PIECE + zone;
+    if (colours > 1) for (let i = 0, v = 0; i < move.length / 2; i++) move[i * 2 + 1] = -1 - (i < ends[v] ? v : ++v);
+    if (this.plate !== PLATE_DONUT) {
+      // how much of a face's colour is cream, not the piece's own (shapes.ts, toned), in the place of its gloss, which no ant shows
+      const c = b.col;
+      for (let i = 0; i < c.length; i += 4) {
+        c[i + 3] = 0;
+        if (kindOf(kind).finish.tones !== 3 || c[i] - c[i + 2] < 1e-4) continue;
+        c[i + 3] = (1 - c[i + 2]) / (1 - CREAM[2]);
+        c[i] = c[i + 1] = c[i + 2] = 1;
+      }
+    }
+    return ready(b, move);
   }
 
   /** Nobody on the way. */
@@ -307,10 +362,7 @@ class Files {
       const m = this.pieces[zone];
       const many = this.from[zone] === 1 ? this.carriers : 0;
       if (many > 0 && m.geometry.index === null) {
-        const b = antPiece(ZONES[zone - 1].topping, this.fine);
-        const move = new Float32Array((b.pos.length / 3) * 2);
-        for (let i = 0; i < move.length; i += 2) move[i] = PIECE + zone;
-        this.show(m, many, ready(b, move));
+        this.show(m, many, this.piece(zone));
       } else this.show(m, many);
     }
     if (this.n === 0) return;
@@ -334,7 +386,7 @@ class Files {
 
   dispose(): void {
     this.mesh.geometry.dispose();
-    for (const m of this.pieces) m.geometry.dispose();
+    for (const its of this.platefuls.values()) for (const g of its) g.dispose();
   }
 }
 
@@ -355,6 +407,9 @@ export class AntFiles {
   readonly plain: Files;
   readonly far: Files;
   private readonly models: readonly BufferGeometry[];
+  /** What they are drawn with, by the plate. */
+  private readonly materials = new Map<number, RawShaderMaterial>();
+  private readonly hdr: boolean;
   private readonly count = new Float32Array(BINS);
   /** The closest any of them walk, metres, and how often more than their distance asks for their number is halved. */
   private gap = 1;
@@ -366,14 +421,8 @@ export class AntFiles {
 
   constructor(shared: Record<string, IUniform>, making: Making, hdr: boolean) {
     this.shared = shared;
-    const material = new RawShaderMaterial({
-      glslVersion: GLSL3,
-      vertexShader: ANT_VERT,
-      fragmentShader: ANT_FRAG,
-      uniforms: { ...shared },
-      defines: hdr ? { HDR_TARGET: 1 } : {},
-      side: DoubleSide,
-    });
+    this.hdr = hdr;
+    const material = this.materialOn(PLATE_DONUT);
     const near = [true, false].map((fine) =>
       making.geo(() => {
         const { b, move } = antModel(fine);
@@ -393,6 +442,28 @@ export class AntFiles {
     this.plain = new Files(this.models[1], material, ANTS_PLAIN, 'plain');
     this.far = new Files(this.models[2], material, ANTS_FAR, 'on them');
     this.meshes = [this.fine, this.plain, this.far].flatMap((f) => [f.mesh, ...f.pieces]);
+  }
+
+  private materialOn(plate: number): RawShaderMaterial {
+    let its = this.materials.get(plate);
+    if (its === undefined) {
+      its = new RawShaderMaterial({
+        glslVersion: GLSL3,
+        vertexShader: antVert(holdsOn(plate)),
+        fragmentShader: ANT_FRAG,
+        uniforms: { ...this.shared },
+        defines: { ...(this.hdr ? { HDR_TARGET: 1 } : {}), ...(plate === PLATE_DONUT ? {} : { BAGEL: 1 }) },
+        side: DoubleSide,
+      });
+      this.materials.set(plate, its);
+    }
+    return its;
+  }
+
+  /** Another plate is on screen (content/plates.ts): its pieces are what they carry, made as they come to carry one. */
+  serve(plate: number): void {
+    const material = this.materialOn(plate);
+    for (const f of [this.fine, this.plain, this.far]) f.serve(plate, material);
   }
 
   /** For tests: ants drawn, the finest, the plainer ones and those far off. */

@@ -24,7 +24,8 @@
 // Fund and the Second Helping (M5), 8 the fund as a sink: its own total, paid
 // from the buy-out on, 9 what each ticket on the rail asks for and the stars
 // each ticket done paid, 10 four mid-game orders (two by hand, two for a
-// find) turned tile orders and the busbots' speed in three levels, not four.
+// find) turned tile orders and the busbots' speed in three levels, not four,
+// 11 which plate the shift is on.
 
 import { CATALOG, CERT_ITEM, catalogIndex, findItem, levelCount } from '../content/catalog.ts';
 import { BOT_TUNING } from '../content/crew.ts';
@@ -34,6 +35,7 @@ import { STAT_DEFAULTS, type Derived } from '../content/stats.ts';
 import { FINDS, HAIR_INDEX } from '../content/finds.ts';
 import { MOMENTS } from '../content/moments.ts';
 import { PERKS, STAR_KEPT, STAR_SOURCES, ZONE_STARS, perkIndex } from '../content/perks.ts';
+import { PLATES, PLATE_DONUT } from '../content/plates.ts';
 import { RETIRED_LEVELS, TICKETS_AT_4, TICKETS_REPLACED, TICKET_STARS_AT_4 } from '../content/retired.ts';
 import { PLAIN_STARS, TICKETS } from '../content/tickets.ts';
 import { TOPPINGS } from '../content/toppings.ts';
@@ -75,6 +77,7 @@ export interface SaveHeader {
   worldTable: number;
   seed: number;
   mode: number;
+  plate: number;
   tick: number;
   awayTicks: number;
   rng: number[];
@@ -245,6 +248,7 @@ export function makeHeader(s: GameState): SaveHeader {
     worldTable: WORLD_TABLE_VERSION,
     seed: s.seed,
     mode: s.mode,
+    plate: s.plate,
     tick: s.tick,
     awayTicks: s.awayTicks,
     rng: Array.from(s.rng),
@@ -342,7 +346,7 @@ function levelsById(levels: Uint8Array): Record<string, number> {
 }
 
 /** State schemas this build can bring up to date (the current one needs nothing). */
-const MIGRATABLE_SCHEMAS = new Set([2, 3, 4, 5, 6, 7, 8, 9, STATE_SCHEMA]);
+const MIGRATABLE_SCHEMAS = new Set([2, 3, 4, 5, 6, 7, 8, 9, 10, STATE_SCHEMA]);
 
 /**
  * Schema 2 to 3: logistics and crew arrived. Nobody had any of it yet, so it
@@ -591,6 +595,11 @@ function schema9to10(h: Record<string, unknown>): Record<string, unknown> {
   return out;
 }
 
+/** Schema 10 to 11: there is a second order (content/plates.ts); every shift before it was on the donut. */
+function schema10to11(h: Record<string, unknown>): Record<string, unknown> {
+  return { ...h, schema: 11, plate: PLATE_DONUT };
+}
+
 /**
  * Catalog rows that lost levels since the save was written (content/retired.ts):
  * a row bought past its last level keeps the last level, and the money paid for
@@ -714,6 +723,7 @@ export function migrateHeader(raw: unknown): { header: SaveHeader; from: number;
   if (h.schema === 7) h = schema7to8(h);
   if (h.schema === 8) h = schema8to9(h);
   if (h.schema === 9) h = schema9to10(h);
+  if (h.schema === 10) h = schema10to11(h);
   // then what content changes since the save ask of it; a save of this schema was written with
   // today's tables, and one that does not add up under them is refused (a change to a table that
   // would refuse it comes with a new schema and its step here)
@@ -1137,6 +1147,8 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
   // A first shift keeps no stars from an earlier one; a Second Helping keeps those of its perks.
   const mode = num(h.mode, 'mode');
   if (!MODES.includes(mode)) throw new SaveError('field', 'mode');
+  const plate = num(h.plate, 'plate');
+  if (!PLATES[plate]) throw new SaveError('field', 'plate');
   if (mode === MODE_FIRST && starsBy[STAR_KEPT] !== 0) throw new SaveError('stars', `${starsBy[STAR_KEPT]} kept on a first shift`);
   // Achievements: known ones, earned by now (or kept from an earlier shift); the largest chain, and
   // perks taken and put back; the fund opened only on a bought-out catalog, taking all the money in hand,
@@ -1157,6 +1169,7 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
     schema: STATE_SCHEMA,
     seed: world.seed,
     mode,
+    plate,
     tick: num(h.tick, 'tick'),
     awayTicks: num(h.awayTicks, 'awayTicks'),
     rng: Uint32Array.from(nums(h.rng, 4, 'rng')),

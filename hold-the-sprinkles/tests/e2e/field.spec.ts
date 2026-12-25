@@ -27,6 +27,8 @@ import { ALL_CERTS, IN_ZONE, SETTLED, own } from './stage.ts';
 
 // The world is painted only when a picture is taken (paint.ts): the picture read is of a view that stands still.
 test.use({ paint: 'looked at' });
+/** The second order's plate (content/plates.ts), whose pieces, ground and crust are of its own: held to the same, where each of them shows. */
+const SECOND = 1;
 /** The near field per preset (renderer.ts PRESETS): its radius and the hand-over band's width. */
 const FIELD: Record<Preset, { radius: number; fade: number }> = { test: { radius: 4.5, fade: 1.5 }, low: { radius: 8.5, fade: 2.5 }, high: { radius: 15, fade: 4 } };
 
@@ -233,11 +235,11 @@ function spotsOf(f: Frame, px: { i: number }[]): Spots {
   return { strong: Math.sqrt(strong / px.length), beside: Math.sqrt(beside / (2 * strong)), below: Math.sqrt(below / (2 * strong)) };
 }
 
-for (const preset of ['low', 'high'] as const) {
-  test(`the grain of every topping is the same on both sides of the hand-over: the same ground at its edge drawn as models and by the frosting (${preset})`, async ({ page }) => {
+for (const [preset, plate] of [['low', 0], ['high', 0], ['high', SECOND]] as const) {
+  test(`the grain of every topping is the same on both sides of the hand-over: the same ground at its edge drawn as models and by the frosting (${preset}${plate ? ', the second order' : ''})`, async ({ page }) => {
     test.setTimeout(600_000);
     const { radius: R } = FIELD[preset];
-    await open(page, preset);
+    await open(page, preset, 0, plate);
     const lines: string[] = [];
     const off: string[] = [];
     for (let zone = 1; zone <= 10; zone++) {
@@ -257,7 +259,7 @@ for (const preset of ['low', 'high'] as const) {
           },
           radius,
         );
-        const f = await frame(page, `grain-${preset}-${zone}-${radius > R ? 'models' : 'painted'}`);
+        const f = await frame(page, `grain-${preset}${plate ? `-plate${plate}` : ''}-${zone}-${radius > R ? 'models' : 'painted'}`);
         if (!px.length) px = pixelsByDistance(f.cam, u, at.v0, R - 1, R + 1.5);
         seen.push(spotsOf(f, px));
       }
@@ -269,7 +271,7 @@ for (const preset of ['low', 'high'] as const) {
       }
     }
     await page.evaluate(() => window.__hts!.field(null));
-    console.log(`[field] ${preset}: the grain ${R} m off, models | painted:\n${lines.join('\n')}`);
+    console.log(`[field] ${preset}${plate ? ', the second order' : ''}: the grain ${R} m off, models | painted:\n${lines.join('\n')}`);
     expect(off, 'the spots of light and dark are of another strength or size where the frosting draws them').toEqual([]);
   });
 }
@@ -281,13 +283,15 @@ const LOOKS = [
   { name: 'night colour-blind', js: 'h.daylight(3); h.settings({ colourBlind: true });' },
 ];
 
-for (const zones of [
-  [1, 2, 3, 4, 5],
-  [6, 7, 8, 9, 10],
-]) {
-  test(`far colours agree with the near pieces seen from as far (test preset): zones ${zones.join(', ')}, day and night, normal and colour-blind`, async ({ page }) => {
+// (the second order by day alone: what the hour does to the light is one rule for both, tests/rules/farlook.test.ts)
+for (const [zones, plate, looks, what] of [
+  [[1, 2, 3, 4, 5], 0, LOOKS, 'day and night, normal and colour-blind'],
+  [[6, 7, 8, 9, 10], 0, LOOKS, 'day and night, normal and colour-blind'],
+  [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], SECOND, [LOOKS[0], LOOKS[2]], 'the second order, normal and colour-blind'],
+] as const) {
+  test(`far colours agree with the near pieces seen from as far (test preset): zones ${zones.join(', ')}, ${what}`, async ({ page }) => {
     test.setTimeout(600_000);
-    await open(page, 'test');
+    await open(page, 'test', 0, plate);
     const lines: string[] = [];
     let worst = 0;
     let sum = 0;
@@ -297,7 +301,7 @@ for (const zones of [
       lines.push(`zone ${z}: ${at.run} tiles of it ahead`);
       // (the patch lies in the zone: its run of tiles ahead is long enough)
       for (const dist of [8, 20].filter((d) => d + 3 < at.run * 8 * DU * ringAt(at.v0))) {
-        const rows = await farNear(page, at, dist, LOOKS, dist === 20 ? `colour-z${z}` : undefined);
+        const rows = await farNear(page, at, dist, [...looks], dist === 20 ? `colour-${plate ? `plate${plate}-` : ''}z${z}` : undefined);
         for (const r of rows) {
           lines.push(`zone ${z} ${dist} m ${r.name}: far ${hexOf(r.far)} near ${hexOf(r.near)} dE ${r.dE.toFixed(2)}`);
           worst = Math.max(worst, r.dE);
@@ -367,9 +371,9 @@ function blockMeans(f: Frame, blocks: { tiles: Set<number>; name: string }[], di
  */
 const LEVELS_AGREE = { light: 2.5, colour: 3.5 };
 
-test('every topping is as light at each level of detail as close by: the same ground drawn by all three, looking either way, at High', async ({ page }) => {
+for (const plate of [0, SECOND]) test(`every topping is as light at each level of detail as close by: the same ground drawn by all three, looking either way, at High${plate ? ', the second order' : ''}`, async ({ page }) => {
   test.setTimeout(600_000);
-  await open(page, 'high');
+  await open(page, 'high', 0, plate);
   const rings = [[4, 8], [8, 13]] as const;
   const lines: string[] = [];
   const off: string[] = [];
@@ -429,10 +433,10 @@ test('every topping is as light at each level of detail as close by: the same gr
   expect(off, 'levels of detail lighter, darker or of another colour than the closest').toEqual([]);
 });
 
-for (const preset of ['test', 'high'] as const) {
-  test(`sparse ground reads as not clean from afar, and clean ground never as covered (${preset})`, async ({ page }) => {
+for (const [preset, plate] of [['test', 0], ['high', 0], ['high', SECOND]] as const) {
+  test(`sparse ground reads as not clean from afar, and clean ground never as covered (${preset}${plate ? ', the second order' : ''})`, async ({ page }) => {
     test.setTimeout(600_000);
-    await open(page, preset);
+    await open(page, preset, 0, plate);
     // (the crew can thin a zone only once it is certified: every certificate bought, as a late shift has)
     await page.evaluate((code) => new Function('h', code)(window.__hts!), own([ALL_CERTS]));
     const at = await spot(page, 8);
@@ -471,7 +475,7 @@ for (const preset of ['test', 'high'] as const) {
     for (const d of dists) {
       await page.evaluate(([u, v]) => window.__hts!.teleport(u, v), [uStart - d / ring, at.v0]);
       await lookAhead(page, d + 2.5);
-      const f = await frame(page, `sparse-${preset}-${d}m`);
+      const f = await frame(page, `sparse-${preset}${plate ? `-plate${plate}` : ''}-${d}m`);
       const [s, c, fl] = blockMeans(f, blocks, d, 0.3);
       expect(s.n, `sparse pixels at ${d} m`).toBeGreaterThan(20);
       seen.push({ d, s: s.rgb, c: c.rgb, f: fl.rgb });
@@ -509,14 +513,15 @@ test('cost of the near and far field at the test preset and at High', async ({ p
   test.setTimeout(480_000);
   const lines: string[] = [];
   // zone 8 (coconut, about 7.3 sprinkles a cell), and the densest, zone 10 (gold leaf, 8.3)
-  for (const [preset, zone] of [['test', 8], ['high', 8], ['high', 10]] as const) {
-    await open(page, preset);
+  // (and the second order's heaviest pieces, its peppercorns in zone 6 and its salt in zone 9)
+  for (const [preset, zone, plate] of [['test', 8, 0], ['high', 8, 0], ['high', 10, 0], ['high', 6, SECOND], ['high', 9, SECOND]] as const) {
+    await open(page, preset, 0, plate);
     await spot(page, zone);
     await lookAhead(page, FIELD[preset].radius - FIELD[preset].fade / 2);
     await painting(page, true);
     const cost = await page.evaluate(() => window.__hts!.cost(5));
     const st = await page.evaluate(() => window.__hts!.render());
-    lines.push(`${preset}, zone ${zone}: frame ${cost.all.toFixed(1)} ms, frosting ${(cost.all - cost.noDonut).toFixed(1)} ms, near field ${(cost.all - cost.noField).toFixed(1)} ms, instances ${st.instances}, field draws ${st.fieldDraws}, draw calls ${st.calls}, triangles ${st.triangles}`);
+    lines.push(`${preset}, zone ${zone}${plate ? ' of the second order' : ''}: frame ${cost.all.toFixed(1)} ms, frosting ${(cost.all - cost.noDonut).toFixed(1)} ms, near field ${(cost.all - cost.noField).toFixed(1)} ms, instances ${st.instances}, field draws ${st.fieldDraws}, draw calls ${st.calls}, triangles ${st.triangles}`);
     if (preset === 'high') {
       // the brief's budget for the densest view at High (docs/SPEC.md, performance budgets)
       expect(st.instances, 'live instances at High').toBeLessThanOrEqual(150_000);

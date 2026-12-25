@@ -5,11 +5,12 @@
 // the page is hidden) and keeps its run log. Rules are untouched here: a shift
 // is a simulation handed to the game.
 
+import { PLATE_BAGEL, PLATE_DONUT } from '../content/plates.ts';
 import { MODE_NO_CREW, MODE_SECONDS } from '../sim/modes.ts';
 import { SaveError, unreadable } from '../sim/serialize.ts';
 import type { GameState, Sim } from '../sim/state.ts';
 import type { World } from '../sim/worldgen.ts';
-import { fmtPercent, t, type StrKey } from '../i18n/index.ts';
+import { fmtPercent, plateNameKey, t, type StrKey } from '../i18n/index.ts';
 import { downloadText, pickTextFile, shiftFileName } from '../platform/files.ts';
 import { askPersistent } from '../platform/storage.ts';
 import type { DialogButton } from '../ui/dialog.ts';
@@ -25,11 +26,11 @@ export interface ShiftParts {
   worldFor(seed: number): World;
   /** The seed of a new shift. */
   newSeed(): number;
-  /** The seed of a Second Helping's donut: a new one each time. */
+  /** The seed of a Second Helping: another layout each time. */
   drawSeed(): number;
-  newSim(world: World): Sim;
+  newSim(world: World, plate?: number): Sim;
   /** A Second Helping on `world` after the finished shift `prev` (sim/seconds.ts). */
-  secondsSim(prev: GameState, world: World, mode: number): Sim;
+  secondsSim(prev: GameState, world: World, mode: number, plate: number): Sim;
   /** Called synchronously inside the click that starts a shift: take the pointer, start the sound. */
   gesture(): void;
   /** Give the pointer back (a dialog is about to ask something). */
@@ -51,6 +52,8 @@ export interface ShiftParts {
   ended(): void;
   /** The title is up and no shift is open: this is the donut to show behind it (the picture only: nothing of it is played or saved). */
   picture(sim: Sim): void;
+  /** What the title says now has been painted. */
+  painted(): Promise<void>;
   /** What the save keeps besides the simulation (camera, interface memory). */
   extras(): SaveExtras;
   /** The simulation being played. */
@@ -152,7 +155,8 @@ export class ShiftManager {
   /**
    * The title's picture: the donut as far as the shift that Continue opens has come (docs/SPEC.md, "Onboarding"). Its
    * save is read, never opened: the slot is not taken and nothing is written. Only a shift on the donut that is made
-   * already is shown; another one's (a Second Helping's) would hold the title up for a second.
+   * already is shown as it is. Another one's sprinkles (a Second Helping's) would hold the title up for a second: an
+   * untouched one stands there for it, a bagel if a bagel was ordered.
    */
   private async showLast(): Promise<void> {
     const free = (): boolean => this.slot === null && !this.busy && !this.leaving;
@@ -166,12 +170,26 @@ export class ShiftManager {
     }
     const slot = this.continueSlot()!;
     const c = this.cards.find((x) => x.slot === slot)!;
-    if (c.state.t !== 'ok' || c.state.info.seed >>> 0 !== world.seed) return;
-    const res = await this.p.slots.load(slot, () => world).catch(() => null);
+    if (c.state.t !== 'ok') return;
+    const { info } = c.state;
+    let sim: Sim | null = null;
+    if (info.seed >>> 0 === world.seed) {
+      const res = await this.p.slots.load(slot, () => world).catch(() => null);
+      if (!res || res.t !== 'ok') return;
+      sim = res.restored.sim;
+    } else {
+      const plate = info.plate === PLATE_BAGEL ? PLATE_BAGEL : PLATE_DONUT;
+      const { s } = this.p.sim();
+      if (s.plate !== plate || s.remaining !== TOTAL_SPRINKLES) {
+        // (a bagel's pieces are made when it is first served: the words and the buttons come before that)
+        await this.p.painted();
+        sim = this.p.newSim(world, plate);
+      }
+    }
     // (a shift may have been opened, or the slots read again, in the meantime)
-    if (!res || res.t !== 'ok' || !free() || this.lastSave() !== last || this.pictured === last) return;
+    if (!free() || this.lastSave() !== last || this.pictured === last) return;
     this.pictured = last;
-    this.p.picture(res.restored.sim);
+    if (sim) this.p.picture(sim);
   }
 
   /** The slot Continue opens: the intact shift saved last (by order, not by the stamp: the clock may have been set back since). */
@@ -242,15 +260,22 @@ export class ShiftManager {
 
   /**
    * A Second Helping after the finished shift in slot `from` (`prev`: its state
-   * when it was open, or null to read it from the slot). The player picks the
-   * kind; it goes in the first empty slot, or, when there is none and they say
-   * so, in place of the finished shift (its plaques come along, and its best
-   * time is kept on the device).
+   * when it was open, or null to read it from the slot). The player picks what
+   * is served (a donut or a bagel), then with or without the crew; it goes in
+   * the first empty slot, or, when there is none and they say so, in place of
+   * the finished shift (its plaques come along, and its best time is kept on
+   * the device).
    */
   private async offerSeconds(from: number, prev: GameState | null): Promise<void> {
     if (this.busy || this.preparing) return;
     const title = this.p.title;
-    const kind = await title.ask([t('dlg.seconds'), t('dlg.secondsNoCrew')], [
+    const order = await title.ask([t('dlg.seconds'), t('dlg.secondsPlate')], [
+      { id: 'donut', label: t(plateNameKey(PLATE_DONUT)), primary: true },
+      { id: 'bagel', label: t(plateNameKey(PLATE_BAGEL)) },
+      { id: 'cancel', label: t('ui.cancel') },
+    ]);
+    if (order !== 'donut' && order !== 'bagel') return;
+    const kind = await title.ask([t('dlg.secondsNoCrew')], [
       { id: 'seconds', label: t('dlg.secondsGo'), primary: true },
       { id: 'noCrew', label: t('dlg.secondsNoCrewGo') },
       { id: 'cancel', label: t('ui.cancel') },
@@ -269,13 +294,13 @@ export class ShiftManager {
     this.startGesture();
     this.busy = true;
     try {
-      await this.startSeconds(from, to, prev, kind === 'noCrew' ? MODE_NO_CREW : MODE_SECONDS);
+      await this.startSeconds(from, to, prev, kind === 'noCrew' ? MODE_NO_CREW : MODE_SECONDS, order === 'bagel' ? PLATE_BAGEL : PLATE_DONUT);
     } finally {
       this.busy = false;
     }
   }
 
-  private async startSeconds(from: number, to: number, prev: GameState | null, mode: number): Promise<void> {
+  private async startSeconds(from: number, to: number, prev: GameState | null, mode: number, plate: number): Promise<void> {
     const title = this.p.title;
     const sl = this.p.slots;
     let s = prev;
@@ -307,7 +332,7 @@ export class ShiftManager {
       return;
     }
     if (sl.available) await sl.clear(to).catch(() => undefined);
-    const sim = this.p.secondsSim(s, this.p.worldFor(this.p.drawSeed()), mode);
+    const sim = this.p.secondsSim(s, this.p.worldFor(this.p.drawSeed()), mode, plate);
     this.begin(to, null, sl.fresh(to), false, sim);
   }
 
@@ -629,7 +654,7 @@ export class ShiftManager {
     if (!c) return;
     const line =
       c.state.t === 'ok'
-        ? t('dlg.clear', { n: slot, time: shiftTime(c.state.info.tick), pct: fmtPercent(1 - c.state.info.remaining / TOTAL_SPRINKLES) })
+        ? t('dlg.clear', { n: slot, order: t(plateNameKey(c.state.info.plate)), time: shiftTime(c.state.info.tick), pct: fmtPercent(1 - c.state.info.remaining / TOTAL_SPRINKLES) })
         : t('dlg.clearOther', { n: slot });
     const ans = await title.ask([line], [
       { id: 'yes', label: t('dlg.clearYes') },

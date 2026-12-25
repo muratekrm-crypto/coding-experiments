@@ -32,7 +32,7 @@ export const SAVE_BUILDS: readonly SaveBuild[] = [
   { name: 'schema7', commit: '2af40b25', format: 2, schema: 7, layout: 'slots' },
   { name: 'schema8', commit: '3303a3c4', format: 2, schema: 8, layout: 'slots' },
   { name: 'schema9', commit: '3fcafc48', format: 2, schema: 9, layout: 'slots' },
-  { name: 'schema10', commit: '4c14898b', format: 2, schema: 10, layout: 'slots' },
+  { name: 'schema10', commit: 'a2e1a907', format: 2, schema: 10, layout: 'slots' },
 ];
 
 /** Where the build stood when it saved, as it reported then (make/write-*.mjs). */

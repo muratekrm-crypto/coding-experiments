@@ -4,11 +4,12 @@
 
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { TOPPINGS } from '../../src/content/toppings.ts';
 import { ANTS_FAR, ANTS_FINE, ANTS_PLAIN, AntFiles, TRAIL_HALF, TRAIL_START, antSize, antStays, antsFewer } from '../../src/render/ants.ts';
+import { kindOf } from '../../src/render/bits.ts';
 import { antFar, antHolds, antModel, antPiece } from '../../src/render/crewmodel.ts';
 import { Making } from '../../src/render/making.ts';
 import { ANT_MIN_GAP } from '../../src/render/placed.ts';
+import { EVERY_KIND } from './candykit.ts';
 
 /** Straight ribbons on a flat floor (y up), `long` metres each, side by side `apart` metres, as placed.ts lays them out: pieces of 0.4 m. */
 function ribbons(many: number, long: number, apart: number, gap: number, speed = 0.4): { pos: Float32Array; trail: Float32Array; from: number[]; segs: number } {
@@ -154,7 +155,7 @@ describe('a column of ants, near and far', () => {
   it('can be made out as ants out to fifty metres, with glaze between two of them', () => {
     // a window 800 pixels high, 60 degrees: so many pixels a metre is, one metre off
     const pixels = 400 / Math.tan(Math.PI / 6);
-    const long = Math.max(...TOPPINGS.map((_, t) => 2 * antHolds(t).half[0]));
+    const long = Math.max(...EVERY_KIND.map((k) => 2 * antHolds(k).half[0]));
     for (let d = 7; d <= 50; d += 0.5) {
       expect((antSize(d) * 0.06 * pixels) / d, `an ant ${d} m off`).toBeGreaterThan(2);
       // in one lane: two files, halved so often that the next is this far on
@@ -169,9 +170,10 @@ describe('a column of ants, near and far', () => {
 describe('what the ants carry', () => {
   it('is a piece of its topping, held clear of the glaze and of the ant, no longer than there is room for in a file', () => {
     const top = Math.max(...antModel(true).b.pos.filter((_, i) => i % 3 === 2));
-    TOPPINGS.forEach((tp, t) => {
-      for (const fine of [true, false]) {
-        const { pos } = antPiece(t, fine);
+    EVERY_KIND.forEach((kind) => {
+      const tp = kindOf(kind);
+      for (const [fine, which] of [[true, 0], [true, tp.variants.length - 1], [false, 0]] as const) {
+        const { pos } = antPiece(kind, fine, which);
         const along = (c: number): number[] => pos.filter((_, i) => i % 3 === c);
         const [x, , z] = [0, 1, 2].map(along);
         expect(Math.min(...z), tp.id).toBeGreaterThan(0.4 * top);
@@ -192,6 +194,21 @@ describe('what the ants carry', () => {
       }
       expect(ants.far.pieces).toHaveLength(0);
     }
+    // on another plate they carry its pieces, and back on the first the very ones they had: nothing is made anew
+    const { at, ants } = watcher(ribbons(1, 20, 0, 0.06), 1);
+    at(4, 1.7, 0.5);
+    const held = (): unknown[] => (['fine', 'plain'] as const).flatMap((level) => [ants[level].pieces[1].geometry, ants[level].pieces[1].material]);
+    const donut = held();
+    ants.serve(1);
+    at(4, 1.7, 0.5);
+    const bagel = held();
+    donut.forEach((x, i) => expect(bagel[i]).not.toBe(x));
+    ants.serve(0);
+    at(4, 1.7, 0.5);
+    held().forEach((x, i) => expect(x).toBe(donut[i]));
+    ants.serve(1);
+    at(4, 1.7, 0.5);
+    held().forEach((x, i) => expect(x).toBe(bagel[i]));
     // (theirs is a part of the model: a ball drawn out to the size it has there)
     const { b, piece } = antFar();
     expect(piece).toBeGreaterThan(5);

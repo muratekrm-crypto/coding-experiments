@@ -74,7 +74,11 @@ export function keepPhoto(id: string, side: number, rgba: Uint8ClampedArray<Arra
     const there = (): void => {
       making--;
       const old = kept.get(id);
-      if (old) URL.revokeObjectURL(old.src);
+      if (old) {
+        // (taken again, as another plate is on screen: wherever the old one hangs)
+        for (const e of document.querySelectorAll<HTMLImageElement>('img.photo')) if (e.src === old.src) e.src = img.src;
+        URL.revokeObjectURL(old.src);
+      }
       kept.set(id, img);
       const places = waiting.get(id);
       waiting.delete(id);

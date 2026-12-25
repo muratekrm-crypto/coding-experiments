@@ -20,6 +20,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { ENDING_SHOW } from '../../src/content/ending.ts';
+import { PLATE_BAGEL } from '../../src/content/plates.ts';
 import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { expect, fullDisk, layoutProblems, test, windowAt } from './fixtures.ts';
 import { ALWAYS_UP, AT_THE_PASS, FULLEST, LATE, MATRIX, SCREENS, focusInView, fullHud, hudLook, hudWords, smallText, staged } from './layoutkit.ts';
@@ -85,7 +86,7 @@ async function padTap(page: Page, button: number): Promise<void> {
 }
 
 /** Cells with fewer than four texts of their own. */
-const FEW_WORDS: ReadonlySet<string> = new Set(['clockin', 'prompt', 'title-dialog']);
+const FEW_WORDS: ReadonlySet<string> = new Set(['clockin', 'prompt', 'title-dialog', 'bagel-crew']);
 
 class Matrix {
   readonly taken: Taken;
@@ -390,6 +391,82 @@ async function trialCells(m: Matrix, name: 'trial-over' | 'trial-over-unsaved'):
   }
 }
 
+// --- the second order (src/content/plates.ts) ----------------------------------------------------------------------------
+
+/** The title after a finished donut (slot 1) and a bagel, begun from the donut's card with No Crew and left (slot 2). */
+async function titleWithBagel(page: Page): Promise<void> {
+  await page.goto('./?test=1&fresh&preset=test');
+  await page.waitForFunction(() => window.__hts?.ready === true);
+  const leave = async (slot: number): Promise<void> => {
+    await page.evaluate(async () => {
+      if (!(await window.__hts!.save())) throw new Error('not saved');
+      window.__hts!.overlay('resume');
+    });
+    await click(page, '.overlay-action[data-pause="leave"]');
+    await page.waitForFunction((n) => window.__hts!.mode() === 'title' && window.__hts!.cards()[n - 1]?.state === 'ok', slot);
+  };
+  await page.evaluate(
+    (code) => {
+      window.__hts!.freeze(true);
+      new Function('h', code)(window.__hts!);
+    },
+    `${LAST_ONE} h.overlay('none'); ${PLUCK} if (!h.command({ t: 'bell' })) throw new Error('the bell was refused');`,
+  );
+  await leave(1);
+  await click(page, '[data-key="1:seconds"]');
+  for (const answer of ['bagel', 'noCrew']) {
+    await page.waitForSelector(`.title-screen .dialog:not(.hidden) .dialog-btn[data-answer="${answer}"]`);
+    await click(page, `.title-screen .dialog-btn[data-answer="${answer}"]`);
+  }
+  await page.waitForFunction(() => window.__hts!.mode() === 'play');
+  await page.evaluate(() => window.__hts!.stepTicks(90 * 60 * 60));
+  await leave(2);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await frames(page, 0.5);
+}
+
+async function bagelTitleCells(m: Matrix, lang: MatrixLang, device: Device): Promise<void> {
+  const page = m.page;
+  await setLang(page, lang);
+  await titleFrames(page);
+  await draw(page);
+  await m.take('bagel-title', lang, device);
+  // (with the pad the card's button is pressed with it, so that the question comes up as it does for its player)
+  if (device === 'kbm') await click(page, '[data-key="1:seconds"]');
+  else {
+    await page.evaluate(() => document.querySelector<HTMLElement>('[data-key="1:seconds"]')!.focus());
+    await padTap(page, PAD.A);
+  }
+  await page.waitForSelector('.title-screen .dialog:not(.hidden) .dialog-btn[data-answer="bagel"]');
+  await titleFrames(page);
+  await m.take('bagel-order', lang, device);
+  await click(page, '.title-screen .dialog-btn[data-answer="bagel"]');
+  await page.waitForSelector('.title-screen .dialog:not(.hidden) .dialog-btn[data-answer="noCrew"]');
+  await titleFrames(page);
+  await m.take('bagel-crew', lang, device);
+  await click(page, '.title-screen .dialog-btn[data-answer="cancel"]');
+  await titleFrames(page);
+  await page.waitForSelector('.title-screen .dialog', { state: 'hidden' });
+}
+
+/** Cells of the bagel in play as staged: each at every size in every language, `open` putting it up. */
+async function bagelCells(m: Matrix, names: readonly [name: string, open: string][]): Promise<void> {
+  const page = m.page;
+  for (const [w, h] of MATRIX) {
+    await windowAt(page, w, h);
+    for (const lang of MATRIX_LANGS) {
+      await setLang(page, lang);
+      for (const [i, [name, open]] of names.entries()) {
+        await page.evaluate((code) => new Function('h', code)(window.__hts!), `h.screen(null); h.overlay('none'); ${open}`);
+        await frames(page, 0.5);
+        // (the screens are cards over the world as it was drawn for the first of them)
+        if (i === 0) await draw(page);
+        await m.take(name, lang, 'kbm');
+      }
+    }
+  }
+}
+
 // --- photo mode (src/ui/photomode.ts) ----------------------------------------------------------------------------------
 
 /** Its bar on foot, then at the Glazier's wheel with the border on and a picture just taken, in each language. */
@@ -559,6 +636,57 @@ test.describe('the screenshot matrix: every screen and every fixture moment, at 
       }
     }
     m.done(perSize('ending') * MATRIX.length);
+  });
+
+  for (const [w, h] of MATRIX) {
+    test(`the second order on the title at ${w} x ${h}`, async ({ page }) => {
+      test.setTimeout(w * h > 2_500_000 ? 1_500_000 : 900_000);
+      await page.addInitScript(plugInPad);
+      await page.setViewportSize({ width: w, height: h });
+      await titleWithBagel(page);
+      const m = new Matrix(page, `bagel title ${w}x${h}`);
+      for (const device of ['kbm', 'pad'] as const) {
+        if (device === 'pad') await padNow(page);
+        for (const lang of MATRIX_LANGS) await bagelTitleCells(m, lang, device);
+      }
+      m.done(perSize('bagel-title'));
+    });
+  }
+
+  test('the second order in play and its receipt at every size', async ({ page }) => {
+    test.setTimeout(1_800_000);
+    const serve = `h.plate(${PLATE_BAGEL}); h.overlay('none');`;
+    // the menus' photographs first, in a small window, as in play
+    await page.setViewportSize({ width: 480, height: 300 });
+    await staged(page, `h.fixture('5min'); ${serve}`, { photos: true });
+    const m = new Matrix(page, 'bagel');
+    await bagelCells(m, [['bagel-early', '']]);
+    // three hours in, the rail filled up with colour orders still in the deck: they name the bagel's own kinds
+    await page.evaluate(
+      (code) => new Function('h', code)(window.__hts!),
+      `h.fixture('3h'); ${serve}
+        for (const id of ['toasted80k', 'aqua70k', 'gold200k', 'pistachio50k']) {
+          const n = h.state().rail.length;
+          if (n >= 3) break;
+          try {
+            h.dealTicket(id, n);
+          } catch {
+            // (played already, or on the rail)
+          }
+        }
+        if (h.state().rail.length < 3) throw new Error('the rail is not full');`,
+    );
+    await bagelCells(m, [
+      ['bagel-late', ''],
+      ['bagel-map', `h.screen('map');`],
+      ['bagel-catalog', `h.screen('catalog');`],
+      ['bagel-handbook', `h.screen('handbook'); if (!h.handbookTurn('job')) throw new Error('no page of the job');`],
+    ]);
+    await page.evaluate((code) => new Function('h', code)(window.__hts!), `h.screen(null); ${LAST_ONE} ${serve} ${PLUCK} if (!h.command({ t: 'bell' })) throw new Error('the bell was refused');`);
+    await frames(page, ENDING_SHOW.receipt + 0.5, 10);
+    expect(await page.evaluate(() => window.__hts!.openScreen())).toBe('ending');
+    await bagelCells(m, [['bagel-ending', `h.screen('ending'); document.querySelector('.ending-paper').scrollTop = 0;`]]);
+    m.done(perSize('bagel') * MATRIX.length);
   });
 
   for (const [w, h] of MATRIX) {

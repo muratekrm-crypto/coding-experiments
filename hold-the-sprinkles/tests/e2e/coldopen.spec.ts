@@ -347,6 +347,7 @@ test('a Second Helping is a new shift: it opens with the cold open too', async (
   // the title of a page that plays it: the finished shift's card offers a Second Helping
   await openTitle(page);
   await page.click('.timecard[data-slot="1"] button[data-action="seconds"]');
+  await page.click('.dialog:not(.hidden) .dialog-btn[data-answer="donut"]');
   await page.click('.dialog:not(.hidden) .dialog-btn[data-answer="seconds"]');
   await page.waitForFunction(() => window.__hts!.mode() === 'play');
   const s0 = await sample(page);

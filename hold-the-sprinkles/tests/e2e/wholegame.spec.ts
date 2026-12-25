@@ -307,6 +307,7 @@ test('the whole game: a full shift played to the ending on the live game, then t
   expect((await state(page)).screen).toBe('ending');
   await page.locator('.ending-seconds').click(WAIT);
   await expect(dialog(page)).toContainText(t('dlg.seconds'));
+  await page.click('.dialog-btn[data-answer="donut"]', WAIT);
   await page.click('.dialog-btn[data-answer="seconds"]', WAIT);
   await page.waitForFunction(() => window.__hts!.mode() === 'play', null, WAIT);
   progress('a Second Helping begun');

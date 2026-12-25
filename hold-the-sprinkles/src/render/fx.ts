@@ -47,7 +47,7 @@ import {
   type IUniform,
 } from 'three';
 import { FEEDBACK_CAPS, FEEDBACK_TIMES } from '../content/feedback.ts';
-import { PLACE, type ToppingAssets } from './field.ts';
+import { MODEL_GLSL, PLACE, ownDefines, wear, type ToppingAssets } from './field.ts';
 import { HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
 
 /**
@@ -167,6 +167,7 @@ ${HASH}
 ${PLACE}
 in vec3 position;
 in vec3 normal;
+${MODEL_GLSL}
 in uint aSlot;
 in vec4 aAnim;            // birth time, duration, kind (see fx.ts: 0 to 0.1 pluck, 0.12 to 0.16 shoved, 0.2 skitter, 0.5 blown off, 0.75 gusted, 1 + half-width for a pour, -1 - mouth for a pull, -21 - mouth for a leap), seed
 uniform mat4 projectionMatrix;
@@ -214,6 +215,12 @@ void main() {
     return;
   }
   Placed pl = placeSlot(aSlot);
+#ifdef BAGEL
+  int variant = int((slotRoll(pl.h) * uint(uVarCount + 0.5)) >> 8u);
+  vSkin = vec2(uVarSkin[variant], float(pl.h2 >> 24u) / 40.0);
+  vBall = vec3(0.0);
+  vEye = vec3(0.0, 0.0, 1.0);
+#endif
   float seed = aAnim.w;
   float size = 0.9 + 0.2 * float(pl.h2 & 255u) / 255.0;
   vec3 start = pl.P + pl.N * (uSize.y * 0.5);
@@ -331,26 +338,29 @@ void main() {
     size *= mix(1.0, 0.45, e * e);
     tumble = e * (8.0 + 5.0 * seed) + up * 0.35;
   }
-  vec3 lp = (position - vec3(0.0, 0.0, uSize.y * 0.5)) * size;
+  vec3 lp = (MODEL_AT - vec3(0.0, 0.0, uSize.y * 0.5)) * size;
   float cr = cos(pl.rot), sr = sin(pl.rot);
   lp = vec3(cr * lp.x - sr * lp.y, sr * lp.x + cr * lp.y, lp.z);
-  vec3 ln = vec3(cr * normal.x - sr * normal.y, sr * normal.x + cr * normal.y, normal.z);
+  vec3 look = MODEL_LOOK;
+  vec3 ln = vec3(cr * look.x - sr * look.y, sr * look.x + cr * look.y, look.z);
   axis = normalize(axis);
   lp = turnAbout(lp, axis, tumble);
   ln = turnAbout(ln, axis, tumble);
   vec3 world = centre + pl.Tu * lp.x + pl.Tv * lp.y + pl.N * lp.z;
   vN = pl.Tu * ln.x + pl.Tv * ln.y + pl.N * ln.z;
-  vTone = length(normal);
+  vTone = length(look);
   vUp = pl.N;
   vec3 ax = turnAbout(vec3(cr, sr, 0.0), axis, tumble);
   vec3 az = turnAbout(vec3(0.0, 0.0, 1.0), axis, tumble);
   vAx = pl.Tu * ax.x + pl.Tv * ax.y + pl.N * ax.z;
   vAz = pl.Tu * az.x + pl.Tv * az.y + pl.N * az.z;
   vWorld = world;
+#ifndef BAGEL
   int variant = int((slotRoll(pl.h) * uint(uVarCount + 0.5)) >> 8u);
+#endif
   vCol = uVar[variant];
   vPattern = uVarPattern[variant];
-  vLocal = position;
+  vLocal = MODEL_AT;
 #ifdef CANDY
   vSeed = float(pl.h2 >> 16u) / 65535.0;
 #endif
@@ -438,7 +448,12 @@ void main() {
   float cut = max(max(q.x, q.y), (q.x + q.y) * 0.74);
   float body = 1.0 - smoothstep(0.62, 0.74, cut);
   float hue = fract(vSeed * 5.31);
+#ifdef BAGEL
+  // a crumb of the crust, or a fleck of cream cheese
+  vec3 sugar = hue < 0.5 ? vec3(0.8, 0.42, 0.13) : hue < 0.75 ? vec3(0.42, 0.17, 0.05) : vec3(1.0, 0.92, 0.76);
+#else
   vec3 sugar = hue < 0.5 ? vec3(1.0, 0.45, 0.7) : hue < 0.75 ? vec3(0.62, 0.82, 1.0) : vec3(1.0, 0.95, 0.88);
+#endif
   float face = k.y > 0.35 * k.x ? 1.2 : k.x > 0.0 ? 0.85 : 0.55;
   float fade = 1.0 - smoothstep(0.7, 1.0, vLife);
   // the flash of the lamp in it, and the light it leaves behind it
@@ -842,10 +857,7 @@ interface Ring {
 
 function ring(cap: number, base: BufferGeometry, material: RawShaderMaterial, order: number): Ring {
   const geo = new InstancedBufferGeometry();
-  geo.setAttribute('position', base.getAttribute('position'));
-  const nrm = base.getAttribute('normal');
-  if (nrm) geo.setAttribute('normal', nrm);
-  geo.setIndex(base.getIndex());
+  wear(geo, base);
   const slot = new InstancedBufferAttribute(new Uint32Array(cap), 1);
   slot.setUsage(DynamicDrawUsage);
   const animData = new Float32Array(cap * 4);
@@ -945,6 +957,15 @@ function fit(r: Ring, now: number): void {
   r.head = 0;
 }
 
+/** What a plate's pieces fly in: a pool a model for what is plucked, pulled or poured, one for what popping candy blows off, one for the gusts'. */
+interface Air {
+  flyers: Ring[];
+  blasts: Ring[];
+  gusts: Ring[];
+  /** The sparks of a pluck: sugar, or crumbs. */
+  sparks: RawShaderMaterial;
+}
+
 export class Effects {
   readonly group = new Group();
   /** The effects clock, seconds. It restarts from zero when everything has died down, so it stays precise. */
@@ -960,10 +981,10 @@ export class Effects {
    * One pool of flying pieces per model (the toppings', then popping candy's). All are made with the renderer, so that
    * their shaders are there for it to compile ahead (compileAhead, D467), and no pool is made in the middle of play.
    */
-  private readonly flyers: Ring[];
+  private flyers: Ring[];
   /** The same for the pieces blown off by popping candy, and for those a gust blows off, drawn with the same material. */
-  private readonly blasts: Ring[];
-  private readonly gusts: Ring[];
+  private blasts: Ring[];
+  private gusts: Ring[];
   private readonly shine: Ring;
   private readonly sparks: Ring;
   private readonly bursts: Ring;
@@ -991,22 +1012,24 @@ export class Effects {
   private readonly hdr: boolean;
   private seed = 1;
   /** Every pool but the wind's, which is a kind of its own. */
-  private readonly every: readonly Ring[];
+  private every: readonly Ring[];
+  /** By the plate's list of assets: each plate's own. */
+  private readonly airs = new Map<readonly ToppingAssets[], Air>();
+  private readonly crumbs: (defines: Record<string, number>) => RawShaderMaterial;
 
   constructor(assets: ToppingAssets[], shared: Record<string, IUniform>, hdr: boolean) {
     this.shared = shared;
     this.hdr = hdr;
     this.group.matrixAutoUpdate = false;
-    this.flyers = assets.map((a) => ring(FLYER_CAP, a.whole, this.flyerMaterial(a), 5));
-    const another = (f: Ring): Ring => ring(FLYER_CAP, f.geo, f.mesh.material as RawShaderMaterial, 5);
-    this.blasts = this.flyers.map(another);
-    this.gusts = this.flyers.map(another);
-    for (const r of [...this.flyers, ...this.blasts, ...this.gusts]) this.group.add(r.mesh);
+    const air = this.airOf(assets);
+    this.flyers = air.flyers;
+    this.blasts = air.blasts;
+    this.gusts = air.gusts;
     const quad = new BufferGeometry();
     quad.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
     quad.setIndex([0, 1, 2, 0, 2, 3]);
     // what is light and matter at once: it covers what is behind it by its alpha, and its light is laid over that (GLSL OVER)
-    const over = (vert: string, frag: string, extra: Record<string, IUniform>): RawShaderMaterial =>
+    const over = (vert: string, frag: string, extra: Record<string, IUniform>, defines: Record<string, number> = {}): RawShaderMaterial =>
       new RawShaderMaterial({
         glslVersion: GLSL3,
         vertexShader: vert,
@@ -1019,10 +1042,12 @@ export class Effects {
         transparent: true,
         // (what lies flat on the glaze is laid out by the lamp, whichever way round that comes)
         side: DoubleSide,
-        defines: hdr ? { HDR_TARGET: 1 } : {},
+        defines: { ...defines, ...(hdr ? { HDR_TARGET: 1 } : {}) },
       });
     this.shine = ring(SHINE_CAP, quad, over(SHINE_VERT, SHINE_FRAG, {}), 4);
-    this.sparks = ring(SPARK_CAP, quad, over(SPARK_VERT, SPARK_FRAG, { uSparkGain: this.uSparkGain }), 7);
+    this.crumbs = (define) => over(SPARK_VERT, SPARK_FRAG, { uSparkGain: this.uSparkGain }, define);
+    this.sparks = ring(SPARK_CAP, quad, this.crumbs({}), 7);
+    this.airs.set(assets, { ...air, sparks: this.sparks.mesh.material as RawShaderMaterial });
     // a burst: the ring on the glaze, the wisp of dust, the hot core over it
     const three = new BufferGeometry();
     three.setAttribute('position', new BufferAttribute(new Float32Array([0, 2, 1].flatMap((z) => [-1, -1, z, 1, -1, z, 1, 1, z, -1, 1, z])), 3));
@@ -1053,6 +1078,27 @@ export class Effects {
     });
     this.confettiRing = ring(CONFETTI_CAP, quad, paper, 5);
     this.group.add(this.puffs.mesh, this.confettiRing.mesh);
+    this.every = [this.shine, this.sparks, this.bursts, this.puffs, this.confettiRing, ...this.flyers, ...this.blasts, ...this.gusts];
+  }
+
+  /** The pools a plate's pieces fly in, as many as it has models. */
+  private airOf(assets: readonly ToppingAssets[]): Omit<Air, 'sparks'> {
+    const flyers = assets.map((a) => ring(FLYER_CAP, a.whole, this.flyerMaterial(a), 5));
+    const another = (f: Ring): Ring => ring(FLYER_CAP, f.geo, f.mesh.material as RawShaderMaterial, 5);
+    const air = { flyers, blasts: flyers.map(another), gusts: flyers.map(another) };
+    for (const r of [...air.flyers, ...air.blasts, ...air.gusts]) this.group.add(r.mesh);
+    return air;
+  }
+
+  /** Another plate is on the counter: from now on these are the pieces that fly. Its pools are made the first time and kept (nothing is in the air: clear). */
+  serve(assets: ToppingAssets[]): void {
+    this.clear();
+    let air = this.airs.get(assets);
+    if (!air) this.airs.set(assets, (air = { ...this.airOf(assets), sparks: this.crumbs({ BAGEL: 1 }) }));
+    this.flyers = air.flyers;
+    this.blasts = air.blasts;
+    this.gusts = air.gusts;
+    this.sparks.mesh.material = air.sparks;
     this.every = [this.shine, this.sparks, this.bursts, this.puffs, this.confettiRing, ...this.flyers, ...this.blasts, ...this.gusts];
   }
 
@@ -1119,7 +1165,7 @@ export class Effects {
       },
       side: a.material.side,
       // popping candy flies as itself, coloured by its own shader
-      defines: { IN_AIR: 1, ...(a.material.defines?.CANDY ? { CANDY: 1 } : {}), ...(this.hdr ? { HDR_TARGET: 1 } : {}) },
+      defines: { IN_AIR: 1, ...ownDefines(a), ...(this.hdr ? { HDR_TARGET: 1 } : {}) },
     });
   }
 

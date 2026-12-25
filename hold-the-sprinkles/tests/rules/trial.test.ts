@@ -147,6 +147,7 @@ function keeper(disk: Disk, answers: string[] = []): { shift: ShiftManager; sim:
       return Promise.resolve(answers.shift() ?? 'cancel');
     },
     picture: () => undefined,
+    painted: () => Promise.resolve(),
     extras: () => ({ yaw: 0, pitch: 0, ui: { seenLocker: false, visited: [] } }),
     sim: () => sim,
     trouble: () => undefined,

@@ -7,11 +7,14 @@
 // hands at work, the ending with the whole party and the receipt, another donut. Nothing is painted meanwhile (that
 // takes a processor long, and links nothing). A new kind of thing in the scene that is made only when it is first needed
 // fails here: make it, or a mesh with its material, when the renderer is made.
+// The last test counts what each shader asks of the machine, on either plate: the browser of these tests gives more than
+// a graphics chip does, and would not say.
 
 import type { Page } from '@playwright/test';
 import { COLD_OPEN } from '../../src/content/coldopen.ts';
 import { ENDING_SHOW } from '../../src/content/ending.ts';
 import { PARTY, partyMc } from '../../src/content/party.ts';
+import { PLATE_BAGEL } from '../../src/content/plates.ts';
 import { expect, test } from './fixtures.ts';
 import { noPainting } from './paint.ts';
 import { LAST_ONE, PLUCK } from './stage.ts';
@@ -134,4 +137,56 @@ test('a picture lost and back: every shader is compiled again, and none is left 
   });
   expect((await links(page)).slice(n)).toEqual([]);
   expect((await asked(page)).slice(q)).toEqual([]);
+});
+
+/**
+ * The least a machine with WebGL 2 gives a shader, by the standard: the textures it may read, the rows of four numbers it
+ * may be told, the inputs of a corner. Most graphics chips give 16 textures and not one more, the software that draws
+ * these tests 32: a shader with a 17th would pass every other test and draw nothing for the player.
+ */
+const SURE = { textures: 16, rows: 224, inputs: 16 };
+
+test('no shader asks for more than a machine with WebGL 2 is sure to give, on the donut and on the bagel', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __programs: [WebGL2RenderingContext, WebGLProgram][] };
+    w.__programs = [];
+    const gl = WebGL2RenderingContext.prototype;
+    const { linkProgram } = gl;
+    gl.linkProgram = function (program) {
+      w.__programs.push([this, program]);
+      linkProgram.call(this, program);
+    };
+  });
+  await page.goto('./?test=1&fresh&preset=high');
+  await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.mode() === 'play');
+  await compiled(page);
+  const donut = (await links(page)).length;
+  await page.evaluate((plate) => window.__hts!.plate(plate), PLATE_BAGEL);
+  await compiled(page);
+  expect((await links(page)).length, "programs, the bagel's own included").toBeGreaterThan(donut);
+  const asks = await page.evaluate(() => {
+    const G = WebGL2RenderingContext;
+    // how many rows a number of each kind takes, and how much of a row; what is none of these is a texture
+    const rows = new Map<number, [number, 4 | 3 | 2 | 1]>([
+      [G.FLOAT, [1, 1]], [G.INT, [1, 1]], [G.BOOL, [1, 1]], [G.UNSIGNED_INT, [1, 1]], [G.FLOAT_VEC2, [1, 2]], [G.INT_VEC2, [1, 2]],
+      [G.FLOAT_VEC3, [1, 3]], [G.INT_VEC3, [1, 3]], [G.FLOAT_VEC4, [1, 4]], [G.INT_VEC4, [1, 4]], [G.FLOAT_MAT3, [3, 3]], [G.FLOAT_MAT4, [4, 4]],
+    ]);
+    return (window as unknown as { __programs: [WebGL2RenderingContext, WebGLProgram][] }).__programs.map(([gl, program], i) => {
+      const wide = { 4: 0, 3: 0, 2: 0, 1: 0 };
+      const textures: string[] = [];
+      for (let k = 0; k < (gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) as number); k++) {
+        const u = gl.getActiveUniform(program, k)!;
+        const its = rows.get(u.type);
+        if (its) wide[its[1]] += its[0] * u.size;
+        else for (let n = 0; n < u.size; n++) textures.push(u.name);
+      }
+      // as the standard packs them, at the worst: single numbers go beside the threes, pairs have rows of their own
+      const told = wide[4] + wide[3] + wide[2] + Math.max(0, wide[1] - wide[3]);
+      return { i, textures, rows: told, inputs: gl.getProgramParameter(program, gl.ACTIVE_ATTRIBUTES) as number };
+    });
+  });
+  const most = asks.reduce((a, b) => (b.textures.length > a.textures.length ? b : a));
+  expect(most.textures.length, 'textures of the shader that reads most').toBeGreaterThan(8);
+  const over = asks.filter((x) => x.textures.length > SURE.textures || x.rows > SURE.rows || x.inputs > SURE.inputs);
+  expect(over.map((x) => `${x.i < donut ? 'donut' : 'bagel'}: ${x.textures.length} textures (${x.textures.join(' ')}), ${x.rows} rows, ${x.inputs} inputs`)).toEqual([]);
 });

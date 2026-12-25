@@ -12,9 +12,11 @@ import { applyCommand, refreshDerived, step, type Command } from '../sim/step.ts
 import type { World } from '../sim/worldgen.ts';
 import { FEEDBACK } from '../content/feedback.ts';
 import { SPAWN } from '../content/pass.ts';
+import { PLATE_DONUT } from '../content/plates.ts';
 import { TOOL_FAN, TOOL_RIDE, TOOLS } from '../content/tools.ts';
 import { TRAVEL } from '../content/travel.ts';
 import type { AudioEngine } from '../audio/engine.ts';
+import { setPlate } from '../i18n/index.ts';
 import type { Sfx } from '../audio/sfx.ts';
 import type { Jukebox } from '../audio/jukebox.ts';
 import type { Input } from '../platform/input.ts';
@@ -269,7 +271,7 @@ export class Game {
    * frame: the picture (renderer.ts setWorld), the sound (sfx.ts reset), the display (hud.ts newShift), and here
    * the glue's own. One saved in the middle of something (a pour, a gust, a drip, a ride) goes on with that.
    */
-  setSim(sim: Sim, yaw: number, pitch: number): void {
+  setSim(sim: Sim, yaw: number, pitch: number, onTitle = false): void {
     this.sim = sim;
     refreshDerived(sim);
     this.parts.renderer.setWorld(sim);
@@ -295,6 +297,9 @@ export class Game {
     // behind the Glazier, or not, from the first frame: the view does not travel there from the last game's
     this.third = this.thirdPerson() ? 1 : 0;
     this.syncPrev();
+    // last, with the game in place: whoever shows text says it again when the plate's words are others. As the title's
+    // picture no shift is on screen, and the words are the donut's.
+    setPlate(onTitle ? PLATE_DONUT : sim.s.plate);
   }
 
   /** When the frame under way began (performance.now()). */
@@ -320,15 +325,15 @@ export class Game {
     return this.sim.s.p.tool === TOOL_RIDE && this.parts.settings.s.rideCamera === 'third';
   }
 
-  static newSim(world: World): Sim {
-    const sim = createSim({ seed: world.seed, world });
+  static newSim(world: World, plate?: number): Sim {
+    const sim = createSim({ seed: world.seed, world, plate });
     refreshDerived(sim);
     return sim;
   }
 
-  /** A Second Helping of `mode` on `world` after the finished shift `prev`. */
-  static secondsSim(prev: GameState, world: World, mode: number): Sim {
-    const sim = attachSim(world, secondHelping(prev, world, mode));
+  /** A Second Helping of `mode` on `world`, served as `plate`, after the finished shift `prev`. */
+  static secondsSim(prev: GameState, world: World, mode: number, plate?: number): Sim {
+    const sim = attachSim(world, secondHelping(prev, world, mode, plate));
     refreshDerived(sim);
     return sim;
   }

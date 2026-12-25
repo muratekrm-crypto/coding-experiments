@@ -24,7 +24,7 @@
 // zoneFieldBytes() and the TypeScript side of the colour (blendZeta, blendFrosting, blendTint) are the GLSL's
 // mirror for the tests (tests/rules/zoneblend.test.ts, tests/rules/look.test.ts). No three.js here.
 
-import { ZONES } from '../content/zones.ts';
+import { ZONES, type ZoneDef } from '../content/zones.ts';
 import { GU, TU, TV } from '../sim/geom.ts';
 
 export const ZONE_BLEND = {
@@ -107,10 +107,10 @@ export function zetaOf(byte: number): number {
  * The zone coordinate the frosting is drawn at, on a tile of `zone`: the field's zeta, held under an unfinished
  * tile to the zone's blendCap each way (it may hold pieces), free on a finished one.
  */
-export function blendZeta(zeta: number, zone: number, finished: boolean): number {
+export function blendZeta(zeta: number, zone: number, finished: boolean, zones: readonly ZoneDef[] = ZONES): number {
   let d = zeta - zone;
   if (!finished) {
-    const [down, up] = ZONES[zone - 1].blendCap;
+    const [down, up] = zones[zone - 1].blendCap;
     d = Math.min(up, Math.max(-down, d));
   }
   return Math.min(ZONES.length, Math.max(1, zone + d));
@@ -132,13 +132,13 @@ function blendOf(zb: number, hexOf: (z: number) => string): [number, number, num
 }
 
 /** The frosting's linear colour at zone coordinate zb (1 to 10). */
-export function blendFrosting(zb: number): [number, number, number] {
-  return blendOf(zb, (z) => ZONES[z - 1].frosting);
+export function blendFrosting(zb: number, zones: readonly ZoneDef[] = ZONES): [number, number, number] {
+  return blendOf(zb, (z) => zones[z - 1].frosting);
 }
 
 /** The cleaned glaze's tint, linear, at zone coordinate zb. */
-export function blendTint(zb: number): [number, number, number] {
-  return blendOf(zb, (z) => ZONES[z - 1].glazeTint);
+export function blendTint(zb: number, zones: readonly ZoneDef[] = ZONES): [number, number, number] {
+  return blendOf(zb, (z) => zones[z - 1].glazeTint);
 }
 
 /** sRGB values (0..1) of a hex colour: the uniforms the shader mixes in. */

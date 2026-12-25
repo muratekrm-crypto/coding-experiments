@@ -9423,3 +9423,102 @@ Numbered, newest last. One or two sentences of reasoning each.
     heavy on slow machines; filters, stickers and other times of day, which the brief's dry tone does
     without; a reach set by a seam, for there is none; B for down on the gamepad, which would take away the
     way back; a body on foot, for which there is no model.
+- **D564. What is on the plate is part of the state and of a save, and no rule asks for it (groundwork for
+  S-4, 2026-12-25; OOS-024; follows D558).**
+  - *Why.* The last stretch goal: "a second, re-skinned order ("one everything bagel, hold everything")".
+    Re-skinned: another plate, other pieces and other words over the same rules, count, places and prices.
+  - *What.* `GameState.plate` is 0 for the donut and 1 for the bagel. A save carries it (schema 11); every
+    save from before is on the donut. `src/content/plates.ts` holds the two plates: ten zones and ten kinds
+    of piece each, as the eye sees and names them. What the rules read (shares, values, how many colours a
+    kind has) and how long a piece is are the donut's on both, taken over in the table and held by
+    `tests/content/plates.test.ts`. The rules go on reading ZONES and TOPPINGS.
+  - *Held by* `tests/rules/plate.test.ts`: the reference player's first half hour is the same shift on
+    either plate, to the last bit but for the field itself. That stands in for a balance run of the bagel's
+    own.
+  - *Apart from the mode.* The mode says by which rules a shift is played (the first, a Second Helping, No
+    Crew). A bagel can be had with or without the crew, so it is a field beside it.
+  - *The first shift is always the donut*, by the question that begins one, not by a refusal in the save:
+    nothing in the rules would break if it were not.
+  - *The kept save of schema 10 was made anew* from the last build that wrote it (`tests/fixtures/saves`),
+    which is what players of the finished game have; it had been written by a build from before the graphics
+    pass.
+  - *Rejected:* a note in the slot beside the save, or a setting: a save exported and opened elsewhere would
+    turn into a donut, and the state's hash would not say what was played. A second set of rules' tables:
+    two sets of numbers to keep in step for nothing.
+- **D565. The second order is the same shift in other words (S-4a, 2026-12-25; OOS-024, ORIG-004; follows
+  D564).**
+  - *Ordering it.* A Second Helping asks two questions, one after the other, of three buttons each: what to
+    serve (Donut, Everything bagel), then with the crew or with No Crew. Two short questions read more
+    easily than one of five buttons, and the price is one click more for a donut than before. After a bagel
+    both are offered again. The first shift is always the donut.
+  - *The words.* Each language has a second table (`src/content/strings/en-bagel.ts`, `tr-bagel.ts`) with
+    only the lines that differ, 66 and 65 of some 1,700; every other line is right for both. When another
+    plate comes on screen (`setPlate`, at the end of `Game.setSim`) the same listeners are told as at a
+    change of language, so every sign, card and list says its words again. The names of zones, kinds,
+    colours and pieces are keys of the plate's own.
+  - *"Sprinkle" stays.* The counter, the shop, the orders and the receipt go on saying it for sesame, by the
+    Handbook's rule 4 ("Anything on the schmear is a sprinkle"), and one memo says so, once. What was
+    frosting is "cream cheese" where a line says how something works and "schmear" on signs, in rules and in
+    jokes; the ground once cleaned is the crust. In Turkish: krem peynir and kabuk, and the bagel is nowhere
+    a simit. The machine is still the Glazier.
+  - *Still the donut's:* the title's words, for no shift is on screen there, the credits, the plaques (one
+    wall for every shift) and the music. Behind the title stands a bagel when Continue opens one: as it was
+    left while the page stays open, a whole one on a page opened later, as D516 has it for every Second
+    Helping. Its pieces are made after the title's words are painted.
+  - *The slot's card* says the order in one word beside the time ("1 h 30 min · Bagel"). A line of its own,
+    or the full name, made three finished cards too tall for the smaller windows: `tests/e2e/title.spec.ts`
+    found both.
+  - *Names.* Thirteen searches (`docs/NAMECHECK.md`): three first ideas were not used because something else
+    has the name (The Seed Bank, The Salt Flats, The Other End).
+  - *Held by* `tests/content/bagelwords.test.ts`, which reads every line as it stands with a bagel on screen
+    and has a short list, with reasons, of those that may still name the donut;
+    `tests/rules/secondorder.test.ts`; `tests/e2e/secondorder.spec.ts` (by hand from a finished donut to a
+    bagel saved and opened again, the ending to its receipt, the gamepad); and nine cells of the screenshot
+    matrix.
+  - *Rejected:* a full second table, which would drift from the first; a placeholder for the plate's name in
+    every line, which Turkish endings break; one question with five buttons.
+- **D566. The second order's look is served by the renderer, and the donut pays nothing for it (S-4b,
+  2026-12-25; OOS-024; follows D564).**
+  - *What it is.* Ten flavours of cream cheese over one toasted crust with a blush of each: plain (pale
+    cream), rye, onion, poppy, chilli, pepper, seeds, garlic, salt, and a deep aubergine for the last. Ten
+    kinds of piece: sesame, long seeds (caraway, cumin, fennel), onion flakes, poppy, chilli rings,
+    peppercorns, big seeds (pine, sunflower, pumpkin), garlic crisps, salt crystals and gold leaf. Each is
+    as long as the donut's piece it stands for, for the rules, the glow and the marks go by that length.
+  - *How.* `serve(plate)` in `src/render/renderer.ts`, called when a game comes on screen, tells the ground,
+    the pieces wherever they are drawn (on the ground, in the air, in the pouch, on the ants, in the tube,
+    from afar) and the menus' photographs which plate they show. What only a bagel needs is made when the
+    first one is served and kept: nine models at three levels of detail (`bagelmodels.ts`), the cheese's
+    knife strokes and the crust's blisters (`bagelcrust.ts`), and the shaders. Going back and forth makes
+    nothing twice.
+  - *What a donut's player pays.* 18 kB of download (647 to 665 kB of 1.5 MB), the words with it. The
+    ground's added lines stand behind `#ifdef BAGEL`: 28 views of the donut are the same to the last bit as
+    before the job, and again after a bagel has been on screen.
+  - *Colours* were found by search against the margins the donut keeps, which `tests/rules/look.test.ts` now
+    asks of both: cleaned grounds 14 apart from the next zone's and 11 from any other's. The bagel has 15.0
+    and 13.4, the donut 15.8 and 11.3. The last zone's cheese was charcoal first, and looked like asphalt.
+  - *Measured by other rules than the donut, each with its reason in the test:* a sesame seed's brightest
+    face is 1.03 times its dullest and not 1.2, for it is of one colour but for its tip; the painted field
+    under the colour-blind palette is measured on sesame, because caraway's safe colours are its own; and a
+    piece's outline over the glaze is the model's, not a rod's.
+  - *Budgets* (TECH-047) are measured on both plates, and the densest views are the bagel's now: 138 draw
+    calls of 200, 1,113,014 triangles of 1.2 million, 127,472 pieces of 150,000.
+  - *Every shader keeps to what WebGL 2 promises everywhere:* 16 textures, 224 rows of uniforms, 16 rows
+    from corner to pixel (`tests/e2e/shaders.spec.ts`, new, on both plates). The software renderer here
+    allows 32 textures and most graphics chips 16, so one too many would have shown on a player's machine
+    only. The bagel's ground reads 14 textures and the donut's 13.
+  - *Held by* the donut's own tests of looks, which now ask the same of both plates (`look`, `farlook`,
+    `afar`, `shade`, `ants`, `crewmodels` and `anothergame` in `tests/rules/`; the `field`, `glaze`,
+    `colourblind`, `numbers`, `anothergame`, `allocation` and `budgets` specs), and by twelve pictures in
+    `docs/screenshots/s4/`, each opened and looked at.
+  - *A test put right.* "The donut looks the same after a bagel" compared two pages to the last bit. One
+    page in eight draws a single pixel another way from its first donut on, before any bagel (found by
+    comparing pictures of eight pages); so pictures are now compared to the last bit within one page, and
+    between two but for five pixels of 480,000.
+  - *The photographs in the menus* that show pieces, 18 of them, are taken again when the plate changes, and
+    only those (`tests/e2e/photos.spec.ts`).
+  - *Still the donut's on a bagel:* the crumbs in the vac's drum, the cookie on a busbot's tray and the
+    print on the ants' box and tin; and the diner's neon sign, on purpose.
+  - *Rejected:* a renderer or a scene of its own, twice the upkeep; making both plates at the start, which
+    every donut's player would pay for; the donut's models in other colours, for a ring of chilli is no star
+    and a slice of garlic no curl; chilli rings of twelve triangles far away, which put zone 5 over the
+    triangle budget (they have eight).

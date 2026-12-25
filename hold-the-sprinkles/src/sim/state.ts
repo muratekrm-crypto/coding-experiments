@@ -7,6 +7,7 @@ import { FINDS } from '../content/finds.ts';
 import { MOMENTS } from '../content/moments.ts';
 import { ACHIEVEMENTS } from '../content/achievements.ts';
 import { PERKS, STAR_SOURCES } from '../content/perks.ts';
+import { PLATE_DONUT } from '../content/plates.ts';
 import { TICKETS } from '../content/tickets.ts';
 import { ZONES, HOUSE_SEED } from '../content/zones.ts';
 import { SPAWN, passProp } from '../content/pass.ts';
@@ -35,10 +36,11 @@ export const DT = 1 / TICK_HZ;
  * and the two early find orders (LG-8) became tile orders, so one of them on
  * the rail is printed again as its row asks now, and the busbots' speed has
  * three levels, not four (LG-7), so a save at the fourth keeps the third and
- * gets the fourth's price back.
+ * gets the fourth's price back. 11: which plate the shift is on (the stretch
+ * goal's second order); every shift before it was on the donut.
  * serialize.ts migrates older shapes.
  */
-export const STATE_SCHEMA = 10;
+export const STATE_SCHEMA = 11;
 
 // Buttons in InputFrame.buttons
 export const BTN_USE = 1;
@@ -236,6 +238,8 @@ export interface GameState {
   seed: number;
   /** MODE_FIRST (the first shift, on the house donut), MODE_SECONDS (a Second Helping) or MODE_NO_CREW (one with the No Crew modifier). */
   mode: number;
+  /** What is on the plate: PLATE_DONUT or PLATE_BAGEL (content/plates.ts). It is looked at and named by it; no rule asks. */
+  plate: number;
   tick: number;
   /** Away time credited to the shift clock, in ticks. */
   awayTicks: number;
@@ -831,6 +835,7 @@ export function freshDerived(): Derived {
 export interface NewGameOptions {
   seed?: number;
   mode?: number;
+  plate?: number;
   /** Reuse an already generated world for this seed (generation takes a moment). */
   world?: World;
 }
@@ -838,7 +843,7 @@ export interface NewGameOptions {
 export function createSim(opts: NewGameOptions = {}): Sim {
   const seed = (opts.seed ?? HOUSE_SEED) >>> 0;
   const world = opts.world && opts.world.seed === seed ? opts.world : generateWorld(seed);
-  const s = newGameState(world, opts.mode ?? 0);
+  const s = newGameState(world, opts.mode ?? 0, opts.plate);
   return attachSim(world, s);
 }
 
@@ -881,7 +886,7 @@ export function attachSim(world: World, s: GameState): Sim {
   return sim;
 }
 
-export function newGameState(world: World, mode: number): GameState {
+export function newGameState(world: World, mode: number, plate = PLATE_DONUT): GameState {
   const rng = new Uint32Array(4);
   rngSeed(rng, world.seed ^ 0x9e3779b9);
   const zoneRem = new Float64Array(ZONES.length + 1);
@@ -896,6 +901,7 @@ export function newGameState(world: World, mode: number): GameState {
     schema: STATE_SCHEMA,
     seed: world.seed,
     mode,
+    plate,
     tick: 0,
     awayTicks: 0,
     rng,

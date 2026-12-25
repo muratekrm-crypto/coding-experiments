@@ -16,6 +16,7 @@
 // place; job M7-16).
 
 import { BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, GLSL3, Group, Matrix4, Mesh, RawShaderMaterial, Vector3, type IUniform } from 'three';
+import { PLATE_DONUT } from '../content/plates.ts';
 import { ZONES } from '../content/zones.ts';
 import { wrapPi } from '../sim/dmath.ts';
 import { colonyWorkCell } from '../sim/crew.ts';
@@ -23,6 +24,7 @@ import { DU, DV, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceStan
 import type { PlaceKind } from '../sim/place.ts';
 import type { Sim, SimEvent } from '../sim/state.ts';
 import { saw } from '../platform/sights.ts';
+import { kindOn } from './bits.ts';
 import { AntFiles, TRAIL_HALF, TRAIL_START, makeTrailMaterial } from './ants.ts';
 import { CAST_COLONY, CAST_FLAG, CAST_INLET, CAST_POST, type Casts } from './castmap.ts';
 import { FLAG_TOP, POST_MOUTH, candyCorners, colonyModel, domeGlass, dressCandy, flagModel, inletModel, postModel, streamModel, tubeGlass, whirlModel } from './crewmodel.ts';
@@ -157,7 +159,7 @@ class Copies {
   private at = new Float64Array(0);
   private shown = new Uint8Array(0);
 
-  private readonly model: BufferGeometry;
+  private model: BufferGeometry;
   private readonly making: Making;
 
   constructor(model: BufferGeometry, material: RawShaderMaterial, making: Making) {
@@ -243,6 +245,19 @@ class Copies {
     this.painted ??= candyCorners(this.model);
     dressCandy(col, i * this.corners, this.painted, topping, this.safe);
     rewritten(col, i * this.corners * 4, this.corners * 4);
+  }
+
+  /** Every copy is written again as it next stands: another plate's candy is in it. */
+  again(): void {
+    this.at.fill(NaN);
+  }
+
+  /** They are copies of this model from here on. */
+  of(model: BufferGeometry): void {
+    if (model === this.model) return;
+    this.model = model;
+    this.room = 0;
+    this.mesh.visible = false;
   }
 
   /** The colour-blind colours, or the others: every copy is written again as it stands. */
@@ -366,8 +381,8 @@ export class Placed {
   private readonly post: Showpiece;
   /** The boxes drawn one by one: the nearest, and those being carried. */
   private readonly colonies: Mesh[] = [];
-  private readonly colonyGeo: BufferGeometry;
-  private readonly plainBox: BufferGeometry;
+  private colonyGeo: BufferGeometry;
+  private plainBox: BufferGeometry;
   private readonly flagGeo: BufferGeometry;
   private readonly ants: AntFiles;
   private readonly flag: Mesh;
@@ -420,7 +435,11 @@ export class Placed {
   safe = false;
   /** The topping of the zone a place lies in, in the game being drawn. */
   private world: Sim['world'] | null = null;
-  private readonly whose = (u: number, v: number): number => (this.world === null ? 0 : ZONES[this.world.tileZone[tileAt(u, v)] - 1].topping);
+  private readonly whose = (u: number, v: number): number => (this.world === null ? 0 : kindOn(this.plate, ZONES[this.world.tileZone[tileAt(u, v)] - 1].topping));
+  /** The plate on screen: the machines' candy is its pieces, and so are the crumbs by the ants' boxes. */
+  private plate: number = PLATE_DONUT;
+  /** The ants' box in full and plain on each plate that has been there: a bagel's has seeds among the crumbs. */
+  private readonly boxesOn = new Map<number, readonly [BufferGeometry, BufferGeometry]>();
   /** The inlets busbots are unloading into (crewview.ts), by their places in the rules' list. */
   readonly fed = new Uint8Array(32);
 
@@ -438,6 +457,7 @@ export class Placed {
     this.inlet = new Showpiece(inletModel, streamModel, tubeGlass, this.solid, glass, making);
     this.post = new Showpiece(postModel, whirlModel, domeGlass, this.solid, glass, making);
     this.colonyGeo = making.geo(colonyModel);
+    this.boxesOn.set(this.plate, [this.colonyGeo, this.plainBox]);
     this.flagGeo = making.geo(flagModel);
     this.ants = new AntFiles(shared, making, hdr);
     const defines = hdr ? { HDR_TARGET: 1 } : {};
@@ -495,6 +515,18 @@ export class Placed {
     m.matrixAutoUpdate = false;
     m.frustumCulled = false;
     return m;
+  }
+
+  /** Another plate is on screen (content/plates.ts): what goes down the tubes and round in the posts, and what the ants carry, is of it. */
+  serve(plate: number): void {
+    this.plate = plate;
+    let box = this.boxesOn.get(plate);
+    if (box === undefined) this.boxesOn.set(plate, (box = [this.making.geo(() => colonyModel(true, plate)), this.making.geo(() => colonyModel(false, plate))]));
+    [this.colonyGeo, this.plainBox] = box;
+    this.inlets.again();
+    this.posts.again();
+    this.boxes.of(this.plainBox);
+    this.ants.serve(plate);
   }
 
   /** Follow the simulation's lists. Cheap when nothing moved. */
@@ -914,7 +946,7 @@ export class Placed {
 
   dispose(): void {
     for (const it of [this.inlets, this.posts, this.boxes, this.inlet, this.post, this.ants]) it.dispose();
-    this.colonyGeo.dispose();
+    for (const box of this.boxesOn.values()) for (const g of box) g.dispose();
     this.flagGeo.dispose();
     this.trailMesh.geometry.dispose();
     this.carryMesh.geometry.dispose();

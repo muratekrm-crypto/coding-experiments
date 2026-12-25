@@ -3,27 +3,30 @@
 // (src/ui/scale.ts scales the whole page with the window, never one string). The lettering drawn on canvases
 // in the world (the plates, the checks on the rail, the order and its stamp in the cold open, the chalkboard,
 // the flag by the last sprinkle, the party's banner) is set at one size for each place (src/render/signs.ts),
-// and this test measures every string that can be written in each place, in both languages, with the bundled
-// font files (tests/content/fontmeasure.ts), at the size and in the room the game gives it. It also reads the
-// source: nothing measures a string inside a loop that makes a size smaller.
+// and this test measures every string that can be written in each place, in both languages and on both plates,
+// with the bundled font files (tests/content/fontmeasure.ts), at the size and in the room the game gives it. It
+// also reads the source: nothing measures a string inside a loop that makes a size smaller.
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { measureText } from './fontmeasure.ts';
+import { WORDS } from './tables.ts';
 import { PERKS } from '../../src/content/perks.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
 import { TOPPINGS } from '../../src/content/toppings.ts';
 import { ZONES } from '../../src/content/zones.ts';
-import { getLocale, perkKey, setLocale, t, type Locale } from '../../src/i18n/index.ts';
+import { getLocale, getPlate, perkKey, setLocale, setPlate, t } from '../../src/i18n/index.ts';
 import { COLD_CHECK_PX } from '../../src/render/coldopen.ts';
 import { BANNER_PX, bannerRoom, bannerType } from '../../src/render/party.ts';
 import { BOARD_PX, CHECK_PX, LAST_FLAG_PX, PLATES } from '../../src/render/pass.ts';
 import { BOARD_TYPE, CHECK_TYPE, checkRoom, letter, noteType, plateType, quoteLettering, railLettering, signLettering, stampRoom, type Lettering } from '../../src/render/signs.ts';
 
-const LANGS: Locale[] = ['en', 'tr'];
-const before = getLocale();
-afterAll(() => setLocale(before));
+const before = [getLocale(), getPlate()] as const;
+afterAll(() => {
+  setLocale(before[0]);
+  setPlate(before[1]);
+});
 
 /** Every lettering that does not fit, named, so a failure says what to shorten. */
 function misfits(all: [string, Lettering][]): string[] {
@@ -43,8 +46,9 @@ const TIPS = [0, ...Array.from({ length: 13 }, (_, i) => (10 ** (i + 1) - 1) * 1
 describe('lettering in the world (LOC-011)', () => {
   it('sets every plate, the flag by the last sprinkle and the chalkboard at their one size, in both languages', () => {
     const all: [string, Lettering][] = [];
-    for (const lang of LANGS) {
-      setLocale(lang);
+    for (const { name: lang, loc, plate } of WORDS) {
+      setLocale(loc);
+      setPlate(plate);
       for (const [name, p] of Object.entries(PLATES)) all.push([`${lang} plate ${name}`, signLettering(measureText, t(p.key), p.w, p.h, plateType(p.h, p.size))]);
       const f = LAST_FLAG_PX;
       all.push([`${lang} last flag`, signLettering(measureText, t('sign.last'), f.w, f.h, noteType(f.h))]);
@@ -54,14 +58,15 @@ describe('lettering in the world (LOC-011)', () => {
       const w = BANNER_PX;
       all.push([`${lang} party banner`, letter(measureText, { ...bannerType(w.h), text: t('party.bannerText'), room: bannerRoom(w.w) })]);
     }
-    expect(all.length).toBeGreaterThan(2 * (Object.keys(PLATES).length + PERKS.length));
+    expect(all.length).toBeGreaterThan(4 * (Object.keys(PLATES).length + PERKS.length));
     expect(misfits(all)).toEqual([]);
   });
 
   it('types the order, its stamp and the last ticket whole, on the rail and in the cold open, in both languages', () => {
     const all: [string, Lettering][] = [];
-    for (const lang of LANGS) {
-      setLocale(lang);
+    for (const { name: lang, loc, plate } of WORDS) {
+      setLocale(loc);
+      setPlate(plate);
       for (const [where, { w, h }] of [['rail', CHECK_PX], ['cold open', COLD_CHECK_PX]] as const) {
         all.push([`${lang} ${where} order table`, letter(measureText, { ...CHECK_TYPE.head(h), text: t('ticket.order.table'), room: checkRoom(w) })]);
         for (const k of ['ticket.order.item', 'ticket.order.note'] as const) all.push([`${lang} ${where} ${k}`, letter(measureText, { ...CHECK_TYPE.line(h), text: t(k), room: checkRoom(w) })]);
@@ -75,8 +80,9 @@ describe('lettering in the world (LOC-011)', () => {
   it('prints every ticket the rail can hold whole: its table, its ask in three lines, its zone and its tip, in both languages', () => {
     const all: [string, Lettering][] = [];
     const { w, h } = CHECK_PX;
-    for (const lang of LANGS) {
-      setLocale(lang);
+    for (const { name: lang, loc, plate } of WORDS) {
+      setLocale(loc);
+      setPlate(plate);
       for (let k = 0; k < TICKETS.length; k++) {
         const def = TICKETS[k];
         // a colour ticket in its own zone and colour, or in any other the rail can deal it in; the others name no zone

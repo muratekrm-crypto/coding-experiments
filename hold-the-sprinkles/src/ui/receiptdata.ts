@@ -7,9 +7,8 @@
 // tests/rules/receiptdata.test.ts checks it against the rules.
 
 import { ACHIEVEMENTS } from '../content/achievements.ts';
-import { TOPPINGS } from '../content/toppings.ts';
 import { ZONES } from '../content/zones.ts';
-import type { StrKey } from '../i18n/index.ts';
+import { toppingNameKey, type StrKey } from '../i18n/index.ts';
 import { TOTAL_SPRINKLES, tileOfCell } from '../sim/geom.ts';
 import {
   SRC_ANTS,
@@ -110,7 +109,7 @@ export function receiptOf(sim: Sim): Receipt {
   const byType: TypeLine[] = [];
   for (const z of ZONES) {
     const n = w.zoneStart[z.id] - s.zoneRem[z.id] + (z.id === lastZone && s.lastAlive === 0 ? 1 : 0);
-    byType.push({ zone: z.id, key: `topping.${TOPPINGS[z.topping].id}.name` as StrKey, n });
+    byType.push({ zone: z.id, key: toppingNameKey(z.topping, s.plate), n });
   }
   const bySource: SourceLine[] = [];
   let removed = 0;

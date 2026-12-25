@@ -13,6 +13,7 @@
 // docs/screenshots/m6/colour-blind/ are the High preset's.
 
 import type { Page } from '@playwright/test';
+import { PLATES } from '../../src/content/plates.ts';
 import { TOPPINGS } from '../../src/content/toppings.ts';
 import { tIn, pieceNameKey } from '../../src/i18n/index.ts';
 import { BTN_USE } from '../../src/sim/state.ts';
@@ -27,18 +28,19 @@ test.use({ paint: 'looked at' });
 const NEAR: readonly [number, number] = [560, 800];
 const PAINTED: readonly [number, number] = [60, 130];
 
-async function stage(page: Page, zone: number, preset = 'test', patch: Record<string, unknown> = {}): Promise<void> {
+async function stage(page: Page, zone: number, plate = 0, preset = 'test', patch: Record<string, unknown> = {}): Promise<void> {
   await page.goto(`./?test=1&fresh&preset=${preset}`);
   await page.waitForFunction(() => window.__hts?.ready === true);
   await page.evaluate(
-    ({ body, patch }) => {
+    ({ body, patch, plate }) => {
       const h = window.__hts!;
       h.freeze(true);
+      if (plate) h.plate(plate);
       h.settings(patch);
       new Function('h', body)(h);
       h.play(0, {}, 0.6);
     },
-    { body: `${own([ALL_CERTS])}\n${IN_ZONE(zone)}\n${SETTLED}`, patch },
+    { body: `${own([ALL_CERTS])}\n${IN_ZONE(zone)}\n${SETTLED}`, patch, plate },
   );
 }
 
@@ -74,8 +76,8 @@ function diff(a: Shot, b: Shot, [y0, y1]: readonly [number, number]): number {
 
 const render = (page: Page): Promise<Record<string, number>> => page.evaluate(() => window.__hts!.render());
 
-test('colour-blind mode swaps in the safe palette and puts each variant\'s pattern on its pieces, up close and in the painted field (VER-055)', async ({ page }) => {
-  await stage(page, 1);
+for (const [plate, called] of [[0, ''], [1, ', the second order']] as const) test(`colour-blind mode swaps in the safe palette and puts each variant's pattern on its pieces, up close and in the painted field${called} (VER-055)`, async ({ page }) => {
+  await stage(page, 1, plate);
   // The option claims the pieces, not the heads-up display, so the display is hidden for these pictures (D371):
   // over the painted rows it covers about two fifths of the strip measured (the counter's plate and what hangs
   // under it), and its pixels, which the option leaves alone, diluted the measure (1.94 with the display, 2.79
@@ -85,12 +87,24 @@ test('colour-blind mode swaps in the safe palette and puts each variant\'s patte
   expect(await render(page)).toMatchObject({ patternsNear: 0, patternsPainted: 0 });
   // on: the safe palette and the patterns; then the same palette with the patterns held off, to tell the two apart
   const on = await shot(page, `h.settings({ colourBlind: true });`);
-  const patterned = TOPPINGS.reduce((n, tp) => n + tp.variants.filter((v) => v.pattern > 0).length, 0);
+  const patterned = PLATES[plate].toppings.reduce((n, tp) => n + tp.variants.filter((v) => v.pattern > 0).length, 0);
   expect(await render(page)).toMatchObject({ patternsNear: patterned, patternsPainted: patterned });
   const plain = await shot(page, `h.patterns(false);`);
   expect(await render(page)).toMatchObject({ patternsNear: 0, patternsPainted: 0 });
   const palette = { near: diff(off, plain, NEAR), painted: diff(off, plain, PAINTED) };
   const pattern = { near: diff(plain, on, NEAR), painted: diff(plain, on, PAINTED) };
+  if (plate) {
+    // (the caraway beyond the first zone's sesame is safe in the colours it is displayed in: the painted field is measured on the sesame, with no models drawn)
+    const plain = await shot(page, 'h.field({ radius: 0.5, fade: 0.01 });');
+    const on = await shot(page, 'h.patterns(true);');
+    const off = await shot(page, 'h.settings({ colourBlind: false });');
+    await page.evaluate(() => {
+      window.__hts!.field(null);
+      window.__hts!.settings({ colourBlind: true });
+    });
+    palette.painted = diff(off, plain, NEAR);
+    pattern.painted = diff(plain, on, NEAR);
+  }
   console.log(`mean change per channel: the palette ${palette.near.toFixed(1)} near (zone 1's models), ${palette.painted.toFixed(1)} painted (the field beyond); the patterns ${pattern.near.toFixed(1)} near, ${pattern.painted.toFixed(1)} painted`);
   for (const [what, d] of Object.entries({ ...palette })) expect(d, `the palette, ${what}`).toBeGreaterThan(2);
   for (const [what, d] of Object.entries({ ...pattern })) expect(d, `the patterns, ${what}`).toBeGreaterThan(2);
@@ -165,12 +179,13 @@ async function ringPixels(page: Page): Promise<{ black: number; yellow: number }
   return { black, yellow };
 }
 
-for (const [zone, frosting] of [
-  [7, 'the palest frosting (the Crunch)'],
-  [10, 'the darkest frosting (the Gilded End)'],
+for (const [zone, frosting, plate] of [
+  [7, 'the palest frosting (the Crunch)', 0],
+  [10, 'the darkest frosting (the Gilded End)', 0],
+  [4, "the second order's yellowest cheese", 1],
 ] as const) {
   test(`the high-contrast reticle is a yellow ring outlined in black, wider than the plain one, on ${frosting}`, async ({ page }) => {
-    await stage(page, zone);
+    await stage(page, zone, plate);
     await page.evaluate(() => window.__hts!.draw());
     const plain = await ringPixels(page);
     await page.evaluate(() => {

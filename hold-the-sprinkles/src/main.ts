@@ -10,8 +10,9 @@ import './ui/hud.css';
 import './ui/screens.css';
 import './ui/title.css';
 import { BRANCHES, type Branch } from './content/catalog.ts';
+import { PLATE_DONUT } from './content/plates.ts';
 import { HOUSE_SEED } from './content/zones.ts';
-import { detectLocale, onLocaleChange, setLocale, t, toolNameKey, type Locale } from './i18n/index.ts';
+import { detectLocale, onLocaleChange, setLocale, setPlate, t, toolNameKey, type Locale } from './i18n/index.ts';
 import { atCatalog } from './sim/catalog.ts';
 import { lastSprinkleAt } from './sim/endgame.ts';
 import { hashState } from './sim/digest.ts';
@@ -837,11 +838,11 @@ async function boot(): Promise<void> {
     newSeed: () => newSeed,
     // test builds: `?seed2=` fixes the Second Helping's donut
     drawSeed: () => (__TEST_HOOKS__ && params.has('seed2') ? Number(params.get('seed2')) >>> 0 : drawSeed(HOUSE_SEED)),
-    newSim: (w) => Game.newSim(w),
-    secondsSim: (prev, w, m) => {
+    newSim: (w, plate) => Game.newSim(w, plate),
+    secondsSim: (prev, w, m, plate) => {
       // the finished shift's time is kept before its slot may be given to the new one
       if (prev.endTick >= 0) bestTimes.record(prev.mode, prev.endTick);
-      return Game.secondsSim(prev, w, m);
+      return Game.secondsSim(prev, w, m, plate);
     },
     gesture: takePointer,
     releasePointer: () => input.releaseLock(),
@@ -928,11 +929,14 @@ async function boot(): Promise<void> {
       input.setContext('menu');
       hud.setOverlay('none');
       hud.root.classList.add('title-open');
+      // (no shift is on screen: the title's words are the donut's)
+      setPlate(PLATE_DONUT);
       title.show();
     },
     picture: (sim) => {
-      if (mode === 'title') game.setSim(sim, Game.SPAWN_YAW, Game.SPAWN_PITCH);
+      if (mode === 'title') game.setSim(sim, Game.SPAWN_YAW, Game.SPAWN_PITCH, true);
     },
+    painted,
     extras: () => game.extras(),
     sim: () => game.sim,
     trouble: (kind) => {

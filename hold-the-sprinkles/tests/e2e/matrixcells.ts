@@ -5,8 +5,8 @@
 // tests/content/matrixcells.test.ts holds the list against the code, so that a screen, a card, an overlay, a
 // settings tab or a fixture added later and not taken here fails a test.
 
-/** How a cell is staged: the title and what opens from it; a shift two hours in at the Pass; the display at its fullest; a fixture; the ending; photo mode, three hours in; the trial shift (`&trial=1`). */
-export type CellGroup = 'title' | 'play' | 'hud' | 'fixture' | 'ending' | 'photo' | 'trial';
+/** How a cell is staged: the title and what opens from it; a shift two hours in at the Pass; the display at its fullest; a fixture; the ending; photo mode, three hours in; the trial shift (`&trial=1`); the second order, from its question to its receipt. */
+export type CellGroup = 'title' | 'play' | 'hud' | 'fixture' | 'ending' | 'photo' | 'trial' | 'bagel-title' | 'bagel';
 
 export interface Cell {
   /** Its name in the pictures' file names and in the report. */
@@ -111,6 +111,18 @@ export const CELLS: readonly Cell[] = [
     pad: true,
     root: '.screen.trial',
   },
+
+  // --- the second order, "one everything bagel, hold everything" (src/content/plates.ts): where its words differ, and
+  // where it is offered. The cells above are the donut's; these are the same screens with the longest of the bagel's. ---
+  { name: 'bagel-title', group: 'bagel-title', what: 'The title with a finished donut in slot 1 and a bagel in slot 2: what each card says was ordered', covers: [], pad: true, root: '.title-screen' },
+  { name: 'bagel-order', group: 'bagel-title', what: 'The first question before a Second Helping: another donut, or an everything bagel', covers: [], pad: true, root: '.title-screen .dialog' },
+  { name: 'bagel-crew', group: 'bagel-title', what: 'The second question: with the crew, or with No Crew', covers: [], pad: true, root: '.title-screen .dialog' },
+  { name: 'bagel-early', group: 'bagel', what: 'The bagel five minutes in: the heads-up display and the world', covers: [], pad: false, root: '.hud' },
+  { name: 'bagel-late', group: 'bagel', what: 'The bagel three hours in, the colour orders on the rail', covers: [], pad: false, root: '.hud' },
+  { name: 'bagel-map', group: 'bagel', what: 'The map of the bagel', covers: [], pad: false, root: '.screen.map' },
+  { name: 'bagel-catalog', group: 'bagel', what: "The Supply Locker's first page, on the bagel", covers: [], pad: false, root: '.screen.catalog' },
+  { name: 'bagel-handbook', group: 'bagel', what: "The Handbook's page of the job, with rule 4, on the bagel", covers: [], pad: false, root: '.screen.handbook' },
+  { name: 'bagel-ending', group: 'bagel', what: "The ending's receipt of a bagel", covers: [], pad: false, root: '.screen.ending' },
 ];
 
 /**

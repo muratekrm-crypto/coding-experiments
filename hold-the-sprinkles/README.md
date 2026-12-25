@@ -5,8 +5,9 @@ whose customers are giants, ordered one glazed donut and said "hold the sprinkle
 them. You are the newest hire, with a pair of plating tweezers: pluck the sprinkles, pour them down the chute at
 the Pass to be paid, buy better tools and a crew from the Supply Locker, and work outward zone by zone until the
 last sprinkle comes off by hand. The model of a steady player finishes in about 4 h 20 min (`docs/BALANCE.md`).
-In English and in Turkish (*Sade Olsun*). Every picture and sound is made by the game's own code, and it sends
-nothing anywhere.
+A finished shift can be followed by a Second Helping: another donut, or one everything bagel, "hold everything",
+which is the same job with other toppings and other words. In English and in Turkish (*Sade Olsun*). Every picture
+and sound is made by the game's own code, and it sends nothing anywhere.
 
 ## Install, run, build, verify
 
@@ -46,10 +47,10 @@ npm run verify    # every verification layer; the gate for a milestone and for d
   tools/desktop` plays it and `npm run smoke:desktop` tests it (not part of check or verify).
 
 Other commands: `npm run test:rules`, `npm run test:content`, `npm run balance` (the balance simulator; `-- --quick`
-for one seed), `npm run demo:saves` (shift files at 30 min, 2 h, Last Call and the last sprinkle, for a slot's
-Import), `npm run build:demo` (the hosted preview page's build: three.js and the fonts from a CDN, not the
-release), `npm run build:trial` (the trial shift, `dist-trial/`: the release, over after zone 3; its saves go on in
-the full game), and `node tools/ledger.ts` (the requirements ledger).
+for one seed), `npm run demo:saves` (shift files at 30 min, 2 h, Last Call and the last sprinkle, each on the donut and
+on the bagel, for a slot's Import), `npm run build:demo` (the hosted preview page's build: three.js and the fonts
+from a CDN, not the release), `npm run build:trial` (the trial shift, `dist-trial/`: the release, over after zone 3;
+its saves go on in the full game), and `node tools/ledger.ts` (the requirements ledger).
 
 ## Controls
 

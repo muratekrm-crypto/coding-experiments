@@ -8,8 +8,11 @@ import { CONTROL_ROWS, HANDBOOK } from '../content/handbook.ts';
 import { MILESTONES } from '../content/milestones.ts';
 import { PARTY } from '../content/party.ts';
 import { PERKS } from '../content/perks.ts';
+import { PLATES, PLATE_BAGEL, PLATE_DONUT } from '../content/plates.ts';
 import type { StatKey, StatUnit } from '../content/stats.ts';
+import { EN_BAGEL } from '../content/strings/en-bagel.ts';
 import { EN, type StrKey } from '../content/strings/en.ts';
+import { TR_BAGEL } from '../content/strings/tr-bagel.ts';
 import { TR } from '../content/strings/tr.ts';
 import { TICKETS } from '../content/tickets.ts';
 import { TOOLS } from '../content/tools.ts';
@@ -27,7 +30,10 @@ export const LOCALES: Locale[] = ['en', 'tr'];
 export const LOCALE_NAMES: Record<Locale, string> = { en: 'English', tr: 'Türkçe', pseudo: '[Pseudo]' };
 
 let locale: Locale = 'en';
+/** What is on the plate on screen (content/plates.ts): some lines read otherwise for a bagel, and zones and pieces have other names. */
+let plate = PLATE_DONUT;
 let table: Record<string, string> = EN;
+let changes = 0;
 const listeners: (() => void)[] = [];
 
 const PSEUDO_MAP: Record<string, string> = { a: 'á', e: 'é', i: 'í', o: 'ö', u: 'ü', c: 'ç', s: 'ş', g: 'ğ', A: 'Á', E: 'É', I: 'İ', O: 'Ö', U: 'Ü', C: 'Ç', S: 'Ş', G: 'Ğ' };
@@ -67,30 +73,64 @@ export function pseudo(s: string): string {
   return nl < 0 ? out + filler : out.slice(0, nl) + filler + out.slice(nl);
 }
 
-let pseudoTable: Record<string, string> | null = null;
+/** Each language's lines for a bagel: its table with the second wordings laid over it. */
+const SECOND = { en: EN_BAGEL, tr: TR_BAGEL } as const;
+/** The tables made of others, each the first time it is asked for: the second wordings', and the pseudo-locale's. */
+const made = new Map<string, Record<string, string>>();
 
-/** The string table of a language (the pseudo-locale's made from the English the first time it is asked for). */
-function tableOf(loc: Locale): Record<string, string> {
-  if (loc === 'tr') return TR;
-  if (loc !== 'pseudo') return EN;
-  if (!pseudoTable) {
-    pseudoTable = {};
-    for (const k of Object.keys(EN) as StrKey[]) pseudoTable[k] = k.startsWith('fmt.') ? EN[k] : pseudo(EN[k]);
+/** The string table of a language for a plate (the pseudo-locale's is made from the English). */
+function tableOf(loc: Locale, on: number): Record<string, string> {
+  if (on !== PLATE_BAGEL && loc !== 'pseudo') return loc === 'tr' ? TR : EN;
+  const name = `${loc} ${on}`;
+  let out = made.get(name);
+  if (!out) {
+    if (loc !== 'pseudo') out = { ...(loc === 'tr' ? TR : EN), ...SECOND[loc] };
+    else {
+      const from = tableOf('en', on);
+      out = {};
+      for (const key of Object.keys(from)) out[key] = key.startsWith('fmt.') ? from[key] : pseudo(from[key]);
+    }
+    made.set(name, out);
   }
-  return pseudoTable;
+  return out;
+}
+
+function changed(): void {
+  table = tableOf(locale, plate);
+  changes++;
+  for (const fn of listeners.slice()) fn();
 }
 
 export function setLocale(next: Locale): void {
   if (next === locale) return;
   locale = next;
-  table = tableOf(next);
-  for (const fn of listeners.slice()) fn();
+  changed();
 }
 
 export function getLocale(): Locale {
   return locale;
 }
 
+/**
+ * The words of the plate now on screen (GameState.plate; app/game.ts, setSim). To whoever shows text it is a change of
+ * language like any other. On the title no shift is on screen: its words are the donut's.
+ */
+export function setPlate(next: number): void {
+  if (next === plate) return;
+  plate = next;
+  changed();
+}
+
+export function getPlate(): number {
+  return plate;
+}
+
+/** How often the words have changed so far, by the language or the plate: what is drawn once and kept remembers this. */
+export function wordsTurn(): number {
+  return changes;
+}
+
+/** Tell `fn` when the words change: another language, or another plate. */
 export function onLocaleChange(fn: () => void): () => void {
   listeners.push(fn);
   return () => {
@@ -119,13 +159,13 @@ export function t(key: StrKey, params?: Params): string {
   return s.replace(/\{(\w+)\}/g, (m, name: string) => (name in params ? String(params[name]) : m));
 }
 
-/** As t(), for a given language regardless of the current one (tests, the language picker). */
-export function tIn(loc: Locale, key: StrKey, params?: Params): string {
+/** As t(), for a given language regardless of the current one (tests, the language picker), and for a given plate. */
+export function tIn(loc: Locale, key: StrKey, params?: Params, on = plate): string {
   const prev = locale;
   const prevTable = table;
-  if (loc !== locale) {
+  if (loc !== locale || on !== plate) {
     locale = loc;
-    table = tableOf(loc);
+    table = tableOf(loc, on);
   }
   const out = t(key, params);
   locale = prev;
@@ -147,11 +187,18 @@ function k(key: string): StrKey {
 }
 
 export const toolNameKey = (tool: number): StrKey => k(`tool.${TOOLS[tool].id}.name`);
-export const zoneNameKey = (zone: number): StrKey => k(`zone.${ZONES[zone - 1].key}.name`);
-export const toppingNameKey = (topping: number): StrKey => k(`topping.${TOPPINGS[topping].id}.name`);
-export const variantNameKey = (topping: number, variant: number): StrKey => k(`variant.${TOPPINGS[topping].id}.${TOPPINGS[topping].variants[variant].key}`);
-/** One piece of a variant, as the reticle names it: "Red jimmy". */
-export const pieceNameKey = (topping: number, variant: number): StrKey => k(`piece.${TOPPINGS[topping].id}.${TOPPINGS[topping].variants[variant].key}`);
+/** What can be ordered: a donut, an everything bagel (and a donut, where a card from before the choice names none). */
+export const plateNameKey = (on = PLATE_DONUT): StrKey => k(`plate.${(PLATES[on] ?? PLATES[PLATE_DONUT]).id}.name`);
+/** The same in one word, for a slot's card. */
+export const plateWordKey = (on = PLATE_DONUT): StrKey => k(`plate.${(PLATES[on] ?? PLATES[PLATE_DONUT]).id}.word`);
+// The names of zones, kinds, colours and pieces are those of the plate on screen; numbers are the same on every plate.
+export const zoneNameKey = (zone: number, on = plate): StrKey => k(`zone.${PLATES[on].zones[zone - 1].key}.name`);
+export const toppingNameKey = (topping: number, on = plate): StrKey => k(`topping.${PLATES[on].toppings[topping].id}.name`);
+/** "<kind>.<colour>" of a variant, as the two families of keys below name it. */
+const variantOf = (topping: number, variant: number, on: number): string => `${PLATES[on].toppings[topping].id}.${PLATES[on].toppings[topping].variants[variant].key}`;
+export const variantNameKey = (topping: number, variant: number, on = plate): StrKey => k(`variant.${variantOf(topping, variant, on)}`);
+/** One piece of a variant, as the reticle names it: "Red jimmy", "Golden sesame seed". */
+export const pieceNameKey = (topping: number, variant: number, on = plate): StrKey => k(`piece.${variantOf(topping, variant, on)}`);
 
 /** Catalog rows: name (22 characters), description (two short lines), flavour (one line). */
 export type CatPart = 'name' | 'desc' | 'flavour';
@@ -166,7 +213,7 @@ export const ticketNoteKey = (ticket: number): StrKey => k(`ticket.${TICKETS[tic
 /**
  * What a ticket asks for, in the current language, with the count printed on it: its row's order, or,
  * for a colour ticket printed for another zone or colour than its row's (sim/tickets.ts), that colour
- * of that zone's topping.
+ * of that zone's topping. (A row names its colour as the donut has it, whatever is on the plate.)
  */
 export function ticketOrderText(rt: { k: number; count: number; zone: number; variant: number }): string {
   const def = TICKETS[rt.k];
@@ -229,6 +276,17 @@ export const UNIT_KEYS: Record<StatUnit, StrKey | null> = {
   pct: 'unit.pct',
 };
 
+/** Every key of a plate's own: its names, and its zones', kinds', colours' and pieces'. */
+export function plateKeys(on: number): StrKey[] {
+  const out = [plateNameKey(on), plateWordKey(on)];
+  for (let z = 1; z <= ZONES.length; z++) out.push(zoneNameKey(z, on));
+  for (let i = 0; i < TOPPINGS.length; i++) {
+    out.push(toppingNameKey(i, on));
+    for (let v = 0; v < TOPPINGS[i].variants.length; v++) out.push(variantNameKey(i, v, on), pieceNameKey(i, v, on));
+  }
+  return out;
+}
+
 /** Every key the content tables refer to. Planned catalog rows get their text when their system is built. */
 export function tableKeys(): StrKey[] {
   const out: StrKey[] = [];
@@ -250,11 +308,7 @@ export function tableKeys(): StrKey[] {
   }
   for (let i = 0; i < CONTROL_ROWS.length; i++) out.push(hbControlKey(i));
   for (let i = 0; i < TOOLS.length; i++) out.push(toolNameKey(i));
-  for (let z = 1; z <= ZONES.length; z++) out.push(zoneNameKey(z));
-  for (let i = 0; i < TOPPINGS.length; i++) {
-    out.push(toppingNameKey(i));
-    for (let v = 0; v < TOPPINGS[i].variants.length; v++) out.push(variantNameKey(i, v), pieceNameKey(i, v));
-  }
+  for (let on = 0; on < PLATES.length; on++) out.push(...plateKeys(on));
   return out;
 }
 

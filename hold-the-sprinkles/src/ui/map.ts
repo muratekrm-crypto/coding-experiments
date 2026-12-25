@@ -9,7 +9,7 @@
 
 import { FLY_TUNING } from '../content/crew.ts';
 import { placeRadius } from '../app/interact.ts';
-import { TOPPINGS } from '../content/toppings.ts';
+import { PLATES, PLATE_DONUT } from '../content/plates.ts';
 import { FONT_STACK } from '../content/type.ts';
 import { ZONES } from '../content/zones.ts';
 import { fmtDuration, fmtInt, fmtRate, fmtShare, t, zoneNameKey, type StrKey } from '../i18n/index.ts';
@@ -366,10 +366,12 @@ export class MapScreen {
   private passAt: [number, number] | null = null;
   /** What each tile was last painted as (0 = not yet). */
   private readonly tileKey = new Uint8Array(TILES);
-  private palette = -1;
+  /** The plate the map is painted of (content/plates.ts) and its colours, the display's or the colour-blind ones. */
+  private plate = PLATES[PLATE_DONUT];
+  private safe = -1;
   private speckles: RGB[][] = [];
-  private readonly frost: RGB[] = ZONES.map((z) => hex(z.frosting));
-  private readonly glaze: RGB[] = ZONES.map((z) => hex(z.glazeTint));
+  private frost: RGB[] = [];
+  private glaze: RGB[] = [];
 
   private readonly side: HTMLElement;
   private readonly status: HTMLElement;
@@ -1132,10 +1134,17 @@ export class MapScreen {
     const s = sim.s;
     const w = sim.world;
     const cb = this.host.colourBlind() ? 1 : 0;
-    if (cb !== this.palette) {
-      this.palette = cb;
-      this.speckles = ZONES.map((z) => TOPPINGS[z.topping].variants.map((v) => hex(cb ? v.safeColor : v.color)));
+    const plate = PLATES[s.plate];
+    if (cb !== this.safe || plate !== this.plate) {
+      this.safe = cb;
+      this.speckles = plate.zones.map((z) => plate.toppings[z.topping].variants.map((v) => hex(cb ? v.safeColor : v.color)));
+      this.frost = plate.zones.map((z) => hex(z.frosting));
+      this.glaze = plate.zones.map((z) => hex(z.glazeTint));
       this.tileKey.fill(0);
+      if (plate !== this.plate) {
+        this.plate = plate;
+        for (const icon of this.legendIcons) this.drawLegendIcon(icon.canvas, icon.kind);
+      }
     }
     const first = this.tileFirst!;
     const key = this.tileKey;
@@ -1518,7 +1527,7 @@ export class MapScreen {
       ctx.fillStyle = fill;
       ctx.fillRect(3 * s, 4 * s, 16 * s, 14 * s);
       if (dots) {
-        ctx.fillStyle = '#E8364F';
+        ctx.fillStyle = this.plate.toppings[0].variants[0].color;
         for (const [x, y] of [
           [6, 7],
           [12, 9],
@@ -1545,10 +1554,10 @@ export class MapScreen {
     };
     switch (kind) {
       case 'clean':
-        swatch(ZONES[0].glazeTint, false, false);
+        swatch(this.plate.zones[0].glazeTint, false, false);
         return;
       case 'sprinkled':
-        swatch(ZONES[0].frosting, false, true);
+        swatch(this.plate.zones[0].frosting, false, true);
         return;
       case 'locked':
         swatch('#F7E9DA', true, false);

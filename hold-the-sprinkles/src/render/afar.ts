@@ -65,11 +65,17 @@ export function afarTitle(away: number, pixel: number, out: Afar): void {
   out.turn = 1;
 }
 
-/** What shape a kind is for the shader: 0 a rod or a ball, 1 a curl, 2 a tablet, 3 a star, 4 a nut, 5 a crystal, 6 a flake. */
-const KIND: Record<ToppingShape, number> = { jimmy: 0, bead: 0, pearl: 0, curl: 1, quin: 2, star: 3, nut: 4, crystal: 5, leaf: 6 };
+/** What shape a kind is for the shader: 0 a rod or a ball, 1 a curl, 2 a tablet, 3 a star, 4 a nut, 5 a crystal, 6 a flake; and the bagel's own: 7 a seed, 8 a ring. */
+const KIND: Record<ToppingShape, number> = {
+  jimmy: 0, bead: 0, pearl: 0, curl: 1, quin: 2, star: 3, nut: 4, crystal: 5, leaf: 6,
+  drop: 7, crescent: 1, scale: 6, bean: 0, ring: 8, corn: 0, seed: 7, slice: 7, block: 5,
+};
 
 /** Of the places the lattices have, the share that has a piece where no sprinkle is gone: so that each kind covers about as much of the glaze as it does close by. */
-const FILL: Record<ToppingShape, number> = { jimmy: 0.88, bead: 0.8, pearl: 0.95, curl: 0.66, quin: 0.66, star: 0.62, nut: 0.88, crystal: 0.88, leaf: 0.8 };
+const FILL: Record<ToppingShape, number> = {
+  jimmy: 0.88, bead: 0.8, pearl: 0.95, curl: 0.66, quin: 0.66, star: 0.62, nut: 0.88, crystal: 0.88, leaf: 0.8,
+  drop: 0.8, crescent: 0.88, scale: 0.7, bean: 0.72, ring: 0.62, corn: 0.9, seed: 0.8, slice: 0.62, block: 0.88,
+};
 
 /** Half its length without its round ends, or how far out it goes; its radius (metres); how high it is against how wide. */
 function shapeOf(tp: ToppingDef): [half: number, radius: number, height: number] {
@@ -95,6 +101,24 @@ function shapeOf(tp: ToppingDef): [half: number, radius: number, height: number]
       return [L * 0.42, L * 0.33, 0.85];
     case 'leaf':
       return [L * 0.48, L * 0.41, 0.25];
+    case 'drop':
+      return [L / 2, L * 0.25, 0.5];
+    case 'crescent':
+      return [L / 2 - 0.012, 0.012, 1];
+    case 'scale':
+      return [L * 0.48, L * 0.36, 0.4];
+    case 'bean':
+      return [L * 0.09, L * 0.41, 1];
+    case 'corn':
+      return [0, L * 0.47, 1];
+    case 'ring':
+      return [L / 2, L / 2, 0.24];
+    case 'seed':
+      return [L / 2, L * 0.28, 0.6];
+    case 'slice':
+      return [L / 2, L * 0.27, 0.35];
+    case 'block':
+      return [L * 0.42, L * 0.34, 0.8];
   }
 }
 
@@ -280,6 +304,28 @@ vec3 strewn(vec3 col, vec2 cell, Look o) {
           dd = dot(vec2(f2.x, abs(f2.y)) - vec2(r, 0.0), edge);
           way = u2 * edge.x + v2 * (edge.y * side);
           lean = vec3(way * 0.42, 1.0);
+#ifdef BAGEL
+        } else if (kind == 7) {
+          // a seed, or a slice: rounder at one end than at the other, its back round
+          vec2 k2 = vec2(p.x / a, p.y / (r * (1.0 - 0.3 * p.x / a)));
+          float l = length(k2);
+          way = k2 / max(vec2(a, r), vec2(1e-4));
+          float steep = max(length(way), 1e-4) / max(l, 1e-4);     // how fast l grows for each metre
+          dd = l < 1e-3 ? -r : (l - 1.0) / steep;
+          way = l < 1e-3 ? vec2(0.0, 1.0) : normalize(way);
+          float k = min(l, 1.0);
+          lean = vec3(way * (k * k * 1.1), 1.0);
+          tone = k > 0.8 ? 0.85 : 1.08;
+        } else if (kind == 8) {
+          // a slice of chilli: a ring, a rib across it
+          float l = length(p);
+          way = p / max(l, 1e-4);
+          float in2 = r * 0.62;
+          dd = max(l - r, min(in2 - l, abs(p.y) - r * 0.13));
+          float k = clamp((l - in2) / (r - in2), 0.0, 1.0);
+          lean = vec3(way * (l > in2 ? (k - 0.35) * 1.5 : 0.0), 1.0);
+          tone = l < in2 ? 1.45 : k < 0.7 ? 1.3 : 0.95;
+#endif
         } else {
           // cut or torn: five sides, no two alike, and as many faces
           dd = -1e3;

@@ -18,6 +18,10 @@
 // A piece of popping candy is the same instance as any other sprinkle (its
 // cell's candy slot, where the rules have it); it is only drawn in its own
 // draw, with its own model and material (CANDY_ASSET).
+//
+// The pieces of another plate (content/plates.ts) take the same places: their models and materials are made when that
+// plate is first served (renderer.ts serve) and stand where the donut's stood in the list of assets. What only the
+// bagel's pieces need of the shaders is under BAGEL there, so that the donut's are what they were.
 
 import {
   BackSide,
@@ -37,12 +41,13 @@ import {
   type IUniform,
 } from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { POPPING_CANDY, TOPPINGS, type FinishDef, type ToppingShape } from '../content/toppings.ts';
+import { POPPING_CANDY, TOPPINGS, type FinishDef, type ToppingDef, type ToppingShape } from '../content/toppings.ts';
 import { WORLD_GEN, ZONES } from '../content/zones.ts';
 import { TAU, wrapPi } from '../sim/dmath.ts';
 import { DU, DV, GU_SHIFT, R_TUBE, TILES, TU, TU_SHIFT, TV, V_MAX, ringAt, surfacePoint, tileOfCell } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
 import { candySlot, isCandyCell, type World } from '../sim/worldgen.ts';
+import { ballAxes } from './bagelmodels.ts';
 import { linearRgb } from './build.ts';
 import { CAST } from './castmap.ts';
 import { CLEAR_GLSL } from './clear.ts';
@@ -50,7 +55,7 @@ import { MESH_U, MESH_V } from './donut.ts';
 import { FIELD_FADE, GUST, HASH, HEADER, LIGHTING, SHEEN, TORUS } from './glsl.ts';
 import { MARKS } from './marks.ts';
 import { PATTERN_GLSL } from './pattern.ts';
-import { CANDY_GRANULES, CONTACT_GLSL, LOD_COUNT, TONED_GLSL, ballOf, buildCandyGeometry, buildSprinkleGeometry, groundOf, isThinShape, patternSpan, sugared, wholeSprinkle } from './shapes.ts';
+import { CANDY_GRANULES, CONTACT_GLSL, LOD_COUNT, TONED_GLSL, ballOf, buildCandyGeometry, buildSprinkleGeometry, groundOf, isThinShape, modelsOf, patternSpan, sugared, wholeSprinkle } from './shapes.ts';
 import type { WorldTextures } from './worldtex.ts';
 
 export interface FieldQuality {
@@ -130,6 +135,31 @@ Placed placeSlot(uint id) {
 }
 `;
 
+/**
+ * GLSL: the model of a piece, whose place in the list of a kind's colours is `variant`. Of the big seeds (KINDS_IN_ONE) each colour
+ * has its own, all three of the same corners, and MODEL_AT and MODEL_LOOK are its own one's; of every other kind the one there is.
+ */
+export const MODEL_GLSL = /* glsl */ `
+#ifdef KINDS_IN_ONE
+in vec3 position1;
+in vec3 normal1;
+in vec3 position2;
+in vec3 normal2;
+#define MODEL_AT (variant == 0 ? position : variant == 1 ? position1 : position2)
+#define MODEL_LOOK (variant == 0 ? normal : variant == 1 ? normal1 : normal2)
+#else
+#define MODEL_AT position
+#define MODEL_LOOK normal
+#endif
+#ifdef BAGEL
+uniform vec3 uAxes;           // how far a ball is drawn in along it, across it and up (bagelmodels.ts ballAxes)
+uniform float uVarSkin[6];    // how rough the skin of each colour is
+out vec2 vSkin;               // that, and where in the pattern of its skin this piece begins
+out vec3 vBall;               // of a ball: where on its disc this corner lies, and the way to the eye, both in the ball before it is drawn in
+out vec3 vEye;
+#endif
+`;
+
 const VERT = /* glsl */ `
 ${HEADER}
 ${TORUS}
@@ -142,6 +172,7 @@ ${CAST}
 in vec3 position;
 in vec3 normal;
 in uint aSlot;
+${MODEL_GLSL}
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 uniform vec3 uVar[6];
@@ -224,6 +255,28 @@ void main() {
   float size = uScale * (0.9 + 0.2 * float(pl.h2 & 255u) / 255.0);
   float cr = cos(pl.rot), sr = sin(pl.rot);
   vec3 world;
+#ifdef BAGEL
+  int variant = int((slotRoll(pl.h) * uint(uVarCount + 0.5)) >> 8u);
+  vSkin = vec2(uVarSkin[variant], float(pl.h2 >> 24u) / 40.0);
+  vBall = vec3(0.0);
+  vEye = vec3(0.0, 0.0, 1.0);
+  if (uBall.x > 0.0) {
+    // the half that faces the eye of a ball drawn in to its own axes: seen from where the eye would stand if it, too, were drawn out again
+    vec3 mid = pl.P + pl.N * (uBall.y * size + uLift);
+    vec3 ax = pl.Tu * cr + pl.Tv * sr;
+    vec3 ay = pl.Tv * cr - pl.Tu * sr;
+    vec3 to = uCamPos - mid;
+    vEye = normalize(vec3(dot(to, ax), dot(to, ay), dot(to, pl.N)) / uAxes);
+    vec3 rgt = normalize(cross(abs(vEye.x) < 0.8 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0), vEye));
+    vBall = rgt * position.x + cross(vEye, rgt) * position.y;
+    vec3 on = (vBall + vEye * position.z) * uAxes;
+    vec3 out3 = ax * on.x + ay * on.y + pl.N * on.z;
+    vN = out3;
+    vTone = 1.0;
+    world = mid + out3 * (uBall.x * size);
+    vLocal = vec3(on.xy * uBall.x, uBall.y + uBall.x * on.z);
+  } else {
+#else
   if (uBall.x > 0.0) {
     // the half of the ball that faces the eye
     vec3 mid = pl.P + pl.N * (uBall.y * size + uLift);
@@ -238,25 +291,29 @@ void main() {
     vec2 xy = vec2(dot(out3, pl.Tu), dot(out3, pl.Tv));
     vLocal = vec3(vec2(cr * xy.x + sr * xy.y, cr * xy.y - sr * xy.x) * uBall.x, uBall.y + uBall.x * dot(out3, pl.N));
   } else {
+#endif
     // A small random lean, so the pieces do not all lie perfectly flat.
     float lean = (float((pl.h2 >> 8u) & 255u) / 255.0 - 0.5) * 0.3;
     float vary = 1.0 + uVary * (float((pl.h2 >> 16u) & 255u) / 127.5 - 1.0);
-    vec3 lp = position * vec3(vary, 1.0 / vary, 1.0) * size;
+    vec3 lp = MODEL_AT * vec3(vary, 1.0 / vary, 1.0) * size;
     lp.z += lp.x * lean;
     vec2 xy = vec2(cr * lp.x - sr * lp.y, sr * lp.x + cr * lp.y);
     world = pl.P + pl.Tu * xy.x + pl.Tv * xy.y + pl.N * (lp.z + uLift);
-    vec3 ln = normalize(vec3((normal.x - normal.z * lean) / vary, normal.y * vary, normal.z + normal.x * lean));
+    vec3 look = MODEL_LOOK;
+    vec3 ln = normalize(vec3((look.x - look.z * lean) / vary, look.y * vary, look.z + look.x * lean));
     vec2 nxy = vec2(cr * ln.x - sr * ln.y, sr * ln.x + cr * ln.y);
     vN = pl.Tu * nxy.x + pl.Tv * nxy.y + pl.N * ln.z;
     // (A corner's normal is as long as its face's tone, shapes.ts. The tone goes to the pixels by itself: between corners that face
     // different ways the length of a normal shrinks, most on the simplest models, whose nuts came out 6 L* darker than the closest.)
-    vTone = length(normal);
-    vLocal = position;
+    vTone = length(look);
+    vLocal = MODEL_AT;
   }
   vWorld = world;
   vAx = pl.Tu * cr + pl.Tv * sr;
   vAz = pl.N;
+#ifndef BAGEL
   int variant = int((slotRoll(pl.h) * uint(uVarCount + 0.5)) >> 8u);
+#endif
   vCol = uVar[variant] * (1.0 - 0.6 * held.g);
   vPattern = uVarPattern[variant];
 #ifdef CANDY
@@ -295,6 +352,42 @@ vec3 candyFizz(vec3 n, int gi) {
   float beat = fract(uTime * (0.55 + 0.5 * fh) + vSeed * 7.0 + fh);
   float tw = smoothstep(0.0, 0.03, beat) * (1.0 - smoothstep(0.03, 0.14, beat)) * step(0.6, fh);
   return vec3(1.0, 0.96, 1.0) * tw * uFizz;
+}
+#endif
+`;
+
+/**
+ * GLSL (with BAGEL): the skins the light finds on a ball of a poppy seed or a peppercorn. Lines where three crossed waves meet make a net all
+ * over it: narrow ridges with round pits between them on the one, and drawn awry, broad folds with dark valleys on the other.
+ */
+const SKIN_GLSL = /* glsl */ `
+#ifdef BAGEL
+in vec2 vSkin;
+in vec3 vBall;
+in vec3 vEye;
+uniform vec3 uAxes;
+uniform vec4 uSkin;       // how many waves go round it (0: a smooth skin), how far awry they are, how high the ridges, how wide
+uniform float uHilum;     // how dark the dent in its side is, where the seed was fast
+// s: a point of the ball (its middle 0, its radius 1); look: which way its skin faces there; wide: what a pixel takes in, against the radius
+vec3 skinned(vec3 s, vec3 look, float wide, inout vec3 albedo) {
+  float seen = 1.0 - smoothstep(0.16, 0.42, wide * uSkin.x / 6.2831853);
+  float dent = uHilum * smoothstep(0.62, 0.97, -s.y + 0.18 * s.z) * (1.0 - smoothstep(0.12, 0.62, abs(s.x)));
+  albedo *= 1.0 - 0.55 * dent;
+  if (seen <= 0.0 || vSkin.x <= 0.0) return look;
+  vec3 p = s * uSkin.x + vSkin.y * vec3(1.0, 1.7, 2.3);
+  p += uSkin.y * sin(p.yzx * 0.43 + 1.3);
+  vec3 sp = sin(p), cp = cos(p);
+  float g = dot(sp, cp.yzx);
+  vec3 dg = cp * cp.yzx - sp.zxy * sp;
+  float t = min(abs(g) / uSkin.w, 1.0);
+  float ridge = 1.0 - t * t * (3.0 - 2.0 * t);
+  vec3 slope = dg * (-6.0 * t * (1.0 - t) / uSkin.w * (g < 0.0 ? -1.0 : 1.0));
+  slope -= s * dot(slope, s);
+  float k = seen * vSkin.x;
+  // (its mean over the skin is the piece's own colour, so that it neither pales nor darkens as the net is lost with the distance)
+  albedo *= 1.0 + k * (ridge - 0.42) * 0.75;
+  vec3 out3 = look - slope * (uSkin.z * k);
+  return out3 / max(length(out3), 1e-3);
 }
 #endif
 `;
@@ -338,6 +431,7 @@ ${PATTERN_GLSL}
 ${CONTACT_GLSL}
 ${TONED_GLSL}
 ${CLEAR_GLSL}
+${SKIN_GLSL}
 #ifndef IN_AIR
 ${MARKS}
 uniform vec4 uRimAt;     // the middle of the aim ring in the world, and its radius (0: none)
@@ -347,7 +441,19 @@ void main() {
   vec3 V = normalize(uCamPos - vWorld);
   vec3 n = vN / max(length(vN), 1e-4);
   // (a ball, however few its corners: how far out from its middle a point lies, as seen, says what way it faces)
+#ifdef BAGEL
+  vec3 zAx = vAz / max(length(vAz), 1e-4);
+  vec3 xAx = vAx / max(length(vAx), 1e-4);
+  vec3 yAx = cross(zAx, xAx);
+  vec3 onBall = vBall + vEye * sqrt(max(1.0 - dot(vBall, vBall), 0.0));
+  if (uBall.x > 0.0) {
+    vec3 look = onBall / uAxes;
+    look /= max(length(look), 1e-4);
+    n = xAx * look.x + yAx * look.y + zAx * look.z;
+  }
+#else
   if (uBall.x > 0.0) n = normalize(vN + V * sqrt(max(1.0 - dot(vN, vN), 0.0)));
+#endif
   // how far the face turns within this pixel (candyParts)
   vec3 nx = dFdx(n);
   vec3 ny = dFdy(n);
@@ -365,6 +471,15 @@ void main() {
   if (vPattern > 0.5) albedo = mix(albedo, patternMark(albedo), patternMask(vPattern, pp.x, pp.y, pw.x, pw.y));
   vec3 own = albedo;
   float pxW = min(length(dFdx(vWorld)), length(dFdy(vWorld)));     // a pixel at the piece, metres
+#ifdef BAGEL
+  if (uSkin.x > 0.0) {
+    vec3 look = vec3(dot(n, xAx), dot(n, yAx), dot(n, zAx));
+    // (in the air it is the model all round: where on the ball a point lies, goes by the way it faces)
+    if (uBall.x <= 0.0) { onBall = look * uAxes; onBall /= max(length(onBall), 1e-4); }
+    look = skinned(onBall, look, pxW / (0.5 * uSize.x), albedo);
+    n = xAx * look.x + yAx * look.y + zAx * look.z;
+  }
+#endif
   // (what is clear shows the glaze it lies on in its deep faces, the more the less colour it has of its own)
   if (uFinish2.w > 0.5) {
     float pale = min(albedo.r, min(albedo.g, albedo.b)) / max(max(albedo.r, max(albedo.g, albedo.b)), 1e-3);
@@ -373,6 +488,10 @@ void main() {
   vec3 kd, kb, ks;
   candyParts(n, V, uFinish, uFinish2, 1.0 + min(vGlow, 0.0), contactAt(vLocal.z / uSize.y, uFoot), rho, kd, kb, ks);
   vec3 col = albedo * kd + albedo * albedo * kb;
+#ifdef BAGEL
+  // salt: the light the ground under it throws back comes up through it, and out where one looks down into it
+  if (uGround.a > 0.0) col += own * uGround.rgb * diffuseShaded(zAx, 1.0 + min(vGlow, 0.0)) * (uGround.a * 0.4 * max(dot(n, V), 0.0));
+#else
   // clear sugar, close by: what comes through it (clear.ts)
   if (uGround.a > 0.0) {
     float seen = uGround.a * (1.0 - smoothstep(0.005, 0.012, pxW));
@@ -387,6 +506,7 @@ void main() {
       col = mix(col, (albedo * kd + albedo * albedo * kb) * CLEAR_BODY + through, seen);
     }
   }
+#endif
   col += ks + albedo * uGlow;
 #ifdef IN_AIR
   // In the air (fx.ts) nothing touches it, so it has no foot in the shade: its under side is only turned away from the lamp and the room,
@@ -461,48 +581,107 @@ export function pieceAsset(world: World, cell: number, slot: number): number {
  * (CANDY_ASSET), shared by the field, the highlight and the flying pieces.
  */
 export function makeToppingAssets(shared: Record<string, IUniform>, hdr: boolean): ToppingAssets[] {
-  const assets = TOPPINGS.map((tp) => {
-    const lods: BufferGeometry[] = [];
-    for (let l = 0; l < LOD_COUNT; l++) lods.push(mergeVertices(buildSprinkleGeometry(tp, l), 1e-5));
-    const vars: Vector3[] = [];
-    const pats: number[] = [];
-    for (let i = 0; i < 6; i++) {
-      vars.push(new Vector3(1, 1, 1));
-      pats.push(0);
-    }
-    const uniforms: Record<string, IUniform> = {
-      ...shared,
-      uVar: { value: vars },
-      uVarPattern: { value: pats },
-      uVarCount: { value: tp.variants.length },
-      uScale: { value: 1 },
-      uLift: { value: 0 },
-      uTop: { value: 0 },
-      ...finishOf(tp.finish),
-      uGround: { value: [...groundOf(tp), tp.finish.clear] },
-      uFlat: { value: [0, 0, 0, 0] },
-      uGlow: { value: 0 },
-      uSize: { value: [tp.length, tp.thickness] },
-      uSpan: { value: patternSpan(tp) },
-      uBall: { value: ballOf(tp) },
-      uVary: { value: VARY[tp.shape] ?? 0 },
-    };
-    const material = new RawShaderMaterial({
-      glslVersion: GLSL3,
-      vertexShader: VERT,
-      fragmentShader: FRAG,
-      uniforms,
-      side: isThinShape(tp.shape) ? DoubleSide : FrontSide,
-      defines: hdr ? { HDR_TARGET: 1, HANDOVER: 1 } : { HANDOVER: 1 },
-    });
-    return { lods, whole: mergeVertices(wholeSprinkle(tp), 1e-5), material, uniforms };
-  });
+  const assets = TOPPINGS.map((tp) => toppingAssets(tp, shared, hdr));
   assets.push(makeCandyAsset(shared, hdr));
   return assets;
 }
 
+/** The same for another plate's kinds. What it has in common with the donut (popping candy, and the models of gold leaf) it shares with it. */
+export function makePlateAssets(toppings: readonly ToppingDef[], shared: Record<string, IUniform>, hdr: boolean, donut: readonly ToppingAssets[]): ToppingAssets[] {
+  const assets = toppings.map((tp, i) => toppingAssets(tp, shared, hdr, tp.shape === TOPPINGS[i].shape ? donut[i] : undefined));
+  assets.push(donut[CANDY_ASSET]);
+  return assets;
+}
+
+/** The shapes the donut has none of: their shaders are the bagel's. */
+const DONUT_SHAPES: ReadonlySet<ToppingShape> = new Set(TOPPINGS.map((tp) => tp.shape));
+
+/** The skins of the bagel's balls (field.ts, SKIN_GLSL; uSkin and uHilum), and how rough each colour's is. */
+const SKINS: Partial<Record<ToppingShape, { skin: readonly [number, number, number, number]; hilum: number; rough: readonly number[] }>> = {
+  bean: { skin: [19, 0.35, 0.022, 0.55], hilum: 1, rough: [0.8, 1, 1, 1, 1.15] },
+  // (white pepper has lost its skin; pink pepper's is thin as paper)
+  corn: { skin: [11.5, 1.5, 0.045, 0.85], hilum: 0, rough: [0.3, 0.5, 1.2] },
+};
+
+/** The models of a kind, or of one of its levels of detail, as one: where each colour has its own, side by side in it (MODEL_GLSL). */
+function inOne(tp: ToppingDef, make: (which: number) => BufferGeometry): BufferGeometry {
+  const geo = make(0);
+  for (let i = 1; i < modelsOf(tp); i++) {
+    const g = make(i);
+    geo.setAttribute(`position${i}`, g.getAttribute('position'));
+    geo.setAttribute(`normal${i}`, g.getAttribute('normal'));
+  }
+  return mergeVertices(geo, 1e-5);
+}
+
+/** The parts a model may have, in the order they are given to a draw. */
+const MODEL_PARTS = ['position', 'normal', 'position1', 'normal1', 'position2', 'normal2'] as const;
+
+/** Give a draw this model: all parts it has, and none that the last one had. */
+export function wear(geo: BufferGeometry, model: BufferGeometry): void {
+  for (let i = 0; i < MODEL_PARTS.length; i++) {
+    const part = model.getAttribute(MODEL_PARTS[i]);
+    if (part !== undefined) geo.setAttribute(MODEL_PARTS[i], part);
+    else if (geo.hasAttribute(MODEL_PARTS[i])) geo.deleteAttribute(MODEL_PARTS[i]);
+  }
+  geo.setIndex(model.getIndex());
+}
+
+/** What of an asset's own shader (its `defines`) goes with its pieces wherever they are drawn. */
+export function ownDefines(a: ToppingAssets): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const name of ['CANDY', 'BAGEL', 'KINDS_IN_ONE']) if (a.material.defines?.[name] !== undefined) out[name] = 1;
+  return out;
+}
+
+/** One topping's; `like`: with the models of that one. */
+function toppingAssets(tp: ToppingDef, shared: Record<string, IUniform>, hdr: boolean, like?: ToppingAssets): ToppingAssets {
+  const lods: BufferGeometry[] = like ? like.lods : [];
+  if (!like) for (let l = 0; l < LOD_COUNT; l++) lods.push(inOne(tp, (i) => buildSprinkleGeometry(tp, l, i)));
+  const vars: Vector3[] = [];
+  const pats: number[] = [];
+  for (let i = 0; i < 6; i++) {
+    vars.push(new Vector3(1, 1, 1));
+    pats.push(0);
+  }
+  const uniforms: Record<string, IUniform> = {
+    ...shared,
+    uVar: { value: vars },
+    uVarPattern: { value: pats },
+    uVarCount: { value: tp.variants.length },
+    uScale: { value: 1 },
+    uLift: { value: 0 },
+    uTop: { value: 0 },
+    ...finishOf(tp.finish),
+    uGround: { value: [...groundOf(tp), tp.finish.clear] },
+    uFlat: { value: [0, 0, 0, 0] },
+    uGlow: { value: 0 },
+    uSize: { value: [tp.length, tp.thickness] },
+    uSpan: { value: patternSpan(tp) },
+    uBall: { value: ballOf(tp) },
+    uVary: { value: VARY[tp.shape] ?? 0 },
+  };
+  const bagel = !DONUT_SHAPES.has(tp.shape);
+  if (bagel) {
+    const skin = SKINS[tp.shape];
+    uniforms.uAxes = { value: new Vector3(...ballAxes(tp)) };
+    uniforms.uSkin = { value: new Vector4(...(skin?.skin ?? [0, 0, 0, 1])) };
+    uniforms.uHilum = { value: skin?.hilum ?? 0 };
+    uniforms.uVarSkin = { value: Array.from({ length: 6 }, (_, i) => skin?.rough[i] ?? 0) };
+  }
+  const material = new RawShaderMaterial({
+    glslVersion: GLSL3,
+    vertexShader: VERT,
+    fragmentShader: FRAG,
+    uniforms,
+    side: isThinShape(tp.shape) ? DoubleSide : FrontSide,
+    defines: { ...(hdr ? { HDR_TARGET: 1, HANDOVER: 1 } : { HANDOVER: 1 }), ...(bagel ? { BAGEL: 1 } : {}), ...(modelsOf(tp) > 1 ? { KINDS_IN_ONE: 1 } : {}) },
+  });
+  return { lods, whole: like ? like.whole : inOne(tp, (i) => wholeSprinkle(tp, i)), material, uniforms };
+}
+
 /** How much one piece is longer and narrower than another, by what they are: chopped, broken and torn things are no two alike. */
-const VARY: Partial<Record<ToppingShape, number>> = { nut: 0.16, crystal: 0.16, curl: 0.2, leaf: 0.18 };
+const VARY: Partial<Record<ToppingShape, number>> = { nut: 0.16, crystal: 0.16, curl: 0.2, leaf: 0.18, drop: 0.07, crescent: 0.08, scale: 0.18, ring: 0.05, seed: 0.06, slice: 0.14, block: 0.16 };
 
 /** A finish as the shaders take it (glsl.ts, candyParts). */
 export function finishOf(f: FinishDef): { uFinish: { value: Vector4 }; uFinish2: { value: Vector4 }; uFoot: { value: number } } {
@@ -551,9 +730,9 @@ export function setCandyFizz(assets: ToppingAssets[], reduceFlashing: boolean): 
 export const CANDY_FIZZ = 1.4;
 export const CANDY_FIZZ_CALM = 0.35;
 
-/** The pieces' colours: the display colours, or the colour-blind palette with (normally) its patterns. */
-export function setToppingColours(assets: ToppingAssets[], colourBlind: boolean, patterns = colourBlind): void {
-  TOPPINGS.forEach((tp, i) => {
+/** The pieces' colours, a plate's: the display colours, or the colour-blind palette with (normally) its patterns. */
+export function setToppingColours(assets: ToppingAssets[], toppings: readonly ToppingDef[], colourBlind: boolean, patterns = colourBlind): void {
+  toppings.forEach((tp, i) => {
     const vars = assets[i].uniforms.uVar.value as Vector3[];
     const pats = assets[i].uniforms.uVarPattern.value as number[];
     tp.variants.forEach((v, k) => {
@@ -577,7 +756,7 @@ export class SprinkleField {
   atV = 0;
 
   private q: FieldQuality;
-  private readonly assets: ToppingAssets[];
+  private assets: ToppingAssets[];
   private readonly tex: WorldTextures;
   private readonly active = new Int32Array(4096);
   private nActive = 0;
@@ -605,6 +784,12 @@ export class SprinkleField {
   setQuality(q: FieldQuality): void {
     this.q = q;
     this.lastU = 1e9;
+  }
+
+  /** Another plate's pieces are drawn from now on (nothing is drawn yet: reset). */
+  serve(assets: ToppingAssets[]): void {
+    this.reset();
+    this.assets = assets;
   }
 
   /** Forget everything (new world, restored context). */
@@ -769,9 +954,7 @@ export class SprinkleField {
     }
     const topping = key & 15;
     const base = this.assets[topping].lods[lod];
-    d.geo.setAttribute('position', base.getAttribute('position'));
-    d.geo.setAttribute('normal', base.getAttribute('normal'));
-    d.geo.setIndex(base.getIndex());
+    wear(d.geo, base);
     d.mesh.material = this.assets[topping].material;
     d.chunk = chunk;
     d.key = key;
@@ -899,22 +1082,42 @@ export class SprinkleField {
 }
 
 /** The outline and glow around the sprinkle the tweezers will take next. */
+interface Shell {
+  mesh: Mesh;
+  glow: Mesh;
+  geo: InstancedBufferGeometry;
+  attr: InstancedBufferAttribute;
+  uniformsShell: Record<string, IUniform>;
+  uniformsGlow: Record<string, IUniform>;
+}
+
 export class Highlight {
   readonly group = new Group();
-  private readonly shells: { mesh: Mesh; glow: Mesh; geo: InstancedBufferGeometry; attr: InstancedBufferAttribute; uniformsShell: Record<string, IUniform>; uniformsGlow: Record<string, IUniform> }[] = [];
+  /** An outline for each kind of piece on screen, and those of every kind that has been. */
+  private shells: Shell[] = [];
+  private readonly made = new Map<ToppingAssets, Shell>();
   private current = -1;
+  private readonly hdr: boolean;
 
   constructor(assets: ToppingAssets[], hdr: boolean) {
     this.group.matrixAutoUpdate = false;
-    assets.forEach((a) => {
+    this.hdr = hdr;
+    this.serve(assets);
+  }
+
+  /** Outline these kinds of piece from here on: another plate is on screen. */
+  serve(assets: ToppingAssets[]): void {
+    this.set(0, [], 0, 0, false);
+    const hdr = this.hdr;
+    this.shells = assets.map((a) => {
+      const its = this.made.get(a);
+      if (its !== undefined) return its;
       const data = new Uint32Array(8);
       const attr = new InstancedBufferAttribute(data, 1);
       attr.setUsage(DynamicDrawUsage);
       const geo = new InstancedBufferGeometry();
       geo.setAttribute('aSlot', attr);
-      geo.setAttribute('position', a.whole.getAttribute('position'));
-      geo.setAttribute('normal', a.whole.getAttribute('normal'));
-      geo.setIndex(a.whole.getIndex());
+      wear(geo, a.whole);
       geo.instanceCount = 0;
       const mk = (over: Record<string, IUniform>, side: typeof BackSide | typeof FrontSide | typeof DoubleSide): { mesh: Mesh; uniforms: Record<string, IUniform> } => {
         // (the model all round, not a ball's near half)
@@ -927,7 +1130,7 @@ export class Highlight {
           side,
           // popping candy's outline is its own model's, coloured by its own shader; the piece outlined is
           // always whole (no hand-over)
-          defines: { ...(a.material.defines?.CANDY ? { CANDY: 1 } : {}), ...(hdr ? { HDR_TARGET: 1 } : {}) },
+          defines: { ...ownDefines(a), ...(hdr ? { HDR_TARGET: 1 } : {}) },
         });
         const mesh = new Mesh(geo, mat);
         mesh.frustumCulled = false;
@@ -941,7 +1144,9 @@ export class Highlight {
       shell.mesh.renderOrder = 3;
       glow.mesh.renderOrder = 4;
       this.group.add(shell.mesh, glow.mesh);
-      this.shells.push({ mesh: shell.mesh, glow: glow.mesh, geo, attr, uniformsShell: shell.uniforms, uniformsGlow: glow.uniforms });
+      const one: Shell = { mesh: shell.mesh, glow: glow.mesh, geo, attr, uniformsShell: shell.uniforms, uniformsGlow: glow.uniforms };
+      this.made.set(a, one);
+      return one;
     });
   }
 

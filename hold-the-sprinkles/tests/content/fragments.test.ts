@@ -11,8 +11,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { EN } from '../../src/content/strings/en.ts';
-import { TR } from '../../src/content/strings/tr.ts';
+import { WORDS } from './tables.ts';
 
 /** Where player-facing text is put together: the screens, the app, the world's signs, input labels. */
 const DIRS = ['src/ui', 'src/app', 'src/render', 'src/platform', 'src/audio'];
@@ -77,7 +76,7 @@ describe('no text built from fragments', () => {
   it('writes no suffix straight after a placeholder, in either language', () => {
     // Turkish suffixes follow the sound of the word they attach to, so a suffix on a
     // placeholder ("{zone}'da", "{n}'den") is a fragment; so is an English "{n}s".
-    for (const table of [EN, TR] as Record<string, string>[]) {
+    for (const { table } of WORDS) {
       const glued = Object.entries(table).filter(([, v]) => /\}[\p{L}'’]/u.test(v));
       expect(glued.map(([k, v]) => `${k}: ${v}`)).toEqual([]);
     }
@@ -87,9 +86,12 @@ describe('no text built from fragments', () => {
     // "basmak" takes the dative. A key cap cannot carry the ending itself (it would follow the sound of the key's
     // name), so "tuşuna" does; "basılı tutmak" takes a bare object, and the cap stands right before it. A footer's
     // "{act} bas" is no sentence: the cap, then what it does.
-    const rows = Object.entries(TR as Record<string, string>).filter(([k]) => !k.includes('.help'));
-    expect(rows.filter(([, v]) => /\}\s+bas(?!ılı)/u.test(v)).map(([k]) => k)).toEqual([]);
-    expect(rows.filter(([, v]) => /\}\s+tuş(?!una bas)/u.test(v)).map(([k]) => k)).toEqual([]);
-    expect(rows.filter(([, v]) => /\}\s+tuşuna bas/u.test(v)).length).toBeGreaterThan(5);
+    for (const { loc, table } of WORDS) {
+      if (loc !== 'tr') continue;
+      const rows = Object.entries(table).filter(([k]) => !k.includes('.help'));
+      expect(rows.filter(([, v]) => /\}\s+bas(?!ılı)/u.test(v)).map(([k]) => k)).toEqual([]);
+      expect(rows.filter(([, v]) => /\}\s+tuş(?!una bas)/u.test(v)).map(([k]) => k)).toEqual([]);
+      expect(rows.filter(([, v]) => /\}\s+tuşuna bas/u.test(v)).length).toBeGreaterThan(5);
+    }
   });
 });

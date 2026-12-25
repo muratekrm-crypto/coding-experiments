@@ -278,7 +278,7 @@ test('the Staff Party Fund decorates the Pass and the ending, the receipt lists 
   expect(JSON.parse(best!)[0]).toBe(rung.endTick);
   expect(rung.endTick / TICK_HZ).toBeGreaterThan(3600);
 
-  // a Second Helping from the receipt: the shift is saved and left, and the title asks which kind
+  // a Second Helping from the receipt: the shift is saved and left, and the title asks what to serve and which kind
   const seconds = page.locator('.ending-seconds');
   await expect(seconds).toBeVisible();
   await expect(seconds).toHaveText(t('receipt.seconds'));
@@ -294,8 +294,10 @@ test('the Staff Party Fund decorates the Pass and the ending, the receipt lists 
   await seconds.click();
   await expect(dialog(page)).toBeVisible();
   await expect(dialog(page)).toContainText(t('dlg.seconds'));
-  await expect(dialog(page)).toContainText(t('dlg.secondsNoCrew'));
+  await expect(dialog(page)).toContainText(t('dlg.secondsPlate'));
   expect(await page.evaluate(() => window.__hts!.mode())).toBe('title');
+  await page.click('.dialog-btn[data-answer="donut"]');
+  await expect(dialog(page)).toContainText(t('dlg.secondsNoCrew'));
   await page.click('.dialog-btn[data-answer="noCrew"]');
   await page.waitForFunction(() => window.__hts!.mode() === 'play');
   // it went into the first empty slot; the finished shift stays in its own

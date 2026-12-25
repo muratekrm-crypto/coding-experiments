@@ -29,12 +29,8 @@ const WARM = 120;
 /** Stretches measured one after another, ten seconds each: the one with the middle count is the shift's. */
 const STRETCHES = 3;
 
-test('a steady frame late in a shift allocates next to nothing @budget', async ({ page }) => {
-  test.setTimeout(12 * 60_000);
-  await noPainting(page, { leaveOut: true });
-  await openPage(page);
-  await stand(page, '4h');
-  await playOn(page, WARM);
+/** A shift on screen, warm, measured stretch by stretch against the limits above. */
+async function steady(page: Page, called: string): Promise<void> {
   const runs: Allocated[] = [];
   for (let i = 0; i < STRETCHES; i++) runs.push(await allocated(page, 10));
   const numbers = (r: Allocated): number => r.own.numbers + r.library.numbers;
@@ -45,7 +41,7 @@ test('a steady frame late in a shift allocates next to nothing @budget', async (
   const r = middle((x) => x.own.things);
   const n = middle(numbers);
   console.log(
-    `4h: bytes a frame, things and the engine's numbers: ${said("the game's", (x) => x.own)}; ${said("three.js's", (x) => x.library)}; ${said("the band's", (x) => x.band)}; ` +
+    `${called}: bytes a frame, things and the engine's numbers: ${said("the game's", (x) => x.own)}; ${said("three.js's", (x) => x.library)}; ${said("the band's", (x) => x.band)}; ` +
       `${r.calls} draw calls\nthings:\n${listed(r, 'things', 12)}\nnumbers:\n${listed(n, 'numbers', 12)}`,
   );
   for (const x of runs) expect(x.frames).toBe(600);
@@ -53,6 +49,19 @@ test('a steady frame late in a shift allocates next to nothing @budget', async (
   expect(middle((x) => x.library.things).library.things, "bytes a frame of what three.js's code makes").toBeLessThan(MOST_LIBRARY);
   expect(numbers(n), `bytes a frame of numbers on the heap; most of the game's:\n${listed(n, 'numbers', 25)}`).toBeLessThan(MOST_NUMBERS);
   expect(r.by.filter((x) => x.own && x.things > MOST_ONE && !x.at.startsWith('src/audio/band.ts')).map((x) => `${x.at}: ${x.things.toFixed(0)}`), 'functions that make this much a frame').toEqual([]);
+}
+
+test('a steady frame late in a shift allocates next to nothing @budget', async ({ page }) => {
+  test.setTimeout(20 * 60_000);
+  await noPainting(page, { leaveOut: true });
+  await openPage(page);
+  await stand(page, '4h');
+  await playOn(page, WARM);
+  await steady(page, '4h');
+  // the shift goes on as the second order's: the same code, with other models, tiles and shaders in its hands
+  await page.evaluate(() => window.__hts!.plate(1));
+  await playOn(page, 20);
+  await steady(page, 'the second order, 4h');
 });
 
 /** Photo mode flown for `secs`, sixty frames a second, there and back, a second each way. */

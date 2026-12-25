@@ -23,13 +23,13 @@ The five that matter most:
   pouch's swell and bounce, the counter over each inlet, the wave of colour at a certificate, a finished zone's
   wipe and confetti, and the light that shifts at a milestone. All seven are built and checked now; when they came
   cannot be mended, so the row is marked cut (MS-003, D429, D455).
-- **One of the four stretch goals is not built yet.** The brief puts them "only after every check in
-  "Verification" passes", which was so for the first time with the final verify (2026-12-25), so they come
-  after it (D558). Built: the trial shift, which is the release, over after zone 3 with a card, its save the
-  full game's (`npm run build:trial`; D560); a desktop window with a smoke test of it (`tools/desktop/`;
-  D561); and a photo mode (D563). Still to come: a second order ("one everything bagel, hold everything").
-  `npm run build:demo` is something else, the whole game for a hosted preview page (OOS-020 to OOS-024,
-  CTX-031).
+- **The four stretch goals were built after the final report**, for the brief puts them "only after every
+  check in "Verification" passes", which was so for the first time with the final verify (2026-12-25; D558):
+  the trial shift, which is the release, over after zone 3 with a card, its save the full game's (`npm run
+  build:trial`; D560); a desktop window with a smoke test of it (`tools/desktop/`; D561); a photo mode (D563);
+  and a second order, the everything bagel, offered after a finished shift (D564 to D566). They count as done
+  once a full verify has passed with them in (OOS-021 to OOS-024). `npm run build:demo` is something else, the
+  whole game for a hosted preview page (OOS-020, CTX-031).
 
 Nothing on the brief's Core and Supporting lists is cut (CTX-025 to CTX-030).
 
@@ -87,6 +87,9 @@ fine for now; finish it, and we change them later if need be). Everything below 
   measured since the plaque board's plates stopped being rebuilt, D511).
 - **Drawing every piece of a donut anew takes 0.23 to 0.75 s** when a shift on another donut than the one behind
   the title is clocked into, or the colour-blind colours are switched; no play goes on behind it (D460).
+- **The first bagel of a session holds the picture up for a moment** while its plate is made: 1.4 s here,
+  drawn in software, against 0.4 s for every later change of plate. At least 0.3 s of it is arithmetic, which
+  no graphics card shortens (D566).
 
 ### Rules, money and words
 
@@ -125,8 +128,9 @@ fine for now; finish it, and we change them later if need be). Everything below 
   far end of the strip a gust clears cannot be seen while it blows (D215).
 - **At 150% text the reticle's hole is wider than the see-through part of the driver** in front of it, 8 pixels
   against 6.5 in radius on a screen 800 pixels high (D285, D511).
-- **Eleven pairs of sprinkle kinds in zones 1, 3, 5 and 6 are told apart by their pattern, not their colour**, for
-  one kind of colour blindness or another, in the colour-blind palette (D297).
+- **Nine pairs of the donut's sprinkles, in zones 1, 3, 5 and 6, and seven of the bagel's, there and in zone
+  9, are told apart by their pattern, not their colour**, for one kind of colour blindness or another, in the
+  colour-blind palette (D297, D566).
 - **The pieces' shadows are not true to the lamp**: longer than real ones where it hangs overhead, shorter where
   it stands low (D504).
 - **Pieces past the 4,096th taken off in one frame vanish without an effect** (D401). Never reached at four hours
@@ -137,8 +141,8 @@ fine for now; finish it, and we change them later if need be). Everything below 
 - **On foot there is nobody to put in a photograph**: the game has no body for the player except at the
   Glazier's wheel. And the photo camera keeps out of the furniture at the Pass only; it can be flown into the
   Glazier, the crew and the suction posts, and shows their insides.
-- **The title shows an untouched donut** when the page is opened afresh and the saved shift is a Second Helping
-  (D516).
+- **The title shows an untouched donut, or an untouched bagel,** when the page is opened afresh and the saved
+  shift is a Second Helping: its own sprinkles are laid when it is opened (D516, D565).
 - **On Medium and High the canvas keeps an edge-smoothing buffer of its own for the whole frame**, which only the
   tool in the hand uses (D272, D280).
 
@@ -239,7 +243,7 @@ long drip (D553).
   sprinkles plucked, and why is not known (D148). The test allows 20%.
 - **`vitest list` cannot list four test files** (`tests/rules/finds-placement-a.test.ts` to `-d`), though
   `vitest run` runs them.
-- **The names were checked by web searches**, 55 of them, not by a legal search, and no game was played for it
+- **The names were checked by web searches**, 68 of them, not by a legal search, and no game was played for it
   (D413, `docs/NAMECHECK.md`).
 
 ## 5. Pacing bands met narrowly, or by a reading the brief leaves open

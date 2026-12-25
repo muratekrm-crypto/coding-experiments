@@ -11,10 +11,10 @@ import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
 import { CATALOG } from '../../src/content/catalog.ts';
 import { PLATE_HAND } from '../../src/content/ending.ts';
+import { PLATES } from '../../src/content/plates.ts';
 import { STAT_DEFAULTS } from '../../src/content/stats.ts';
-import { TOPPINGS } from '../../src/content/toppings.ts';
 import { ANTS_FAR, ANTS_FINE, ANTS_PLAIN } from '../../src/render/ants.ts';
-import { addBit, bitColours } from '../../src/render/bits.ts';
+import { addBit, bitColours, kindOf, kindOn } from '../../src/render/bits.ts';
 import { MeshBuilder, type Pt } from '../../src/render/build.ts';
 import * as crew from '../../src/render/crewmodel.ts';
 import { handScale } from '../../src/render/ending.ts';
@@ -31,7 +31,7 @@ import { driverModel, wheelModel } from '../../src/render/staffmodel.ts';
 import { KINDS } from '../../src/render/surface.ts';
 import { NEAR_EYE, PART, SWARM_CAP } from '../../src/render/swarm.ts';
 import { LAYER_ROOM, TankCandy } from '../../src/render/tank.ts';
-import { PIPE, candyMay, coloursIn, said } from './candykit.ts';
+import { EVERY_KIND, PIPE, candyMay, coloursIn, said } from './candykit.ts';
 import * as zipride from '../../src/render/zipride.ts';
 import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 
@@ -41,8 +41,8 @@ const FULL_BOT = Math.max(...(CATALOG.find((c) => c.stat === 'botWidth')!.values
 /** Of the ants drawn, at most this share carries something. */
 const CARRIERS = 0.6;
 
-/** Candy in a machine is made of its zone's topping: a row for each, called `<what>: <topping>`. */
-const inEveryTopping = (what: string, most: number, candy: (topping: number) => MeshBuilder): [string, number, () => MeshBuilder][] => TOPPINGS.map((t, i) => [`${what}: ${t.id}`, most, () => candy(i)]);
+/** Candy in a machine is made of its zone's topping, and of the plate's: a row for each, called `<what>: <plate> <topping>`. */
+const inEveryTopping = (what: string, most: number, candy: (topping: number) => MeshBuilder): [string, number, () => MeshBuilder][] => EVERY_KIND.map((k) => [`${what}: ${PLATES[k >> 4].id} ${kindOf(k).id}`, most, () => candy(k)]);
 
 const plate = (): MeshBuilder => whole(plateHand(PLATE_HAND.sleeveEnd.map((c) => c / PLATE_HAND.scale)));
 const mug = (): MeshBuilder => whole(moments.mugModel());
@@ -126,16 +126,16 @@ describe('candy in the machines', () => {
       for (let i = c; i < pos.length; i += 3) [lo, hi] = [Math.min(lo, pos[i]), Math.max(hi, pos[i])];
       return [lo, hi];
     });
-    for (let t = 0; t < TOPPINGS.length; t++) {
+    for (const t of EVERY_KIND) {
       for (const far of [false, true]) {
         // (the field itself draws a piece simpler where it is no nearer than that)
-        const field = extents(sprinkleModel(TOPPINGS[t], far ? 2 : 0).getAttribute('position').array);
+        const field = extents(sprinkleModel(kindOf(t), far ? 2 : 0).getAttribute('position').array);
         const b = new MeshBuilder();
         addBit(b, t, [1, 1, 1], 1, { whole: true, far });
-        const name = `${TOPPINGS[t].id}, ${far ? 'far' : 'near'}`;
+        const name = `${kindOf(t).id}, ${far ? 'far' : 'near'}`;
         for (const [c, [lo, hi]] of extents(b.pos).entries()) {
           // (from four steps away half a ball is as good as all of it)
-          if (c === 2 && far && (TOPPINGS[t].shape === 'bead' || TOPPINGS[t].shape === 'pearl')) continue;
+          if (c === 2 && far && ['bead', 'pearl', 'bean', 'corn'].includes(kindOf(t).shape)) continue;
           expect(Math.abs(hi + lo) / (hi - lo), `${name}: its middle`).toBeLessThan(0.06);
           // its foot is sunk into the glaze out there: only here is all of its height seen
           if (c === 2) continue;
@@ -148,14 +148,14 @@ describe('candy in the machines', () => {
   });
 
   it("has a topping's own colours and no other's, also those of the colour-blind palette", () => {
-    for (let t = 0; t < TOPPINGS.length; t++) {
+    for (const t of EVERY_KIND) {
       for (const safe of [false, true]) {
         const may = candyMay(t, safe);
         for (const [what, b] of Object.entries({ stream: crew.streamModel(t, safe), whirl: crew.whirlModel(t, safe), layer: glazier.layerModel(4, t, safe), heap: glazier.heapModel(t, safe) })) {
           const seen = [...coloursIn(b.col)].filter((c) => c !== PIPE);
-          expect(seen.filter((c) => !may.has(c)), `${what} of ${TOPPINGS[t].id}${safe ? ', colour-blind' : ''}`).toEqual([]);
+          expect(seen.filter((c) => !may.has(c)), `${what} of ${kindOf(t).id}${safe ? ', colour-blind' : ''}`).toEqual([]);
           // ... and several of them
-          expect(seen.length).toBeGreaterThanOrEqual(Math.min(3, TOPPINGS[t].variants.length));
+          expect(seen.length).toBeGreaterThanOrEqual(Math.min(3, kindOf(t).variants.length));
         }
       }
     }
@@ -168,7 +168,7 @@ describe('candy in the machines', () => {
       const made = Float32Array.from(col.array);
       const corners = crew.candyCorners(geo);
       expect(corners.filter((c) => c >= 0).length, what).toBeGreaterThan(20);
-      for (const [topping, safe] of [[3, false], [7, true]] as const) {
+      for (const [topping, safe] of [[3, false], [7, true], [kindOn(1, 3), false], [kindOn(1, 7), true]] as const) {
         crew.dressCandy(col, 0, corners, topping, safe);
         const own = new Set(bitColours(topping, safe).map((c) => said(c)));
         const seen = new Set<string>();
@@ -177,13 +177,14 @@ describe('candy in the machines', () => {
           else seen.add(said(col.array, i * 4));
           expect(col.getW(i)).toBe(made[i * 4 + 3]);
         }
-        expect([...seen].filter((c) => !own.has(c)), `${what}, ${TOPPINGS[topping].id}`).toEqual([]);
+        expect([...seen].filter((c) => !own.has(c)), `${what}, ${kindOf(topping).id}`).toEqual([]);
         expect(seen.size).toBe(Math.min(new Set(corners).size - 1, own.size));
       }
     }
   });
 
-  it("lies in the Glazier's tank in layers, each of what was being taken as the candy rose to it", () => {
+  it.each(PLATES.map((p, i) => [p.id, i] as const))("lies in the Glazier's tank in layers, each of what was being taken as the candy rose to it (%s)", (_, plate) => {
+    const on = (topping: number): number => kindOn(plate, topping);
     const geo = new BufferGeometry();
     const tank = new TankCandy(geo);
     const { corners, links } = LAYER_ROOM;
@@ -196,38 +197,38 @@ describe('candy in the machines', () => {
       for (let i = 0; i < geo.drawRange.count; i++) of[Math.floor(index[i] / corners)].add(said(col, index[i] * 4));
       const full = of.findIndex((c) => c.size === 0);
       expect(of.slice(full < 0 ? of.length : full).every((c) => c.size === 0), 'no gap between the layers').toBe(true);
-      return of.slice(0, full < 0 ? of.length : full).map((c) => TOPPINGS.map((_, t) => t).filter((t) => [...c].every((x) => candyMay(t, safe).has(x))));
+      return of.slice(0, full < 0 ? of.length : full).map((c) => PLATES[plate].toppings.map((_, t) => t).filter((t) => [...c].every((x) => candyMay(on(t), safe).has(x))));
     };
     expect(tank.top).toBe(-1);
-    tank.fill(3, 0, false);
-    tank.fill(5, 0, false);
+    tank.fill(3, on(0), false);
+    tank.fill(5, on(0), false);
     expect(layers()).toEqual(Array.from({ length: 5 }, () => [0]));
     // on into another zone: what lies there stays, and the new comes on top of it
-    tank.fill(8, 4, false);
+    tank.fill(8, on(4), false);
     expect(layers()).toEqual([[0], [0], [0], [0], [0], [4], [4], [4]]);
-    expect(tank.top).toBe(4);
+    expect(tank.top).toBe(on(4));
     // unloaded in part, then on in a third one
-    tank.fill(2, 4, false);
+    tank.fill(2, on(4), false);
     expect(layers()).toEqual([[0], [0]]);
-    expect(tank.top).toBe(0);
-    tank.fill(4, 8, false);
+    expect(tank.top).toBe(on(0));
+    tank.fill(4, on(8), false);
     expect(layers()).toEqual([[0], [0], [8], [8]]);
     // the colour-blind palette, for all that lies there
-    tank.fill(4, 8, true);
+    tank.fill(4, on(8), true);
     expect(layers(true)).toEqual([[0], [0], [8], [8]]);
     // emptied: filled from the floor up with what is taken next, to the brim
     tank.empty();
     expect(tank.top).toBe(-1);
-    for (let n = 0; n <= glazier.LAYERS; n++) tank.fill(n, 9, true);
+    for (let n = 0; n <= glazier.LAYERS; n++) tank.fill(n, on(9), true);
     expect(layers(true)).toEqual(Array.from({ length: glazier.LAYERS }, () => [9]));
-    tank.fill(0, 9, true);
+    tank.fill(0, on(9), true);
     expect(geo.drawRange.count).toBe(0);
     // every layer of every topping has room
-    for (let t = 0; t < TOPPINGS.length; t++) {
+    for (const t of EVERY_KIND) {
       for (let n = 0; n < glazier.LAYERS; n++) {
         const b = glazier.layerModel(n, t);
-        expect(b.pos.length / 3, `${TOPPINGS[t].id}, layer ${n}: corners`).toBeLessThanOrEqual(corners);
-        expect(b.idx.length, `${TOPPINGS[t].id}, layer ${n}: triangles' corners`).toBeLessThanOrEqual(links);
+        expect(b.pos.length / 3, `${kindOf(t).id}, layer ${n}: corners`).toBeLessThanOrEqual(corners);
+        expect(b.idx.length, `${kindOf(t).id}, layer ${n}: triangles' corners`).toBeLessThanOrEqual(links);
       }
     }
   });
@@ -343,7 +344,7 @@ describe('how they are made', () => {
   });
 
   it('makes the same model every time', () => {
-    for (const name of ['the Glazier, the candy in it: jimmies', 'the bunting', 'the mirror ball', 'a colony close by', 'the hand that takes the plate']) {
+    for (const name of ['the Glazier, the candy in it: donut jimmies', 'the Glazier, the candy in it: bagel chilli', 'the bunting', 'the mirror ball', 'a colony close by', 'the hand that takes the plate']) {
       const again = MODELS.find(([n]) => n === name)![2]();
       expect(again.pos, name).toEqual(model(name).pos);
       expect(again.idx, name).toEqual(model(name).idx);

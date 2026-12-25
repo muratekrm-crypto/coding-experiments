@@ -5,6 +5,8 @@
 // x is ahead (toward the camera at turn 0), y to the thing's left, z up; it stands on z = 0. Sizes are roughly those of
 // the things themselves in the game's metres, so that the grain of what they are made of (surface.ts) sits right.
 
+import { PLATE_DONUT } from '../content/plates.ts';
+import { laid, served } from './bits.ts';
 import { MeshBuilder, circle, curve, profile, rect, shape } from './build.ts';
 import { jimmy, seeded } from './glaziermodel.ts';
 
@@ -42,8 +44,9 @@ function strew(b: MeshBuilder, n: number, seed: number, at: (rnd: () => number, 
   const rnd = seeded(seed);
   for (let i = 0; i < n; i++) {
     const [x, y, z, yaw, tip] = at(rnd, i);
-    b.mat('plastic', JIMMIES[(i * 5 + Math.floor(rnd() * 3)) % JIMMIES.length], 0.62).push().translate(x, y, z).rotate(2, yaw).rotate(1, tip);
-    jimmy(b, len, r, 6);
+    const k = (i * 5 + Math.floor(rnd() * 3)) % JIMMIES.length;
+    b.mat('plastic', JIMMIES[k], 0.62).push().translate(x, y, z).rotate(2, yaw).rotate(1, tip);
+    if (!laid(b, k, len, r)) jimmy(b, len, r, 6);
     b.pop();
   }
 }
@@ -51,7 +54,7 @@ function strew(b: MeshBuilder, n: number, seed: number, at: (rnd: () => number, 
 /** A heap of sprinkles over an ellipse rx by ry, h high in the middle, its foot at z. */
 function heap(b: MeshBuilder, z: number, rx: number, ry: number, h: number, n: number, seed: number, len = 0.055, r = 0.0125): void {
   // (something dark under them, where they leave a gap)
-  b.mat('plastic', '#8E3F55', 0.3).shade(0.5).sheet(18, 5, (p, q) => [Math.cos(p * TAU) * rx * (1 - q), Math.sin(p * TAU) * ry * (1 - q), z - r + h * (1 - (1 - q) ** 2)], { size: [1, 0.3] }).shade();
+  b.mat('plastic', served.plate === PLATE_DONUT ? '#8E3F55' : '#7A5430', 0.3).shade(0.5).sheet(18, 5, (p, q) => [Math.cos(p * TAU) * rx * (1 - q), Math.sin(p * TAU) * ry * (1 - q), z - r + h * (1 - (1 - q) ** 2)], { size: [1, 0.3] }).shade();
   strew(b, n, seed, (rnd, i) => {
     // evenly over the heap, from the rim in
     const d = Math.sqrt((i + 0.5) / n) * 0.95;
@@ -1071,7 +1074,7 @@ export function pocketWatch(): MeshBuilder {
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * TAU;
       b.mat('plastic', JIMMIES[(i * 3) % 7], 0.65).push().rotate(2, a).translate(0.0705, 0, 0.0325);
-      jimmy(b, i % 3 === 0 ? 0.027 : 0.018, i % 3 === 0 ? 0.0052 : 0.004, 8);
+      if (!laid(b, i % 3 === 0 ? 1 : 0, i % 3 === 0 ? 0.027 : 0.018, 0.004)) jimmy(b, i % 3 === 0 ? 0.027 : 0.018, i % 3 === 0 ? 0.0052 : 0.004, 8);
       b.pop();
     }
     b.mat('enamel', INK, 0.7);
@@ -1189,7 +1192,7 @@ export function cloche(glass = false): MeshBuilder {
     b.mat('brass', GOLD);
     for (const x of [-1, 1]) for (const y of [-1, 1]) b.ball(x * 0.068, y * 0.068, 0.05, 0.0075, 12, 8);
     b.mat('plastic', CHERRY, 0.7).push().translate(0, 0, 0.084).rotate(2, 0.5).rotate(1, -0.16);
-    jimmy(b, 0.085, 0.0175, 16);
+    if (!laid(b, 4, 0.085, 0.0175)) jimmy(b, 0.085, 0.0175, 16);
     b.pop();
   });
 }

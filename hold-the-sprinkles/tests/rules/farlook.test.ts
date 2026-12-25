@@ -5,11 +5,11 @@
 // (a crumpled leaf, a curl) and pieces that stand evenly and not at random are easy to get wrong by a fifth, and
 // then the ground a few metres off is another colour than the ground at the player's feet.
 import { describe, expect, it } from 'vitest';
-import { TOPPINGS, type ToppingDef } from '../../src/content/toppings.ts';
-import { ZONES } from '../../src/content/zones.ts';
+import { PLATES } from '../../src/content/plates.ts';
+import type { ToppingDef } from '../../src/content/toppings.ts';
 import { DENSITY, DU, DV, R_MAJOR, R_TUBE, SLOT_JITTER } from '../../src/sim/geom.ts';
 import { PATTERNS, bandCover, patternCover } from '../../src/render/pattern.ts';
-import { EVENLY, FAR_DEPTHS, FAR_ELEVATIONS, ballOf, contactAt, farLookOf, isThinShape, paintedFaces, sprinkleModel, toneShare, tonedMean, type Seen } from '../../src/render/shapes.ts';
+import { EVENLY, FAR_DEPTHS, FAR_ELEVATIONS, ballOf, contactAt, farLookOf, isThinShape, modelsOf, paintedFaces, sprinkleModel, toneShare, tonedMean, type Seen } from '../../src/render/shapes.ts';
 
 const CELL_U = R_MAJOR * DU;
 const CELL_V = R_TUBE * DV;
@@ -34,9 +34,11 @@ interface Strewn {
 /** A square of pieces, `cells` by `cells`, seen `deg` degrees up along the ring. */
 function strewn(tp: ToppingDef, deg: number, share: number, seed: number, cells = 16, step = 0.0045): Strewn {
   const roll = roller(seed);
-  const geo = sprinkleModel(tp, ballOf(tp)[0] > 0 ? -1 : 0);
-  const p = geo.getAttribute('position').array as Float32Array;
-  const q = geo.getAttribute('normal').array as Float32Array;
+  // (a kind of which each colour is a seed of its own, content/plates.ts, is as many models, one like another)
+  const models = Array.from({ length: modelsOf(tp) }, (_, which) => {
+    const geo = sprinkleModel(tp, ballOf(tp)[0] > 0 ? -1 : 0, which);
+    return { p: geo.getAttribute('position').array as Float32Array, q: geo.getAttribute('normal').array as Float32Array };
+  });
   const e = (deg * Math.PI) / 180;
   const cot = 1 / Math.tan(e);
   const stepU = Math.min(0.012, step * Math.max(1, cot * 0.4));
@@ -69,6 +71,7 @@ function strewn(tp: ToppingDef, deg: number, share: number, seed: number, cells 
     const s = Math.sin(turn);
     const size = 0.9 + 0.2 * roll();
     const lean = (roll() - 0.5) * lie;
+    const { p, q } = models[models.length > 1 ? Math.floor(roll() * models.length) : 0];
     for (let i = 0; i < p.length; i += 9) {
       for (let j = 0; j < 9; j += 3) {
         const lx = p[i + j] * size;
@@ -150,9 +153,9 @@ function reckoned(tp: ToppingDef, deg: number, share: number): Strewn {
 }
 
 describe('the far field shows what the candy itself would', () => {
-  for (const tp of TOPPINGS) {
-    it(`${tp.id}: hides as much of the glaze, and shows as much of its tops`, () => {
-      const zone = ZONES.findIndex((z) => TOPPINGS[z.topping] === tp) + 1;
+  for (const [tp, plate] of PLATES.flatMap((p) => p.toppings.map((t) => [t, p] as const))) {
+    it(`${tp.id} (${plate.id}): hides as much of the glaze, and shows as much of its tops`, () => {
+      const zone = plate.zones.findIndex((z) => plate.toppings[z.topping] === tp) + 1;
       expect(zone).toBeGreaterThan(0);
       // about eight metres off, and twenty, on untouched ground; and eight with a third of it left
       for (const [deg, share] of [[12, 1], [5, 1], [12, 0.33]] as const) {
@@ -171,12 +174,13 @@ describe('the far field shows what the candy itself would', () => {
 
 describe('the faces of the pieces the frosting paints one by one (paintedFaces)', () => {
   it('are bright and dull about the same mean, and all of one brightness where the modelled ones are', () => {
-    for (const tp of TOPPINGS) {
+    for (const tp of PLATES.flatMap((p) => p.toppings)) {
       const { dull, bright, share } = paintedFaces(tp);
       expect(bright * share + dull * (1 - share), tp.id).toBeCloseTo(1, 9);
       expect(dull, tp.id).toBeGreaterThan(0.4);
       if (tp.finish.tones === 0 && tp.finish.metal === 0) expect([dull, bright], tp.id).toEqual([1, 1]);
-      else expect(bright / dull, tp.id).toBeGreaterThan(1.2);
+      // (a sesame seed is of one colour but for its paler tip: its faces are all but one)
+      else expect(bright / dull, tp.id).toBeGreaterThan(tp.shape === 'drop' ? 1.03 : 1.2);
     }
   });
 });
@@ -197,8 +201,7 @@ describe('the colour-blind marks far off (D556)', () => {
 
   it('cover on a long piece, seen from afar, the share of its length they are drawn on', () => {
     // (a jimmy's faces run from end to end of it: looked at in a few places each, its stripes came out a quarter too broad)
-    for (const z of ZONES.slice(0, 2)) {
-      const tp = TOPPINGS[z.topping];
+    for (const tp of PLATES[0].toppings.slice(0, 2)) {
       expect(tp.shape).toBe('jimmy');
       PATTERNS.forEach((p, id) => {
         const share = 1 - tonedMean(tp, [1, 1, 1], [1, 1, 1], [0, 0, 0], id)[0];
