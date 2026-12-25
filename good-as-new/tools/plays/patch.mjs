@@ -35,7 +35,7 @@ export const ACTS = [
   { name: 'card-housing', with: 'card', cause: 'none', slot: 'thermostat_housing', does: (h, neat) => h.rubs(neat ? 4.5 : 1.3, { wide: 28, high: 22 }) },
   { name: 'foil-lead', with: 'foil', cause: 'none', slot: 'lead_1', does: (h, neat) => (neat ? h.rounds(4, { along: 40, wide: 60, seconds: 4 }) : h.rounds(1.7, { along: 80, wide: 26, seconds: 0.9 })) },
   {
-    name: 'tights-belt', with: 'tights', cause: 'none', off: 'belt', slot: 'belt', does: async (h, neat) => {
+    name: 'tights-belt', with: 'tights', cause: 'none', off: 'belt', slot: 'belt', from: [0.42, 0.08], does: async (h, neat) => {
       await h.rounds(1.4, { wide: 90, seconds: 2.4 });
       await h.lets(0.35);
       await h.pulls(neat ? 330 : 60, neat ? 0.8 : 0.3);
@@ -55,7 +55,7 @@ export const ACTS = [
 const ENDS = [['tape', 'heat'], ['tube', 'pressure'], ['gum', 'heat'], ['wire', 'shaking'], ['soap', 'water'], ['card', 'pressure']];
 
 export default async (play) => {
-  const { gan, moveTo, press, release, step, state, shot, strip, expect, log, options: { page = '', query = '' } } = play;
+  const { gan, page: page_, moveTo, press, release, step, state, shot, strip, expect, log, options: { page = '', query = '' } } = play;
   const asked = new URLSearchParams(query);
   const only = asked.get('only')?.split(',') ?? null;
   const wanted = (name) => (only === null ? !['save', 'ages', 'ends'].includes(name) : only.some((word) => name.includes(word)));
@@ -128,11 +128,20 @@ export default async (play) => {
       },
     };
   };
-  /** Close enough to see how it was done, from where one leans in. */
-  const closeUp = async (slot, name, far = 0.3) => {
-    const { places } = await state();
+  /** Close enough to see how it was done, from where one leans in. The hands are put away first: they'd be in the way. */
+  const closeUp = async (slot, name, [high, before] = [0.22, 0.22]) => {
+    const { places, tool } = await state();
+    if (tool !== null) {
+      await goes(`on:${tool.replace('patch:', '')}`);
+      await press('left');
+      await release('left');
+      await step(0.8);
+    }
+    const { width, height } = page_.viewportSize();
+    await moveTo([width * 0.6, height * 0.96], 0.2);
+    await step(1.2);
     const [x, y, z] = places[slot].at;
-    await gan('cam', { p: [x + far * 0.2, y + far * 0.72, z - far * 0.72], t: [x, y - 0.005, z], fov: 38 });
+    await gan('cam', { p: [x + 0.06, y + high, z - before], t: [x, y - 0.005, z], fov: 38 });
     await shot(name);
   };
 
@@ -161,13 +170,7 @@ export default async (play) => {
       expect(patch?.material === act.with || (!neat && patch == null), `${name}: ${act.with} is on it, ${JSON.stringify((await state()).notes.slice(-3))}`);
       cares.push(patch?.care ?? 0);
       log(name, patch?.care.toFixed(2) ?? 'fell off', patch?.place);
-      if ((await state()).tool !== null) {
-        await goes(`on:${act.with}`);
-        await press('left');
-        await release('left');
-        await step(0.8);
-      }
-      await closeUp(act.slot, name);
+      await closeUp(act.slot, name, act.from);
     }
     expect(cares[0] > cares[1] + 0.12, `${act.name}: care shows, ${cares.map((care) => care.toFixed(2)).join(' and ')}`);
   }
@@ -314,7 +317,12 @@ async function inTheShop(play, asked, { goes, takes, at }) {
   for (const [i, all] of (asked.get('do') ?? 'tube,wire').split(';').entries()) {
     const stuffs = all.split(',');
     visit = stuffs[0];
-    if (i > 0) await reload();
+    if (i > 0) {
+      // Back to the title, and nobody has ever been here.
+      await reload();
+      await page.evaluate(() => localStorage.clear());
+      await reload();
+    }
     await begin(play);
     await patches(stuffs);
     const now = await written();

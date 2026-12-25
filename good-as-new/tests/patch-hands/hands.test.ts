@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { Vector3 } from 'three';
 import { cars as content } from '../../src/content/cars/index.ts';
 import { materials } from '../../src/content/materials.ts';
+import { goal } from '../../src/hands/job.ts';
 import { STUFFS } from '../../src/hands/patch/stuffs.ts';
 import { turnsOf } from '../../src/world/car/patches/handwork.ts';
 import { runFor, signals } from '../../src/sim/index.ts';
@@ -177,6 +178,17 @@ test('what is stuffed goes in with pushing, and what sticks out can be tucked in
   const { marks } = l.patches.workOn('thermostat_housing')!;
   assert.ok(marks.some((mark, i) => i % 3 === 2 && mark > 50), 'somebody tucked it in');
   assert.deepEqual(l.patching.fetched, [], 'there was only one');
+});
+
+test('whoever points at it sees it, for the hand waits beside it', async () => {
+  const l = await lab([], { game: arrived('hose_split') });
+  l.rules.act({ type: 'patch.put', slot: 'hose_top', material: 'tape', place: 'tube', care: 0.8 });
+  l.step(0.3);
+  l.go('patch:hose_top');
+  l.step(0.3);
+  const into = goal();
+  l.work.hint!(into);
+  assert.equal(into.where, 'at patch hose_top');
 });
 
 test('it comes off again, and leaves something behind', async () => {

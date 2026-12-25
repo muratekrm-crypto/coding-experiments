@@ -28,7 +28,7 @@ import { Strand } from './between.ts';
 import { Falls } from './falls.ts';
 import { Lying, roomFor, shared } from './lying.ts';
 import { neatOf } from './neat.ts';
-import { Peeling } from './peel.ts';
+import { Beside, Peeling } from './peel.ts';
 import { Site } from './site.ts';
 import { lyingAt, Smearing, strokeFor } from './strokes.ts';
 import type { Stroke } from './strokes.ts';
@@ -134,6 +134,7 @@ export class Patching implements Verb {
     for (const stuff of Object.keys(STUFFS)) verbs.add(new Putting(this, stuff));
     this.#peeling = new Peeling(this, this.#strand);
     verbs.add(this.#peeling);
+    verbs.add(new Beside(this.#peeling));
     verbs.add(this);
   }
 

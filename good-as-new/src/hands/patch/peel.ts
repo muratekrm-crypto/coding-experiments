@@ -21,6 +21,8 @@ import { Site } from './site.ts';
 const [UNWINDS, GIVES] = [0.11, 0.05];
 /** Metres beside it that still mean it. */
 const NEAR = 0.006;
+/** Metres beside it a hand waits. */
+const BESIDE = 0.1;
 const FINE = 1e-4;
 
 const caster = new Raycaster();
@@ -105,12 +107,15 @@ export class Peeling implements Verb {
     };
   }
 
-  hover(under: Under): Hint | null {
+  /** A hand that waits beside it, or nobody would ever see what they once did there: they point at it to have a look. */
+  beside(under: Under): Hint | null {
     const meant = this.#meant(under);
     if (meant === null) return null;
     const { work, verbs: { player: { rig } } } = this.#host;
     const back = rig.eye.clone().sub(under.at).normalize();
-    const at = under.at.clone().addScaledVector(back, 0.03);
+    const { side } = new Arm(work, under.at, PINCH, back);
+    const right = new Vector3(Math.cos(rig.yaw), 0, -Math.sin(rig.yaw));
+    const at = under.at.clone().addScaledVector(back, 0.02).addScaledVector(right, side === 'left' ? -BESIDE : BESIDE);
     const arm = new Arm(work, at, PINCH, back);
     return Object.assign((into: Goal) => arm.put(into, at, { hold: STRAP, closed: 0.2, where: `at patch ${meant.slot}` }), { side: arm.side });
   }
@@ -222,3 +227,21 @@ class Pulls implements Job {
   leave(): void {}
 }
 
+/** Whoever only feels is asked before anybody who does something. So the hand that waits there has to be one of those, or it lies on it. */
+export class Beside implements Verb {
+  readonly id = 'beside a patch';
+  readonly feels = true;
+  readonly #peeling: Peeling;
+
+  constructor(peeling: Peeling) {
+    this.#peeling = peeling;
+  }
+
+  grab(): null {
+    return null;
+  }
+
+  hover(under: Under): Hint | null {
+    return this.#peeling.beside(under);
+  }
+}
