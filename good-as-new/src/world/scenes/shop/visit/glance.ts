@@ -18,7 +18,7 @@ const [ABOVE, HIGH] = [0.3, 0.5] as const;
 const [SWAYS, STOPS] = [0.15, 0.5] as const;
 
 /** One goes along with somebody: for so many seconds at most, from so many degrees on, and so much of it in a second. */
-const [FOLLOWS, OFF, SOFT] = [12, MathUtils.degToRad(8), 3.5] as const;
+const [FOLLOWS, OFF, SOFT] = [20, MathUtils.degToRad(8), 3.5] as const;
 /** Metres from which on whoever has answered you is on their way, and nobody stares after them. */
 const GONE = 3;
 /** Radians and metres. Somebody who moves the mouse or walks looks where they want to. */
@@ -51,6 +51,12 @@ export class Glance {
   at(face: Face): void {
     this.#player.leave();
     this.#looks({ face, aside: 0, above: 0, near: Infinity });
+  }
+
+  /** Somebody comes with something for you: one sees who it is, and then what is in their hand. */
+  brings(face: Face): void {
+    this.#player.leave();
+    this.#looks({ face, aside: 0, above: ABOVE, near: Infinity });
   }
 
   /** You have said it, and now one sees all of them: the face they make, and the hand with the money. */

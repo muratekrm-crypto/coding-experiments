@@ -52,7 +52,7 @@ const WHOLE = [[0, 0.24], [0, -0.45], [-0.14, 0], [0.14, 0]] as const;
 /** Eyes above the floor and metres away: the beekeeper has bent down all his life, and stands an arm's length from you. */
 const SIZES = [[1.3, 0.8], [1.3, 1.1], [1.6, 0.9], [1.6, 2.2], [1.75, 1.3]] as const;
 
-for (const how of ['beside', 'answers'] as const) {
+for (const how of ['beside', 'answers', 'brings'] as const) {
   for (const [high, far] of SIZES) {
     for (const turn of [0, 100, 250]) {
       test(`${how}: of somebody ${high} m high, ${far} m away at ${turn} degrees, one sees the whole head and the hands`, () => {

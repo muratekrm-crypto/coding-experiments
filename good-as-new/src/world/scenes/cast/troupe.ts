@@ -111,6 +111,14 @@ export class Troupe {
     return [...this.all.values()].some(({ person, plays }) => !plays.now.rides && !person.puppet.moves.sits && !person.doing.some((clip) => WITH_IT.has(clip)) && before(lane, person.puppet.moves.root));
   }
 
+  /** Where the face of somebody is turned to. */
+  facing(who: string): Vector3 | null {
+    const one = this.all.get(who as PersonId);
+    if (one === undefined) return null;
+    const { rig, moves } = one.person.puppet;
+    return new Vector3(0, 0, -1).applyQuaternion(rig.joint('head').world).applyAxisAngle(UP, moves.yaw / DEG);
+  }
+
   /** Before the director counts on: whoever isn't done holds the clock. */
   holds({ story }: Directs): void {
     for (const [who, { plays }] of this.all) if (plays.still) stillAt(story, who, HOLD);
