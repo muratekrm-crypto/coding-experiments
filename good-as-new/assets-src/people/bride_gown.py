@@ -7,7 +7,6 @@ import numpy as np
 
 from hands.sculpt import CM, bead, egg, limb, melted
 from lib import Shape, join, lathe
-from lib.ops import tree
 from lib.shape import unit
 from people.kit.frame import Frame, ease, hold
 
