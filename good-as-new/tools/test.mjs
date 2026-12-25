@@ -53,7 +53,14 @@ const around = [process.version, readFileSync(join(ROOT, 'package-lock.json'), '
 const [NOW, TIMES] = [join(MEMORY, 'now'), join(MEMORY, 'times')];
 for (const folder of [MEMORY, NOW, TIMES]) mkdirSync(folder, { recursive: true });
 
-const passed = (number) => number !== null && existsSync(join(MEMORY, number));
+const isKnown = (number) => number !== null && existsSync(join(MEMORY, number));
+/** Also a pass that was noted when more counted than does now: worktrees that began earlier still do that. */
+function passed(file, number = numberOf(file, ROOT, around)) {
+  if (isKnown(number)) return true;
+  if (!isKnown(numberOf(file, ROOT, around, true))) return false;
+  if (number !== null) writeFileSync(join(MEMORY, number), `${nameOf(file)}\n`);
+  return true;
+}
 const timeOf = (file) => join(TIMES, nameOf(file).replaceAll('/', '__'));
 const lasted = (file) => (existsSync(timeOf(file)) ? Number(readFileSync(timeOf(file), 'utf8')) : 0);
 /** What failed here last time. Every worktree has its own list. */
@@ -61,7 +68,7 @@ const FAILED = join(MEMORY, `failed-${createHash('sha256').update(ROOT).digest('
 const failedBefore = new Set(existsSync(FAILED) ? readFileSync(FAILED, 'utf8').split('\n') : []);
 
 // First what failed last time, then the quick ones: whoever waits for this wants to hear bad news early.
-const open = files.filter((file) => all || !passed(numberOf(file, ROOT, around)))
+const open = files.filter((file) => all || !passed(file))
   .map((file) => ({ file, before: failedBefore.has(nameOf(file)) ? 0 : 1, time: lasted(file) }))
   .sort((a, b) => a.before - b.before || a.time - b.time).map(({ file }) => file);
 const failed = [];
@@ -72,7 +79,7 @@ function next() {
   for (const file of [...open]) {
     // Somebody may have gone on working since this began, so the number is taken afresh.
     const number = numberOf(file, ROOT, around);
-    if (!all && passed(number)) {
+    if (!all && passed(file, number)) {
       open.splice(open.indexOf(file), 1);
       continue;
     }
