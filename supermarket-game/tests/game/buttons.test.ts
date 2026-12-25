@@ -81,6 +81,42 @@ describe('with a free cursor', () => {
     }
   });
 
+  it('tells how to look around where nothing else is to be said, until it was done or read', async () => {
+    const page = await openPage();
+    const says = () => page.prompt?.offers.map(({ key, verb, hold }) => [key, verb, hold]) ?? null;
+    const drag = [['MouseRight', 'Look around', true]];
+    standBefore(page, 'nothing');
+    page.run(0.1);
+    expect(says()).toEqual(drag);
+    standBefore(page, 'carton');
+    page.run(0.1);
+    expect(page.prompt?.title).toBeTruthy();
+    standBefore(page, 'nothing');
+    page.run(0.1);
+    page.down('right');
+    page.run(1 / 60);
+    for (let i = 0; i < 10; i++) {
+      page.move(25, 0);
+      page.run(1 / 60);
+    }
+    page.up('right');
+    page.run(0.1);
+    expect(says()).toBe(null);
+
+    const another = await openPage();
+    standBefore(another, 'nothing');
+    another.run(0.1);
+    expect(another.prompt?.offers).toHaveLength(1);
+    another.run(13);
+    expect(another.prompt).toBe(null);
+    // Whoever has the mouse caught needs none of it.
+    const caught = await openPage();
+    await caught.lock();
+    standBefore(caught, 'nothing');
+    caught.run(0.1);
+    expect(caught.prompt).toBe(null);
+  });
+
   it('what is taken after two short clicks with the right button stays in the hands', async () => {
     const page = await openPage();
     const id = standBefore(page, 'nothing');

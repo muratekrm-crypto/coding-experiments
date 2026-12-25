@@ -7,6 +7,7 @@ import { createFirstPerson } from '../../src/game/module';
 import { createSettings } from '../../src/settings';
 import { getPreset } from '../../src/test/presets';
 import type { SimEvent } from '../../src/sim/types';
+import type { Prompt } from '../../src/ui/ui';
 
 const SIZE = { width: 1600, height: 900 };
 /** The numbers of MouseEvent.button, and their bits in MouseEvent.buttons. */
@@ -27,6 +28,8 @@ export interface Page {
   app: App;
   devices: Devices;
   events: SimEvent[];
+  /** What the interface was asked to show last. */
+  readonly prompt: Prompt | null;
   /** Pictures at 60 a second. */
   run(seconds: number): void;
   down(button: Button): void;
@@ -64,11 +67,12 @@ export async function openPage(preset = 'slice'): Promise<Page> {
 
   const taken = signal(false);
   const events: SimEvent[] = [];
+  let prompt: Prompt | null = null;
   const paper: Module = {
     id: 'interface',
     init(ctx) {
       ctx.ui = {
-        prompt: () => undefined, held: () => undefined, cue: () => undefined, pointer: { taken, aim: () => undefined, escape: () => undefined, menu: null },
+        prompt: (next: Prompt | null) => void (prompt = next), held: () => undefined, cue: () => undefined, pointer: { taken, aim: () => undefined, escape: () => undefined, menu: null },
         hud: { money: signal(0), carried: signal(null) }, pins: {},
       } as unknown as typeof ctx.ui;
     },
@@ -90,6 +94,7 @@ export async function openPage(preset = 'slice'): Promise<Page> {
 
   const page: Page = {
     app, events, devices,
+    get prompt() { return prompt; },
     run(seconds) {
       for (let i = 0; i < Math.round(seconds * 60); i++) app.frame(1 / 60);
     },

@@ -27,7 +27,7 @@ export const HELP = `Orders, one after the other, with ; between them. Seconds a
   press <x> <y>                     the same, and clicks
   drag <x> <y> <x> <y>              with the left button held
   type <text>
-  sounds                            what was to be heard since the last time you asked, and which song plays now
+  sounds                            what was to be heard since the last time you asked, and which songs were played
   size <width> <height>             of the window
   reload                            as F5 does
   customer cash|card|exact [<things>]
@@ -81,6 +81,7 @@ export function createPlayer(hand, folder) {
   let shots = 0;
   let played = 0;
   let heard = 0;
+  let sung = 0;
   /** Takes a picture whenever `every` seconds have passed. */
   let film = null;
   let customers = 0;
@@ -251,19 +252,22 @@ export function createPlayer(hand, folder) {
       }
     },
     async sounds() {
-      const { all, tick, song } = await page.evaluate(() => {
-        const { audible, title } = window.__sc.music?.() ?? {};
-        return { all: window.__sc.sounds(), tick: window.__sc.state()?.tick ?? 0, song: audible ? title : null };
+      const { all, tick, song, songs } = await page.evaluate(() => {
+        const { audible, title, log = [] } = window.__sc.music?.() ?? {};
+        return { all: window.__sc.sounds(), tick: window.__sc.state()?.tick ?? 0, song: audible ? title : null, songs: log.filter(({ what }) => what === 'start' || what === 'join') };
       });
       const since = all.filter(({ time }) => time > heard);
       heard = all.at(-1)?.time ?? heard;
+      const begun = songs.filter(({ time }) => time > sung).map(({ clock, id }) => `${id.replaceAll('-', ' ')} from ${clock} on`);
+      sung = songs.at(-1)?.time ?? sung;
       // The clock of the sounds runs on while a picture is being drawn; what counts for the one who plays is the time of the game.
       const at = (sound) => Math.max(0, played - (tick - sound.tick) / 10);
       const audible = since.filter(({ not }) => not === '');
       const side = (pan) => (Math.abs(pan) < 0.15 ? 'in front' : pan < 0 ? 'left' : 'right');
       const lines = audible.map(({ id, db, pan, why, ...sound }) => `${at(sound).toFixed(1).padStart(7)} s  ${id.padEnd(22)} ${db.toFixed(0).padStart(4)} dB  ${side(pan).padEnd(8)}  ${why}`);
       // Songs are not in that list: they come from the radio, or through the ceiling.
-      return [...(lines.length === 0 ? ['nothing but the room'] : lines), song ? `music now: ${song}` : 'no music now'];
+      // A song goes on while a picture is being drawn, too, which takes seconds here: it is over long before the game says so.
+      return [...(lines.length === 0 ? ['nothing but the room'] : lines), `songs since then: ${begun.join(', ') || 'none'}`, song ? `music now: ${song}` : 'a pause between two songs now (they run in real time, and so end far too early here)'];
     },
     async customer([way = 'cash', things = '5']) {
       const wanted = { way: way === 'cash' ? 'round' : way, things: number(things, 'how many things'), nth: customers++ };
@@ -283,7 +287,7 @@ export function createPlayer(hand, folder) {
     },
     async reload() {
       await hand.drawing(() => hand.reload());
-      heard = 0;
+      [heard, sung] = [0, 0];
     },
     async complaints() {
       const all = [...new Set([...hand.problems, ...(await hand.errors())])];

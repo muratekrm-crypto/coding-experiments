@@ -26,6 +26,7 @@ import { fieldThrough } from './glasses/glasses';
 import { showHands } from './hud';
 import type { ActionId } from './input/actions';
 import { createDrag } from './input/drag';
+import { createLesson, type Lesson } from './input/lesson';
 import type { Change } from './input/input';
 import { createLatch } from './input/latch';
 import { turnByMouse, type Taste } from './input/look';
@@ -87,6 +88,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
   /** What one points at with the glasses at the eyes, where the hands do not reach. */
   let far: Aimed | null = null;
   const drag = createDrag();
+  let lesson: Lesson;
   const door = createShopDoor();
   const eye = { x: 0, y: 0, z: 0 };
   /** What the simulation believes. If it says something else, somebody has put the player there: a load, a test, a scene. */
@@ -182,7 +184,10 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     const { lens } = player;
     const taste: Taste = { speed: (lens?.isAway ? 0 : ctx.settings.get('mouseSpeed')) / (lens?.zoom ?? 1), isInverted: ctx.settings.get('invertLook') };
     if (mode === 'locked') turnByMouse(view, moved.right, moved.down, taste);
-    if (drag.isDragging) free.drag(moved.right, moved.down);
+    if (drag.isDragging) {
+      free.drag(moved.right, moved.down);
+      lesson.drags(Math.hypot(moved.right, moved.down));
+    }
     const isLooking = (mode === 'locked' || drag.isDragging) && (moved.right !== 0 || moved.down !== 0);
     if (wheel.isNew) {
       const target = aim.now?.target;
@@ -191,6 +196,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     }
     const rolled = wheel.take();
     free.roll(rolled.right, rolled.down);
+    if (isFree) lesson.drags(Math.hypot(rolled.right, rolled.down));
     const keys = (input.isDown('turn_right') ? 1 : 0) - (input.isDown('turn_left') ? 1 : 0);
     stillFor = isLooking || keys !== 0 ? 0 : stillFor + dt;
     turnHead(dt, isLooking ? Math.abs(moved.right) + Math.abs(moved.down) : keys === 0 ? 0 : Infinity);
@@ -398,8 +404,9 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     if (marked) things.of(marked.kind)?.mark?.(ctx, marked as never);
 
     if (!ui) return;
-    const prompt = said?.card && said.left > SAYS - STAYS ? said.card : promptFor(ctx, target, { things, verbs, bindings: input.bindings, mode, said, isAtWork: atWork > 0 });
+    const prompt = said?.card && said.left > SAYS - STAYS ? said.card : promptFor(ctx, target, { things, verbs, bindings: input.bindings, mode, said, isAtWork: atWork > 0, isLearning: lesson.isNeeded && !isSeated });
     if (said) said.card ??= prompt;
+    if (mode === 'free' && prompt && !target && !said) lesson.shows(dt);
     ui.prompt(prompt, prompt && target && now ? outlineOf(ctx, things, now, target.kind === 'floor' ? spotBox() : null) : null);
     ui.held(acts.share);
     if (mode === 'free') ui.pointer.aim('free', mouse.x, mouse.y);
@@ -407,7 +414,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     const { dataset } = ctx.root;
     if (picture && dataset) {
       setFlag(dataset, 'aim', mode);
-      setFlag(dataset, 'can', prompt?.offers.some(({ unless }) => !unless) ? '1' : null);
+      setFlag(dataset, 'can', (target || mode === 'waiting') && prompt?.offers.some(({ unless }) => !unless) ? '1' : null);
       setFlag(dataset, 'turning', drag.isDragging ? '1' : null);
     }
 
@@ -501,6 +508,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
       ctx = given;
       ctx.player = player;
       carry = createCarry(ctx);
+      lesson = createLesson(ctx.settings);
       acts = createActs(verbs, (_, why) => refuse(why));
       addStandard(things, verbs, crowd);
       things.add(createSign(() => door.angle));

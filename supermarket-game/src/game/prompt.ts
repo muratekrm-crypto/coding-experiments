@@ -27,19 +27,22 @@ export interface PromptOptions {
   said: Said | null;
   /** Something goes on at what one points at: no more is said than how far it is. */
   isAtWork?: boolean;
+  /** Nobody has dragged the view yet: input/lesson.ts. */
+  isLearning?: boolean;
 }
 
 const LOOK: Prompt = { offers: [{ key: 'MouseLeft', verb: 'Look around' }] };
+const drag = (bindings: Bindings): Prompt => ({ offers: [{ key: bindings.codeOf('take_back'), verb: 'Look around', hold: true }] });
 
 /** With nothing to point at there is still a reason. */
 const only = ({ words, times }: Said): Prompt => ({ offers: [], reason: words, refused: times });
 
-export function promptFor(ctx: Ctx, target: Target | null, { things, verbs, bindings, mode, said, isAtWork = false }: PromptOptions): Prompt | null {
+export function promptFor(ctx: Ctx, target: Target | null, { things, verbs, bindings, mode, said, isAtWork = false, isLearning = false }: PromptOptions): Prompt | null {
   // While the opera glasses are at the eyes the hands have nothing else to offer: their own ticket hangs in the same place.
   const isLooking = ctx.player.lens?.isUp ?? false;
   if (mode === 'waiting') return isLooking ? null : LOOK;
   if (mode === 'away') return null;
-  if (!target) return isLooking ? null : said && only(said);
+  if (!target) return isLooking ? null : said ? only(said) : mode === 'free' && isLearning ? drag(bindings) : null;
   const { title, detail, brief, isShy } = things.of(target.kind)?.describe?.(ctx, target as never) ?? {};
   const chosen: { by: By; choice: Choice }[] = [];
   for (const by of BUTTONS) {
