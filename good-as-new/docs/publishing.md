@@ -5,6 +5,7 @@ The game is one folder of plain files with relative paths. The same folder is th
 ```sh
 npm run build                       # dist/: index.html, scripts, assets, no bench pages
 npm run preview                     # serves dist/ the way a plain web server does
+node tools/release.mjs <folder>     # a build for the link: without what no page of it asks for, and what differs from the one that is live
 ```
 
 ## What the page is allowed to do
@@ -30,10 +31,11 @@ Served file types that we use: html, js, css, json, svg, png, jpg, webp, woff2, 
 
 ## Before a build goes out
 
-1. `npm run check`, then the plays of the milestone against `dist/` from a sub-folder.
-2. `dist/` in the emulated viewer (the lead has a tool for it): the mark `ready` is there and no error; a new game starts, one car can be started and leant into, saving and *Continue* work, and so does the way to the listening room and back. A plain page also gets the mark `fallback-reveal`; that alone is no fault, a missing `ready` is.
+1. `npm run check`, then the plays of the milestone against the folder of `tools/release.mjs`: `--blind` from the first pull at the chain to the last page, then once more with pictures, and look at every one.
+2. The folder in the emulated viewer (the lead has a tool for it): the mark `ready` is there and no error; a new game starts, one car can be started and leant into, saving and *Continue* work, and so does the way to the listening room and back. A plain page also gets the mark `fallback-reveal`; that alone is no fault, a missing `ready` is.
 3. Total size and size of the first load, against design section 15.
-4. Read `dist/index.html`: title, `claude:search` description, no names of real people or firms.
-5. Publish all files of `dist/`; when replacing, remove files that no longer exist. Same link every time (it is in `plan.md`).
+4. Read its `index.html`: title, `claude:search` description, no names of real people or firms.
+5. Send the files that `<folder>.json` names and remove the ones it names, against the `base_version` in it. Same link every time (it is in `plan.md`).
+6. `node tools/release.mjs <folder> --live <new version>`, and commit [`live.json`](live.json): the next release is compared with it.
 
 The listening room by itself is `listen.html` as `index.html` with its own scripts, style sheet and the four fonts it names: thirteen files, 0.9 MB. Its notes lie in `localStorage`, so they are still there when the game moves in.
