@@ -73,7 +73,8 @@ test('a wet cracked lead sparks from one spot on its skin, and only `kinds` can 
   const { lead } = kinds as { lead: KindSpec };
   const { shows } = lead;
   lead.shows = { ...shows, damage: 'cracked' };
-  const told = look();
+  // Cars of one model have their marks in common, so this has to be another one.
+  const told = look(['nothing that anybody would miss']);
   lead.shows = shows;
   const drawn: number[] = [];
   const from = seen.stage.camera.matrix.clone();
@@ -185,7 +186,7 @@ test('a loose bolt trembles while the engine runs, a tight one does not', () => 
 test('hoses are hard with pressure and soft without, and each looks its age', () => {
   const wide = (run: CarRun) => {
     show(run, 40);
-    const mesh = seen.scene.getObjectByName('keklik_bay set') as Mesh;
+    const mesh = seen.scene.getObjectByName('keklik_bay set soft') as Mesh;
     const { array } = mesh.geometry.getAttribute('position');
     return Float32Array.from(array);
   };
@@ -197,7 +198,7 @@ test('hoses are hard with pressure and soft without, and each looks its age', ()
   const [a, b] = [fork(hard), fork(soft)].map((run) => {
     seen.view.sync(run.car);
     seen.view.update(run.car, signals(run), 0);
-    return Float32Array.from((seen.scene.getObjectByName('keklik_bay set') as Mesh).geometry.getAttribute('position').array);
+    return Float32Array.from((seen.scene.getObjectByName('keklik_bay set soft') as Mesh).geometry.getAttribute('position').array);
   }) as [Float32Array, Float32Array];
   assert.ok(moved(a, b) > 0.0008, `only ${moved(a, b) * 1000} mm`);
   assert.ok(wide(warm).length > 0);

@@ -8,6 +8,7 @@ import type { BufferGeometry } from 'three';
 import type { SlotId } from '../../sim/index.ts';
 import type { Placed } from './batch.ts';
 import type { Part, Rig } from './rig.ts';
+import type { Steps } from './steps.ts';
 import { smooth } from './sums.ts';
 import { Tube } from './tube.ts';
 
@@ -35,36 +36,58 @@ interface End {
   readonly part: Part | null;
   /** From the thing it is pushed onto to the hose, on a finished car. */
   readonly from: Matrix4;
-  /** Where the end is, in the hose's own space. */
-  readonly at: Vector3;
   readonly bone: Placed;
 }
 
-export class Span {
-  readonly node: Object3D;
+/** A soft thing as its model has it, the same on every car. */
+export class Course {
+  /** The node it is drawn for. */
+  readonly name: string;
   readonly tube: Tube;
-  /** The part it is, or hangs on. */
-  readonly part: Part | null;
-  readonly ends: readonly [End, End];
-  readonly #rest: Matrix4;
+  /** Where it stands on the finished car. */
+  readonly rest: Matrix4;
 
-  constructor(node: Object3D, geometry: BufferGeometry, rig: Rig, ends: readonly [SlotId | null, SlotId | null]) {
-    this.node = node;
-    this.part = rig.above(node);
-    this.tube = Tube.of(geometry, new Vector3());
-    this.#rest = rig.rest(node);
-    const end = (slot: SlotId | null, t: number): End => {
-      const part = slot === null ? null : rig.parts.get(slot) ?? null;
-      const from = part === null ? this.#rest.clone() : rig.rest(part.home.node).clone().invert().multiply(this.#rest);
-      return { part, from, at: this.tube.at(t, new Vector3()), bone: { matrixWorld: new Matrix4() } };
-    };
-    this.ends = [end(ends[0], 0), end(ends[1], 1)];
+  constructor(name: string, tube: Tube, rest: Matrix4) {
+    this.name = name;
+    this.tube = tube;
+    this.rest = rest;
   }
 
   /** How much a point belongs to the far end. */
   share(p: Vector3): number {
     // The first and the last bit sit tight on what they are pushed onto.
     return smooth(0.12, 0.88, this.tube.nearest(p).t);
+  }
+}
+
+/** All of them that a model has. */
+export function* coursesOf(rig: Rig, geometryOf: (name: string) => BufferGeometry | null): Steps<ReadonlyMap<string, Course>> {
+  const all = new Map<string, Course>();
+  for (const name of Object.keys(ENDS)) {
+    const [node, geometry] = [rig.node(name), geometryOf(name)];
+    if (node === null || geometry === null) continue;
+    all.set(name, new Course(name, Tube.of(geometry, new Vector3()), rig.rest(node)));
+    yield;
+  }
+  return all;
+}
+
+export class Span {
+  readonly node: Object3D;
+  /** The part it is, or hangs on. */
+  readonly part: Part | null;
+  readonly ends: readonly [End, End];
+
+  constructor(node: Object3D, { name, rest }: Course, rig: Rig) {
+    this.node = node;
+    this.part = rig.above(node);
+    const end = (slot: SlotId | null): End => {
+      const part = slot === null ? null : rig.parts.get(slot) ?? null;
+      const from = part === null ? rest : rig.rest(part.home.node).clone().invert().multiply(rest);
+      return { part, from, bone: { matrixWorld: new Matrix4() } };
+    };
+    const [near, far] = ENDS[name] as (typeof ENDS)[string];
+    this.ends = [end(near), end(far)];
   }
 
   /** Off the car it moves as one. */
@@ -102,23 +125,23 @@ function hang(free: End, other: End): void {
 
 /** Works out all bones once the scene knows where everything is. Has to come before the batches. */
 export class Spans extends Object3D {
-  readonly all: readonly Span[];
+  readonly all: ReadonlyMap<string, Span>;
   /** Whatever goes with a hose. */
   readonly riders: Rider[] = [];
   readonly #body: Object3D;
 
-  constructor(rig: Rig, body: Object3D, geometryOf: (name: string) => BufferGeometry | null) {
+  constructor(rig: Rig, body: Object3D, courses: ReadonlyMap<string, Course>) {
     super();
     this.name = 'spans';
     this.#body = body;
-    this.all = Object.entries(ENDS).flatMap(([name, ends]) => {
-      const [node, geometry] = [rig.node(name), geometryOf(name)];
-      return node === null || geometry === null ? [] : [new Span(node, geometry, rig, ends)];
-    });
+    this.all = new Map([...courses].map(([name, course]) => [name, new Span(rig.node(name) as Object3D, course, rig)]));
   }
 
-  of(node: Object3D): Span | undefined {
-    return this.all.find((one) => one.node === node);
+  /** `share`: how much it belongs to the far end. `node` is a child of the hose; without it the thing is in the space of the hose. */
+  ride(name: string, share: number, node: Object3D | null): Rider {
+    const rider = new Rider(this.all.get(name) as Span, share, node);
+    this.riders.push(rider);
+    return rider;
   }
 
   override updateMatrixWorld(force?: boolean): void {
@@ -127,7 +150,7 @@ export class Spans extends Object3D {
   }
 
   place(): void {
-    for (const one of this.all) one.place(this.#body.matrixWorld);
+    for (const one of this.all.values()) one.place(this.#body.matrixWorld);
     for (const one of this.riders) one.place();
   }
 }
@@ -139,10 +162,9 @@ export class Rider implements Placed {
   readonly #share: number;
   readonly #node: Object3D | null;
 
-  /** `node` is a child of the hose; without it the thing is in the space of the hose. */
-  constructor(span: Span, at: Vector3, node: Object3D | null) {
+  constructor(span: Span, share: number, node: Object3D | null) {
     this.#span = span;
-    this.#share = span.share(at);
+    this.#share = share;
     this.#node = node;
   }
 

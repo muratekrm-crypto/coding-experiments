@@ -38,15 +38,46 @@ function refusePointerLock() {
 }
 
 /**
+ * What sounds, sounds into nothing: a sound card costs as much of the processor as the whole game beside it, and
+ * nobody listens to a play. The page notices nothing, except that the clock of its sound stands still.
+ */
+function deafen() {
+  const { AudioContext: Real } = window;
+  window.AudioContext = class AudioContext extends Real {
+    #runs = false;
+
+    constructor(options) {
+      super(options);
+      super.suspend().catch(() => {});
+    }
+
+    get state() {
+      return this.#runs && super.state !== 'closed' ? 'running' : super.state;
+    }
+
+    resume() {
+      this.#runs = true;
+      return Promise.resolve();
+    }
+
+    suspend() {
+      this.#runs = false;
+      return Promise.resolve();
+    }
+  };
+}
+
+/**
  * @param {object} options
  * @param {[number, number]} [options.size] page size in CSS pixels
  * @param {number} [options.scale] device pixels per CSS pixel
  * @param {boolean} [options.full] full Chromium in the new headless mode instead of the small shell
  * @param {'refuse' | 'grant'} [options.lock] pointer lock. Granting needs full Chromium: the shell
  *   says yes but then reports movements that never happened.
+ * @param {boolean} [options.sound] whether the page has a sound card. Only for whoever measures what comes out of it
  * @param {{ url: string, locate(message: string): string }} options.server the only place the page may load from
  */
-export async function openBrowser({ size = [1280, 720], scale = 1, full = false, lock = 'refuse', server }) {
+export async function openBrowser({ size = [1280, 720], scale = 1, full = false, lock = 'refuse', sound = false, server }) {
   const { chromium } = playwright();
   const browser = await chromium.launch({
     ...(full || lock === 'grant' ? { channel: 'chromium' } : {}),
@@ -54,6 +85,7 @@ export async function openBrowser({ size = [1280, 720], scale = 1, full = false,
   });
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: scale });
   if (lock === 'refuse') await context.addInitScript(refusePointerLock);
+  if (!sound) await context.addInitScript(deafen);
   const page = await context.newPage();
 
   const problems = [];

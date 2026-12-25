@@ -21,7 +21,6 @@ const THIN = 0.0004;
 const TEARS = 0.3;
 /** Metres below which it is on the floor, and nobody sees it any more. */
 const FLOOR = 0;
-const ZERO = new Matrix4().makeScale(0, 0, 0);
 
 interface Ring {
   readonly at: Vector3;
@@ -74,10 +73,8 @@ export class Jet {
     this.#many = new Many(drop, stage.materials.set(), DROPS, stage.book);
     this.#many.frustumCulled = false;
     this.#many.raycast = () => {};
-    for (let i = 0; i < DROPS; i++) {
-      this.#many.put(ZERO);
-      this.#drops.push({ at: new Vector3(), velocity: new Vector3(), size: 0, left: 0 });
-    }
+    this.#many.shown = 0;
+    for (let i = 0; i < DROPS; i++) this.#drops.push({ at: new Vector3(), velocity: new Vector3(), size: 0, left: 0 });
     stage.join(this.#many, { casts: false });
   }
 
@@ -181,13 +178,15 @@ export class Jet {
     this.#mesh.geometry.setDrawRange(0, spans * SIDES * 6);
     position.needsUpdate = normal.needsUpdate = index.needsUpdate = true;
     const [turned, scale] = [new Quaternion(), new Vector3()];
-    this.#drops.forEach(({ at, velocity, size, left }, i) => {
-      if (left <= 0) return void this.#many.move(i, ZERO);
+    let flying = 0;
+    for (const { at, velocity, size, left } of this.#drops) {
+      if (left <= 0) continue;
       const speed = velocity.length();
       turned.setFromUnitVectors(new Vector3(0, 1, 0), velocity.clone().normalize());
       // What flies fast is a dash, not a ball.
-      this.#many.move(i, new Matrix4().compose(at, turned, scale.set(size, size * clamp(1 + speed * 2.2, 1, 4), size)));
-    });
+      this.#many.move(flying++, new Matrix4().compose(at, turned, scale.set(size, size * clamp(1 + speed * 2.2, 1, 4), size)));
+    }
+    this.#many.shown = flying;
   }
 }
 

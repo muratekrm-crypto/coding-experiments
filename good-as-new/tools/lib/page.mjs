@@ -21,13 +21,13 @@ const PLAIN = {
 };
 
 /** Takes what `pageOptions` returns. `slot` is how it comes to its place among those who draw. */
-export async function openPage({ page: path, query, dist, size, scale, full, lock, timeout }, tool, slot = takeSlot) {
+export async function openPage({ page: path, query, dist, size, scale, full, lock, sound, timeout }, tool, slot = takeSlot) {
   const name = `${tool} ${path}${query ? `?${query}` : ''}`;
   let release = await slot(name);
   /** Lets the browser go on after a rest. */
   let goOn = null;
   const server = await serve({ dist });
-  const { page, problems, leave, close } = await openBrowser({ size, scale, full, lock, server });
+  const { page, problems, leave, close } = await openBrowser({ size, scale, full, lock, sound, server });
 
   const params = new URLSearchParams(query);
   params.set('test', '1');

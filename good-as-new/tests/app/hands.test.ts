@@ -2,6 +2,7 @@
  * The same two hands on one car after the other, as the shop has them: they lift the bonnet, undo a bolt, shut it
  * again, and are empty and willing when the next one stands there. Real cars, real rules, a made-up mouse.
  */
+import '../../src/world/render/still.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -83,7 +84,7 @@ function frame(): void {
     shop.cars.bay!.view.update(run.car, signals(run), FRAME);
     hands.show();
   }
-  own.scene.updateMatrixWorld();
+  own.scene.updateMatrixWorld(false);
 }
 const step = (seconds: number): void => { for (let t = 0; t < seconds; t += FRAME) frame(); };
 function until(what: string, is: () => boolean, most = 6): void {
