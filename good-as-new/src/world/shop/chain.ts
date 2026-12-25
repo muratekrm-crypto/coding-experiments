@@ -10,6 +10,7 @@ import type { Gestures } from '../../input/gestures/gestures.ts';
 import { Spring, clamp } from '../camera/motion.ts';
 import type { Press } from '../../input/gestures/types.ts';
 import type { Room } from './room.ts';
+import { boxOf } from './things.ts';
 
 /** Share of the whole way for each metre of the hand, and for a click. */
 const GEAR = 0.52;
@@ -29,6 +30,8 @@ export class Chain {
   readonly #foley: Foley;
   readonly #links: Object3D;
   readonly #hangs: number;
+  /** Where it hangs. The model turns round the middle of the shop, like the shutter it belongs to. */
+  readonly #at: Vector3;
   /** The tin is heavy: it follows the hand and runs on a little. */
   readonly #share = new Spring(0, 0.55);
   #goal = 0;
@@ -39,6 +42,7 @@ export class Chain {
     this.#foley = foley;
     this.#links = room.building.find('shutter-chain');
     this.#hangs = this.#links.position.y;
+    this.#at = boxOf(this.#links).getCenter(new Vector3());
   }
 
   /** `under`: whether a press is meant for it. */
@@ -49,7 +53,7 @@ export class Chain {
       before = 0;
     };
     gestures.on('pull', {
-      grab: (press) => (under(press) ? { at: this.#links.getWorldPosition(new Vector3()).setY(press.ray.origin.y), axis: DOWN } : null),
+      grab: (press) => (under(press) ? { at: this.#at.clone().setY(press.ray.origin.y), axis: DOWN } : null),
       begin: hold(true),
       move: ({ along }) => {
         this.pull((along - before) * GEAR);

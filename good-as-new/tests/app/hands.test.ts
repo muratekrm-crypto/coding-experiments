@@ -60,7 +60,7 @@ const shop = {
 };
 /** Whatever else in the shop one takes hold of, such as the chain of the shutter. */
 let pulled = 0;
-player.gestures.on('pull', { grab: () => ({}), begin: () => { pulled++; } });
+player.gestures.on('pull', { grab: () => ({}), end: () => { pulled++; } });
 const packs = { hands: new Model(await read('hands')), things: new Model(await read('hand_first')), tools: new Model(await read('tools')) };
 const hands = new (Hands as unknown as new (one: Shop, of: typeof packs) => Hands)(shop as unknown as Shop, packs);
 let run: CarRun | null = null;
@@ -115,8 +115,8 @@ function undoes(id: Id): void {
 function pulls(): void {
   const before = pulled;
   browser.down();
-  for (let i = 0; i < 12; i++) {
-    browser.moveTo(browser.x, browser.y + 9);
+  for (let i = 0; i < 40; i++) {
+    browser.moveTo(browser.x, browser.y + 5);
     frame();
   }
   browser.up();
