@@ -281,10 +281,15 @@ export class Ways implements Paths {
     if (asked === undefined) return null;
     this.#asked.delete(who);
     const line = new Path([...asked.line]);
-    const off = (x: number, z: number): boolean => {
+    const spot = this.nearest(who, from, (x, z) => {
       for (let far = 0; far <= line.length; far += 0.15) if (flatly(line.at(far), { x, z }) < APART) return false;
       return true;
-    };
+    });
+    return spot === null ? null : { at: spot, for: asked.who };
+  }
+
+  /** The nearest place he gets to where that is so. Null if it is too far for a few steps. */
+  nearest(who: unknown, from: Vector3, off: (x: number, z: number) => boolean): Vector3 | null {
     const others = { at: this.others(who), apart: APART };
     const start = this.#nearest(from, others);
     const known = new Map<number, number>([[key(...start), 0]]);
@@ -295,7 +300,7 @@ export class Ways implements Paths {
       const cost = known.get(k)!;
       const [i, j] = [Math.floor(k / 8192) - 4096, (k % 8192) - 4096];
       if (cost > ROOM) return null;
-      if (off(at(i), at(j))) return { at: new Vector3(at(i), 0, at(j)), for: asked.who };
+      if (off(at(i), at(j))) return new Vector3(at(i), 0, at(j));
       for (const [a, b] of AROUND) {
         const step = this.#cost(i + a, j + b, others);
         const next = key(i + a, j + b);

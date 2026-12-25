@@ -10,10 +10,11 @@ import type { SpotId } from '../../../content/story/places.ts';
 import type { Intent } from '../../../story/index.ts';
 import type { PersonId } from '../../../sim/index.ts';
 import type { Person, PersonNow } from '../../people/act.ts';
-import { between, yawOf } from '../../people/puppet-moves.ts';
+import { ahead, between, yawOf } from '../../people/puppet-moves.ts';
 import { chance } from '../../people/puppet-rig.ts';
 import { eyesOf, freshEyes, looksAt } from './eyes.ts';
 import type { EyesNow } from './eyes.ts';
+import { ROLLS } from '../../people/clips/actor.ts';
 import { CARRIED } from '../../people/clips/basics.ts';
 import { SIDES } from '../../people/puppet-rig.ts';
 import type { ThingName } from '../../people/clips/things.ts';
@@ -55,6 +56,8 @@ export interface PerformerNow {
   door: readonly [number, number, number] | null;
   /** Where he was when he last got on, and how long ago that is. */
   got: { at: readonly [number, number]; ago: number };
+  /** He has stopped before a car that is about to pass. */
+  halts: boolean;
   /** Seconds for which whom he means has been behind him, somebody has stood on his toes, and he has stood where he only made room. */
   behind: number;
   close: number;
@@ -98,14 +101,24 @@ const NECK = 62;
 /** Seconds that somebody bears a stranger's shoulder, and that he waits until he goes back to where he stood. */
 const BEARS = 0.9;
 const BACK = 2.4;
+/** Metres before a car that comes, and before one that is only about to, at which one gets out of its way. */
+const SOON = 14;
+const CLOSE = 1.2;
+/** Whoever only crosses its way goes on, as long as it is so many metres away. */
+const CROSSES = 4;
+/** Seconds until he looks again whether there is somewhere to go. */
+const AGAIN = 1;
+/** And metres in front of him that he looks out for one while he walks. */
+const NEXT = 0.8;
 /** At the height of a face, so that whoever goes there doesn't look at his shoes. */
 const FACE = 1.35;
 
 export class Performer {
   readonly who: PersonId;
   readonly person: Person;
-  now: PerformerNow = { asked: null, from: null, stage: 'rests', time: 0, tries: 0, did: false, next: [], goal: null, you: null, eyes: freshEyes(), rides: false, door: null, got: { at: [0, 0], ago: 0 }, behind: 0, close: 0, off: 0, says: null, luck: 0 };
+  now: PerformerNow = { asked: null, from: null, stage: 'rests', time: 0, tries: 0, did: false, next: [], goal: null, you: null, eyes: freshEyes(), rides: false, door: null, got: { at: [0, 0], ago: 0 }, halts: false, behind: 0, close: 0, off: 0, says: null, luck: 0 };
   readonly #room: Room;
+  #looked = 0;
   #luck: () => number;
   readonly #seed: number;
 
@@ -366,6 +379,7 @@ export class Performer {
         this.#goes();
         break;
       case 'goes':
+        if (this.#before_car(dt)) break;
         if (now.you !== null && now.time > 1 && Math.hypot(this.#room.you.x - now.you[0], this.#room.you.z - now.you[1]) > FOLLOWS) this.#goes();
         else if (!person.busy && person.still) this.#got();
         else if (this.#meets()) {
@@ -400,6 +414,29 @@ export class Performer {
   #looks(): void {
     const { to } = this.now.eyes;
     this.person.look(to == null ? null : aim(to));
+  }
+
+  /** Where he goes, a car is about to drive. He goes somewhere else then, or lets it pass first. */
+  #before_car(dt: number): boolean {
+    const { now, person, who, at } = this;
+    const room = this.#room;
+    const { yaw, sits } = person.puppet.moves;
+    if (sits || now.rides) return false;
+    if (person.doing.includes('lets_pass')) return true;
+    if (room.rolls(who, at, CROSSES)) return this.#lets_by(dt);
+    const { goal, door, tries } = now;
+    if (goal !== null && goal.seat === null && door === null && tries < TRIES - 1 && room.rolls(who, new Vector3(...goal.at), SOON)) {
+      this.#goes();
+      return true;
+    }
+    const halts = !room.rolls(who, at, SOON) && room.rolls(who, at.clone().add(ahead(yaw, NEXT)), SOON);
+    if (halts && !now.halts) {
+      person.stop();
+      person.do('goes', { at: [at.x, FACE, at.z], yaw });
+    }
+    if (halts) Object.assign(now.got, { ago: 0 });
+    now.halts = halts;
+    return halts;
   }
 
   #stuck(dt: number): boolean {
@@ -467,7 +504,7 @@ export class Performer {
       now.off = 0;
       return;
     }
-    if (person.busy) return;
+    if (this.#lets_by(dt) || person.busy) return;
     now.close = ways.aside(person, this.at) === null ? 0 : now.close + dt;
     if (now.close > BEARS) {
       now.close = 0;
@@ -475,11 +512,25 @@ export class Performer {
       return;
     }
     const { goal, stage } = now;
-    const away = stage === 'rests' && goal !== null && goal.seat === null && Math.hypot(goal.at[0] - this.at.x, goal.at[2] - this.at.z) > THERE * 2 && ways.free(person, new Vector3(...goal.at));
+    const away = stage === 'rests' && goal !== null && goal.seat === null && Math.hypot(goal.at[0] - this.at.x, goal.at[2] - this.at.z) > THERE * 2 && ways.free(person, new Vector3(...goal.at)) && !this.#room.crossed(this.who, new Vector3(...goal.at));
     now.off = away ? now.off + dt : 0;
     if (now.off < BACK) return;
     [now.off, now.did, now.tries] = [0, true, 1];
     this.#goes();
+  }
+
+  /** A car comes, and doesn't stop for him: a step to the side, with his eyes on it. */
+  #lets_by(dt: number): boolean {
+    const { now, person, who, at } = this;
+    const room = this.#room;
+    this.#looked = Math.max(0, this.#looked - dt);
+    if (this.#looked > 0 || person.doing.some((clip) => clip === 'lets_pass' || clip === 'pushes') || !(room.rolls(who, at, SOON) || room.crossed(who, at, CLOSE))) return false;
+    const spot = room.ways.nearest(person, at, (x, z) => !room.crossed(who, new Vector3(x, 0, z)));
+    this.#looked = AGAIN;
+    if (spot === null) return false;
+    person.do('lets_pass', { at: [spot.x, FACE, spot.z], how: ROLLS });
+    now.off = 0;
+    return true;
   }
 
   /** By how many degrees he would have to turn to have it before him. */
