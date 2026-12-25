@@ -2,9 +2,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Vector3 } from 'three';
+import { cars as content } from '../../src/content/cars/index.ts';
 import { materials } from '../../src/content/materials.ts';
 import { STUFFS } from '../../src/hands/patch/stuffs.ts';
 import { turnsOf } from '../../src/world/car/patches/handwork.ts';
+import { runFor, signals } from '../../src/sim/index.ts';
 import type { Command, Game, SlotId } from '../../src/sim/index.ts';
 import { manage } from '../../tools/sim/hands.ts';
 import { arrive, DRY, live, machine } from '../../tools/sim/lab.ts';
@@ -20,6 +22,12 @@ function gone(game: Game, slot: SlotId): void {
   act({ type: 'part.off', slot });
   assert.equal(game.state.cars['car']!.parts[slot]!.fitted, false);
   game.drain();
+}
+
+/** Somebody turns the key, and leaves it at that. */
+function runs(game: Game): void {
+  game.dispatch({ type: 'car.wake', car: 'car', awake: true });
+  game.dispatch({ type: 'car.wish', car: 'car', by: 'you', wish: 'idle' });
 }
 
 /** Kilometres somebody comes with tape on a hose that was put on so well. */
@@ -182,6 +190,27 @@ test('tights do for a belt, and run', async () => {
   assert.equal(patch?.place, 'link');
   const mesh = l.patches.meshOn('belt')!;
   assert.ok(mesh.geometry.boundingBox!.getSize(new Vector3()).length() > 0.2, 'round all the wheels');
+
+  // And then it runs: knot and all, and whoever has pulled it tight smells nothing.
+  const stands = [...mesh.geometry.getAttribute('position').array];
+  runs(l.rules.game);
+  for (let t = 0; t < 4; t += 0.1) l.rules.game.tick(0.1);
+  l.step(0.1);
+  assert.ok(stands.some((one, i) => Math.abs(one - l.patches.meshOn('belt')!.geometry.getAttribute('position').array[i]!) > 0.01), 'it goes round');
+});
+
+test('tights that somebody was in a hurry with slip and smell, and the others do not', () => {
+  const [hangs, holds] = [0.2, 0.8].map((care) => {
+    const game = arrived();
+    gone(game, 'belt');
+    game.dispatch({ type: 'patch.put', car: 'car', by: 'you', slot: 'belt', material: 'tights', place: 'link', care } as Command);
+    runs(game);
+    for (let i = 0; i < 600; i++) game.tick(0.1);
+    const { belt, smells } = signals(runFor(game.state.cars['car']!, content));
+    return { slip: belt.slip, rubber: smells.rubber };
+  });
+  assert.ok(hangs!.slip > 0.2 && hangs!.rubber > 0.3, JSON.stringify(hangs));
+  assert.ok(holds!.slip < 0.03 && holds!.rubber < 0.05, JSON.stringify(holds));
 });
 
 test('what is strung there comes off again, although nothing of the car is behind it', async () => {
