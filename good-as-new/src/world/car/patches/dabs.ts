@@ -88,6 +88,8 @@ export function smear(clay: Clay, work: Handwork, lies: Lies): void {
   const relief = new Relief(bed, [Math.max(low - room, bed.round ? -Infinity : bed.low), Math.min(high + room, bed.round ? Infinity : bed.high)], fine);
   const scale = bed.round ? bed.radius : 1;
 
+  // How much has gone over it there, and which way: once as it is, and twice round so that there and back are the same.
+  const [over, ways] = [new Float64Array(relief.high.length), [new Float64Array(relief.high.length), new Float64Array(relief.high.length)] as const];
   // One thumb after the other: each leaves what it has, presses down what was there, and pushes it aside.
   for (const stroke of strokes) stroke.forEach(({ u, v, much }, i) => {
     const before = stroke[Math.max(0, i - 1)]!;
@@ -98,6 +100,11 @@ export function smear(clay: Clay, work: Handwork, lies: Lies): void {
       const far = Math.hypot(x, y) / dab.wide;
       const edge = 1 + dab.rough * 0.55 * (wander((u + a) * 170, (v * scale + y) * 170, chance(name) * 9) - 0.5);
       const gives = much * smooth(1.32 * edge, 0.35, far);
+      over[cell]! += gives;
+      if (went > 1e-5) {
+        ways[0][cell]! += (gives * (du * du - dv * dv)) / went ** 2;
+        ways[1][cell]! += (gives * 2 * du * dv) / went ** 2;
+      }
       const was = relief.high[cell]!;
       const most = dab.thick * 1.7;
       let now = was + gives * dab.thick * 0.55 * (1 - was / most);
@@ -109,6 +116,7 @@ export function smear(clay: Clay, work: Handwork, lies: Lies): void {
     });
   });
 
+  const near = widened(over, relief);
   // As thick as it is, and before that as it would be if it were smooth: its edge is found by that one.
   const [heights, smoothly] = [relief.high.slice(), relief.high.slice()];
   const gone = age.gone?.t ?? 0;
@@ -132,6 +140,16 @@ export function smear(clay: Clay, work: Handwork, lies: Lies): void {
     if (h > LEAST) {
       h += dab.rough * dab.thick * 0.28 * smooth(LEAST, 0.4 * dab.thick, h) * (wander(u * 420, v * scale * 420, 1 + chance(name) * 7) - 0.35);
       h *= 1 - 0.35 * age.old * (work.stuff === 'soap' ? 1 + age.by.water : age.by.water);
+      // Where a thumb has only been over it once there are lines, as a thumb draws them, and one sees what is under it.
+      // The edge of something thick is no such place.
+      const thin = smooth(1.9, 0.35, over[cell]!) * smooth(3.1, 1.5, near[cell]!);
+      if (thin > 0 && runs < 0.004) {
+        const way = Math.atan2(ways[1][cell]!, ways[0][cell]!) / 2;
+        const [x, y] = [u, v * scale];
+        const line = wander((y * Math.cos(way) - x * Math.sin(way)) * 260 + 30, (x * Math.cos(way) + y * Math.sin(way)) * 45, chance(name) * 17);
+        h *= smooth(0.62 * thin - 0.08, 0.62 * thin + 0.1, line);
+        smoothly[cell] = Math.min(smoothly[cell]!, h);
+      }
     }
     if (gone > 0 && h > 0) h = ends(h, dab, { u, v, gone, why: why!, name, off: Math.hypot(u - hurt.u, Math.atan2(Math.sin(v - hurt.v), Math.cos(v - hurt.v)) * scale), stuff: work.stuff, scale });
     // Brittle stuff tears in lines, and one sees into them.
@@ -142,8 +160,20 @@ export function smear(clay: Clay, work: Handwork, lies: Lies): void {
     heights[cell] = Math.max(0, h);
   }
   skinOver(clay, work, relief, { heights, smoothly }, lies);
+  if (work.stuff === 'putty' && age.old < 0.75) streaks(clay, strokes, lies, { relief, heights, name, mixed: (work.end ?? 40) / 100 });
   if (work.stuff === 'egg') yolk(clay, places[Math.floor(places.length * 0.4)]!, lies, relief);
   if (work.stuff === 'soap') foam(clay, name, relief, heights, lies);
+}
+
+/** The most there is of it within three cells of each. */
+function widened(much: Float64Array, relief: Relief): Float64Array {
+  const { long } = relief;
+  const most = (from: Float64Array, of: (i: number, j: number, k: number) => number): Float64Array => from.map((_, cell) => {
+    let best = 0;
+    for (let k = -3; k <= 3; k++) best = Math.max(best, from[of(cell % long, Math.floor(cell / long), k)]!);
+    return best;
+  });
+  return most(most(much, (i, j, k) => j * long + clamp(i + k, 0, long - 1)), (i, j, k) => relief.row(j + k) * long + i);
 }
 
 interface Ending {
@@ -176,7 +206,6 @@ function skinOver(clay: Clay, work: Handwork, relief: Relief, { heights, smoothl
   const name = `${work.stuff} ${work.from}`;
   const dab = DABS[work.stuff] ?? DABS['putty']!;
   const [dirt, wet] = [dirtOf(age, dab.sticky), wetOf(age)];
-  const mixed = (work.end ?? 40) / 100;
   const scale = bed.round ? bed.radius : 1;
   const points = new Int32Array(heights.length).fill(-1);
   const glossy = work.stuff === 'honey' || work.stuff === 'egg';
@@ -199,8 +228,6 @@ function skinOver(clay: Clay, work: Handwork, relief: Relief, { heights, smoothl
     }
     const grain = wander(u * 240, v * scale * 240, chance(name) * 3);
     let look: Look = lookNow(work.stuff, age, clamp(0.25 + 0.5 * grain + 0.25 * smooth(0, dab.thick, h)));
-    // Two colours of putty want to be kneaded longer than anybody has patience.
-    if (work.stuff === 'putty' && age.old < 0.75 && wander(u * 90 + v * scale * 60, v * scale * 210, 5) > 0.46 + 0.4 * mixed) look = ['plaster', 'turquoise', 118];
     if (work.stuff === 'egg' && h < dab.thick * 0.3 && age.by.heat * age.old > 0.05) look = ['porcelain', 'brown', 100];
     bed.on(u, v, h > LEAST ? h + (under?.at(u, v) ?? 0) : -0.00005, at, out);
     return points[cell] = clay.point(at, out, u, v * scale, look, { open: mix(0.55, 1, smooth(0, dab.thick * 0.6, h)), dirt: dirt * (0.4 + grain) * smooth(dab.thick * 1.3, 0, h), wet: glossy ? 0.35 : wet });
@@ -211,6 +238,40 @@ function skinOver(clay: Clay, work: Handwork, relief: Relief, { heights, smoothl
     if (!four.some(([a, b]) => heights[relief.row(b) * relief.long + a]! > LEAST)) continue;
     const [a, b, c, d] = four.map(([x, y]) => point(x, y)) as [number, number, number, number];
     clay.quad(a, b, c, d);
+  }
+}
+
+/** Two colours of putty want to be kneaded longer than anybody has patience: the second is drawn out into lines, the way the thumb went. */
+function streaks(clay: Clay, strokes: readonly Place[][], { bed, age }: Lies, { relief, heights, name, mixed }: { readonly relief: Relief; readonly heights: Float64Array; readonly name: string; readonly mixed: number }): void {
+  const scale = bed.round ? bed.radius : 1;
+  const places = strokes.flat();
+  const highAt = (u: number, v: number): number => {
+    const [i, j] = [Math.round((u - relief.low) / relief.du), Math.round((v - relief.left) / relief.dv)];
+    return i < 0 || i >= relief.long ? 0 : heights[relief.row(j) * relief.long + i]!;
+  };
+  const count = Math.round(mix(9, 3, mixed));
+  for (let n = 0; n < count; n++) {
+    const middle = places[Math.floor(chance(name, n) * places.length)]!;
+    const turn = 0.5 * (chance(name, n + 20) - 0.5) + (n % 3 === 0 ? 0.5 : 0);
+    const [long, wide] = [mix(0.006, 0.016, chance(name, n + 40)), mix(0.0008, 0.0022, chance(name, n + 60)) * mix(1.2, 0.6, mixed)];
+    const [off, bent] = [0.012 * (chance(name, n + 80) - 0.5), 0.008 * (chance(name, n + 100) - 0.5)];
+    let last: number[] | null = null;
+    for (let i = 0; i <= 7; i++) {
+      const t = i / 7;
+      const [x, y] = [(t - 0.5) * long, off + bent * (4 * (t - 0.5) ** 2 - 0.5)];
+      const half = wide * Math.sin(Math.PI * mix(0.06, 0.94, t)) * (0.7 + 0.6 * wander(t * 5, n, 3));
+      const row = [-1, 1].map((side) => {
+        const [a, b] = [x, y + side * half];
+        const [u, v] = [middle.u + a * Math.cos(turn) - b * Math.sin(turn), middle.v + (a * Math.sin(turn) + b * Math.cos(turn)) / scale];
+        const h = highAt(u, v);
+        if (h <= 2 * LEAST) return -1;
+        bed.on(u, v, Math.max(h, relief.at(u, v)) + 0.00045, at, out);
+        return clay.point(at, out, a, b, ['plaster', 'turquoise', 118], { dirt: 0.4 * age.old });
+      });
+      const whole = row.every((one) => one >= 0);
+      if (whole && last !== null) clay.quad(last[0]!, last[1]!, row[1]!, row[0]!);
+      last = whole ? row : null;
+    }
   }
 }
 
