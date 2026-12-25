@@ -7,12 +7,10 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | `Signals` has no turns of the propshaft, so noises with `sync: 'prop'` run free of the wheels | in the brief of 3.03 |
 | What each node of a car is made of (`PIECES` in `src/audio/machine.ts`) should come from `CarSpec` as soon as there is a second model | 3.03b |
 | `assets-src/cars/keklik/skin.py` belongs in `assets-src/lib/` before a second car is built | second car |
-| The hand lamp seen from afar costs 460k triangles on low (limit 350k): simpler shapes for its shadow | 1.13 |
 | Wet ground hardly looks wet: ripples, darker stone, long reflections | 1.18 |
 | Snow takes the treble out of the street, not yet out of the echo and your own hands | winter milestone |
 | A cloudburst with everything on costs 7 % of a core for the street alone (limit was 6) | when frame time is looked at |
 | Brakes, wheels, joints and `strangers` have no effect in the simulation yet | in the briefs of 3.03 and 3.08 |
-| A pale streak lies on the tile ledge behind Sabri (the halo beside his glass was dust and is gone) | 1.13 |
 | On `low` only 7 % of the triangles are left with one car and one man: every pack needs a coarser copy | 1.02 to 1.11 |
 | A pack that changes its colours but not its shape is only noticed by `assets-src/light/<scene>.py --check`, not by the game: run it before every milestone | lead |
 | The loop leaves the street through the arch (x −36) and comes back round the bend (x 32): both ends stay open for a car, also in the model of the street | 2.01 |
@@ -30,22 +28,17 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | White specks along brows, eyelids and knuckles of somebody across the room: with the new brows and moustaches they are left only where the lens is focused on something nearer (the bonnet in the one-bolt build), not at noon or in the evening | 1.13 |
 | The morning sun burns out whatever is light: a cream boot becomes a lamp, Zeyno's chin glows | 1.13 |
 | The same critic: water falls as white pellets instead of a stream | 1.18 |
-| The same critic: headlamps are on and light nothing, not even the wall in front of them | 1.13 |
 | The same critic: the red hose and the rim of a wheel show their corners close up. (The knit is finer on Sabri, Hayri and Fikret, `finer` in `assets-src/people/near.py`; the crowd's jumpers still have the coarse one) | 1.07, 1.12 |
 | On `low` the one-bolt build draws 396,000 to 489,000 triangles, 350,000 are allowed (`node tools/budget.mjs onebolt --quality low`; it counted nothing at all until 0.18, whatever it said before) | 1.13, 1.30 |
 | The second strict critic (24 December): every car has the same rust spots. A second car of the same model has to have had another life. (Number, rag, dish and bottle have been their own since 0.18.) | 1.17 (dirt and rust by seed) |
 | The same critic: the mallet on the board can't be taken, though the radio next to it plays | 1.09 |
 | The same critic: an engine screams for a minute and the old man only looks. After half a minute with nobody at work he has to say something about it | 1.12, 1.30a |
 | The same critic: "somebody is waiting for this car", and nobody is there. No face, no money, no thanks but two toots of a horn | 1.30 |
-| Children of one region of the furniture have to be merged before the shop stands in the game: 54 to 233 draw calls per view at noon, 288 with the lamp | 1.13 |
-| The tarp over the car in the dark bay: the floor rule should take `solid` from `tarp-dark` and not the cloth itself | 1.13 |
 | Chips on `wood_painted` look like camouflage on something as large as a pegboard, `weave` is coarse on tarp and rag | the lead, in `src/world/looks/` |
 | After the first click in the shop has caught the mouse, the pointer is the middle of the picture, and what was clicked (the radio, say) lies beside it: turn the head there, softly | 1.30 |
 | The third strict critic (24 December): the hanging hose has corners; under parts that lie on the cloth there is no shade of contact | hose 1.07, shade 1.09 and 1.12 |
-| The same critic: the back of the shop is bare, the panes of the door are flat olive, the patches of brick look stuck on | 1.13, with the building of 1.02 |
 | The same critic: hammers, drawers, compressor and pit do nothing when one clicks them. What can be reached has to answer, if only with a sound | 1.09, 1.13 |
 | The same critic: the forearm bends oddly at the lower bolt. The arms of 1.16 are new: look again with the strangers of the slice | 1.31, 1.32 |
-| The tiles of the old corner stood up to 9 mm clear of the plaster, and the sky shone through as a thin bright line, also in the paint of the car. `bead()` in `src/world/corner/set.ts` closes it. Look for the same in the new building, with a white sky behind it | 1.13 |
 | Taking hold of small bolts, one uses the whole hand; two fingers would do. Look again with the strangers of the slice | 1.31, 1.32 |
 | The chalk street behind the shutter (`src/ui/screens/farewell.ts`, `src/world/scenes/onebolt/leaving.ts`) was made for one bolt. It can stay as the way out for every car whose noise can be heard from the street | 1.30, 1.31 |
 | A thumb over the ring finger, and a palm that isn't black (`thumb` in `sign.ts`, `lit()` in `sabri.ts`): every sign with a hand needs the same look from where the player stands | 1.12 |
@@ -59,7 +52,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | On the nineteenth day Sabri's own car comes in. What he says at the door and afterwards is his; how he tells it and how he pays is still anybody's | 3.09 |
 | Nevzat's thanks are written and may never be heard, because his car seldom comes back quiet in twenty days | 4.06 |
 | The wording of 1.29d's second round (strangers in a hurry, half the brackets) has not been read by a stranger yet | with the readers of 1.31b's second round |
-| The shop still has tools of its own from 1.03 (`take:spanner_8/10/14`, hammer, pliers, wire brush, drivers, oil can, funnel, hand lamp, tea glass, sugar, chalk, scribbler): swap them for those of the pack `tools`. Spanners 16, 18, 20 and 22, the mallet and the hacksaw have no counterpart there yet | 1.13, 1.30 |
 | A stubby driver, sockets, the feeler gauge and chalk nearly vanish in the fist. Of the tools only the 10, the hammer, the pliers and a few others have been in a hand so far (since 1.16 and 1.16b also rod, spray, bottles, feeler gauge) | 1.17, 1.20 |
 | A tool in the hand has at most 2,000 triangles. The patches (`tape`, `wire`, `tin`, `putty`, …) have never lain on the car itself. Four tools are over it | 1.20, 1.15c |
 | Outlines of the tools at 60 pixels: about two in three are recognised by their shape alone; colour and lettering do the rest | accepted by the lead |
@@ -84,7 +76,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | Soap on a gasket can hardly be told from soap on a sound one by ear alone, and soap on a thin pipe hardly shows in a still | 1.18, 2.20 |
 | `truth.ts` calls a worn belt that has been set to its ten millimetres bad work. Is it? | the lead |
 | The clunk and pop stars and the *larger* setting of the paper sounds have never been seen in a picture | 1.30 |
-| The bench of the paper sounds draws 354,242 of 350,000 triangles on *low* from the front until it has settled | 1.13 |
 | Trade: words for its events, part by part for the slice, properly for Rıza and Vahit | 1.34, 2.22 |
 | Trade: how soon the torque wrench hangs on the wall depends on how freely a bot spends (a fifth of the tin). A person buys it when they want it: watch the first strangers | 2.28 |
 | A hedge of the trade that wants to be seen: with `state.trade` a part can be `away` (`part.taken`) and a fitted one can come from anywhere (`why: 'none'`). The views don't know either yet | 1.34 |
