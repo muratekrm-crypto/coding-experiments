@@ -228,14 +228,19 @@ def labels(built):
     centre = 0.5 if not area or area["map"] != "panels" else w / (w + dp) / 2
     for k in range(len(built.lods)):
         name = ("near", "far")[k] if k < 2 else str(k)
-        m = built.lods[k]
-        t = m.index.reshape(-1, 3)
-        t = t[(m.flags[t[:, 0]] & LABEL) > 0]
-        if not len(t):
+        corners, prints = [], []
+        # Also what is printed on moving parts, where they are at rest.
+        for m, pivot in [(built.lods[k], (0, 0, 0))] + [(q["lods"][k], q["pivot"]) for q in built.moving.values()]:
+            t = m.index.reshape(-1, 3)
+            t = t[(m.flags[t[:, 0]] & LABEL) > 0]
+            corners.append((m.p + np.array(pivot))[t])
+            prints.append(m.uv[t])
+        corners, prints = np.concatenate(corners), np.concatenate(prints)
+        if not len(corners):
             out.append(f"{name} version: no label area; use label_area or label_flat")
             continue
-        a, b, c = (m.p[t[:, i]] for i in range(3))
-        ua, ub, uc = (m.uv[t[:, i]] for i in range(3))
+        a, b, c = (corners[:, i] for i in range(3))
+        ua, ub, uc = (prints[:, i] for i in range(3))
         n = np.cross(b - a, c - a)
         size_ = np.linalg.norm(n, axis=1)
         du, dv = ub - ua, uc - ua

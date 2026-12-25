@@ -199,14 +199,18 @@ def flap(half, reach, tape):
 @piece("carton", group="goods", kind="goods", size=(W, H, D), tris=(1000, 210), scale=0.5, reach=0.30, shaded=True, label=True)
 def carton(p):
     """Closed at rest; the four flaps are moving parts, the short ones lie below the long ones. The print is on all four
-    sides. Slot 1 is the paper tape."""
+    sides; the one in front slides into the board while the flap before it says the same. Slot 1 is the paper tape."""
     w, h, d = p.w / 2, p.h, p.deep / 2
     top = h - T                           # the walls end here, the long flaps lie on them
     walls = prism(rect((-w, w), (-d, d), 0.0035, 1), (0, top), "z", "card", bevel=(0.003, 0), round_segs=1,
                   tags=["front", "right", "back", "left"], end_tags=("bottom", "rim"), name="walls").without("rim")
-    for way, half in (("front", w), ("back", w), ("left", d), ("right", d)):
+    for way, half in (("back", w), ("left", d), ("right", d)):
         r = half * PRINT
         walls = print_area(walls, way, (-r, r), (h * 0.46 - r / 2, h * 0.46 + r / 2))
+    r, y, z = w * PRINT, -d - 0.0006, h * 0.46
+    front = [(-r, y, z - r / 2), (r, y, z - r / 2), (r, y, z + r / 2), (-r, y, z + r / 2)]
+    p.moving("print_front", axis=(0, 1, 0), limits=(0, T / 2), kind="slide").add(
+        decal(front, "front", "card", uv=[(0, 0), (1, 0), (1, 1), (0, 1)], flags=LABEL, name="print"))
     if p.near:
         walls = crushed(walls, w, d)
     i, j = w - T, d - T

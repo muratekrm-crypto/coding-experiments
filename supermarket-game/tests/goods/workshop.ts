@@ -22,9 +22,12 @@ import { materialsFor, packOf, type Corner, type ThingSpec } from '../render/wor
 const bar = (w: number, h: number, d: number): ThingSpec => ({ box: [[-w / 2, 0, -d / 2], [w / 2, h, d / 2]] });
 const flap = (axis: Corner): NonNullable<ThingSpec['moving']>[string] => ({ kind: 'turn', pivot: [0, 0.32, 0], axis, limits: [0, 4.2], box: [[-0.1, 0, 0], [0.1, 0.01, 0.1]] });
 
+/** It slides into the board, as in art/goods/carton.py. */
+const frontPrint: NonNullable<ThingSpec['moving']>[string] = { kind: 'slide', pivot: [0, 0, 0], axis: [0, 0, -1], limits: [0, 0.003], box: [[-0.16, 0.06, 0.15], [0.16, 0.23, 0.151]] };
+
 const THINGS: Record<string, ThingSpec> = {
   ...Object.fromEntries(packages.all.map(({ id, w, h, d }) => [id, bar(w, h, d)])),
-  carton: { ...bar(0.42, 0.32, 0.3), moving: { flap_front: flap([1, 0, 0]), flap_back: flap([-1, 0, 0]), flap_left: flap([0, 0, 1]), flap_right: flap([0, 0, -1]) } },
+  carton: { ...bar(0.42, 0.32, 0.3), moving: { print_front: frontPrint, flap_front: flap([1, 0, 0]), flap_back: flap([-1, 0, 0]), flap_left: flap([0, 0, 1]), flap_right: flap([0, 0, -1]) } },
   carton_flat: bar(0.72, 0.01, 0.62),
   bar_tray: bar(0.1552, 0.026, 0.398),
 };

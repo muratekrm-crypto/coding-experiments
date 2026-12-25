@@ -342,7 +342,8 @@ describe('eight flat ones and one more', () => {
     for (let i = 0; i < 180; i++) {
       draw(null);
       const now = shop.drawn('cartons');
-      if (now.length === before.length) for (const [k, { x, y, z }] of now.entries()) farthest = Math.max(farthest, Math.hypot(x - before[k]!.x, y - before[k]!.y, z - before[k]!.z));
+      // Whatever is farther from the eyes is drawn later, so each is compared with the nearest one of the picture before.
+      if (now.length === before.length) for (const { x, y, z } of now) farthest = Math.max(farthest, Math.min(...before.map((last) => Math.hypot(x - last.x, y - last.y, z - last.z))));
       before = now;
       if (i === 60) lying = now;
     }

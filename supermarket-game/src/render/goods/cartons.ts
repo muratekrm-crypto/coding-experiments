@@ -25,6 +25,8 @@ import { TRAY } from './tray';
 const SWING_IN_RACK = 4.05;
 /** Seconds in which hands bring the flaps there, and in which they spring back. */
 const PRESSES = 0.16;
+/** Metres the print of the side in front goes into the board. */
+const INTO_BOARD = 0.003;
 /** A tray without goods is taken away downwards. */
 const LEAVE = 0.18;
 
@@ -201,6 +203,8 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
       const open = rest * (1 - Math.cos(Math.PI * way)) * 0.5 * (1 + 0.05 * Math.sin(Math.PI * way));
       solid.move(flap, carton.open ? torn + open : 0);
     }
+    // In the hands the front flap hangs before that side and says it all once more: below it one would read the half of it again.
+    solid.move('print_front', carton.open && view.grasp > 0.5 ? INTO_BOARD : 0);
     return carton.open && opened >= 0 && now < opened + FLAPS[1] + FLAP;
   }
 
