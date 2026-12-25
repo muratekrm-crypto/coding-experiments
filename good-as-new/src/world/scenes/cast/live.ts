@@ -166,6 +166,11 @@ export class LiveRoom implements Room {
     return crossed(this.#lanes.filter(({ rolls }) => rolls), place, this.of(who)?.id ?? null, soon);
   }
 
+  /** What this car has before it, once it is on its way. */
+  lane(id: CarId): Lane | null {
+    return this.#lanes.find(({ car, rolls }) => car === id && rolls) ?? null;
+  }
+
   sees({ x, z }: Vector3): boolean {
     const { you } = this;
     if (you.z > GATE.z) return Math.abs(x - you.x) < FAR;

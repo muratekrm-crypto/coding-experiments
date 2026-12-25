@@ -28,12 +28,19 @@ interface Seen {
   readonly says: string | null;
 }
 
-/** What one would see of them, and what is being said. */
-function seen({ troupe, stage }: Bare): Seen {
+/** What one would see of them, and what is being said. Whoever drives sits still in a car that doesn't. */
+function seen(bare: Bare): Seen {
+  const { troupe, stage } = bare;
+  const place = new Vector3();
   const all = [...troupe.all];
   const { now } = stage.director.story.mouth;
   return {
-    at: Object.fromEntries(all.map(([who, { person: { puppet } }]) => [who, BONES.map((bone) => boneAt(puppet, bone))])),
+    at: Object.fromEntries(all.map(([who, { person: { puppet }, plays: { now: { rides } } }]) => {
+      const car = rides ? bare.car(who) : null;
+      if (car === null) place.set(0, 0, 0);
+      else place.setFromMatrixPosition(car.at);
+      return [who, BONES.map((bone) => boneAt(puppet, bone).sub(place))];
+    })),
     does: Object.fromEntries(all.map(([who, { person, plays: { now: { stage: doing, rides } } }]) => [who, `${doing} ${person.doing.filter((clip) => clip !== 'goes').join()} ${SIDES.map((side) => person.things.in(side))} ${rides}`])),
     says: now === null ? null : `${now.who}: ${now.bubbles.join(' / ')} ${troupe.all.get(now.who)?.plays.now.says?.bubble}`,
   };

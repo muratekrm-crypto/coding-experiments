@@ -96,6 +96,19 @@ class Queue {
 
 const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
 
+/** What is still before him of a way: of corners that he is round already there are none to come. */
+function ahead_of(from: Vector3, line: readonly Vector3[]): readonly Vector3[] {
+  let [next, least] = [0, Infinity];
+  for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1]!, line[i]!];
+    const [x, z] = [b.x - a.x, b.z - a.z];
+    const t = Math.min(1, Math.max(0, ((from.x - a.x) * x + (from.z - a.z) * z) / Math.max(1e-6, x * x + z * z)));
+    const far = Math.hypot(a.x + x * t - from.x, a.z + z * t - from.z);
+    if (far <= least + 1e-6) [next, least] = [i, far];
+  }
+  return line.slice(next);
+}
+
 export class Ways implements Paths {
   readonly #plan: FloorPlan;
   readonly #blocks = new Map<string, Solid>();
@@ -183,7 +196,8 @@ export class Ways implements Paths {
   }
 
   /** Whoever the next step along a way leads into, wherever he looks. Not through anybody, but away from everybody. */
-  into(who: unknown, points: readonly Vector3[]): Met | null {
+  into(who: unknown, from: Vector3, line: readonly Vector3[]): Met | null {
+    const points = [from.clone().setY(0), ...ahead_of(from, line)];
     const way = new Path(points);
     if (way.length < 0.15) return null;
     let first = true;

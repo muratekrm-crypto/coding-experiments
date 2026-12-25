@@ -724,7 +724,7 @@ export function* climbs_out(a: Actor, by: Door = 'car'): Script {
   a.look('feet');
   const { feet } = a.puppet.moves;
   for (const side of ['r', 'l'] as const) a.stage.plant(side, feet[side].at.clone(), feet[side].yaw, a.now, 1, 0, 0);
-  a.bend({ neck: [-12, 0, 0], head: [-12, 0, 0], waist: [2, 0, -6], chest: [0, 0, -4], shift: [0, 1, -2] }, { over: 7 });
+  a.bend({ neck: [-12, 0, 0], head: [-12, 0, 0], waist: [-3, 0, -6], chest: [0, 0, -4], shift: [0, 1, -2] }, { over: 7 });
   a.plant('l', place(a, `${by}.out l`), { over: 10, high: 14, yaw: edge.yaw + 6 });
   yield 4;
   const turn = 14;

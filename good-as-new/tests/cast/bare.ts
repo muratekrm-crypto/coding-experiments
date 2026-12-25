@@ -19,6 +19,7 @@ import type { Room, Wheels } from '../../src/world/scenes/cast/room.ts';
 import type { Caption } from '../../src/world/scenes/cast/speech.ts';
 import { Troupe } from '../../src/world/scenes/cast/troupe.ts';
 import type { TroupeNow } from '../../src/world/scenes/cast/troupe.ts';
+import { LETS } from '../../src/world/scenes/shop/traffic.ts';
 import { Way } from '../../src/world/scenes/shop/way.ts';
 import type { Pose } from '../../src/world/scenes/shop/way.ts';
 import type { Stage } from '../../tools/story/stage.ts';
@@ -70,6 +71,7 @@ export interface KeptBare {
   readonly shoves: boolean;
   readonly shoved: boolean;
   readonly speed: number;
+  readonly lets: number;
   readonly troupe: TroupeNow;
 }
 
@@ -94,6 +96,8 @@ export class Bare implements Room {
   /** Nobody has come with it, and it stays. */
   #parked = false;
   #speed = 0;
+  /** Seconds that it has let somebody step aside. */
+  #lets = 0;
   #moves = false;
   #places = placesOf(KEKLIK, new Matrix4());
 
@@ -146,7 +150,7 @@ export class Bare implements Room {
     const { shop: { bench: { hasCar } }, game: { state: { days } } } = this.stage;
     if (hasCar && this.#car === null) {
       this.#car = { z: BEFORE, to: 0, who: days.callers.findLast(({ stage }) => stage === 'in')?.who ?? null };
-      [this.#speed, this.#shoved] = [0, false];
+      [this.#speed, this.#lets, this.#shoved] = [0, 0, false];
     }
     if (this.#car === null) {
       const waits = days.callers.find(({ stage, how }) => stage === 'door' && how !== 'foot');
@@ -159,16 +163,20 @@ export class Bare implements Room {
     const left = this.#car.to - this.#car.z;
     // Whoever has it pushed waits until there is a shoulder against it.
     const pushed = [...this.troupe.all.values()].some(({ person }) => person.doing.includes('pushes'));
+    // Whoever stands right before it steps aside first.
+    const goes = hasCar ? this.#car.to : GONE;
+    const lane: Lane = { car: this.#own(this.#car.who), rolls: true, ways: [straight(this.#car.z, goes)], leg: 0, at: 0 };
+    const held = left !== 0 && this.#speed === 0 && (!pushed || this.#shoved) && this.#lets < LETS && this.troupe.before(lane);
+    if (held) this.#lets += POSE;
     // It weighs a ton: like the real one it is slow to start, after a game has been loaded, too.
     // And once it rolls it rolls, whoever is still behind it.
-    if (left === 0) this.#speed = 0;
+    if (left === 0 || held) this.#speed = 0;
     else if (!pushed) this.#speed = Math.min(DRIVES, this.#speed + 0.8 * POSE);
     else this.#speed = this.#shoved ? Math.min(0.8, this.#speed + 0.5 * POSE) : 0;
     this.#car.z += Math.sign(left) * Math.min(Math.abs(left), this.#speed * POSE);
     this.#places = placesOf(KEKLIK, new Matrix4().makeTranslation(0, 0, this.#car.z));
-    const { z, to } = this.#car;
-    const goes = hasCar ? to : GONE;
-    this.#lanes = z === goes ? [] : [{ car: this.#own(this.#car.who), rolls: this.#speed > 0, ways: [straight(z, goes)], leg: 0, at: 0 }];
+    const { z } = this.#car;
+    this.#lanes = z === goes ? [] : [{ ...lane, rolls: held || this.#speed > 0, ways: [straight(z, goes)] }];
     if (!hasCar && z >= GONE) this.#car = null;
     const now = this.#car === null ? NaN : Math.round(this.#car.z * 2) / 2;
     if (Object.is(now, this.#blocked)) return;
@@ -212,15 +220,15 @@ export class Bare implements Room {
   }
 
   save(): KeptBare {
-    return structuredClone({ car: this.#car, you: this.you.toArray(), ahead: this.ahead.toArray(), shoves: this.#shoves, shoved: this.#shoved, speed: this.#speed, troupe: this.troupe.save() });
+    return structuredClone({ car: this.#car, you: this.you.toArray(), ahead: this.ahead.toArray(), shoves: this.#shoves, shoved: this.#shoved, speed: this.#speed, lets: this.#lets, troupe: this.troupe.save() });
   }
 
-  load({ car, you, ahead, shoves, shoved, speed, troupe }: KeptBare): void {
+  load({ car, you, ahead, shoves, shoved, speed, lets, troupe }: KeptBare): void {
     this.#stands(car);
     this.you.fromArray(you);
     this.ahead.fromArray(ahead);
     [this.#shoves, this.#shoved] = [shoves, shoved];
-    this.#speed = speed;
+    [this.#speed, this.#lets] = [speed, lets];
     this.troupe.load(troupe);
   }
 

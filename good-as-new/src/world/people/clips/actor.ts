@@ -98,7 +98,7 @@ export interface Paths {
   free(who: unknown, place: Vector3): boolean;
   ahead(who: unknown, from: Vector3, yaw: number, past?: boolean): Met | null;
   walks_by(who: unknown, from: Vector3): number;
-  into(who: unknown, points: readonly Vector3[]): Met | null;
+  into(who: unknown, from: Vector3, line: readonly Vector3[]): Met | null;
   walking(who: unknown): readonly { readonly who: unknown; readonly at: Vector3; readonly first: boolean }[];
   nook(who: unknown, from: Vector3, comes: Vector3): Vector3 | null;
   aside(who: unknown, from: Vector3): Vector3 | null;
@@ -526,12 +526,12 @@ export class Actor {
     let line: readonly Vector3[] = [];
     // Whoever the next step would lead into. Not through anybody, whatever it costs: whoever plays the scene has him do it from here in the end.
     let held = false;
-    const into = (): Met | null => ways.into(stage, [moves.root.clone().setY(0), ...line]);
+    const into = (): Met | null => ways.into(stage, moves.root, line);
     const goes = (round: boolean): Vector3 => {
       you = ways.stood()?.clone() ?? null;
       taken = !ways.free(stage, place);
       const points = ways.way(stage, moves.root.clone(), place, round, past > 0);
-      line = points;
+      line = [moves.root.clone().setY(0), ...points];
       held = into() !== null;
       if (held) stage.stop();
       else stage.walk(points, yaw);
@@ -562,7 +562,7 @@ export class Actor {
       const met = wall ?? (moves.drive > 0.15 ? ways.ahead(stage, moves.root, moves.yaw, past > 0) : null);
       // Whoever goes to somebody has them in front of him all the way, and they aren't in it.
       const left = Math.hypot(place.x - moves.root.x, place.z - moves.root.z);
-      const near = met !== null && (wall !== null || (met.room < (met.stands ? 0.65 : met.first ? 1.1 : 0.75) && left > met.room + 0.12));
+      const near = met !== null && (wall !== null || (met.room < (met.stands ? 0.8 : met.first ? 1.1 : 0.75) && left > met.room + 0.12));
       // Nobody walks up to somebody's back at full speed.
       stage.yields(met === null || met.room > 1.3 ? 1 : 1.2 + 0.45 * (1 - Math.max(0, met.room) / 1.3));
       if (near && tries < 5) {

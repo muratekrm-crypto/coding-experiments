@@ -142,6 +142,8 @@ const DEG = 180 / Math.PI;
 const clamp = (x: number, low: number, high: number): number => Math.min(high, Math.max(low, x));
 /** By how much the steps of somebody grow who hurries, against how much quicker they come. */
 const LONGER = 0.65;
+/** What is left after a pose of a back that has gone along with a hand: while the hand is there, and when it has gone somewhere else. */
+const [LEANS, STRAIGHTENS] = [0.97, 0.84] as const;
 /** Nobody who loads a game sees more of it than this. */
 const REMEMBERS = 12 * 60 * RATE;
 /** Poses that somebody needs to stand there as if he had stood there for long. */
@@ -172,6 +174,10 @@ export class Person implements Stage {
   #voice: Voice | null = null;
   /** How far the trunk goes along with a hand that touches something, metres, in his own space. */
   readonly #along = new Vector3();
+  /** How much of it is for where his hands are now, and how much for where they were. */
+  readonly #goes = new Vector3();
+  readonly #went = new Vector3();
+  readonly #to: Record<Side, Where | null> = { r: null, l: null };
   readonly #sums = Object.fromEntries(PARTS.map((part) => [part, [0, 0, 0, 0, 0, 0, 0, 0, 0]])) as Record<Part, number[]>;
   /** How he walks when nothing is the matter, and how he does now. */
   readonly #own: Readonly<Gait>;
@@ -726,12 +732,31 @@ export class Person implements Stage {
     if (poses > 0) {
       const want = v1.set(0, 0, 0);
       for (const side of SIDES) if (this.palms[side].share > 0.05) want.add(this.palms[side].lacks);
-      along.multiplyScalar(0.97).addScaledVector(want, 0.55);
+      const [now, was] = [this.#goes, this.#went];
+      if (SIDES.map((side) => this.#lets_go(side)).some(Boolean)) {
+        was.add(now);
+        now.set(0, 0, 0);
+      }
+      was.multiplyScalar(STRAIGHTENS ** poses);
+      now.multiplyScalar(LEANS).addScaledVector(want, 0.55);
+      along.copy(now).add(was);
+      if (along.length() > 0.55) {
+        const share = 0.55 / along.length();
+        for (const one of [now, was, along]) one.multiplyScalar(share);
+      }
     }
-    if (along.length() > 0.55) along.setLength(0.55);
     if (along.length() < 0.002) return [0, 0, 0];
     const down = Math.min(0, along.y);
     return [clamp(along.z * 0.65 + down * 0.8, -0.6, 0.35) * 95, clamp(-along.x * 20, -12, 12), clamp(-along.x * 55, -22, 22)];
+  }
+
+  /** This hand has just been sent somewhere else, and the other one isn't on anything that he leans over for. */
+  #lets_go(side: Side): boolean {
+    const { to } = this.palms[side];
+    if (to === this.#to[side]) return false;
+    this.#to[side] = to;
+    const other = this.palms[side === 'r' ? 'l' : 'r'];
+    return !(other.share > 0.05 && other.come > 0.5 && other.to !== null && 'on' in other.to);
   }
 
   #mien(now: Puppet['face']['now']): void {
