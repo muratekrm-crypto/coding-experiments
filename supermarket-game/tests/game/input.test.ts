@@ -184,6 +184,37 @@ describe('looking', () => {
     }
   });
 
+  it('a drag that ends near an edge turns the view no farther, until the cursor means something else', () => {
+    const after = (...places: [number, number][]) => {
+      const look = createFreeLook();
+      const view = { heading: 0, pitch: 0 };
+      const run = (seconds: number, isHeld = false) => {
+        for (let i = 0; i < seconds * 60; i++) look.frame(view, 1 / 60, taste, 0, isHeld);
+      };
+      for (let i = 1; i <= 20; i++) {
+        look.moveTo(i * 0.05, i * 0.04);
+        look.drag(18, 14);
+        run(1 / 60, true);
+      }
+      const { heading } = view;
+      expect(heading).toBeLessThan(-0.8);
+      for (const place of places) {
+        look.moveTo(...place);
+        run(0.4);
+      }
+      return heading - view.heading;
+    };
+    expect(after()).toBe(0);
+    // The hand that lets go is never quite still.
+    expect(after([0.98, 0.82], [1, 0.75])).toBe(0);
+    // On its way to something in the picture, and there.
+    expect(after([0.8, 0.5], [0.2, 0.1])).toBe(0);
+    expect(after([0.2, 0.1], [0.98, 0])).toBeGreaterThan(0.4);
+    expect(after([0.98, 0.1])).toBeGreaterThan(0.4);
+    // Along the bottom to the other side.
+    expect(after([-0.98, 0.9])).toBeLessThan(-0.4);
+  });
+
   it.each([30, 144])('comes out the same at %i pictures a second as at 60', (fps) => {
     const run = (rate: number) => {
       const look = createFreeLook();

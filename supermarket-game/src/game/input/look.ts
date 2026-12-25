@@ -25,6 +25,11 @@ const CALM_SEATED = { x: 0.9, y: 0.9 };
  * fingers and the arrow keys turn it all the way round.
  */
 const SIDEWAYS = { most: 1.9, ends: 0.5 };
+/**
+ * A drag ends wherever there was room for it, often near an edge, and the view is where it was wanted. So the edges wait
+ * until the cursor has been back in the middle, or this part of half the picture away from there.
+ */
+const MEANT = 0.6;
 /** Radians per second at the very edge. */
 const FASTEST = { yaw: 1.9, pitch: 1 };
 /** The view gets going softly and stops sooner; per second. */
@@ -83,6 +88,8 @@ export interface FreeLook {
 export function createFreeLook(): FreeLook {
   let [x, y] = [0, 0];
   let isAwake = false;
+  /** Where a drag has ended, as long as the cursor lies there. */
+  let ended: { x: number; y: number } | null = null;
   /** Seconds since the cursor left, or null while it is there. */
   let gone: number | null = null;
   const speed = { yaw: 0, pitch: 0 };
@@ -92,9 +99,11 @@ export function createFreeLook(): FreeLook {
 
   return {
     moveTo(nextX, nextY) {
-      isAwake = true;
       gone = null;
       [x, y] = [nextX, nextY];
+      const isOut = Math.abs(x) > CALM.x || Math.abs(y) > CALM.y;
+      if (ended && isOut && Math.max(Math.abs(x - ended.x), Math.abs(y - ended.y)) < MEANT) return;
+      [isAwake, ended] = [true, null];
     },
     leave(atOnce) {
       if (atOnce) [isAwake, speed.yaw, speed.pitch] = [false, 0, 0];
@@ -103,6 +112,7 @@ export function createFreeLook(): FreeLook {
     drag(right, down) {
       dragged.right += right;
       dragged.down += down;
+      [isAwake, ended] = [false, { x, y }];
     },
     roll(right, down) {
       rolled.right += right;
