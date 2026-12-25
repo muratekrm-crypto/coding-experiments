@@ -7,7 +7,7 @@ import type { Command, Content, Game, GameEvent, GameState } from '../../src/sim
 
 /** What scenes tell better. The shop has a sentence of its own for each of these. */
 const PLAYED: ReadonlySet<GameEvent['type']> = new Set<GameEvent['type']>([
-  'line.said', 'job.handed', 'job.left', 'day.arrives', 'day.gone', 'day.quiet', 'day.waits', 'day.across', 'day.stays', 'day.closed', 'gap.day', 'echo.thanks', 'echo.heard', 'street.morning', 'cylinder.back', 'fluid.runs',
+  'line.said', 'job.handed', 'job.left', 'day.arrives', 'day.gone', 'day.quiet', 'day.waits', 'day.across', 'day.overnight', 'day.stays', 'day.closed', 'gap.day', 'echo.thanks', 'echo.heard', 'street.morning', 'cylinder.back', 'fluid.runs',
 ]);
 
 export class Overheard implements Game {

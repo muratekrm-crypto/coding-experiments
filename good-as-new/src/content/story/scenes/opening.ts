@@ -21,7 +21,11 @@ export const opening: readonly Scene[] = [
     if: { all: [{ is: 'open', of: false }, { is: 'gap', of: false }, { is: 'number', of: 0 }] },
     // He has been caught, and has said the date. He doesn't come in and say good morning on top of it.
     instead: ['arrive.first'],
-    meanwhile: [{ when: pulls(3), go: 'up' }],
+    meanwhile: [
+      { when: pulls(3), go: 'up' },
+      // Whoever knocks from in here is heard out there, and he is the last person who would knock back.
+      { when: { all: [{ on: 'you.raps' }, { played: 'hayri.shoes' }, { is: 'pulls', of: 0 }] }, does: [{ who: 'hayri', does: 'hayri.hush', at: 'outside', looks: 'nothing' }] },
+    ],
     steps: [
       { name: 'dark', does: [{ who: 'shop', does: 'shop.dark' }], until: { any: [pulls(1), { after: 5 }] }, then: [{ if: pulls(1), go: 'knee' }] },
       { name: 'card', does: [{ who: 'shop', does: 'shop.card' }], until: { any: [pulls(1), { after: 6 }] }, then: [{ if: pulls(1), go: 'knee' }] },

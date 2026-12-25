@@ -37,6 +37,9 @@ const MINE: Partial<Record<CauseId, { well: readonly Step[]; badly: readonly Ste
   },
 };
 
+/** Whoever does a bad job does up all the same what they have undone, or nobody would drive off in it. */
+const tight = (line: string): string => line.replace(/put the heat shield back$/, '$& and tighten it');
+
 /** Seconds somebody needs to know what they want next, besides what it takes to do it. */
 const THINKS = 2.5;
 /** Every so many lines they look up from what they are doing. */
@@ -118,7 +121,7 @@ export function plays(temper: Temper, seed: number, watch: (stage: Stage) => voi
     let found = '';
     for (const { type: line, find } of play) {
       if (!mine() || (line.includes('@') && found === '')) break;
-      const told = line === '<haggle>' ? haggle(hands) : works(line.replaceAll('@', found));
+      const told = line === '<haggle>' ? haggle(hands) : works(tight(line.replaceAll('@', found)));
       if (find !== undefined) found = told.match(find)?.[1] ?? found;
     }
     for (const line of ['start it together: good as new', 'start it together: no charge', 'send them home']) if (mine()) type(line);

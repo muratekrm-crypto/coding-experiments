@@ -1,7 +1,7 @@
 /** What anybody in the room could see, hear or smell, worked out anew for every beat. */
 import type { Weather } from '../content/words/index.ts';
 import type { Deed, Facts } from '../content/story/types.ts';
-import type { PersonId, Signals } from '../sim/index.ts';
+import type { MaterialId, PersonId, Signals } from '../sim/index.ts';
 import { LOUD, verdict } from './ear.ts';
 import type { Story } from './state.ts';
 import type { SeenState, SeenVisit } from './visible.ts';
@@ -41,7 +41,7 @@ function deeds({ jobs, clock: { day } }: SeenState): Deed[] {
   const all = jobs.filter(({ said, gone, opened }) => said?.day === day || gone?.day === day || opened.day === day).flatMap((job): Deed[] => {
     const taped = Object.keys(job.patched).length > 0;
     return [
-      ...(job.said === null ? [] : [job.said.say, ...(taped && job.said.say === 'new' ? ['new over tape' as const] : [])]),
+      ...(job.unfound === true ? ['unfound' as const] : job.said === null ? [] : [job.said.say, ...(taped && job.said.say === 'new' ? ['new over tape' as const] : [])]),
       ...(taped ? ['tape' as const] : []),
       ...(job.claim !== null && job.paid > DEAR * job.claim.fair ? ['dear' as const] : []),
       ...((job.told ?? []).length > 0 || job.sorry ? ['own' as const] : []),
@@ -51,6 +51,16 @@ function deeds({ jobs, clock: { day } }: SeenState): Deed[] {
   });
   return [...new Set(all)];
 }
+
+/** Whatever holds something together that wasn't made for it: in what you have had before you today, and in what they have come back about. */
+function stuffOf({ jobs, clock: { day } }: SeenState): MaterialId[] {
+  const now = jobs.filter(({ gone, opened }) => gone?.day === day || opened.day === day);
+  return [...new Set([...now, ...jobs.filter(({ id }) => now.some(({ back }) => back === id))].flatMap(({ patched }) => Object.values(patched)))];
+}
+
+/** On the hook if it came on one, and otherwise with a shoulder at the door post. */
+const dead = ({ cars }: Story, hook: boolean): PersonId[] =>
+  Object.keys(cars).filter((who) => { const { how, runs } = cars[who]!; return !(runs ?? (how !== 'towed' && how !== 'pushed')) && (how === 'towed') === hook; });
 
 export function factsOf(state: SeenState, story: Story, signals: Signals | null, weather: Weather): Facts {
   const { clock, days } = state;
@@ -77,6 +87,9 @@ export function factsOf(state: SeenState, story: Story, signals: Signals | null,
     stage: visit?.stage ?? 'none',
     owner: visit?.who ?? '',
     near: visit !== null && visit.near.includes(visit.who),
+    stays: visit !== null && days?.callers.find(({ job }) => job === visit.id)?.stays === true,
+    get towed() { return dead(story, true); },
+    get pushed() { return dead(story, false); },
     back: visit !== null && visit.back !== null,
     tea: visit?.tea ?? false,
     holds: visit === null && door !== undefined ? state.desk.due.find((one) => one.car === door.car)?.holds?.what ?? '' : '',
@@ -88,6 +101,7 @@ export function factsOf(state: SeenState, story: Story, signals: Signals | null,
     old: visit?.old?.how ?? '',
     get today() { return deeds(state); },
     get cloth() { return car === undefined ? 0 : Object.values(car.parts).reduce((sum, one) => sum + (one.fitted ? 0 : 1), 0); },
+    get stuff() { return stuffOf(state); },
 
     engine,
     runs: ear.runs,
@@ -98,8 +112,11 @@ export function factsOf(state: SeenState, story: Story, signals: Signals | null,
     ear: verdict(ear),
     last: ear.before,
     relief: ear.hands && ear.runs > 4 && ['quiet', 'eased'].includes(verdict(ear)),
+    worked: you.hands > you.off,
 
     you: you.at as Facts['you'],
+    rod: you.rod,
+    get taken() { return Object.values(bodies).map((one) => one.now.at); },
     idle: now - you.idle,
     silent: mouth.now === null && !mouth.turns.some(({ who }) => who in bodies) ? now - mouth.last : 0,
   };
