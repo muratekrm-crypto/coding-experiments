@@ -11,7 +11,6 @@ import { dressed } from '../../things.ts';
 
 const ROOM = 90;
 const NOWHERE: ReadonlySet<SlotId> = new Set();
-const ZERO = new Matrix4().makeScale(0, 0, 0);
 /** Seconds until the last of it has gone. */
 const STAYS = [14, 34] as const;
 /** Metres round a hole within which it goes there, how fast, and where it is in. */
@@ -51,10 +50,8 @@ export class Foam {
     this.#many = new Many(blob, stage.materials.set(), ROOM, stage.book);
     this.#many.frustumCulled = false;
     this.#many.raycast = () => {};
-    for (let i = 0; i < ROOM; i++) {
-      this.#many.put(ZERO);
-      this.#blobs.push({ at: new Vector3(), on: NOWHERE, size: 0, age: 1, lasts: 0, blown: null });
-    }
+    this.#many.shown = 0;
+    for (let i = 0; i < ROOM; i++) this.#blobs.push({ at: new Vector3(), on: NOWHERE, size: 0, age: 1, lasts: 0, blown: null });
     stage.join(this.#many, { casts: false });
   }
 
@@ -119,11 +116,13 @@ export class Foam {
 
   show(): void {
     const [turned, scale] = [new Quaternion(), new Vector3()];
-    this.#blobs.forEach(({ at, size, age, lasts, blown }, i) => {
-      if (age >= lasts) return void this.#many.move(i, ZERO);
+    let there = 0;
+    for (const { at, size, age, lasts, blown } of this.#blobs) {
+      if (age >= lasts) continue;
       const much = blown === null ? soft(clamp(age / 0.12, 0, 1)) * soft(clamp((lasts - age) / 3, 0, 1)) : 0.25 + 0.75 * soft(blown / BLOWN.takes);
       const r = size * much;
-      this.#many.move(i, new Matrix4().compose(at, turned, scale.set(r, r * (blown === null ? 0.72 : 1), r)));
-    });
+      this.#many.move(there++, new Matrix4().compose(at, turned, scale.set(r, r * (blown === null ? 0.72 : 1), r)));
+    }
+    this.#many.shown = there;
   }
 }

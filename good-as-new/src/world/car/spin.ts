@@ -7,7 +7,7 @@
 import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, LinearMipmapLinearFilter, Mesh, Quaternion, RedFormat, RepeatWrapping, UnsignedByteType, Vector3 } from 'three';
 import type { InterleavedBufferAttribute, Object3D } from 'three';
 import type { Materials, SceneMaterial } from '../render/materials.ts';
-import type { Batch, Piece } from './batch.ts';
+import type { Batch, Outline, Piece, Sheet } from './batch.ts';
 import { clamp, smooth, wander, wrap } from './sums.ts';
 
 const TAU = 2 * Math.PI;
@@ -21,30 +21,35 @@ const SECTORS = 24;
 /** The veil: how thick at which angle and how far out. */
 const VEIL = { wide: 128, high: 32 };
 
+/** The blades of something that turns, and the veil that takes their place. They belong to its model. */
+export interface Blades {
+  /** Their corners, counted from the first of the part. */
+  readonly corners: readonly number[];
+  readonly veil: BufferGeometry;
+  readonly ink: DataTexture;
+}
+
 export class Spinner {
   readonly node: Object3D;
   readonly axis: Vector3;
   readonly #rest = { at: new Vector3(), turn: new Quaternion() };
-  readonly #piece: Piece | null;
+  readonly #piece: Piece;
   readonly #batch: Batch;
-  /** Corners of its blades, and where they are. */
-  readonly #blades: readonly number[];
-  readonly #where: Float32Array;
+  readonly #blades: Blades | null;
   readonly veil: Mesh<BufferGeometry, SceneMaterial> | null = null;
   #smeared = false;
 
-  constructor(node: Object3D, axis: Vector3, batch: Batch, piece: Piece | null, materials: Materials) {
+  constructor(node: Object3D, axis: Vector3, batch: Batch, piece: Piece, blades: Blades | null, materials: Materials) {
     this.node = node;
     this.axis = axis;
     this.#rest.at.copy(node.position);
     this.#rest.turn.copy(node.quaternion);
     this.#batch = batch;
     this.#piece = piece;
-    const shape = piece === null ? null : bladesOf(batch.geometry, piece, axis);
-    this.#blades = shape?.blades ?? [];
-    this.#where = Float32Array.from(this.#blades.flatMap((v) => [0, 1, 2].map((k) => (batch.geometry.getAttribute('position').array[v * 3 + k] as number))));
-    if (shape === null) return;
-    this.veil = veilOf(shape, axis, materials);
+    this.#blades = blades;
+    if (blades === null) return;
+    this.veil = new Mesh(blades.veil, materials.decal({ ink: blades.ink }));
+    this.veil.raycast = () => {};
     this.veil.name = `${node.name} smear`;
     this.veil.visible = false;
     node.add(this.veil);
@@ -78,20 +83,29 @@ export class Spinner {
   /** Blades or their veil, never both: where the two cut through each other the eye sees torn tin. */
   #smear(on: boolean): void {
     this.#smeared = on;
-    if (this.#piece === null || this.veil === null) return;
+    if (this.#blades === null || this.veil === null) return;
     this.veil.visible = on;
-    const { array } = this.#batch.geometry.getAttribute('position') as BufferAttribute;
+    const positions = ({ geometry }: { geometry: BufferGeometry }) => (geometry.getAttribute('position') as BufferAttribute).array;
+    const [rest, to] = [positions(this.#batch.sheet), positions(this.#batch)];
     // All in one place they are too small to draw.
-    this.#blades.forEach((v, i) => (on ? p.set(0, 0, 0) : p.fromArray(this.#where, i * 3)).toArray(array, v * 3));
+    for (const corner of this.#blades.corners) {
+      const v = (this.#piece.from + corner) * 3;
+      for (let k = v; k < v + 3; k++) to[k] = on ? 0 : rest[k] as number;
+    }
     this.#batch.touch(this.#piece, 'position');
   }
 
+  /** The veil itself is the model's. */
   dispose(): void {
-    if (this.veil === null) return;
-    this.veil.removeFromParent();
-    this.veil.geometry.dispose();
-    this.veil.material.dispose();
+    this.veil?.removeFromParent();
+    this.veil?.material.dispose();
   }
+}
+
+/** What there is to smear on a turning thing, given with all its copies. Null if it has no blades. */
+export function bladesOf({ geometry, outlines }: Sheet, axis: Vector3): Blades | null {
+  const shape = shapeOf(geometry, outlines[0] as Outline, axis);
+  return shape === null ? null : { corners: shape.blades, ...veilOf(shape, axis) };
 }
 
 const turn = new Quaternion();
@@ -127,7 +141,7 @@ interface Lump {
 }
 
 /** The blades of a turning thing: whatever reaches far outward and isn't there all the way round. Null if it has none. */
-function bladesOf(geometry: BufferGeometry, { spans }: Piece, axis: Vector3): Shape | null {
+function shapeOf(geometry: BufferGeometry, { spans }: Outline, axis: Vector3): Shape | null {
   const position = geometry.getAttribute('position');
   const mat = geometry.getAttribute('mat');
   const index = geometry.index as BufferAttribute;
@@ -137,8 +151,8 @@ function bladesOf(geometry: BufferGeometry, { spans }: Piece, axis: Vector3): Sh
     const [x, y] = [p.dot(u), p.dot(v)];
     return { r: Math.hypot(x, y), turn: wrap(Math.atan2(y, x) / TAU), along: p.dot(axis) };
   };
-  // Copies that the model brought have blades of their own. Those worked out here come after the end of the list, and share the finest ones.
-  const [finest, ...others] = spans.filter(({ from, count }) => from + count <= index.count)
+  // Copies that the model brought have blades of their own. Those worked out here share the finest ones.
+  const [finest, ...others] = spans.filter(({ own }) => own)
     .map(({ from, count }) => lumpsIn(position, Array.from({ length: count }, (_, c) => index.getX(from + c)), polar));
   const whole = (finest as Lump[]).reduce((most, { far }) => Math.max(most, far), 0);
   // Too small to be seen while it turns.
@@ -218,7 +232,7 @@ function across(axis: Vector3): [Vector3, Vector3] {
   return [u, axis.clone().cross(u)];
 }
 
-function veilOf({ round, far, filled, deep, look }: Shape, axis: Vector3, materials: Materials): Mesh<BufferGeometry, SceneMaterial> {
+function veilOf({ round, far, filled, deep, look }: Shape, axis: Vector3): { veil: BufferGeometry; ink: DataTexture } {
   const { wide, high } = VEIL;
   const picture = new Uint8Array(wide * high);
   for (let y = 0; y < high; y++) {
@@ -273,9 +287,5 @@ function veilOf({ round, far, filled, deep, look }: Shape, axis: Vector3, materi
   out.setAttribute('mask', new BufferAttribute(new Uint8Array(shape.mask), 4, true));
   out.setIndex(new BufferAttribute(new Uint16Array(shape.index), 1));
   out.computeBoundingSphere();
-  const material = materials.decal({ ink });
-  material.addEventListener('dispose', () => ink.dispose());
-  const mesh = new Mesh(out, material);
-  mesh.raycast = () => {};
-  return mesh;
+  return { veil: out, ink };
 }
