@@ -121,6 +121,7 @@ export const life = (play) => {
       await step(3);
       await shot('16-monday');
       expect(now.clock.day === 8, `a Monday later: ${JSON.stringify(now.clock)}`);
+      expect(now.weather.look === 'rain', `and it rains: ${JSON.stringify(now.weather)}`);
     },
     /** Whoever comes first, whatever they have: a look at it, no idea, and the truth. */
     first: async () => {

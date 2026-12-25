@@ -7,7 +7,7 @@ import { POSES } from '../puppet-poses.ts';
 import type { Pose } from '../puppet-poses.ts';
 import type { PoseName } from '../puppet-poses.ts';
 import type { Side } from '../puppet-rig.ts';
-import { ALL, clip } from './actor.ts';
+import { ALL, ROLLS, clip } from './actor.ts';
 import type { Actor, At, Clip, Script } from './actor.ts';
 import { puts_on, takes_off } from './hat.ts';
 import type { Spot, Where } from './spots.ts';
@@ -151,11 +151,13 @@ const stands: Clip = clip(ALL, function* (a) {
 
 /** Share of the time that a step takes otherwise. */
 const BRISK = 0.64;
+/** And so many poses it takes at the least, or an angry man has nothing left by which to be quicker. */
+const QUICK = 5;
 
 const goes: Clip = clip(['body'], function* (a, { at = 'ahead', yaw }) {
   a.look(at);
   // Two steps are taken as they come. Whoever has to go through the whole shop goes there.
-  a.pace(Math.max(BRISK, 1 - 0.1 * Math.max(0, a.where(at).sub(a.puppet.moves.root).setY(0).length() - 1.2)));
+  a.pace(Math.max(BRISK, 1 - 0.1 * Math.max(0, a.where(at).sub(a.puppet.moves.root).setY(0).length() - 1.2)), QUICK);
   yield 2;
   yield* a.walk(at, yaw ?? null);
 });
@@ -165,7 +167,13 @@ const lets_pass: Clip = clip(['body', 'eyes'], function* (a, { at, how: who = 'y
   const spot = at !== undefined ? a.where(at).setY(0) : a.stage.around.ways?.aside(a.stage, a.puppet.moves.root) ?? null;
   a.look(who);
   a.bend({ waist: [3, 0, 0], chest: [6, 0, 0], shoulders: [3.5, 3.5, -1.5], neck: [-2, 0, 0], head: [3, 0, 0] }, { over: 4, lead: 'head' });
-  if (at !== undefined && spot !== null) yield* a.walk(spot, a.puppet.moves.yaw);
+  if (who === ROLLS && spot !== null) {
+    // Before a car nobody lets anybody go first.
+    const { root, yaw } = a.puppet.moves;
+    a.pace(BRISK);
+    a.stage.walk(a.stage.around.ways?.way(a.stage, root.clone(), spot, true, true) ?? [spot], yaw);
+    yield* a.still();
+  } else if (at !== undefined && spot !== null) yield* a.walk(spot, a.puppet.moves.yaw);
   else if (spot !== null) {
     a.stage.walk([spot], a.puppet.moves.yaw);
     yield* a.still();

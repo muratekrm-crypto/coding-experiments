@@ -6,6 +6,7 @@ import { Vector3 } from 'three';
 import { ACTS } from '../../src/content/story/acts.ts';
 import type { PersonId } from '../../src/sim/index.ts';
 import type { Asked } from '../../src/world/scenes/cast/performer.ts';
+import { under } from '../../src/world/scenes/cast/lanes.ts';
 import type { Side } from '../../src/world/people/puppet-rig.ts';
 import { SIDES } from '../../src/world/people/puppet-rig.ts';
 import type { Stage } from '../../tools/story/stage.ts';
@@ -30,6 +31,8 @@ const WAY = 9;
 const SPEECHLESS = 20;
 /** Her father stands where a car has its back seat, or its wheel, until he can sit in one (task 1.30e: this goes then). */
 const later = (asked: Asked | null): boolean => asked?.at === 'back seat' || asked?.does === 'father.wheel';
+/** Half a car, and half of somebody seen from the side. */
+const CAR = [0.8 + 0.2, 2.03 + 0.15] as const;
 
 export interface Wrong {
   /** Seconds of play. */
@@ -118,6 +121,11 @@ export class Watch {
       }
       if (later(asked)) continue;
       if (moves.sits || rides) continue;
+      const car = bare.car(who);
+      if (car?.rolls === true && !person.doing.some((clip) => clip === 'pushes' || clip === 'gets_in' || clip === 'gets_out')) {
+        const { x, z } = p.setFromMatrixPosition(car.at);
+        if (under({ x, z, turn: 0 }, moves.root, ...CAR)) this.#says(who, `is driven over, ${doing}`, CAR[0] - Math.abs(moves.root.x - x));
+      }
       const inside = bare.ways.fits(moves.root.x, moves.root.z, SLIM);
       // Whoever leans on something, or is half in a car, touches it.
       const touches = person.doing.some((clip) => TOUCHES.has(clip));
