@@ -64,19 +64,42 @@ function merged(all: Heard[]): Heard[] {
   return [...by.values()];
 }
 
+/** The piece of metal one hears a noise from, and what gets from there to somebody's ears. */
+interface Way {
+  share: number;
+  air: number;
+  away: number;
+  zone: string;
+}
+
+/** Metal and ears stay where they are, so each way is looked for once. */
+const ways = new WeakMap<CarRun['plan'], Map<string, Way>>();
+
+function wayTo({ plan, spec }: CarRun, from: NodeId, spot: Spot): Way {
+  let known = ways.get(plan);
+  if (known === undefined) ways.set(plan, known = new Map());
+  const name = `${spot}/${from}`;
+  const old = known.get(name);
+  if (old !== undefined) return old;
+  const { at } = SPOTS[spot];
+  let most = 0;
+  let best: Way = { share: 0, air: 0, away: 0, zone: spec.nodes[from]!.zone };
+  for (const [node, share] of plan.reach.get(from)!) {
+    const { at: there, air, zone } = spec.nodes[node]!;
+    const away = Math.hypot(at[0] - there[0], at[1] - there[1], at[2] - there[2]);
+    const arrives = (share * air * 2) / (1 + away * away);
+    if (arrives > most) [most, best] = [arrives, { share, air, away, zone }];
+  }
+  known.set(name, best);
+  return best;
+}
+
 /** With nothing but ears. */
 export function byEar(run: CarRun, out: Signals, spot: Spot): Heard[] {
-  const { at, muffled } = SPOTS[spot];
+  const { muffled } = SPOTS[spot];
   const all = out.noises.map((noise) => {
-    let loud = 0;
-    let from = noise.at;
-    for (const [node, share] of run.plan.reach.get(noise.at)!) {
-      const { at: there, air } = run.spec.nodes[node]!;
-      const away = Math.hypot(at[0] - there[0], at[1] - there[1], at[2] - there[2]);
-      const arrives = (noise.loud * share * air * 2) / (1 + away * away);
-      if (arrives > loud) [loud, from] = [arrives, node];
-    }
-    return heardAs(noise, loud * muffled, run.spec.nodes[from]!.zone);
+    const { share, air, away, zone } = wayTo(run, noise.at, spot);
+    return heardAs(noise, ((noise.loud * share * air * 2) / (1 + away * away)) * muffled, zone);
   });
   return audible(merged(all), 0.03 + 0.28 * din(out));
 }

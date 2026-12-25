@@ -26,7 +26,7 @@ await simplifying;
 export const spec = cars.cars.keklik as CarSpec;
 
 const read = (name: string) => parsePack(readFileSync(new URL(`../../public/assets/packs/${name}.wasm`, import.meta.url)));
-const packs = { body: await read('keklik_body'), bay: await read('keklik_bay') };
+const packs = { body: await read('keklik_body'), bay: await read('keklik_bay'), cabin: await read('keklik_cabin') };
 
 /** What a view needs of the stage. */
 export function table(): { stage: Stage; scene: Scene; of: (pack: Pack) => Mould } {
@@ -73,12 +73,13 @@ function withCopies(mould: Mould): Mould {
 /**
  * `without` leaves nodes out of the models, as if nobody had made them yet. `rich` gives every part
  * the coarser copies that the final models will have. `wears`: the dress of its owner.
+ * `inside`: with everything one sees when one gets in.
  */
-export function look(without: readonly string[] = [], rich = false, wears: readonly string[] = []): Seen {
+export function look(without: readonly string[] = [], rich = false, wears: readonly string[] = [], inside = false): Seen {
   const { stage, scene, of } = table();
   const less = (pack: Pack): Pack => (without.length === 0 ? pack : { ...pack, nodes: pack.nodes.map((node) => (without.includes(node.name) ? { ...node, name: `no ${node.name}` } : node)) });
   const [body, bay] = [of(less(packs.body)), of(less(packs.bay))];
-  const models: CarModels = rich ? { body: withCopies(body), bay: withCopies(bay) } : { body, bay };
+  const models: CarModels = { ...(rich ? { body: withCopies(body), bay: withCopies(bay) } : { body, bay }), ...(inside && { cabin: of(less(packs.cabin)) }) };
   const view = new CarView(stage, spec, models, { wears });
   view.open('bonnet', 1, true);
   return { view, stage, scene };

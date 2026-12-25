@@ -36,7 +36,7 @@ const DRIES: Readonly<Record<string, { from: string; at: readonly [number, numbe
   'slot:radiator': { from: 'slot:rad_cap', at: [0.004, -0.018, 0.033], reach: 0.075, hidden: 0.002, big: 1.8, region: 'filler' },
   'slot:water_pump': { from: 'slot:water_pump', at: [0, -0.05, -0.03], reach: 0.085, hidden: 0, big: 1, region: 'pump' },
 };
-/** Faces of a part that something has happened to. */
+/** Faces of a part that something has happened to. They are looked at closely, so they are drawn as they are, unless the pack says that its copies will do: `copies`. */
 const FACE = /^is:(?!new:)/;
 /** The pulley of what the belt drives. */
 const PULLEYS: Readonly<Record<string, string>> = { pump_pulley: 'water_pump', alternator_pulley: 'alternator' };
@@ -145,7 +145,7 @@ export function assemble(kit: Kit, models: readonly { model: Model; outside: boo
       const object = model.find(node.name);
       const painted = FACE.test(node.name);
       let levels: PieceOptions['levels'] = model.mould.levels(node);
-      if (painted) levels = levels.slice(0, 1);
+      if (painted && node.props.copies !== true) levels = levels.slice(0, 1);
       const [span, bolt] = [spans.of(object), node.name.startsWith('bolt:') ? rig.bolts.get(node.name.slice('bolt:'.length)) : undefined];
       if (bolt !== undefined) {
         list.push(...boltDrafts(kit, bolt, node.name, levels, geometry));

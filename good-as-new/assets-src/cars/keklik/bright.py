@@ -2,7 +2,7 @@
 handles, wipers, plates and badges. What shines is in `lamps.py`."""
 import numpy as np
 
-from cars.keklik import form
+from cars.keklik import bird, form
 from cars.keklik.form import BELT, FRONT, HOUSE, RAIL, SCREEN
 from cars.keklik.lamps import LAMP, LAMP_R, PAN
 from cars.keklik.skin import feather, pillow, spun, strip, swept
@@ -192,10 +192,10 @@ def handle(z: float, y: float) -> dict:
 
 
 def mirror() -> Shape:
-    """A round one on a stalk, at the front corner of the door."""
-    p, n = BELT.at(-0.440, 0.902)
+    """A round one on a stalk, on the shoulder of the door before its window, clear of the glass."""
+    p, n = BELT.at(-0.440, 0.852)
     foot = pillow(disc(0.021, 10), 0.007, ((1.0, -0.4), (0.7, 1.0))).aim(n).move(p)
-    head = np.array([p[0] + 0.072, p[1] + 0.090, p[2] - 0.020])
+    head = np.array([p[0] + 0.082, p[1] + 0.098, p[2] - 0.020])
     stalk = sweep(disc(0.0062, 6), spline([p, p + n * 0.030 + [0.004, 0.006, -0.004], head + [-0.012, -0.036, -0.004]]), step=0.08, angle=30)
     shell = spun([(0, -0.032), (0.0330, -0.0255, 0.03), (0.0540, -0.002, 0.03), (0.0540, 0.0045), (0.0465, 0.0055)], 28).material('chrome', 'trim')
     pane = lathe([(0.0465, 0.004), (0, 0.0055)], 0, 28, wobble=0).material('chrome', 'chrome', 0.6, clean=True)
@@ -276,33 +276,23 @@ def plate_letters(words: str, high: float) -> Shape:
 
 PLATE_SCREWS = (-0.193, 0.193)
 
-# The partridge, plump and pleased with itself, looking to the left over its shoulder of dark bars.
-BIRD = [(-0.96, 0.46), (-0.82, 0.57), (-0.76, 0.70), (-0.64, 0.80), (-0.48, 0.82), (-0.35, 0.74), (-0.28, 0.58), (-0.16, 0.44), (0.06, 0.38), (0.36, 0.28), (0.62, 0.12),
-        (1.02, -0.08), (0.99, -0.17), (0.72, -0.20), (0.52, -0.32), (0.30, -0.50), (0.02, -0.58), (-0.28, -0.55), (-0.52, -0.38), (-0.66, -0.08), (-0.66, 0.18), (-0.70, 0.36), (-0.82, 0.42)]
-BIB = [(-0.70, 0.64), (-0.60, 0.61), (-0.44, 0.55), (-0.38, 0.36), (-0.44, 0.10), (-0.36, 0.08), (-0.29, 0.36), (-0.34, 0.60), (-0.50, 0.68), (-0.64, 0.70)]
-
-
 def badge(r=0.054) -> Shape:
-    """The maker's sign: the bird in relief on red enamel, rays behind it like a fanned tail, a plated ring."""
+    """The maker's sign: the bird on red enamel, each colour in a cell of brass, rays behind it like a fanned
+    tail, a plated ring."""
     ring_ = spun([(r + 0.0040, -0.020), (r + 0.0065, 0.0060, 0.003), (r + 0.0005, 0.0115, 0.004), (r - 0.0062, 0.0030)], 40)
     ring_.material('chrome', 'trim')
-    ground = spun([(r - 0.0055, 0.0042), (0.0, 0.0066)], 40).material('enamel', 'tomato', 0.3, clean=True)
-    k = r * 0.70
-    at = lambda points: np.array(points) * k + [0, 0.004]
+    ground = spun([(r - 0.0055, 0.0042), (0.0, 0.0066)], 40).material('enamel', 'sour_cherry', 0.3, clean=True)
+    k = r * 0.74
+    at = lambda points: np.array(points) * k + [-0.0005, 0.0015]
     rays = [face_up(_ray(np.radians(a), r * 0.40, r * 0.84, 0.0040), 0.0070) for a in range(-84, 85, 24)]
-    legs = [face_up(at([(x, -0.50), (x + 0.05, -0.50), (x + 0.05, -0.86), (x + 0.13, -0.95), (x - 0.13, -0.95), (x - 0.01, -0.86)]), 0.0074) for x in (-0.12, 0.12)]
-    wire = pillow(inset(at(BIRD), -0.0014), 0.0030, ((1.0, 0.2), (0.985, 1.0))).move(0, 0.0052, 0)
-    mark = pillow(at(BIRD), 0.0030, ((1.0, 0.0), (0.94, 0.75), (0.5, 1.0))).smooth(60).move(0, 0.0074, 0).material('enamel', 'cream', 0.3, clean=True)
-    dark = [face_up(at(BIB), 0.01065)]
-    for i in range(4):          # bars on the flank
-        a = np.radians(128 + 9 * i)
-        q = feather(k * 0.50, k * 0.115, 0.14, 4) @ np.array([[np.cos(a), np.sin(a)], [-np.sin(a), np.cos(a)]])
-        dark.append(face_up(q + at([(-0.12 + 0.165 * i, 0.10 - 0.045 * i)])[0], 0.01075))
-    dark.append(face_up(disc(k * 0.050, 7) + at([(-0.60, 0.635)])[0], 0.0108))
-    wing = face_up(at([(-0.18, 0.20), (0.06, 0.26), (0.38, 0.16), (0.62, 0.02), (0.36, 0.02), (0.10, 0.06)]), 0.0109)
-    beak = face_up(at([(-1.04, 0.42), (-0.80, 0.38), (-0.74, 0.52), (-0.84, 0.60)]), 0.0106)
-    return join(ring_, ground, join(*rays, wire, *legs).material('brass', 'brass', clean=True), mark, join(*dark).material('enamel', 'oil_black', clean=True),
-                wing.material('enamel', 'mustard', clean=True), beak.material('enamel', 'orange', clean=True)).wear(bare=0.2, dirt=0.4)
+    cell = pillow(bird.grown(at(bird.BODY), 0.0013), 0.0030, ((1.0, 0.2), (0.985, 1.0))).move(0, 0.0052, 0)
+    cells = [face_up(bird.grown(at(q), 0.0010), y) for q, y in ((bird.BEAK, 0.0100), *((q, 0.0072) for q in bird.legs(0.09)))]
+    mark = pillow(at(bird.BODY), 0.0030, ((1.0, 0.0), (0.94, 0.75), (0.5, 1.0))).smooth(60).move(0, 0.0074, 0).material('enamel', 'plaster_old', 0.3, clean=True)
+    lay = lambda q, colour, step: face_up(at(q), 0.01060 + step * 0.00018).material('enamel', colour, clean=True)
+    eye = [lay(disc(size, 9) + bird.EYE, colour, step) for size, colour, step in ((0.078, 'tomato', 3), (0.042, 'oil_black', 4))]
+    legs = [face_up(at(q), 0.0076).material('enamel', 'tomato', clean=True) for q in bird.legs(0.09)]
+    return join(ring_, ground, join(*rays, cell, *cells).material('brass', 'brass', clean=True), mark, *legs, lay(bird.BACK, 'grey_warm', 0), lay(bird.THROAT, 'white', 0), lay(bird.band(), 'oil_black', 1),
+                *[lay(q, 'bakelite_brown', 0) for q in bird.bars()], lay(bird.BEAK, 'tomato', 0), *eye).wear(bare=0.2, dirt=0.4)
 
 
 def _ray(a: float, r0: float, r1: float, w: float) -> np.ndarray:

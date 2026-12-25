@@ -28,6 +28,7 @@ import { Curtains } from './curtains.ts';
 import { Belt } from './belt.ts';
 import type { BeltState, Pulley, Standing } from './belt.ts';
 import { Dress } from './dress.ts';
+import { Fittings, hang } from './fittings.ts';
 import { Gauges } from './gauges.ts';
 import type { Said } from './gauges.ts';
 import { Gives } from './gives.ts';
@@ -55,12 +56,18 @@ export interface CarModels {
   cabin?: Mould;
 }
 
+/** Cars one can look into. To ask the server for a file that isn't there would be an error on every visit. */
+const WITH_CABIN: ReadonlySet<string> = new Set(['keklik']);
+
 /** Loads what there is of a car: `loadCar(models, 'keklik')`. */
 export async function loadCar(models: Models, name: string): Promise<CarModels> {
-  const [body, bay] = await Promise.all([models.load(`${name}_body`), models.load(`${name}_bay`), simplifying]);
-  return { body, bay };
+  const load = (what: string) => models.load(`${name}_${what}`);
+  const [body, bay, cabin] = await Promise.all([load('body'), load('bay'), WITH_CABIN.has(name) ? load('cabin') : undefined, simplifying]);
+  return { body, bay, ...(cabin !== undefined && { cabin }) };
 }
 
+/** From here on a door lets go of the switch of the roof lamp. */
+const AJAR = 0.03;
 /** Nobody can see these as long as what covers them is on. The edge of a gasket or the foot of a plug one can. */
 const INSIDE: ReadonlySet<string> = new Set(['tappet', 'valve', 'thermostat', 'rotor', 'points', 'air_filter']);
 /** Triangles a car may have in the picture. */
@@ -117,6 +124,9 @@ export class CarView {
   readonly #engine: { node: Object3D; at: Vector3 } | null;
   readonly #belt: { belt: Belt; part: Part; state: BeltState } | null;
   readonly #gauges: Gauges;
+  readonly #fittings: Fittings;
+  /** The doors one gets in by. */
+  readonly #doors: readonly string[];
   readonly #water: Water | null;
   readonly #gives: Gives;
   readonly #drive: Drive & { push: Float64Array };
@@ -150,6 +160,8 @@ export class CarView {
     this.#models = [outside, ...inside];
     this.#sprung.add(...this.#models);
     this.#hinges = new Hinges(this.#models);
+    this.#doors = this.#hinges.names.filter((id) => /^[fr][lr]$/.test(id));
+    hang(this.root);
     this.#rig = new Rig(spec, this.#models, this.root);
     for (const { home, spec: { kind } } of this.#rig.allParts) {
       if (!UNSPRUNG.has(kind) || !this.#models.includes(home.parent as Model)) continue;
@@ -183,6 +195,7 @@ export class CarView {
       const mesh = model.meshOf(name);
       if (mesh !== null) this.#gauges.adopt(name.slice('glow:'.length), mesh, stage.materials.set({ glow: 0 }));
     }
+    this.#fittings = new Fittings(nodes.flatMap(({ model, name, off }) => (off ? [] : [model.find(name)])), wears);
     this.missing = [...this.#rig.missing, ...this.#gauges.missing];
     this.#water = Water.in(spec, this.#rig, stage.materials);
     this.#gives = new Gives(spec, this.#rig, this.#made.tears);
@@ -441,9 +454,19 @@ export class CarView {
     return this.#hinges.names;
   }
 
-  /** The foot on the brake, an indicator that is on just now, the sign on the roof: 0 dark, 1 bright. All other lamps hang on the signals. */
+  /** The foot on the brake, an indicator that is on just now, the sign on the roof, the wireless: 0 dark, 1 bright. All other lamps hang on the signals or on the doors. */
   light(what: Said, much: number): void {
     this.#gauges.say(what, much);
+  }
+
+  /** Where the dial of the wireless stands, 0 to 1. Its hand follows. */
+  tune(dial: number): void {
+    this.#fittings.tune(dial);
+  }
+
+  /** The wheel, a lever, a winder, a visor: anything in the cabin that has two ends. 0 is one of them, 1 the other. */
+  move(what: string, share: number): void {
+    this.#fittings.move(what, share);
   }
 
   /** Shows a part with that face, whatever its numbers say. Null gives it back to them. For pages without a game. */
@@ -652,7 +675,12 @@ export class CarView {
       if (points !== null && !this.#covered(points.part)) breaks(points, car, signals.crank, this.#spec.engine.cylinders.length);
       this.#water?.update(car, signals.shake.amp, signals.crank, this.#clock);
     }
+    // Its switches sit in the doors, and it burns as well as the battery lets it.
+    let ajar = false;
+    for (const id of this.#doors) ajar ||= this.#hinges.isOpen(id) > AJAR;
+    this.#gauges.say('cabin', ajar ? clamp(car.live.volts / 13) ** 3 : 0);
     this.#gauges.update(signals, dt, fresh);
+    if (near) this.#fittings.update(car, dt, fresh);
     for (const { slot, mesh } of this.#gauges.lamps) if (slot !== null) mesh.visible &&= this.#rig.parts.get(slot)?.fitted === true;
     if (fresh) this.#springs.settle(near && signals.rpm < 1 ? this.#rocking.force : 0);
     else this.#springs.update(dt, near ? this.#rocking.force : 0);

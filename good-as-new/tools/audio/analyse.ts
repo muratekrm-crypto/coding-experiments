@@ -16,12 +16,14 @@ export function fft(re: Float64Array, im: Float64Array): void {
   }
   for (let size = 2; size <= n; size *= 2) {
     const half = size / 2;
-    const angle = (-2 * Math.PI) / size;
-    for (let k = 0; k < half; k++) {
-      const wr = Math.cos(angle * k);
-      const wi = Math.sin(angle * k);
-      for (let i = k; i < n; i += size) {
+    const { cos, sin } = turnOf(size);
+    // Block by block: six seconds of sound don't fit into what the processor has at hand.
+    for (let from = 0; from < n; from += size) {
+      for (let k = 0; k < half; k++) {
+        const i = from + k;
         const j = i + half;
+        const wr = cos[k]!;
+        const wi = sin[k]!;
         const xr = re[j]! * wr - im[j]! * wi;
         const xi = re[j]! * wi + im[j]! * wr;
         re[j] = re[i]! - xr;
@@ -31,6 +33,19 @@ export function fft(re: Float64Array, im: Float64Array): void {
       }
     }
   }
+}
+
+const turns = new Map<number, { cos: Float64Array; sin: Float64Array }>();
+
+/** Half a turn backwards, in steps of which `size` make a whole one. */
+function turnOf(size: number): { cos: Float64Array; sin: Float64Array } {
+  const known = turns.get(size);
+  if (known !== undefined) return known;
+  const angle = (-2 * Math.PI) / size;
+  const length = size / 2;
+  const made = { cos: Float64Array.from({ length }, (_, k) => Math.cos(angle * k)), sin: Float64Array.from({ length }, (_, k) => Math.sin(angle * k)) };
+  turns.set(size, made);
+  return made;
 }
 
 export interface Spectrum {

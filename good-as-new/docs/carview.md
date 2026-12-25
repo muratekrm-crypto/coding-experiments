@@ -21,6 +21,18 @@ view.twin('belt');                           // a copy that no longer changes, w
 
 `at(name, out)` is the place of a node, a slot or a bolt **in the world**, wherever the part is just now. `leaksAt(slot, at, way)` is where water or gas leaves it.
 
+## Inside
+
+`loadCar` brings `<name>_cabin` along for the cars in `WITH_CABIN` (`view.ts`). What the simulation knows shows by itself. The rest is for whoever sits there to say:
+
+```ts
+view.light('radio', 1);                      // the scale of the wireless glows, 0 to 1
+view.tune(radio.dial);                       // and its hand goes there; the numbers are those of `RadioSet`
+view.move('steering', 0.4);                  // anything with two ends, 0 one of them, 1 the other: wheel, levers, winders, visors, key
+```
+
+`view.move` is at once, so whoever does it by hand moves it a little in every frame.
+
 ## What comes out of it
 
 `gives` is refilled in every frame, and its entries are used again: copy what you keep. `key` stays the same from frame to frame, so a cloud can be followed. Draw what `kind` says; the keys are
@@ -52,6 +64,8 @@ view.twin('belt');                           // a copy that no longer changes, w
 | `adjust` of a tappet, `turn` of its nut | with the cover off it hangs askew from its rod, and comes down late |
 | `grime` of a region | oil, dust, soot, scale and water, thickest where it comes from |
 | `needles`, `lamps`, volts | needles with weight, lamps that go dim |
+| `odo` | the drums of the counter |
+| `heat.ambient` | the thermometer on somebody's dashboard |
 
 Two things are shown larger than they are, because nobody could see them otherwise: play in a bearing (three times) and the gap of a tappet (five times).
 
@@ -63,10 +77,14 @@ What turns is shown as it is up to five turns a second. Beyond that it creeps sl
 
 Everything goes by name: `slot:`, `bolt:`, `door:`, `node:`, `needle:` (`temp`, `charge`, `oil`, `fuel`, `speed`; turns round `userData.axis` between `userData.ends`, in degrees), `glow:`, `wear:`, `stay`, `engine`, the pulleys. A name no model has is no error; it stands in `missing`, and the bench page lists it.
 
-- **Faces** (`faces.ts`). A slot may have children `is:<face>:<slot>`; a pack holds every name only once, so the slot stands behind it: `is:worn:hose_top`. A slot that has `is:new` shows exactly one of its faces: `broken` above 0.25 damage, `worn` above 0.55 wear, or above 0.25 damage if nothing is broken. What hangs on the slot itself is there with every face, and faces of a slot without `is:new` come on top of it. Whatever isn't a matter of wear and damage alone has a rule of its own in `WHEN`: `sooty`, `clogged` and `corroded` go by dirt, `port1` and `port4` by which way through a gasket has burnt, `soldered` by the patch. `NOT_YET` lists faces that a model brings and no number says yet; whoever gives the simulation that number adds the rule. `view.face(slot, name)` shows one whatever the car says, and null lets the car speak again: for benches, and for a part that nobody has in a car. Without any faces a part is painted and bent, by `kinds[…].shows`.
+- **Faces** (`faces.ts`). A slot may have children `is:<face>:<slot>`; a pack holds every name only once, so the slot stands behind it: `is:worn:hose_top`. A slot that has `is:new` shows exactly one of its faces: `broken` above 0.25 damage, `worn` above 0.55 wear, or above 0.25 damage if nothing is broken. What hangs on the slot itself is there with every face, and faces of a slot without `is:new` come on top of it. Whatever isn't a matter of wear and damage alone has a rule of its own in `WHEN`: `sooty`, `clogged` and `corroded` go by dirt, `port1` and `port4` by which way through a gasket has burnt, `soldered` by the patch. `NOT_YET` lists faces that a model brings and no number says yet; whoever gives the simulation that number adds the rule. Faces are drawn as they are, however far away; a face that shows over the whole thing, such as a worn seat, may bring coarser copies if its node says `copies: true`. `view.face(slot, name)` shows one whatever the car says, and null lets the car speak again: for benches, and for a part that nobody has in a car. Without any faces a part is painted and bent, by `kinds[…].shows`.
 - **Tears** (`marks.ts`). The split in a hose and the burnt place on a lead are no part of a model. They are laid on the mesh that is drawn, not on the line measured through it: `Tube.skin` says how far out the rubber is, because a line cuts corners and in a hairpin the tear would lie inside. `tests/car-view/marks.test.ts` watches that all of them look outward, too: for weeks both were there and nobody could see them, because their triangles faced the engine.
-- **Lamps.** A node `glow:<which>` is dark until its number says otherwise, and dim with a tired battery. `charge`, `oil` and `hand` on the board, `head`, `tail` and `plate` outside hang on `signals.lamps` and need nobody. `brake`, `turn_l`, `turn_r` and `taxi` are known only to whoever sits at the wheel: `view.light('brake', 1)`. The side or the corner may follow the name (`glow:head_l`, `glow:turn_rl`), and `glow:turn` on the board blinks with either side. A slot `lamp_fl … lamp_rr` whose model brings no light gets a plain round one.
+- **Lamps.** A node `glow:<which>` is dark until its number says otherwise, and dim with a tired battery. `charge`, `oil` and `hand` on the board, `head`, `tail` and `plate` outside hang on `signals.lamps` and need nobody. `clocks` goes with the headlamps, and `cabin` in the roof is on while one of the four doors is open. `brake`, `turn_l`, `turn_r`, `taxi` and `radio` are known only to whoever sits at the wheel: `view.light('brake', 1)`. The side or the corner may follow the name (`glow:head_l`, `glow:turn_rl`), and `glow:turn` on the board blinks with either side. A slot `lamp_fl … lamp_rr` whose model brings no light gets a plain round one.
 - **Dress.** What its owner has put on a car is a node `wear:<whose>`, and on a door that opens `wear:<whose>:door_fl` under that door. It is there only for a car made with `{ wears: ['<whose>'] }` (`wears` in `src/content/town.ts`), and so is a `glow:` in it.
+- **Door cards** and anything else that belongs to the body but lies in the pack of the cabin say what they hang on: `userData.on = 'slot:door_fl'`. They are modelled where that is while the doors are shut; the view hangs them there before it does anything else. The dirt of the street stays off them.
+- **What moves by hand** (`fittings.ts`) has `axis` and `ends` in degrees, or `slides` (a direction) and `ends` in metres, in its own space and counted from where it is modelled. `needle:radio` is one of these. With `stands: { hayri: 0.72, taxi: 0.04 }` it stands somewhere else in the car of each, by what the car wears.
+- **The counter** is a drum for each number: a node with `counts` (the kilometres from one of its numbers to the next: 1, 10, 100 …), `axis`, and `step`, the degrees between two numbers. Modelled, it shows 0. The one that counts least creeps; each other one moves only while the one below it goes from nine to nought.
+- **A thread that grows** has `shows: 'ambient'`, `reads: [-20, 60]` for the ends of its scale, and `axis` with `ends`: the shares of its modelled length at both. Its origin is where it grows from. Another value needs a line in `SHOWS`, and a name nobody knows is an error. (`fills` is something else: the docks a thing occupies, so nothing is hung where something hangs.)
 - **Number plates.** The pack `plates` has a bare sheet and thirty-three pressed letters; `plateParts(shape, '91 KL 407')` in `src/world/car/plate.ts` sets them as a press would, for `mergeStill` to make one thing of. Hide what lies in `slot:plate_front` and `slot:plate_rear` while a car has a plate of its own.
 - **Paint.** `car.colour` is what people say ("grey, once"). `paints.ts` knows what that is in paint; a new word needs a line there, or the car comes in cream, and `tests/car-view/paints.test.ts` says so.
 - **Lumps** in the craft `plaster` on a hose or clamp grow with crust and fur. A cap's ring is whatever is `rubber`.
@@ -80,7 +98,7 @@ Everything goes by name: `slot:`, `bolt:`, `door:`, `node:`, `needle:` (`temp`, 
 
 All parts of a model are one skinned mesh, and the parts are its bones: a part moves, is painted or is carried off without another call. Bent and painted are only the corners of the part that has changed.
 
-Per frame only that is drawn which is in view, larger than a pixel or so, and not wholly behind one of the `curtains.ts`: bulkhead and open bonnet, wings, radiator, engine. `tests/car-view/curtains.test.ts` looks for anything that is left out wrongly. If more than 98,000 triangles are left, all parts get a little coarser until it fits, so a richer model costs quality and never speed.
+Per frame only that is drawn which is in view, larger than a pixel or so, and not wholly behind one of the `curtains.ts`: bulkhead and open bonnet, wings, radiator, engine. `tests/car-view/curtains.test.ts` looks for anything that is left out wrongly. If more triangles are left than `MOST` in `view.ts` allows (140,000 on *high*, 90,000 on *medium*, 55,000 on *low*), all parts get a little coarser until it fits, so a richer model costs quality and never speed.
 
 Nothing is made later: smears, puddles in the filler, lit lamps, splits, cracks, crust, fur, studs and what lies loose are in the scene from the constructor on, invisible until their number says so. So `stage.prepare()` finds every program if the view is there before it is called, and nothing stops the game when a hose bursts. A `twin` is made when asked for, of materials that are there already. `bench/car.play.mjs` counts the programs before and after.
 
