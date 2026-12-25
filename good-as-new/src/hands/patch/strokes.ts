@@ -121,6 +121,9 @@ interface Circle {
 }
 
 /** Hands that go round something. What they lead lies down where they lead it. */
+/** Turns the other way round from which on somebody means it. */
+const OTHER = 0.12;
+
 abstract class Round extends Stroke {
   /** Turns since the first one, on and off again. */
   protected turned = 0;
@@ -202,13 +205,19 @@ abstract class Round extends Stroke {
         this.marks.push(Math.round(this.u / FINE), Math.round(100 * this.pull));
       }
       this.#off = this.round * this.#sense * way;
-      this.#u = Math.abs(rounds);
+      this.#u = rounds * this.#sense;
       this.changes++;
     }
     // Round the other way than one began takes it off again.
     const sign = this.#off;
-    const turned = Math.max(0, this.#before + sign * (rounds * this.#sense - this.#u));
-    this.#lay(turned);
+    const turned = this.#before + sign * (rounds * this.#sense - this.#u);
+    if (this.#before === 0 && turned < -OTHER) {
+      // The first bit of a quick circle looks like one the other way round. And whoever has unwound all of it may go on like that.
+      this.marks.length = 0;
+      [this.#began, this.#sense] = [false, -this.#sense];
+      return this.#follows(at);
+    }
+    this.#lay(Math.max(0, turned));
     this.#follows(at);
   }
 

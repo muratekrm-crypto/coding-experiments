@@ -71,6 +71,16 @@ test('tape goes on turn by turn, where it is led, and whoever takes care does it
   assert.ok(l.sounds.some(({ event }) => event === 'tape.pull') && l.sounds.some(({ event }) => event === 'paper.tear'));
 });
 
+test('a quick hand is badly wrapped, but it is wrapped', async () => {
+  const l = await lab(['tape'], { game: arrived('hose_split') });
+  l.take('tape');
+  // Out from the hose in one go: the first bit of such a circle looks like one the other way round.
+  l.rounds('hurt:hose_top', 2.5, { seconds: 1.3, wide: 42, along: 100, shakes: 0.2 });
+  l.lets(3);
+  const care = l.care('hose_top') ?? 0;
+  assert.ok(care > 0.1 && care < 0.45, `${care}`);
+});
+
 test('less than once round is nothing, and falls off', async () => {
   const l = await lab(['tape'], { game: arrived('hose_split') });
   l.take('tape');
