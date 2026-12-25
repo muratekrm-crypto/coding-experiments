@@ -187,6 +187,7 @@ const SABRI = {
   'sabri.goodbye anyway': act('signs rap', 5, '{who} raps twice on the wing, all the same.', 'loud'),
   /** In the evening, on the one that never answers. */
   'sabri.asks tarp': act('raps', 9, '{who} goes over to the car under the tarpaulin, raps twice on its wing, and lays his palm there. He waits.'),
+  'sabri.pushes tarp': act('pushes', 11, '{who} goes round behind the car under the tarpaulin, lays both palms on it, and leans. It stays where it is.'),
   'sabri.sorry': act('stands', 6, '{who} looks at your hands, and not at your face.'),
   'sabri.turns away': act('turns', 8, '{who} turns his chair a little, and reads the back of the newspaper.'),
   'sabri.tape': act('looks_into', 7, '{who} feels the edge of the tape with his thumbnail. Then he goes back to his chair.'),
@@ -458,7 +459,7 @@ const FEAST = {
   'bride.bus': act('calendar', 6, '{who} has turned to the calendar, and talks to that.'),
   'bride.bus again': act('stands', 6, '{who} looks out through the gate, as if one could see it from here.'),
   'bride.ring': act('fiddles', 9, '{who} pulls off one glove, finger by finger, and holds her hand up to the lamp. There is a ring on it. She turns it until it has got the light.'),
-  'sabri.pocket': act('stands', 9, '{who} looks at it, and nods. Then his hand goes into his trouser pocket, and stays in there.'),
+  'sabri.pocket': act('stands', 9, '{who} looks at it. Then his hand goes into his trouser pocket, and stays in there.'),
   'father.cries': act('cries', 12, ['{who} looks straight ahead over the front seats, as if he were driving. It runs down into his collar.', '{who} folds his handkerchief so that there is a dry bit on top.']),
   'father.clutch': act('sits', 8, "{who}'s left foot goes down on the floor mat, slowly, and comes up again. The right hand puts something into second."),
   'father.pane': act('wipes', 8, 'The back window has steamed up from inside. {who} wipes a hole into it as big as a coin, sees that it is still a garage, and nods.', 'funny'),

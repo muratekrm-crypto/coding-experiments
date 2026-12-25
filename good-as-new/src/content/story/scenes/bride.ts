@@ -209,7 +209,7 @@ export const bride: readonly Scene[] = [
       { name: 'four hands', does: [{ who: 'bride', does: 'bride.makes room, dry', at: 'street', looks: 'floor' }, { who: 'bride', does: 'bride.makes room', at: 'street', looks: 'floor', if: raining }] },
       { name: 'to the corner', quiet: true, does: [{ who: 'street', does: 'street.convoy goes, on foot' }] },
       { name: 'he is back', does: [{ who: 'sabri', does: 'sabri.back from the corner', at: 'stool', looks: 'hands' }] },
-      { name: 'the other car', quiet: true, does: [{ who: 'sabri', does: 'sabri.asks tarp', at: 'tarp', looks: 'nothing' }], until: { any: [{ on: 'you.pulls' }, { on: 'day.arrives' }, { after: 11 }] } },
+      { name: 'the other car', quiet: true, does: [{ who: 'sabri', does: 'sabri.asks tarp', at: 'tarp', looks: 'nothing' }, { who: 'sabri', does: 'sabri.pushes tarp', at: 'tarp', looks: 'floor', if: { played: 'sabri.asks tarp', day: 'before' } }], until: { any: [{ on: 'you.pulls' }, { on: 'day.arrives' }, { after: 11 }] } },
     ],
   },
   {

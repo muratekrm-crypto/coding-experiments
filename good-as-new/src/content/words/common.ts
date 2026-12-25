@@ -341,7 +341,7 @@ export const common: Stock = {
   'shake.deal': [
     { mood: 'warm', say: ["Agreed.", "Done.", "All right, that's what I've got with me anyway."] },
     { if: { done: false }, mood: 'warm', say: [
-      "All right. Then let's begin.", "Good, can you start now?", "Fine, I'll be outside if you need me.", "Good. And you'll be done today?",
+      "All right. Then let's begin.", "Good, can you start now?", "Fine. I'll be here if you need me.", "Good. And you'll be done today?",
     ] },
   ],
   'shake.leaves': [{ mood: 'cross', say: ["No. Then not.", "I'll ask across the street."] }],
@@ -356,7 +356,7 @@ export const common: Stock = {
     ] },
     { if: { say: 'holds' }, say: ["For now, then. At least I know.", "I'll keep that in mind."] },
     { if: { say: 'more' }, say: ["And what will that cost me?", "There's always something."] },
-    { if: { say: 'free' }, mood: 'warm', say: ["Eyvallah.", "Nothing? I'll remember that."] },
+    { if: { say: 'free', found: true }, mood: 'warm', say: ["Eyvallah.", "Nothing? I'll remember that."] },
     // You have told them that you don't know what it is.
     { if: { found: false, minds: false }, say: ["Well, at least you say so.", "Then somebody else will have to look. Thank you all the same."] },
     { if: { found: false, minds: true }, mood: 'cross', say: ["You could have told me that sooner.", "And for that I've been without a car?"] },

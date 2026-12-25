@@ -128,6 +128,7 @@ export const evening: readonly Scene[] = [
     id: 'off the nail', about: 'he takes it down himself, and nobody has asked him to', rank: 'start', cast: ['sabri', 'shop'], needs: ['sabri'], again: 'never',
     on: [{ on: 'you.pulls' }, { on: 'does', is: { does: 'sabri.at the chain' } }], if: { all: [{ is: 'open' }, hangs, { not: missed }, { any: [today('new'), today('holds'), today('more'), today('free')] }, { not: { is: 'stage', of: 'haggle' } }, { not: coming }] },
     steps: [
+      calls,
       { name: 'the key', does: [{ who: 'sabri', does: 'sabri.takes down key', at: 'you', with: 'shutter key', looks: 'you', says: 'sabri.hands.3' }] },
       { name: 'his jacket', does: goesHome, until: { any: [{ on: 'you.pulls' }, { after: 7 }] } },
       { name: 'down', order: 'close', quiet: true, does: [{ who: 'shop', does: 'shop.shutter down' }] },

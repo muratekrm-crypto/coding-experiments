@@ -146,9 +146,10 @@ export const TURNS = ['undercut', 'tail', 'remark', 'custom'] as const;
  */
 /**
  * What a sentence takes for granted besides what it is about, and only then is it said. `drove`: they have come
- * in this car today, by themselves. `long`: it has been like that for some days. `cool`, `sunny`: outside.
+ * in this car today, by themselves. `long`: it has been like that for some days. `cool`, `sunny`: outside. `tray`: the
+ * tea house has been over today, so whoever carries it is somebody one has seen come in.
  */
-export const GRANTED = ['drove', 'long', 'cool', 'sunny'] as const;
+export const GRANTED = ['drove', 'long', 'cool', 'sunny', 'tray'] as const;
 export const TAGS = [...MOTIFS, ...TURNS, ...GRANTED, 'joke', 'once', 'best', 'runner', 'beats'] as const;
 export type Tag = (typeof TAGS)[number];
 

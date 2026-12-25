@@ -63,7 +63,7 @@ const LONG = 4;
 /** So warm that nobody would say "even in this weather" any more. */
 const COOL = 15;
 const GRANTS: Readonly<Record<(typeof GRANTED)[number], (about: About) => boolean>> = {
-  drove: ({ drove }) => drove, long: ({ since }) => since >= LONG, cool: ({ around }) => around.degrees <= COOL, sunny: ({ weather }) => weather === 'sun',
+  drove: ({ drove }) => drove, long: ({ since }) => since >= LONG, cool: ({ around }) => around.degrees <= COOL, sunny: ({ weather }) => weather === 'sun', tray: ({ around }) => around.tea,
 };
 const isGranted = ({ tags }: Way, about: About): boolean => GRANTED.every((tag) => !tags.includes(tag) || GRANTS[tag](about));
 
