@@ -84,6 +84,9 @@ function splash(run: CarRun, slot: SlotId, litres: number): void {
 /** Kilometres it takes for a bolt that was left loose to shake itself out, roughly. */
 const CREEPS = 400;
 
+/** How many times faster than an original an ordinary copy wears. */
+const COPY = 2.2;
+
 /** Kilometres. Every part has so many in it, dust settles on all of them, and what is loose gets looser. */
 export const mileage: System = {
   name: 'mileage',
@@ -94,7 +97,7 @@ export const mileage: System = {
     live.worn = car.odo;
     const hurry = 1 + 0.5 * line(live.world.cargo, 150, 500);
     for (const own of Object.values(car.parts)) {
-      if (own.fitted) own.wear = clamp(own.wear + (km / kit.kinds[own.kind]!.life) * hurry * (own.grade === 'copy' ? 2.2 : 1));
+      if (own.fitted) own.wear = clamp(own.wear + (km / kit.kinds[own.kind]!.life) * hurry * (own.soft ?? (own.grade === 'copy' ? COPY : 1)));
     }
     for (const at of Object.values(car.grime)) {
       at.dust = clamp(at.dust + (km / 4000) * (1 - at.dust) * (1 + 2 * at.oil));

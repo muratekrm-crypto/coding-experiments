@@ -135,6 +135,7 @@
 | 1.15c | 4 | A car comes in without a stutter: what belongs to the model is made once, the rest in small steps | 1.05, 1.16 | todo |
 | 1.16 | 4 | Verbs on the real car: the ground, bolts, parts, cloth, belt | 1.08, 1.15 | doing |
 | 1.16b | 4 | Verbs on the real car: touch, listen, spray, pour, tune, start | 1.16 (ground), 1.07 | doing |
+| 1.16c | 3 | The key: a hand at the driver's window; what stands on the wings, once more | 1.16, 1.16b | todo |
 | 1.17 | 3 | Wiping, wetness, dirt | 1.15 | todo |
 | 1.18 | 3 | Steam, smoke, sparks, drips, dust, rain | 1.01 | todo |
 | 1.19 | 3 | Paper sounds, Scribbler, tea | 0.04 | doing |
@@ -166,6 +167,7 @@
 | 1.25f | 3 | Small rules that two strangers missed: done before the price, "what brings you back?", dead cars leave on the hook | 1.25e, 1.30a | done |
 | 1.29f | 4 | The bride: rules, words and acts of the slice's last visit, and sentences nobody has written yet | 1.25f, 1.30a | doing |
 | 1.33 | 4 | You answer: nod, shake your head, do the noise yourself · a: rules and words · b: head, mouth and sound | a: 1.29f · b: 1.30b, a | todo |
+| 1.34 | 3 | A new one: the shelf, the telephone, a paper bag, and what is said about it | 2.16, 1.16, 1.30c, 1.29f | todo |
 | 1.31c | 2 | The shop in words, third round: what two strangers typed in their first week | 1.25e, 1.30a | todo |
 | 1.31 | 3 | Blind diagnosis, round 1 (ten causes) | 1.30 | todo |
 | 1.32 | 3 | Strict critic, rounds until clean | 1.30 | todo |
@@ -261,6 +263,7 @@
 | 2.27 | 5 | Week 1 in one piece | all | todo |
 | 2.28 | 3 | Blind diagnosis, round 2 | 2.27 | todo |
 | 2.29 | 3 | Strict critic | 2.27 | todo |
+| 2.30 | 3 | The Scribbler in your hands: rod in its clip, the crank, strips on the edge of the bonnet, and showing one | 1.16b, 1.19, 1.26 | todo |
 | 2.31 | 3 | Keklik underside: floor, axles, springs, exhaust, tank, propshaft, hubs, brakes | 1.04 | todo |
 
 All briefs of this milestone are written (`tasks/2.*.md`); 2.28 and 2.29 follow [`tasks/review.md`](tasks/review.md). The plan of the street, with every plot, room and way in numbers, is a contract like the shop's: [`shop.md`](shop.md), section "The street", and `src/content/places/street.ts`. Good order: 2.01 first; then 2.02, 2.03, 2.04 and the people beside each other; light and life when both are in; words after Zeyno's rules.

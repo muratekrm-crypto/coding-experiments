@@ -12,7 +12,7 @@ from people.kit.frame import SIDES, Body, hold
 from people.kit.head import Face
 from people.kit.limbs import OLD
 from people.kit.person import Person
-from people.near import Near, add_brows, brow, finer, spots
+from people.near import Near, add_brows, brow, finer, in_sleeves, spots
 
 PACK = 'hayri'
 LIMIT = 50_000
@@ -35,8 +35,8 @@ class SKULL(Near):
     third = 'grey_cool'
     stain = ('8A5A38', 0.26)
     # He has no half smile: what is one with others is how he looks when he would rather have been wrong about you.
-    own = {'half': dict(w=2.6, corner=(-0.95, -0.75), lips=0.8, aside=0.0), 'pressed': dict(w=2.8, corner=(-0.50, -0.42), lips=0.12, push=-0.15), 'smile': dict(w=3.0, corner=(1.15, 1.35)), 'wide': dict(w=2.9),
-           'teeth': dict(w=2.8), 'ciyk': dict(w=2.8), 'tucked': dict(w=2.45, corner=(-0.15, 0.40), aside=-0.25)}
+    own = {'half': dict(w=2.6, corner=(-0.95, -0.75), lips=0.8, aside=0.0), 'pressed': dict(w=2.8, corner=(-0.50, -0.42), lips=0.12, push=-0.15), 'smile': dict(w=3.0, corner=(1.15, 1.35)), 'wide': dict(w=3.3),
+           'tucked': dict(w=2.45, corner=(-0.15, 0.40), aside=-0.25)}
 
     def more(self, h):
         """What makes an egg of it: nothing sticks out from the temple to the chin."""
@@ -119,7 +119,7 @@ def build(pack: Pack) -> None:
     p.wear('coat', coat, trims.lapels(f, on, [(6.4, n - 0.5), (8.0, n - 7.0), (7.4, n - 14.0), (6.2, f.chest[1] - 7.0)], half=(1.0, 2.8, 3.6, 2.8, 0.5), thick=0.8, colour='navy'),
            trims.buttons(on, [(-7.0, f.chest[1] - 10.0 - 10.0 * i) for i in range(3)], r=1.25, colour='bakelite_brown'),
            *[trims.patch_on(on, w * 11.5, f.hips[1] - 5.0, (4.8, 1.8), colour='navy', craft='felt', thick=0.6, round_=0.0) for w in (1, -1)])
-    p.wear('pullover', finer(cloth.under(pullover, coat, by=2.2)), shirt, finer(band), finer(trims.collar(f, r=4.9, point=2.0, stand=2.2, gap=26, low=0.4), 2.4), trims.bow_tie(f, knit, 'red', wide=4.3, tilt=7.0).move(0, -0.017, -0.004),
+    p.wear('pullover', finer(in_sleeves(pullover, coat, by=2.2)), shirt, finer(band), finer(trims.collar(f, r=4.9, point=2.0, stand=2.2, gap=26, low=0.4), 2.4), trims.bow_tie(f, knit, 'red', wide=4.3, tilt=7.0).move(0, -0.017, -0.004),
            *[finer(trims.cuff(f, s, ribs=10)) for s in SIDES], finer(trims.hem_band(f, knit, f.hips[1] - 1.5, ribs=0.12)))
     p.wear('trousers', cloth.under(trousers, pullover, coat))
     for s, one in zip(SIDES, p.shoes('oxford', 'walnut', socks='grey_dark', laces=None)):
@@ -132,9 +132,12 @@ def build(pack: Pack) -> None:
     y = f.chest[1] - 9.5
     pocket = trims.patch_on(on, -10.0, y, (4.3, 4.6), colour='navy', craft='felt', thick=1.1, round_=0.1)
     book = notebook()
-    into = on.front(-10.9, y + 5.4, 0.60)
+    # It has been in there every day since 1987: only a thumb's width looks out, and it hangs on his ribs. A sleeve may
+    # pull at the cloth, but not at what lies behind it.
+    into = on.front(-10.4, y + 1.9, 0.50)
+    ribs = f._trunk(into[None])[0]
     p.add('pocket', pocket)
-    p.add('notebook', on.sew(join(book.copy().scale(0.92), stub().scale(1.25).move(-0.045, -0.020, -0.002)).turn(x=-4, z=5).move(*(into * CM)), stiff=True))
+    p.add('notebook', hold(join(book.copy().scale(0.92), stub().scale(1.25).move(-0.045, -0.002, -0.002)).turn(x=-4, z=4).move(*(into * CM)), **dict(zip(('hips', 'waist', 'chest'), ribs))))
     p.add('notebook.held', p.limbs['l'].holding(book.copy().turn(x=90, y=180).move(0, -0.025, 0), (0, 0, -8.5)))
     p.add('pencil.held', p.limbs['r'].holding(stub().aim((0.2, 0.7, -0.5)).move(0, -0.012, -0.010), (1.2, -2.6, -9.0)))
     p.sometimes('hat.held', 'hat.worn', 'notebook', 'notebook.held', 'pencil.held')

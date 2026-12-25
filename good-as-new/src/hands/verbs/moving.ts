@@ -523,7 +523,9 @@ export class Moving implements Job {
     const { thing } = this;
     const rest = (this.#rest ??= this.#hands.down(thing));
     const far = thing.way.at.distanceTo(rest.on === 'cloth' ? rest.at : this.#aside);
-    thing.way.send(this.#slow((HAND.least + HAND.further * Math.sqrt(far)) * PART.lays), new Vector3(0, 0.03 + far * 0.16, 0));
+    // What goes out of the picture sinks on its way: over the upper corner an arm would come from above.
+    const over = rest.on === 'cloth' ? 0.03 + far * 0.16 : 0.03;
+    thing.way.send(this.#slow((HAND.least + HAND.further * Math.sqrt(far)) * PART.lays), new Vector3(0, over, 0));
     this.#go(rest.on === 'cloth' ? 'lay' : 'away');
   }
 

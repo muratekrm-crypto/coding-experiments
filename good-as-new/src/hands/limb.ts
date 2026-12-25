@@ -15,6 +15,7 @@ import { HAND } from './feel.ts';
 import { OPEN, holding } from './holds.ts';
 import type { Goal } from './job.ts';
 import type { LivingHand } from './living.ts';
+import { isStrange } from './reach.ts';
 import { FINGERS, gripOf, levers, ringFrom } from './spanner.ts';
 import { AHEAD, DEEP, RIGHT, STAND, whereverIStand } from './stand.ts';
 import type { Metal } from './tris.ts';
@@ -43,6 +44,8 @@ whereverIStand(() => {
   MIRROR.set(1 - 2 * x * x, 0, -2 * x * z, far * x, 0, 1, 0, 0, -2 * x * z, 0, 1 - 2 * z * z, far * z, 0, 0, 0, 1);
 });
 const NEAR_EYE = 0.58;
+/** Ways an elbow hangs, the first of them if it can be, and how fast it goes up again, in shares a second. */
+const HANGS = { elbows: [-60, -90, -25, 10], lifts: 3 } as const;
 /** Fist and ring of a hand with a spanner, wrist, palm and finger tips of a bare one, each seen from what `carried` speaks of. */
 const FEELS = {
   tool: [new Vector3(0.02, 0, 0), new Vector3(0.13, -0.03, 0), new Vector3(0.18, 0.02, 0)],
@@ -98,6 +101,9 @@ export class Limb {
   readonly #lean = [new Wobble(), new Wobble(), new Wobble()] as const;
   readonly #sway = [new Wobble(), new Wobble()] as const;
   readonly #slide = new Wobble();
+  /** How much of the way elbow and shoulder have gone to where they are when nobody lifts them. */
+  #hangs = 0;
+  #hanging: number = HANGS.elbows[0];
   /** Spanner being changed for another: 0 to 1. */
   #swap: { to: number | null; t: number } | null = null;
 
@@ -119,6 +125,8 @@ export class Limb {
 
   /** Where head and shoulders have gone, in metres from where they lean in. */
   readonly aside = new Vector3();
+  /** And how that head is turned, against one that stands. */
+  readonly gaze = new Quaternion();
 
   /** Whether there is anything to be seen of it, and by how much all of it is moved as one. */
   show(shown: boolean, moved: Matrix4): void {
@@ -197,6 +205,7 @@ export class Limb {
     this.#roll.value = goal.roll;
     this.#elbow.value = goal.elbow;
     this.#lean.forEach((lean, i) => { lean.value = goal.lean.getComponent(i); });
+    this.#hangs = 0;
   }
 
   go(dt: number, to: Goal, where: string, { quick, strain, loosened, tight = 0, after, open = false }: Doing = IDLE): void {
@@ -246,22 +255,53 @@ export class Limb {
     const shoulder = SHOULDER.clone();
     (['x', 'y', 'z'] as const).forEach((axis, i) => { shoulder[axis] += this.#lean[i]!.step(dt, to.lean[axis], 3, 0.95); });
     for (const way of [after, this.aside]) if (way !== undefined && way.lengthSq() > 0) shoulder.add(this.mirror(way.clone(), true).setLength(way.length()));
-    const down = elbowTo(this.#elbow.step(dt, to.elbow, 3, 0.95));
+    const elbow = this.#elbow.step(dt, to.elbow, 3, 0.95);
     const [own, turned] = [carried.at.clone(), this.turned];
     this.#across(own, turned);
-    if (this.size === null) reachBare(own, turned, shoulder, down, pose);
+    if (this.size === null) this.#hang(dt, shoulder, elbow, (from, down) => reachBare(own, turned, from, down, pose));
     else {
       const held = heldAt(own, turned, this.size, this.side === 'right' ? this.bend.value : -this.bend.value);
       const [at, grip] = [new Vector3(), new Quaternion()];
       gripOf(held, at, grip);
       at.addScaledVector(held.along, this.#slide.step(dt, 0.012 * Math.tanh(strain / 0.05), 7, 0.6));
-      reachWith(at, grip, roll, shoulder, down, pose);
+      this.#hang(dt, shoulder, elbow, (from, down) => reachWith(at, grip, roll, from, down, pose));
     }
     this.#settle(dt, to, roll, loosened);
 
     const shows = this.#shows(change);
     for (const [each, { object }] of this.spanners) object.visible = each === this.size && shows > 0;
     if (this.size !== null) this.spanners.get(this.size)!.hold(heldAt(carried.at, this.turned, this.size, this.bend.value), shows);
+  }
+
+  /**
+   * The hand is where it is, and the arm goes there as it was asked to. On the way from one thing to the next it
+   * might come from above for a moment, as if it were somebody else's: then it hangs down as far as it takes.
+   */
+  #hang(dt: number, shoulder: Vector3, elbow: number, reach: (from: Vector3, down: Vector3) => void): void {
+    const { pose } = this;
+    const head = this.aside.lengthSq() > 0 ? this.mirror(this.aside.clone(), true).setLength(this.aside.length()) : this.aside;
+    const rests = SHOULDER.clone().add(head);
+    const by = (share: number) => reach(shoulder.clone().lerp(rests, share), elbowTo(elbow + (this.#hanging - elbow) * share));
+    const [eye, back] = [new Vector3(...STAND.at), this.gaze.clone().invert()];
+    // Seen by a head that leans over, as one that stands would see it.
+    const shown = (joint: Vector3) => this.mirror(this.mirror(joint.clone()).sub(eye).sub(this.aside).applyQuaternion(back).add(eye));
+    const strange = (share: number) => {
+      by(share);
+      return isStrange(shown(pose.wrist), shown(pose.elbow), shown(pose.shoulder));
+    };
+    let [low, high] = [0, 0];
+    if (strange(0)) {
+      high = 1;
+      if (strange(1)) this.#hanging = HANGS.elbows.find((way) => ((this.#hanging = way), !strange(1))) ?? HANGS.elbows[0];
+      for (let i = 0; i < 5; i++) {
+        const middle = (low + high) / 2;
+        if (strange(middle)) low = middle;
+        else high = middle;
+      }
+    }
+    this.#hangs = Math.max(high, this.#hangs - dt * HANGS.lifts);
+    if (this.#hangs === 0) this.#hanging = HANGS.elbows[0];
+    if (high > 0 || this.#hangs > 0) by(this.#hangs);
   }
 
   /** Fingers, and the arm as it is in the shop. */

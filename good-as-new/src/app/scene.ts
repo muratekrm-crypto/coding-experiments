@@ -10,6 +10,7 @@ import type { Input } from '../input/input.ts';
 import type { ControlSettings } from '../input/settings.ts';
 import type { FreeCam } from '../test/api.ts';
 import type { Player } from '../world/camera/player.ts';
+import type { How } from '../world/fx/paper.ts';
 import type { Stage } from '../world/render/stage.ts';
 import type { App } from './app.ts';
 
@@ -48,6 +49,8 @@ export interface Scene {
   set brightness(much: number);
   /** No shakes and no swinging about. */
   set calm(on: boolean);
+  /** Which sounds one sees as bits of paper, and how large. */
+  sounds: How;
 
   // Set by the frame, called by the scene.
   /** Something has been finished, so it is worth a save. */

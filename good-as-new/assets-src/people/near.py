@@ -11,6 +11,7 @@ import numpy as np
 from hands.sculpt import CM, egg, pick
 from lib import Shape, join, lathe
 from lib.shape import unit
+from people.kit import cloth
 from people.kit.clay import bead, clay
 from people.kit.frame import SIDES, ease, hold
 from people.kit.hair import lower_edge
@@ -261,6 +262,20 @@ def finer(shape: Shape, by=1.7) -> Shape:
     """Knitting and weaving that is right from three metres is a basket from forty centimetres: here are more stitches."""
     shape.uv = shape.uv * by
     return shape
+
+
+def in_sleeves(shape: Shape, coat: Shape, by: float) -> Shape:
+    """`cloth.under` for a sleeve in a sleeve. A lifted arm folds both of them, and the inner one would look out through
+    the fold: down to where the forearm begins there is only one."""
+    left = cloth.under(shape, coat, by=by)
+    upper = [i for i, name in enumerate(left.bones) if name.startswith(('arm_', 'elbow_'))]
+    of_face = np.repeat(np.arange(len(left.counts)), left.counts)
+    share = np.bincount(of_face, left.weights[:, upper].sum(1)[left.corners]) / left.counts
+    stays = (share < 0.06) | (coat.filled(left.face_centres()) > -0.3 * CM)
+    bare = pick(left, stays)
+    used = np.unique(left.corners[stays[of_face]])
+    bare.bones, bare.weights, bare.filled = list(left.bones), left.weights[used], left.filled
+    return bare
 
 
 def strands(shape: Shape) -> np.ndarray:

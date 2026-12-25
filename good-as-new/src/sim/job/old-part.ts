@@ -3,6 +3,7 @@
  * question to somebody who has changed it, and a bad one to somebody who hasn't.
  */
 import { TUNE } from '../people/tune.ts';
+import { seenThrough } from './again.ts';
 import { lineFor } from './bill.ts';
 import { carOf, jobOf, kindOf, said, who } from './inside.ts';
 import type { Given, Here } from './inside.ts';
@@ -38,7 +39,8 @@ export function give(game: Here, { job: id, give: what }: { job: number; give: G
   old.how = what;
   switch (what) {
     case 'cloth':
-      job.doubt = 0;
+      // Whoever has paid for two of them looks at it a little longer.
+      job.doubt = old.again !== undefined && job.removed[old.slot]!.plain !== true ? DOOR.gone.doubt : 0;
       said(game, job.who, 'old_part.right', { part }, id);
       break;
     case 'box':
@@ -50,7 +52,7 @@ export function give(game: Here, { job: id, give: what }: { job: number; give: G
       job.doubt = again ? 1 : Math.max(job.doubt, DOOR.gone.doubt);
       said(game, job.who, 'old_part.gone', { part, again }, id);
   }
-  game.emit({ type: 'job.old_part', job: id, who: job.who, part, give: what });
+  game.emit({ type: 'job.old_part', job: id, who: job.who, part, give: what, plain: what === 'cloth' && job.removed[old.slot]!.plain === true });
 }
 
 const knows = (game: Here, job: Job): boolean => who(game, job.who).cars >= TUNE.proof.knows;
@@ -58,6 +60,7 @@ const knows = (game: Here, job: Job): boolean => who(game, job.who).cars >= TUNE
 /** Whether they have seen from the old part how it really was: that it isn't theirs, or that there was nothing the matter with it. */
 export function toldByOld(game: Here, job: Job, what: string, slot: string | null): boolean {
   const old: OldPart | undefined = job.old;
+  if (seenThrough(job, what, slot)) return true;
   if (old === undefined || slot !== old.slot || !knows(game, job)) return false;
   return old.how === 'box' || (old.how === 'cloth' && what === 'needless');
 }

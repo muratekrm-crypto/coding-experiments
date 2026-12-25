@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from hands.sculpt import CM, dabs, egg, healed, limb, melted, onto, pick, swell, tint, without_crumbs
+from hands.sculpt import CM, dabs, egg, healed, limb, melted, onto, pick, swell, tint, without_crumbs, yarn
 from lib import Shape, Solid, join, lathe, style
 from lib.cast import _skin, _slope
 from lib.curves import rounded
@@ -58,7 +58,7 @@ class Face:
     hoods: tuple = (0.7, 0.8)
     iris: tuple = ('walnut', 'oak')
     ring: str = 'black'                    # round the iris; pale in old eyes
-    lash: str | None = None                # a dark line on the lids
+    lash: str | None = None                # lashes one can see from a table away, and what colour; others have a thin line
     # ears
     ear: tuple = (0.85, 0.88)
     ear_out: tuple = (26.0, 32.0)
@@ -77,29 +77,32 @@ class Face:
     red: float = 0.32                      # how much redder than the skin; 0.5 is a girl of eighteen, not lipstick
     flush: float = 1.0                     # nose, ears, cheeks: wind, tea and years
     wide: float = 1.0
-    teeth: tuple = ('cream', None)         # colour, and which one is missing: 0 to 5
+    teeth: tuple = ('cream', None)         # colour, and which one is missing, 0 to 5 of the six in the middle
     corner: tuple = (0.0, 0.1)             # they hang below zero
     lip_high: float = 0.0                  # the mouth nearer to the nose, or to the chin below zero, cm
     bite: float = 0.0                      # the lower lip before the upper one, or behind it, cm
     # colour
     shade: str | None = None               # a shaven beard
     neck: tuple = (4.3, 4.9)
+    cords: float = 0.6                     # what a neck is made of: two tendons from the ears to the collar, and the throat between
     seed: int = 1
 
 
-# What a mouth does: half width, corners up (right, left), open above and below the line, how far the
-# lips push out, how full they are, which teeth show, and how far it is moved to his left.
+# What a mouth does: half width, corners up (right, left), open above and below the line, how `square` the hole is (2
+# an almond, 5 a letter box), how far the lips push out, how full they are, which teeth show, and how far it is moved
+# to his left. `keeps`: how much is left of the corners he always has; round a hole as small as an egg they would make
+# a beak of it. Where teeth are clenched the corners go back to the cheeks: a hole with teeth in it is a scream.
 SHAPES = {
     'closed': dict(w=2.9),
     'small': dict(w=2.3, up=0.30, down=0.55, lips=0.95),
     'open': dict(w=2.55, up=0.70, down=1.45, lips=0.9, top=0.75),
-    'wide': dict(w=3.5, corner=(0.35, 0.45), up=0.50, down=0.85, lips=0.75, top=0.8),
-    'round': dict(w=1.35, up=0.85, down=0.95, push=0.75, lips=1.15),
-    'smile': dict(w=3.8, corner=(1.3, 1.45), lips=0.65),
+    'wide': dict(w=3.9, corner=(0.55, 0.65), up=0.55, down=0.90, square=2.8, lips=0.7, top=0.8),
+    'round': dict(w=1.35, up=0.85, down=0.95, push=0.75, lips=1.15, keeps=0.15),
+    'smile': dict(w=4.05, corner=(1.35, 1.5), lips=0.62),
     'half': dict(w=3.4, corner=(-0.1, 1.6), lips=0.7, aside=0.35),
     'pressed': dict(w=2.8, corner=(-0.35, -0.25), lips=0.35, push=-0.12),
-    'teeth': dict(w=3.3, corner=(0.10, -0.15), up=0.62, down=0.62, lips=0.6, top=1.0, low=1.0),
-    'ciyk': dict(w=3.75, corner=(-0.15, 0.55), up=0.28, down=0.42, lips=0.5, push=-0.1, top=0.9, aside=0.3),
+    'teeth': dict(w=4.0, corner=(-0.05, -0.25), up=0.70, down=0.72, square=5, lips=0.55, top=1.0, low=1.0),
+    'ciyk': dict(w=4.4, corner=(0.45, 0.80), up=0.46, down=0.46, square=4, lips=0.42, push=-0.12, top=0.75, low=0.75),
     'tucked': dict(w=2.7, corner=(-0.05, 0.55), lips=0.85, aside=-0.2, tuck=1),    # listening: one corner drawn in
 }
 LINE = -9.35                                                      # the height of the mouth
@@ -147,6 +150,7 @@ class Head:
         n0, n1 = f.neck
         start = np.array([0, low(-5.5), 2.0])
         h.add(limb(start, self.nape + (self.nape - start) * 0.9, n0, n1), r=0.02)
+        self._cords(h, start, n0, n1)
         chin = np.array([0, low(-13.0), -7.7]) + f.chin_at
         for w, i in ((1, 0), (-1, 1)):
             h.add(limb((w * f.jaw, low(-5.6) - 0.15 * i, 0.1), chin + [w * 1.3, 0.5, 0.6], 2.0, 1.9), r=0.02)
@@ -167,6 +171,25 @@ class Head:
             h.add(self.ear(s), r=0.006)
         self._lines(h)
         return h
+
+    def _cords(self, h, start, n0: float, n1: float) -> None:
+        """A neck that is only a tube is made of rubber as soon as he looks up."""
+        f = self.face
+        if f.cords <= 0:
+            return
+        way = self.nape - start
+        side = np.array([1.0, 0, 0])
+        front = unit(np.cross(way, side)) * (1 if np.cross(way, side)[2] < 0 else -1)
+        def at(t, deg, off):
+            a = np.radians(deg)
+            return start + way * t + (front * np.cos(a) + side * np.sin(a)) * (n0 + (n1 - n0) * t / 1.9 + off)
+        for w in (1, -1):
+            r = (0.50 + 0.22 * f.cords) * np.array([0.9, 1.0, 1.0, 0.9, 0.8])
+            h.add(bead([at(t, w * deg, -r[0] + 0.10 + 0.42 * f.cords) for t, deg in ((-0.05, 88), (0.30, 68), (0.62, 48), (0.95, 30), (1.35, 17))], r), r=0.006)
+            swell(h, at(0.70, w * 24, 0.1), (1.5, 3.4, 1.8), -0.45 * f.cords)
+        # The throat: two rings and a notch, where a voice comes from.
+        h.add(egg(at(0.50, 0, -0.75 + 0.35 * f.cords), (0.95, 1.05, 0.9)), r=0.008)
+        swell(h, at(1.22, 0, 0.0), (1.2, 1.5, 1.6), -0.55 * f.cords)
 
     def _hollows(self, h) -> None:
         f, low = self.face, self.low
@@ -291,14 +314,15 @@ class Head:
         return p / CM
 
     def _lips(self, h, kind: str) -> None:
-        f, m = self.face, dict(corner=(0, 0), up=0.0, down=0.0, push=0.0, lips=1.0, top=0.0, low=0.0, aside=0.0, tuck=None) | SHAPES[kind] | self.own.get(kind, {})
-        wide, y0 = m['w'] * f.wide, self.line
+        f, m = self.face, dict(corner=(0, 0), keeps=1.0, square=2.2, up=0.0, down=0.0, push=0.0, lips=1.0, top=0.0, low=0.0, aside=0.0, tuck=None) | SHAPES[kind] | self.own.get(kind, {})
+        # They all end on the piece that is swapped, with room for the corner and the cheek it pushes away.
+        wide, y0 = min(m['w'] * f.wide, np.abs(self.outline[:, 0]).max() - 0.55), self.line
         full = f.lips * m['lips']
         t = np.linspace(-1, 1, 9)
         x = t * wide - m['aside']
-        c = [(m['corner'][i] + f.corner[i]) for i in (1, 0)]
+        c = [(m['corner'][i] + f.corner[i] * m['keeps']) for i in (1, 0)]
         lift = np.where(t < 0, c[0], c[1]) * np.abs(t) ** 1.8
-        belly = np.clip(1 - np.abs(t) ** 2.2, 0, 1)
+        belly = np.clip(1 - np.abs(t) ** m['square'], 0, 1)
         up, down = y0 + lift + m['up'] * belly, y0 + lift - m['down'] * belly
         middle = self._front(h, np.stack([x, y0 + lift], 1))
         gap = m['up'] + m['down'] > 0
@@ -573,14 +597,18 @@ class Head:
         than an edge, and wet: the bag below it is skin."""
         f, w, i = self.face, SIDES[side], list(SIDES).index(side)
         at = self.eyes[side] * CM
-        upper = lid(f.eye, f.open[i], f.open[i] + 95, -f.slant * w, thick=0.20, fold=0.07).turn(z=-f.slant * w)
-        lower = lid(f.eye, f.below[i], f.below[i] - 60, 0, thick=0.14).turn(z=-f.slant * w)
-        for one, much in ((upper, 0.4), (lower, 0.5)):
-            one.point['wet'] = np.full(len(one.v), float(flushed(np.array([much]))[0]))
+        line = 6.0 if f.lash else 4.6
+        upper, crease = lid(f.eye, f.open[i], f.open[i] + 95, -f.slant * w, thick=0.20, line=line, fold=0.10 + 0.02 * f.hoods[i])
+        lower, _ = lid(f.eye, f.below[i], f.below[i] - 60, 0, thick=0.14)
+        upper.point['wet'] = np.where(crease, 0.62, float(flushed(np.array([0.4]))[0]))
+        lower.point['wet'] = np.full(len(lower.v), float(flushed(np.array([0.5]))[0]))
+        # Shut, an eye is a line and nothing else: a dark thread along the edge, and it is there on everybody.
+        row = np.repeat(np.arange(len(upper.counts) // 14), 14)
+        upper.material('hair', f.lash or 'bakelite_brown', where=lambda c, n: (row >= 1) & (row <= 3))
         if f.lash:
-            row = np.repeat(np.arange(len(upper.counts) // 14), 14)
-            upper.material('hair', f.lash, where=lambda c, n: (row >= 1) & (row <= 2))
-        return upper.move(*at), lower.move(*at)
+            upper = join(upper, lashes(f.eye, f.open[i], w, f.lash))
+        upper, lower = (one.turn(z=-f.slant * w).move(*at) for one in (upper, lower))
+        return upper, lower
 
 
 # --- small tools ---------------------------------------------------------------------------------------------------
@@ -588,7 +616,8 @@ class Head:
 def _teeth(row: int, x, edge, z: float, share: float, wide: float, aside: float, colour: str, missing: int | None) -> list[Shape]:
     """A row that somebody cut out of one piece: notches between them, and a lower edge that is not quite straight.
     `edge` is the lip they stand behind."""
-    n, broad = 6, 0.86
+    n, broad = 6 + 2 * int(max(0, wide - 0.3 - 2.15) / 0.86 + 0.5), 0.86
+    missing = None if missing is None else missing + (n - 6) // 2
     parts, run = [], []
     def done():
         if run:
@@ -723,22 +752,40 @@ def healed_inside(shape: Shape, ring: np.ndarray) -> Shape:
     return _onto_ring(healed(shape), ring)
 
 
-def lid(eye, edge, back, droop=0.0, thick=0.26, fold=0.0, across=14) -> Shape:
+def lid(eye, edge, back, droop=0.0, thick=0.26, line=0.6, fold=0.0, across=14) -> tuple[Shape, np.ndarray]:
     """Part of a bowl round the eye that turns about its corners. `edge` and `back` are degrees above
-    where the eye looks; `droop` lets the edge hang at one end."""
+    where the eye looks; `droop` lets the edge hang at one end. `line` is how many degrees of its front belong to the
+    lashes. `fold` cm deep is the crease it folds in when it opens: the points of that come back, too."""
     up = np.sign(back - edge)
     u = np.radians(np.linspace(-84, 84, across + 1))
     inner, outer = eye + 0.03, eye + thick
     # From the inside round the lashes to the outside and up.
-    rows = [(inner, 8), (inner + 0.03, 0.4), ((inner + outer) / 2, -1.6), (outer - 0.03, 0.6), (outer, 7)]
+    rows = [(inner, 8), (inner + 0.03, 0.4), ((inner + outer) / 2, -1.6), (outer + (0.02 if line > 1 else -0.03), 0.6), (outer, max(line, 7 if line < 1 else 0))]
     # Between two rows it cuts the corner of the ball below it: none may be far apart.
-    rows += [(outer - fold, 14), (outer, 22), (outer, 36)] if fold else [(outer, 20), (outer, 35)]
-    rows += [(outer, 50), (outer, abs(back - edge))]
+    rows += [(outer, 15), (outer + 0.02, 25), (outer - fold, 29), (outer + 0.03, 33), (outer, 41)] if fold else [(outer, 20), (outer, 35)]
+    rows += [(outer, 52), (outer, abs(back - edge))]
     p = np.empty((len(rows), len(u), 3))
     for i, (r, e) in enumerate(rows):
         hang = droop * np.sin(u) * np.clip(1 - e / 40, 0, 1)
+        # The crease comes down to the corners, as the edge does.
+        e = e - (9 * np.sin(u) ** 2 if fold and 20 < e < 45 else 0)
         a = np.radians(edge + up * e + hang)
         r = np.where(np.abs(u) > 1.2, r - (r - inner) * 0.4, r)
         p[i] = np.stack([r * np.sin(u), r * np.cos(u) * np.sin(a), -r * np.cos(u) * np.cos(a)], 1)
-    shape = Shape.grid(p * CM if up > 0 else p[::-1] * CM).smooth(120)
-    return shape.material('clay', 'skin').wear(0, 0.4)
+    crease = np.repeat([fold > 0 and e == 29 for _, e in rows], len(u))
+    if up < 0:
+        p, crease = p[::-1], crease[::-1]
+    return Shape.grid(p * CM).smooth(120).material('clay', 'skin').wear(0, 0.4), crease
+
+
+def lashes(eye: float, edge: float, w: int, colour: str) -> Shape:
+    """Threads out of the edge of a lid, longer towards the temple. They go with it: up when it is open, and down on the
+    cheek when it is shut."""
+    out = []
+    for deg, long in ((-34, 0.42), (-12, 0.55), (8, 0.68), (26, 0.80), (42, 0.92), (57, 1.0), (70, 0.85)):
+        u, a = np.radians(deg * w), np.radians(edge)
+        at = lambda r, more: r * np.array([np.sin(u), np.cos(u) * np.sin(a + np.radians(more)), -np.cos(u) * np.cos(a + np.radians(more))])
+        root = at(eye + 0.14, 1.5)
+        side = np.array([w * (0.12 + 0.30 * max(deg, 0) / 70) * long, 0, 0])
+        out.append(yarn([root, at(eye + 0.14 + 0.55 * long, -4) + side * 0.6, at(eye + 0.10 + 0.95 * long, 9) + side * 1.6], 0.15, (0.95, 0.12), 3, 3))
+    return join(out).material('hair', colour).wear(0, 0)

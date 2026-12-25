@@ -8,7 +8,7 @@ import * as acts from './acts.ts';
 import type { Outcome, Patching } from './acts.ts';
 import { ageCar } from './age.ts';
 import type { Trouble } from './age.ts';
-import { build } from './build.ts';
+import { build, fresh } from './build.ts';
 import type { NewCar } from './build.ts';
 import { drive } from './driver.ts';
 import { ask, comeIn, setOut } from '../drive/trip.ts';
@@ -18,7 +18,10 @@ import type { Observation, Stop, Test } from './observe/index.ts';
 import { Beside } from './observe/stops.ts';
 import { HOSE } from './observe/trials.ts';
 import { clamp } from '../num.ts';
-import { runFor, slotSpec } from './run.ts';
+import { clicks, fromShelf, lacks, quicker, shopOf } from '../trade/supply.ts';
+import type { Shop } from '../trade/supply.ts';
+import type { TradeContent, TradeState } from '../trade/types.ts';
+import { bolt, runFor, slotSpec } from './run.ts';
 import type { CarRun, Incident } from './run.ts';
 import type {
   AtTheWheel, BoltId, CarContent, CarId, CarState, CauseId, Controls, DriverId, Fluid, Grade, Hold, LogLine, MaterialId,
@@ -35,7 +38,10 @@ export type Act =
   | { type: 'bolt.fit'; bolt: BoltId }
   | { type: 'part.off'; slot: SlotId }
   | { type: 'part.on'; slot: SlotId }
-  | { type: 'part.fit'; slot: SlotId; grade: Grade }
+  /** Which one from the shelf, or any one of that grade. Where there is no shelf there is always one. Without either it is an original. */
+  | { type: 'part.fit'; slot: SlotId; grade?: Grade; thing?: number }
+  /** It is off, and is carried away: from now on it is a thing of its own. */
+  | { type: 'part.take'; slot: SlotId }
   | { type: 'part.swap'; slot: SlotId; with: SlotId }
   | { type: 'part.clean'; slot: SlotId; care: number }
   | { type: 'part.adjust'; slot: SlotId; to: number }
@@ -90,10 +96,10 @@ export type CarEvent =
   | On<{ type: 'car.stopped'; why: Stop; after: number }>;
 
 export interface CarShape {
-  state: CarsState & ClockState;
+  state: CarsState & ClockState & TradeState;
   command: CarCommand;
   event: CarEvent;
-  content: CarContent;
+  content: CarContent & Partial<TradeContent>;
 }
 
 type Here = Inside<CarShape>;
@@ -146,16 +152,16 @@ function write(game: Here, car: CarState, line: Omit<LogLine, 'day' | 'minute'>)
 }
 
 /** What the log remembers of an act: on what, how much, with what. */
-function gist(act: Act): Pick<LogLine, 'on' | 'much' | 'with' | 'said'> {
+function gist(act: Act, { car }: CarRun): Pick<LogLine, 'on' | 'much' | 'with' | 'said'> {
   switch (act.type) {
     case 'bolt.turn': return { on: act.bolt, much: act.to };
     case 'bolt.fit': return { on: act.bolt };
-    case 'part.fit': return { on: act.slot, with: act.grade };
+    case 'part.fit': return { on: act.slot, with: car.parts[act.slot]!.grade };
     case 'part.swap': return { on: act.slot, with: act.with };
     case 'part.clean': return { on: act.slot, much: act.care };
     case 'part.adjust': return { on: act.slot, much: act.to };
     case 'patch.put': return { on: act.slot, much: act.care, with: act.material };
-    case 'part.off': case 'part.on': case 'patch.off': return { on: act.slot };
+    case 'part.off': case 'part.on': case 'part.take': case 'patch.off': return { on: act.slot };
     case 'fluid.pour': return { on: act.fluid, much: act.amount };
     case 'fluid.drain': return { on: act.fluid };
     case 'fluid.stir': return { on: act.fluid, with: act.material };
@@ -169,13 +175,26 @@ function gist(act: Act): Pick<LogLine, 'on' | 'much' | 'with' | 'said'> {
   }
 }
 
-function perform(game: Here, run: CarRun, act: Act, by: Who): Outcome[] {
+/** A part in place of another: a thing from the shelf, or one of those that are simply there. */
+function fit(game: Here, run: CarRun, act: Extract<Act, { type: 'part.fit' }>, shop: Shop | null): Outcome[] {
+  const { slot, grade = 'original' } = act;
+  if (shop === null) return acts.fitPart(run, slot, (kind) => fresh(kind, run.kit.kinds[kind]!, grade, game.rng('shelf')));
+  const one = fromShelf(shop, act, slotSpec(run, slot).kind);
+  return one === null ? [{ type: 'act.blocked', on: slot, why: 'none', stops: [] }] : acts.fitPart(run, slot, () => one.part, one.thing);
+}
+
+/** A torque wrench lets go at the first click. Whoever wants more has to pull again. */
+const stopsAt = (run: CarRun, id: BoltId, to: number, shop: Shop | null): number =>
+  (to > 1 && shop !== null && bolt(run, id).turn < 1 && clicks(shop) ? 1 : to);
+
+function perform(game: Here, run: CarRun, act: Act, by: Who, shop: Shop | null): Outcome[] {
   switch (act.type) {
-    case 'bolt.turn': return acts.turnBolt(run, act.bolt, act.to);
+    case 'bolt.turn': return acts.turnBolt(run, act.bolt, stopsAt(run, act.bolt, act.to, shop));
     case 'bolt.fit': return acts.fitBolt(run, act.bolt);
     case 'part.off': return acts.takeOff(run, act.slot);
     case 'part.on': return acts.putOn(run, act.slot);
-    case 'part.fit': return acts.fitPart(run, act.slot, act.grade, game.rng('shelf'));
+    case 'part.fit': return fit(game, run, act, shop);
+    case 'part.take': return acts.carryOff(run, act.slot);
     case 'part.swap': return acts.swapParts(run, act.slot, act.with);
     case 'part.clean': return acts.cleanPart(run, act.slot, act.care);
     case 'part.adjust': return acts.adjustPart(run, act.slot, act.to);
@@ -255,10 +274,17 @@ function lives(game: Here, id: CarId, minutes: number): void {
 function doIt(game: Here, command: Act & { car: CarId; by: Who }): void {
   const run = atHand(game, command.car);
   const { car: id, by } = command;
+  const shop = shopOf(game.state, game.content);
+  const missing = shop === null ? null : lacks(shop, command);
+  if (missing !== null) {
+    game.emit({ type: 'act.blocked', on: missing, why: 'none', stops: [], car: id, by });
+    return;
+  }
   let cost = takes(game, command);
+  if (cost !== undefined && shop !== null) cost *= quicker(shop, command);
   if (command.type === 'car.test') {
     const seen = observe(run, command.test);
-    write(game, run.car, { by, act: command.type, ...gist(command) });
+    write(game, run.car, { by, act: command.type, ...gist(command, run) });
     afterTest(run, command.test);
     cost = took(seen, cost);
     watched.add(run.car);
@@ -266,14 +292,14 @@ function doIt(game: Here, command: Act & { car: CarId; by: Who }): void {
     watched.delete(run.car);
     return;
   }
-  const outcomes = perform(game, run, command, by);
+  const outcomes = perform(game, run, command, by, shop);
   if (outcomes.some(({ type }) => type === 'act.blocked')) {
     for (const outcome of outcomes) game.emit({ ...outcome, car: id, by });
     return;
   }
   // How hard somebody meant to pull says nothing about what became of the thread.
   for (const outcome of outcomes) if (outcome.type === 'bolt.stripped') write(game, run.car, { by, act: outcome.type, on: outcome.bolt });
-  write(game, run.car, { by, act: command.type, ...gist(command) });
+  write(game, run.car, { by, act: command.type, ...gist(command, run) });
   outcomes.forEach((outcome, i) => {
     // The clock is moved once, by the act itself and not by what spills on the way.
     game.emit({ ...outcome, car: id, by, ...(i === 0 && cost !== undefined ? { minutes: cost } : {}) });
@@ -341,7 +367,7 @@ export const cars: Module<CarShape, CarsState> = {
       game.emit({ type: 'car.aged', car, troubles });
     },
     'bolt.turn': doIt, 'bolt.fit': doIt,
-    'part.off': doIt, 'part.on': doIt, 'part.fit': doIt, 'part.swap': doIt, 'part.clean': doIt, 'part.adjust': doIt,
+    'part.off': doIt, 'part.on': doIt, 'part.fit': doIt, 'part.take': doIt, 'part.swap': doIt, 'part.clean': doIt, 'part.adjust': doIt,
     'patch.put': doIt, 'patch.off': doIt,
     'fluid.pour': doIt, 'fluid.drain': doIt, 'fluid.stir': doIt,
     'car.wipe': doIt, 'car.splash': doIt, 'tool.lay': doIt, 'tool.take': doIt, 'car.test': doIt, 'car.controls': doIt, 'car.wish': doIt, 'car.note': doIt,

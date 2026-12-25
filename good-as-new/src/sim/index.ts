@@ -20,15 +20,17 @@ import type { Prices } from './job/types.ts';
 import { people } from './people/module.ts';
 import type { PeopleCommand, PeopleEvent } from './people/module.ts';
 import type { PeopleContent, PeopleState } from './people/types.ts';
+import { trade } from './trade/module.ts';
+import type { TradeCommand, TradeContent, TradeEvent, TradeState } from './trade/types.ts';
 
 /** They tick and hear in this order. */
-const MODULES: readonly AnyModule[] = [clock, cars, job, people, driving, days];
+const MODULES: readonly AnyModule[] = [clock, cars, job, people, driving, days, trade];
 
-export interface GameState extends Base, ClockState, CarsState, JobState, PeopleState, DriveState, DaysState {}
-export type Command = ClockCommand | CarCommand | JobCommand | PeopleCommand | DriveCommand | DayCommand;
-export type GameEvent = ClockEvent | CarEvent | JobEvent | PeopleEvent | DriveEvent | DayEvent;
-/** Without people it is a game about cars alone, which is all that most tests and benches need. Without a plan nobody begins a day. */
-export type Content = CarContent & Partial<PeopleContent & { prices: Prices } & DayContent>;
+export interface GameState extends Base, ClockState, CarsState, JobState, PeopleState, DriveState, DaysState, TradeState {}
+export type Command = ClockCommand | CarCommand | JobCommand | PeopleCommand | DriveCommand | DayCommand | TradeCommand;
+export type GameEvent = ClockEvent | CarEvent | JobEvent | PeopleEvent | DriveEvent | DayEvent | TradeEvent;
+/** Without people it is a game about cars alone, which is all that most tests and benches need. Without a plan nobody begins a day, and without a trade every part is simply there. */
+export type Content = CarContent & Partial<PeopleContent & { prices: Prices } & DayContent & TradeContent>;
 export type Game = AnyGame<GameState, Command, GameEvent, Content>;
 
 export const createGame = (content: Content, seed: number): Game => start(MODULES, content, seed);
@@ -75,3 +77,6 @@ export type { Rhythm, Sign as Notice, SignKind, Smell, When } from './people/not
 export { comes, regard, street, trust } from './people/opinion.ts';
 export type { Signs, Trust } from './people/opinion.ts';
 export type * from './people/types.ts';
+export { finds as findsOn, HOWS, judged, speaks, storyOf, tryOn, waysTo } from './trade/feel.ts';
+export type { How as Trying } from './trade/types.ts';
+export type * from './trade/types.ts';

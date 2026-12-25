@@ -10,8 +10,11 @@ import { loadModel } from '../../../hands/model.ts';
 import { equip } from '../../../hands/verbs/all.ts';
 import type { Parts } from '../../../hands/verbs/pull.ts';
 import { CarRules } from '../../../hands/verbs/rules.ts';
+import { Senses } from '../../../hands/verbs/senses.ts';
 import { BESIDE, Verbs } from '../../../hands/verbs/verbs.ts';
 import type { GameEvent } from '../../../sim/index.ts';
+import { sparing } from '../../fx/sparse.ts';
+import type { Mould } from '../../render/model.ts';
 import { Trolley } from '../../shop/trolley.ts';
 import type { Shop } from '../shop.ts';
 import type { Car } from './cars.ts';
@@ -32,6 +35,8 @@ export class Hands {
   readonly verbs: Verbs;
   /** For whoever brings a new one in its box, or takes an old one away. */
   readonly parts: Parts;
+  /** What they find out with: fingers, the rod, the bottles, the key. */
+  readonly senses: Senses;
   readonly lid: Lid;
   readonly #shop: Shop;
   readonly #trolley: Trolley;
@@ -40,17 +45,19 @@ export class Hands {
   #takeDown = (): void => {};
 
   static async load(shop: Shop, base: string): Promise<Hands> {
-    const [hands, things, tools] = await Promise.all(['hands', 'hand_first', 'tools'].map((name) => loadModel(`${base}assets/packs/${name}.wasm`)));
-    return new Hands(shop, { hands: hands!, things: things!, tools: tools! });
+    const packs = Promise.all(['hands', 'hand_first', 'tools'].map((name) => loadModel(`${base}assets/packs/${name}.wasm`)));
+    const [[hands, things, tools], shelf] = await Promise.all([packs, shop.models.load('tools'), sparing]);
+    return new Hands(shop, { hands: hands!, things: things!, tools: tools! }, shelf);
   }
 
-  private constructor(shop: Shop, packs: ConstructorParameters<typeof Verbs>[0]['packs']) {
+  private constructor(shop: Shop, packs: ConstructorParameters<typeof Verbs>[0]['packs'], shelf: Mould) {
     this.#shop = shop;
-    const { stage, player, foley, cars, room, ground } = shop;
+    const { stage, sound, player, foley, cars, room, ground } = shop;
     const rules = new CarRules(shop.game, '', (event) => { this.#said.push(event); });
     this.verbs = new Verbs({ stage, player, foley, rules, packs, models: cars.models, view: null });
-    // Whatever else they learn joins them here.
     this.parts = equip(this.verbs);
+    // Whatever else they learn joins them here.
+    this.senses = new Senses({ verbs: this.verbs, stage, tools: packs.tools, shelf, graph: sound });
     this.#trolley = new Trolley(room, ground, stage.camera);
     this.lid = new Lid(this.verbs, this.parts, this.#trolley);
     this.#meets(null);
@@ -143,9 +150,10 @@ export class Hands {
     return this.#said.splice(0);
   }
 
-  /** On top of what the car looks like by itself. */
+  /** On top of what the car looks like by itself, and with what it sounds like by now. */
   show(): void {
     this.verbs.show();
+    if (this.#on !== null) this.senses.hear(this.#on.signals);
   }
 
   /** What scripts can point at. */

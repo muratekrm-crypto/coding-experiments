@@ -10,6 +10,7 @@ import { alongAt } from '../bay.ts';
 import type { Bolt } from '../bolts.ts';
 import { clamp } from '../ease.ts';
 import { GRAVITY } from '../feel.ts';
+import type { Side } from '../limb.ts';
 import { stuffOf } from '../touch.ts';
 import type { Stuff } from '../touch.ts';
 import { FETCHING } from '../work.ts';
@@ -27,8 +28,8 @@ const [STAYS, HEARD] = [0.22, 0.12];
 const FLAT = 0.72;
 /** Metres in which the lie of a surface shows, and seconds after which it lies wherever it is. */
 const [SPAN, LONGEST] = [0.002, 3];
-/** Metres of air a hand and a handle need above it. */
-const ROOM = 0.24;
+/** Metres of air a hand and a handle need above it, half as wide as an arm is, and how far above it the arm begins. */
+const [ROOM, ARM, WRIST] = [0.24, 0.035, 0.05];
 const HANDLE = [0, 0.04, 0.09, 0.14, 0.18];
 /** Degrees by which it may stand aside for that, the best first. */
 const ASIDE = [0, 20, -20, 40, -40, 60, -60];
@@ -155,19 +156,31 @@ export class Slipping implements Verb {
     loose.turned.premultiply(new Quaternion().setFromUnitVectors(shank, flat.normalize()));
     this.#lying.set(bolt, at);
     this.#put(bolt, at);
-    const aside = down ? undefined : ASIDE.find((much) => this.#reaches(at, much));
-    if (aside === undefined) bolt.lost = true;
-    else bolt.aside = aside;
+    if (down || !this.#fetches(bolt, at)) bolt.lost = true;
     this.#verbs.work.note(bolt.lost ? 'gone' : 'lies', bolt.spot.id);
   }
 
-  /** Whether a hand with a handle gets down to it. */
-  #reaches(at: Vector3, aside: number): boolean {
-    const { work: { limb }, bench: { tris } } = this.#verbs;
-    const along = alongAt(UP, FETCHING[limb.side].angle + aside);
+  /** Whether a hand gets down to it, first of all the one that is at work. The bolt keeps which one, and how. */
+  #fetches(bolt: Bolt, at: Vector3): boolean {
+    const first = this.#verbs.work.sideOf(bolt);
+    for (const side of [first, first === 'left' ? 'right' : 'left'] as const) {
+      const aside = bolt.spot.grips[side] === undefined ? undefined : ASIDE.find((much) => this.#reaches(at, side, much));
+      if (aside === undefined) continue;
+      Object.assign(bolt, { aside, fetches: side });
+      return true;
+    }
+    return false;
+  }
+
+  /** Whether a hand with a handle gets down to it like that. */
+  #reaches(at: Vector3, side: Side, aside: number): boolean {
+    const { bench: { tris } } = this.#verbs;
+    const along = alongAt(UP, FETCHING[side].angle + aside);
+    const across = new Vector3().crossVectors(UP, along).setLength(ARM);
     const low = at.clone().addScaledVector(UP, 0.012);
-    return !tris.crosses(low, low.clone().addScaledVector(along, HANDLE.at(-1)!))
-      && HANDLE.every((far) => tris.cast(low.clone().addScaledVector(along, far).addScaledVector(UP, ROOM), DOWN, ROOM - 0.004) === null);
+    // Between the blades of a fan there is room for a ray, and none for an arm.
+    const free = (far: number, side: number) => tris.cast(low.clone().addScaledVector(along, far).addScaledVector(across, side).addScaledVector(UP, ROOM), DOWN, ROOM - (side === 0 ? 0.004 : WRIST)) === null;
+    return !tris.crosses(low, low.clone().addScaledVector(along, HANDLE.at(-1)!)) && HANDLE.every((far) => [0, -1, 1].every((side) => free(far, side)));
   }
 
   leaves(): void {

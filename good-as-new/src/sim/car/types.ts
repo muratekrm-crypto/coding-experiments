@@ -540,8 +540,12 @@ export interface PartState {
   baked?: number;
   /** How it is set, in the unit its kind names. */
   adjust: number;
+  /** How many times faster than an original it wears, where its grade alone doesn't say. */
+  soft?: number;
   /** Off, it lies on the cloth and still knows its slot. */
   fitted: boolean;
+  /** Not even that: it has been carried off, and these numbers are only what it was like then. */
+  away?: true;
   patch: PatchState | null;
 }
 

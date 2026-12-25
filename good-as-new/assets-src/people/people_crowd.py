@@ -2,5 +2,5 @@
 from people.kit import crowd
 
 PACK = 'people_crowd'
-LIMIT = 160_000
+LIMIT = 172_000                                                   # all of them with all their coats, and eight mouths each
 build = crowd.build

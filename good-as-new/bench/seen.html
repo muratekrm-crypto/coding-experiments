@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bench: seen</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #0d0c0b;
+      }
+      #view {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #panel {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        width: 270px;
+        padding: 12px 14px;
+        font: 13px/1.5 system-ui, sans-serif;
+        color: #ede0c2;
+        background: #1d1b1ae0;
+        border-radius: 6px;
+      }
+      #panel label {
+        display: grid;
+        grid-template-columns: 82px 1fr;
+        gap: 8px;
+        align-items: center;
+      }
+      #panel p {
+        margin: 8px 0 0;
+      }
+      #panel button {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="panel" hidden>
+      <label>Cause <select id="cause"></select></label>
+      <label>Turns <input id="rpm" type="range" min="0" max="4500" step="50" value="800" /></label>
+      <label>Hot <input id="hot" type="checkbox" /></label>
+      <label>Evening <input id="evening" type="checkbox" /></label>
+      <label>Bonnet <input id="bonnet" type="checkbox" checked /></label>
+      <label>Paper <select id="how"><option>near</option><option>always</option><option>off</option></select></label>
+      <label>Larger <input id="larger" type="checkbox" /></label>
+      <label>Rod <select id="rod"></select></label>
+      <label>Crank <input id="crank" type="checkbox" /></label>
+      <button id="tear">Tear it off</button> <button id="over">Over the last one</button> <button id="away">Put away</button> <button id="jolt">Shut a door</button>
+      <p>Drag to look, WASD and QE to move, 1 to 9 for the cameras.</p>
+      <p id="now"></p>
+    </div>
+    <script type="module" src="../src/bench/seen.ts"></script>
+  </body>
+</html>

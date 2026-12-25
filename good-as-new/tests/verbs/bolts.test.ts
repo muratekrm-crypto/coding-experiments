@@ -163,4 +163,26 @@ describe('a bolt nobody sees', () => {
     undo(l, id);
     assert.equal(l.turn(id), 0);
   });
+
+  test('is undone by the pull that would have undone it before the head went there, even if one looks straight down at it', async () => {
+    const l = await lab({ cuts: false });
+    const { rig } = l.player;
+    for (const id of ['radiator_bolt_4', 'mount_l_bolt_2', 'rad_cap_thread']) {
+      l.verbs.finds(l.bolt(id));
+      l.verbs.craning.stop();
+      l.go(id);
+      l.step(1);
+      const now = l.seen(l.verbs.point(id)!);
+      assert.ok(Math.hypot(now.x - l.browser.x, now.y - l.browser.y) < 25, `${id} stays under a cursor that waits`);
+      const [yaw, { x, y }] = [rig.yaw, l.seen(l.verbs.point(`${id}+0.17`)!)];
+      l.browser.down();
+      l.frame();
+      l.moveTo(x, y, 0.4);
+      l.until(() => l.turn(id) === 0, 2);
+      assert.equal(l.turn(id), 0, id);
+      assert.ok(Math.abs(rig.yaw - yaw) < 0.5, `the picture swings by ${rig.yaw - yaw}`);
+      l.browser.up();
+      l.until(() => !l.work.busy, 2);
+    }
+  });
 });

@@ -8,7 +8,7 @@ import numpy as np
 
 from hands.sculpt import CM, egg, healed, limb, melted, pick, roomy
 from lib import Lump, Shape, Solid, join, lathe, slab, slice_of
-from lib.shape import unit
+from lib.shape import rotation, unit
 from people.kit.clay import Clay, clay, stroke
 from people.kit.frame import SIDES, Frame, hold
 from people.kit.stock import kept
@@ -253,8 +253,57 @@ def top(f: Frame, more=1.6, hem=None, flare=0.0, sleeves=1.95, room=1.3, neck='r
     if front is not None:
         t.cut(_gap(f, front, hem, more), r=0.007)
     if long or hem < f.hips[1] - 2:
-        return made(t, tris, detail, seed, lambda shape: f.dress(shape, arms=sleeves > 0, apart=24.0 if long else 14.0), hollows)
-    return made(t, tris, detail, seed, lambda shape: f.dress(shape, arms=sleeves > 0, legs=False), hollows)
+        return made(t, tris, detail, seed, lambda shape: _gives(f, f.dress(shape, arms=sleeves > 0, apart=24.0 if long else 14.0)), hollows)
+    return made(t, tris, detail, seed, lambda shape: _gives(f, f.dress(shape, arms=sleeves > 0, legs=False)), hollows)
+
+
+# How arms are lifted, degrees of his right one about the axes of the room.
+LIFTS = ((85, 0, 0), (70, 40, 0), (120, 0, 15), (0, 0, 75), (45, 0, 60), (-40, 0, 0))
+# Metres that a lining lies below what it lines.
+LINED = 0.0004
+
+
+def _gives(f: Frame, shape: Shape) -> Shape:
+    """Where a lifted arm folds cloth over, one looks through a small hole into the coat. The pull is spread a little
+    there, and what still folds has a `lining`: the same faces from the other side."""
+    names = list(shape.bones)
+    w, rest, normal = shape.weights.copy(), shape.v / CM, shape.face_normals()
+    of = np.repeat(np.arange(len(shape.counts)), shape.counts)
+    a, b = shape.corners, shape.corners[shape._next_corner()]
+    beside = np.bincount(a, minlength=len(rest))[:, None]
+    def folded() -> np.ndarray:
+        bad = np.zeros(len(shape.counts), bool)
+        for s, side in SIDES.items():
+            much = w[:, [i for i, name in enumerate(names) if name in (f'arm_{s}', f'elbow_{s}', f'fore_{s}', f'roll_{s}')]].sum(1)
+            if not much.any():
+                continue
+            at, share = f.shoulder[s], np.bincount(of, much[shape.corners]) / shape.counts
+            for turn in LIFTS:
+                r = rotation(*np.array(turn) * [1, side, side])
+                now = Shape.copy(shape)
+                now.v = rest * (1 - much[:, None]) + ((rest - at) @ r.T + at) * much[:, None]
+                meant = normal * (1 - share[:, None]) + normal @ r.T * share[:, None]
+                bad |= (now.face_normals() * meant).sum(1) < 0
+        return bad
+    for _ in range(5):
+        near = np.unique(shape.corners[folded()[of]])
+        around = np.zeros_like(w)
+        np.add.at(around, a, w[b])
+        w[near] = w[near] * 0.5 + (around / beside)[near] * 0.5
+    shape = hold(shape, **{name: w[:, i] for i, name in enumerate(names)})
+    bad = folded()
+    if bad.any():
+        shape.lining = pick(shape, bad)
+        shape.lining.bones, shape.lining.weights = list(shape.bones), shape.weights[np.unique(shape.corners[bad[of]])]
+        shape.lining.v -= np.asarray(shape.lining.point_normals()) * LINED
+        shape.lining._turn_inside_out()
+        shape.lining.paint('open', 1.8)
+    return shape
+
+
+def lined(shape: Shape) -> list[Shape]:
+    """All there is to sew together: only the outside is what other things lie on."""
+    return [shape, *([shape.lining] if hasattr(shape, 'lining') else [])]
 
 
 def _hollow(f: Frame, more: float, hem: float, flare: float, long: bool) -> Solid:

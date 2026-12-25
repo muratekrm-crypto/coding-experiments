@@ -8,8 +8,7 @@
  * They only read gestures and say what is wished. That a bolt creaks, holds and jumps is not
  * theirs to decide.
  */
-import { Vector3 } from 'three';
-import type { Ray } from 'three';
+import { Euler, Plane, Quaternion, Ray, Vector3 } from 'three';
 import type { Press } from '../input/gestures/types.ts';
 import type { Player } from '../world/camera/player.ts';
 import type { Bolt } from './bolts.ts';
@@ -115,8 +114,19 @@ export class Ways {
     return this.meant(press.ray);
   }
 
+  /** Metres the pointer goes from a press on, across what is there, as one sees it at the press. A head that leans over meanwhile is no pull. */
+  #across({ ray: { origin, direction } }: Press, at: Vector3): (ray: Ray) => Vector3 {
+    const { rig } = this.#player;
+    const faces = () => new Quaternion().setFromEuler(new Euler(rig.pitch, rig.yaw, 0, 'YXZ'));
+    const [eye, plane, faced] = [origin.clone(), new Plane().setFromNormalAndCoplanarPoint(direction, at), faces()];
+    const meets = (way: Vector3) => new Ray(eye, way).intersectPlane(plane, new Vector3()) ?? at;
+    const from = meets(direction).clone();
+    return (ray) => meets(ray.direction.clone().applyQuaternion(faces().invert()).applyQuaternion(faced)).clone().sub(from);
+  }
+
   #listenPull(): void {
     let bolt: Bolt | null = null;
+    let across: ((ray: Ray) => Vector3) | null = null;
     let last = 0;
     let speed = 0;
     let then = 0;
@@ -138,10 +148,12 @@ export class Ways {
         shaft.copy(this.#work.middle(bolt));
         way.crossVectors(bolt.out(), shaft);
         for (const each of [way, shaft]) each.addScaledVector(ahead, -each.dot(ahead)).normalize();
+        across = this.#across(press, bolt.ring(0));
         return { at: bolt.ring(0) };
       },
-      move: ({ moved, t }) => {
-        if (bolt === null || moved === null) return;
+      move: ({ ray, t }) => {
+        if (bolt === null || across === null) return;
+        const moved = across(ray);
         if (opens && this.#drawOn(bolt, (line ??= new Line(bolt, way, lying, this.#work.known(bolt) >= LINE.nips)), t, moved)) return;
         const far = moved.length();
         const right = far < 1e-6 ? 0 : moved.dot(way) / far;

@@ -483,6 +483,8 @@ export class Verbs {
     this.#found.clear();
     this.bench.read();
     this.work.recall(!this.elsewhere.out);
+    // One that lies in the dish, or is on a part that has come off, somebody has had in their hands. About one that is missing nobody knows.
+    for (const bolt of this.work.bolts) if (!bolt.lost && (!bolt.in || !this.#there(bolt.spot.id))) this.#found.add(bolt.spot.id);
     for (const verb of this.#verbs) verb.recall?.();
     this.#tool = null;
     this.#pair.leave();
@@ -539,7 +541,8 @@ export class Verbs {
     this.work.step(dt);
     const { task } = this.work;
     const bolt = task === null ? undefined : this.work.bolts.find(({ spot }) => spot.id === task.bolt);
-    if (bolt !== undefined) this.craning.after(bolt);
+    // Not for one that a hand only gets ready for: under a cursor that waits nothing goes away.
+    if (bolt !== undefined && this.ways.holding) this.craning.after(bolt);
     this.craning.step(dt, this.player.rig.settings.cuts);
     this.#pair.step(dt);
     this.bench.hold(this.work.bolts.filter(({ ours }) => ours));

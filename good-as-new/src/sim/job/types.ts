@@ -99,6 +99,8 @@ export interface OldPart {
   slot: SlotId;
   /** `asked`: they'll want it. `waits`: they stand there with an open hand. */
   how: 'asked' | 'waits' | 'cloth' | 'box' | 'gone';
+  /** "Another one?" The job on which they have paid for the last. */
+  again?: number;
 }
 
 /** How somebody came to know. */
@@ -127,6 +129,8 @@ export interface Moment {
 export interface Old {
   kind: KindId;
   bad: number;
+  /** Anybody could see on it what was wrong. */
+  plain?: true;
 }
 
 export interface Job {
@@ -181,6 +185,8 @@ export interface Job {
   shake: Shake | null;
   /** What was agreed. */
   price: number | null;
+  /** What of it they have paid first, because there was nothing in the tin to buy the part with. */
+  ahead?: number;
   /** It was done before you named a price, and they could hear that. */
   already?: true;
 

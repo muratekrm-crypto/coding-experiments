@@ -27,7 +27,7 @@ FLESH = {
     'round': dict(chest=(15.6, 11.8), waist=(16.0, 12.8), seat=(17.6, 14.0), belly=4.0, sag=0.7, bust=5.5, sleeve=(5.9, 4.9, 3.4), leg=(9.0, 6.6, 5.0)),
 }
 FRAMES = {name: Frame(replace(BODY, **flesh)) for name, flesh in FLESH.items()}
-MOUTHS = ('closed', 'small', 'open', 'wide', 'smile', 'pressed')
+MOUTHS = ('closed', 'small', 'open', 'wide', 'round', 'smile', 'pressed', 'teeth')
 
 # Each one is one idea taken too far, because eight sensible faces are one face under eight haircuts. Every number
 # that makes a likeness goes from one end to the other here: how far the eyes are apart and how big they are, how
@@ -166,7 +166,7 @@ def _on_top(pack: Pack, people: dict, first: Person) -> None:
 def _wardrobe(pack: Pack, first: Person) -> dict:
     """Sews all of it and gives back what is worn together."""
     def put(name, shape, *trims_, **more):
-        pack.add(name, join([shape, *trims_]) if trims_ else shape, skin=first.bones, lods=LODS, allow=('floating',), **more)
+        pack.add(name, join([*cloth.lined(shape), *trims_]), skin=first.bones, lods=LODS, allow=('floating',), **more)
         return shape
     hem = lambda f, on, y, **k: trims.hem_band(f, on, y, **k)
 

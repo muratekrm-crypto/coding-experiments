@@ -87,11 +87,14 @@ def lower_edge(shape: Shape, side: str) -> list[float]:
 
 @kept
 def moustache(head: Head, skin: Skin, rng, wide=3.6, thick=0.42, drop=1.6, full=1.0, colour='hair', stray='hair_grey', sides=9, gap=0.15) -> Shape:
-    """Thread by thread, combed to both sides. `drop` cm that the ends hang, below zero they turn up."""
-    top = min(head.low(-7.0), head.under_nose + 0.45)
+    """Thread by thread, combed to both sides. `drop` cm that the ends hang, below zero they turn up. It is trimmed over
+    the lip: one has to see whether he has his mouth open."""
+    top = min(max(head.low(-7.0), head.line + 2.0), head.under_nose + 0.45)
+    lip = head.line + 0.62
+    trimmed = lambda x, y: max(y, lip - 6.0 * ease((abs(x) - 2.5 * head.face.wide) / 1.6) - top)
     parts = []
     for w in (1, -1):
-        middle = [skin.front(w * x * wide / 3.6, top - y, 0.25 * full) for x, y in ((0.15, 0.35), (1.5, 0.55), (2.8, 1.0 + drop * 0.25), (3.7, 1.5 + drop * 0.8))]
+        middle = [skin.front(w * x * wide / 3.6, top + trimmed(x * wide / 3.6, -y), 0.25 * full) for x, y in ((0.15, 0.35), (1.5, 0.55), (2.8, 1.0 + drop * 0.25), (3.7, 1.5 + drop * 0.8))]
         core = clay(0.005, ('hair', colour)).add(bead(middle, np.array([0.6, 0.8, 0.6, 0.2]) * (0.55 + 0.45 * full)))
         parts.append(core.shape(80, detail=0.0018, uneven=0.0002))
         for coat, count in ((0, sides), (1, sides - 1)):
@@ -103,7 +106,7 @@ def moustache(head: Head, skin: Skin, rng, wide=3.6, thick=0.42, drop=1.6, full=
                 pts = np.array([(gap + 1.6 * k * s, 0.0 + 0.1 * k, 0.1), (gap + (0.2 + 2.4 * k) * s, -0.35 - 0.1 * k, 0.75 * full), (gap + (0.4 + 3.0 * k ** 0.9) * s, -1.2 - 0.3 * k - drop * 0.3 * k, 0.8 * full),
                                 (gap + (0.5 + 3.8 * k ** 0.85) * s, -1.9 * (0.55 + 0.45 * full) - drop * k ** 1.5, 0.3 * full)])
                 pts[1:, :2] += rng.uniform(-0.14, 0.14, (3, 2))
-                line_ = [skin.front(w * x, top + y, off * (1 + 0.35 * coat)) for x, y, off in pts]
+                line_ = [skin.front(w * x, top + trimmed(x, y), off * (1 + 0.35 * coat)) for x, y, off in pts]
                 parts.append(yarn(line_, thick * rng.uniform(0.85, 1.1) * (1 - 0.1 * coat), (0.7, 0.16), 3, 5).material('hair', colour if rng.random() < 0.82 else stray))
     shape = join(parts).wear(0, 0.45)
     p = shape.v / CM

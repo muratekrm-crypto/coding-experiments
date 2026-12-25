@@ -21,7 +21,8 @@ const thrown = ({ own }: Lived): boolean => own.heard.some((event) => event.type
 
 test('whoever pads every bill is well ahead after ten days and far behind after a month', () => {
   const crook = lived('pads the bill');
-  assert.ok(crook.tin[9]! > 1.2 * honest.tin[9]!, `after ten days ${crook.tin[9]} against ${honest.tin[9]}`);
+  // Not further than this: whoever sells the same thing to the same people is soon asked "another one?"
+  assert.ok(crook.tin[9]! > 1.1 * honest.tin[9]!, `after ten days ${crook.tin[9]} against ${honest.tin[9]}`);
   assert.ok(crook.money < 0.85 * honest.money, `after a month ${crook.money} against ${honest.money}`);
   assert.ok(thrown(crook), 'nobody has thrown a shoe');
   assert.ok(crook.lost > 3 * honest.lost, 'they come to him all the same');
