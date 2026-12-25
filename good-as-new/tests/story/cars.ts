@@ -16,4 +16,10 @@ export function tomorrow(plan: Plan): Plan {
   return { ...plan, days: [today!, { on: today!.on + 1, room: 1, scenes: [], visits: [visit('tomorrow', { who: null, car: null, at: 'noon' })] }] };
 }
 
+/** A day with nobody in it, and then the second one of the slice with nobody in it but her. */
+export const wedding = (look: Look): Plan => ({
+  ...slice, sky: slice.sky.map((one) => ({ ...one, rain: look === 'rain' ? 1 : 0, look })),
+  days: [{ on: 1, room: 0, scenes: [], visits: [] }, { ...slice.days[1]!, room: 1 }],
+});
+
 export const OPENS = ['pull the chain', 'pull the chain', 'pull the chain', 'wait'] as const;

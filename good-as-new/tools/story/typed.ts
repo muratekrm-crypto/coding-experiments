@@ -88,6 +88,8 @@ export function typed(line: string, stage: Stage): string | null {
     stage.you({ type: 'you.waits' });
     const before = stage.log.length;
     shop.bench.send({ type: 'clock.wait', minutes: WAITS });
+    // Whoever had till four looks at the clock whether you do anything or not.
+    if (shop.bench.hasCar) shop.bench.street();
     for (let waited = 0; waited < 16 && (stage.log.length === before || waited < 4); waited += 1) stage.pass(1);
     return '';
   }

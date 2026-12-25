@@ -54,6 +54,11 @@ export const DAYS = {
   envelope: 0.5,
   /** What has to stay in the tin before an old debt is taken out of it: a belt, and tomorrow's bread. */
   misses: 60,
+  /**
+   * A wedding: minutes to the town hall and the pace and the revs of it, minutes of waiting, and then the minutes at
+   * walking pace, in metres a second. `corner`: seconds from one stop to the next, and `stands` how long each takes.
+   */
+  convoy: { there: { minutes: 6, speed: 8, revs: 0.4 }, waits: 60, minutes: 30, speed: 1.7, revs: 0.4, step: 15, corner: 240, stands: 45 },
   /** Minutes a crate of bolts takes. */
   bolts: 240,
 } as const;

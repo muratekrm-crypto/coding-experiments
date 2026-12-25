@@ -25,7 +25,7 @@ The rules (`src/sim`) decide what is true, the stock (`docs/words.md`) has the s
 - **How often.** `again: 'never' | 'day' | 'visit' |` seconds. Several scenes with the same `tells` are several ways to tell one thing: the first that can is enough. `instead` names lines of the rules this scene says in its own way.
 - **A step** is over when everything in it has been done and said, or with `until`. The next is the one below it, or what `then` says. `meanwhile` answers something without leaving the step. `quiet: true`: nobody opens their mouth, whatever they have on their mind, until it is over or *you* say something.
 - **Clocks.** `after` (seconds in this step) and `still` (seconds nobody has spoken or touched anything) only ever stand in an `any`, beside something that can happen. And every `until` has one: whoever does nothing still gets to see the end.
-- **What it asks of the rules**: `order: 'open' | 'greet' | 'let go' | 'rest' | 'close' | 'pass' | 'over'`. Nothing else in a scene changes the game.
+- **What it asks of the rules**: `order: 'open' | 'greet' | 'let go' | 'send off' | 'rest' | 'convoy' | 'close' | 'pass' | 'over'`. Nothing else in a scene changes the game.
 
 The conditions and facts, with a line on each, are in `types.ts`; places in `places.ts`; everything one can be seen doing in `acts.ts`.
 

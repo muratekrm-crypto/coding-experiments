@@ -13,7 +13,27 @@ const long: Cond = { is: 'idle', of: { min: 18 } };
 const both: Cond = { all: [work, quiet] };
 const dropped: Cond = { any: [{ lately: 'thing.lost', within: 12 }, { lately: 'bolt.stripped', within: 12 }] };
 
+/** One afternoon, and nobody else has a car to think of. */
+const wedding: Cond = { all: [{ is: 'feast' }, work, quiet] };
+/** He sits in the back until she drives him somewhere. */
+const inTheBack: Cond = { all: [{ is: 'feast' }, { is: 'owner', of: 'bride' }, { is: 'stage', of: ['talk', 'work'] }] };
+
 export const talks: readonly Talk[] = [
+  // ---- Nilgün, who has till four, and somebody in the back seat
+  { says: 'bride.waits.2', if: { all: [wedding, { any: [{ lately: 'part.off', within: 12 }, { lately: 'fluid.drained', within: 12 }, { lately: 'fluid.spilled', within: 12 }] }] }, does: 'bride.lifts', looks: 'floor' },
+  { says: 'bride.waits.4', if: { all: [wedding, { lately: 'car.observed', within: 14 }, { is: 'you', of: 'engine' }] }, does: 'any.says', at: 'roof', looks: 'car' },
+  { says: 'bride.waits.5', if: { all: [wedding, { is: 'hour', of: { min: 15 } }] }, does: 'bride.says', looks: 'you' },
+  { says: 'bride.talks.1', if: wedding, does: 'bride.bus', at: 'calendar', looks: 'calendar' },
+  { says: 'bride.talks.2', if: { all: [wedding, { played: 'bride.bus' }] }, does: 'bride.bus again', at: 'gate', looks: 'street' },
+  { says: 'bride.talks.3', if: { all: [wedding, { played: 'bride.bus again' }] }, does: 'any.says', looks: 'nothing', hush: 3 },
+  { says: 'father.says.3', if: { all: [inTheBack, quiet, { played: 'bride.bus' }] }, does: 'father.says', at: 'back seat', looks: 'nothing', hush: 3 },
+  { says: 'father.says.2', if: { all: [inTheBack, { any: [{ lately: 'engine.started', within: 20 }, { played: 'father.clutch', within: 60 }] }] }, does: 'father.clutch', at: 'back seat', looks: 'nothing' },
+  { says: 'father.says.1', if: { all: [inTheBack, quiet, { played: 'father.key' }] }, does: 'father.says', at: 'back seat', looks: 'nothing', hush: 4 },
+  { says: 'bride.waits.3', if: { all: [wedding, { is: 'loud', of: false }] }, does: 'any.says', at: 'gate', looks: 'street', hush: 3 },
+  { says: 'father.says.6', if: { all: [inTheBack, quiet, { is: 'silent', of: { min: 20 } }] }, does: 'father.says', at: 'back seat', looks: 'nothing' },
+  { says: 'father.says.5', if: { all: [inTheBack, quiet, { is: 'silent', of: { min: 20 } }] }, does: 'father.says', at: 'back seat', looks: 'nothing' },
+  { says: 'father.says.4', if: { all: [inTheBack, quiet, { is: 'silent', of: { min: 25 } }] }, does: 'father.says', at: 'back seat', looks: 'nothing' },
+
   // ---- Hayri Bey: to stay, and to be no trouble
   { says: 'hayri.watches.4', if: { all: [work, dropped] }, does: 'hayri.floor', looks: 'floor' },
   { says: 'hayri.watches.5', if: { all: [work, { lately: 'bolt.cracked', within: 12 }] }, does: 'hayri.handkerchief', at: 'you', with: 'handkerchief' },
@@ -61,6 +81,9 @@ export const talks: readonly Talk[] = [
   { says: 'fikret.talks.3', if: both, does: 'fikret.says' },
   { says: 'fikret.talks.6', if: { all: [work, { is: 'silent', of: { min: 30 } }] }, does: 'fikret.listens', looks: 'you' },
   { says: 'fikret.talks.4', if: { all: [both, { played: 'fikret.pocket' }, { is: 'silent', of: { min: 30 } }] }, does: 'fikret.pocket', at: 'passenger', looks: 'nothing', hush: 6 },
+  { says: 'fikret.whispers.1', if: { all: [both, { played: 'fikret.mirror', within: 60 }] }, does: 'fikret.whispers', at: 'roof', looks: 'car', hush: 4 },
+  { says: 'fikret.whispers.3', if: { all: [busy, quiet, { lately: 'bolt.turned', within: 15 }, { played: 'fikret.whispers' }] }, does: 'fikret.whispers', at: 'roof', looks: 'hands' },
+  { says: 'fikret.whispers.2', if: { all: [both, { played: 'fikret.pats', within: 40 }] }, does: 'fikret.whispers', at: 'roof', looks: 'car', hush: 5 },
   { says: 'fikret.talks.7', if: both, does: 'fikret.pats', at: 'roof', looks: 'car' },
   { says: 'fikret.talks.8', if: both, does: 'fikret.says' },
   { says: 'fikret.talks.5', if: { is: 'hour', of: { min: 16 } }, does: 'fikret.stretches', hush: 4 },
@@ -117,6 +140,11 @@ export const bearings: readonly Bearing[] = [
   // ---- Everybody else
   { who: 'seref', line: 'shake.middle', does: 'seref.hand', at: 'you', looks: 'hands' },
   { who: 'seref', line: 'street.seref', does: 'seref.stays', at: 'bench', with: 'tray', hush: 2 },
+  // In white, with both hands full of dress. Everything else she does like anybody.
+  { who: 'bride', line: ['telling.noise', 'answer.now'], if: { is: 'feast' }, does: 'any.says', at: 'your side', looks: 'you', hush: 2 },
+  { who: 'bride', line: 'hand.pays', if: { is: 'feast' }, does: 'any.says', at: 'pay', with: 'money', looks: 'hands' },
+  { who: 'bride', line: ['hand.new', 'own.hears', 'claim.relieved'], if: { is: 'feast' }, does: 'any.says', looks: 'you', hush: 3 },
+  { who: 'bride', line: 'answer.mine', if: { is: 'feast' }, does: 'any.says', at: 'tail', looks: 'nothing', hush: 4 },
   { who: 'anybody', line: 'shake.usual', does: 'any.hand', at: 'you', looks: 'hands' },
   { who: 'anybody', line: 'shake.offers', does: 'any.hand', at: 'you', looks: 'you' },
   { who: 'anybody', line: 'hand.pays', does: 'any.pays', at: 'you', with: 'money', looks: 'hands' },

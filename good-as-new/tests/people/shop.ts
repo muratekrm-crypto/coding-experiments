@@ -25,7 +25,17 @@ export function shop(seed: number, game = createGame(demirkuyu, seed)): Shop {
     heard.push(...events);
     return events;
   };
-  return { game, heard, do: (command) => { game.dispatch(command); game.drain(); } };
+  return {
+    game, heard,
+    do(command) {
+      // In the days somebody is met when they are planned. Here everybody just comes.
+      if (command.type === 'car.arrive' && demirkuyu.people[command.car.owner]?.marries !== undefined && game.state.people[command.car.owner] === undefined) {
+        game.dispatch({ type: 'people.meet', id: command.car.owner });
+      }
+      game.dispatch(command);
+      game.drain();
+    },
+  };
 }
 
 /** The hands of tools/sim know one car, called 'car', and work for 'me'. Here is any car, and they are yours. */

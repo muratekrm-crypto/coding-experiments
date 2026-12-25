@@ -10,7 +10,7 @@ import type { NoiseKind } from '../car/signals.ts';
 import type { CarSpec, CarState, LogLine } from '../car/types.ts';
 import type { Rng } from '../rng.ts';
 import type { Facts, Impression, LineId, Onset } from './lines.ts';
-import { needOf } from './needs.ts';
+import type { Needed } from './needs.ts';
 import type { Rhythm, Sign, When } from './notice.ts';
 import { TUNE } from './tune.ts';
 import type { Ask, Character } from './types.ts';
@@ -134,6 +134,7 @@ export interface Known {
   word: number;
   owner: (by: string) => boolean;
   roll: Rng;
+  need: Needed;
 }
 
 /**
@@ -152,7 +153,7 @@ function knows({ witness, nose, shares, dates }: Character, ask: Ask): boolean {
 
 /** What they answer. A liar says one thing too many. */
 export function answer(who: Character, ask: Ask, known: Known): Saying {
-  const { signs, since, what, car, spec, opened, word, owner, roll } = known;
+  const { signs, since, what, car, spec, opened, word, owner, roll, need } = known;
   const first = signs[0];
   const would = knows(who, ask);
   const no = say(would ? 'answer.no' : 'answer.unnoticed', { ask });
@@ -182,6 +183,6 @@ export function answer(who: Character, ask: Ask, known: Known): Saying {
       const part = about?.kind ?? null;
       return mine ? say('answer.did', { part, act: line.act }) : say('answer.who', { who: line.by, part, days: opened.day - line.day });
     }
-    case 'why': return say('answer.needs', needOf(who, opened.day));
+    case 'why': return say('answer.needs', need);
   }
 }

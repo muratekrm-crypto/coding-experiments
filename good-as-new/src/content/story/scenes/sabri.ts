@@ -64,7 +64,8 @@ export const sabri: readonly Scene[] = [
   },
   {
     id: 'backgammon', about: 'one of them can\'t see the dice, the other can\'t hear them', rank: 'own', cast: ['sabri'], needs: ['sabri'], again: 'day',
-    if: { all: [{ is: 'open' }, { is: 'number', of: { min: 2 } }, { is: 'hour', of: [13, 14, 15, 16] }, { is: 'engine', of: false }, { is: 'silent', of: { min: 20 } }] },
+    // Not with a bride in the shop.
+    if: { all: [{ is: 'open' }, { not: { is: 'feast' } }, { is: 'number', of: { min: 2 } }, { is: 'hour', of: [13, 14, 15, 16] }, { is: 'engine', of: false }, { is: 'silent', of: { min: 20 } }] },
     steps: [
       { name: 'writes it down', does: [{ who: 'sabri', does: 'sabri.writes', at: 'floor', with: 'chalk', looks: 'floor', says: 'sabri.chalk.5' }],
         // If the evening has come in between, he has had his say, and stays.

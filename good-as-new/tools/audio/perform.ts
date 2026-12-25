@@ -44,19 +44,50 @@ export function perform(scene: Scene, rate = 48000): Stem[] {
     voice.outputs.map((name, i) => ({ name, bus: VOICES[kind].bus, sound: buffers[i]!.subarray(lead) })));
 }
 
-/** Percent of one core a voice needs with these parameters. The best of a few runs, to leave out other programs. */
+/** What a millisecond of `yard()` is worth: how long it takes when nothing else runs on the machine this was written on. */
+const YARD = 15.5;
+const LINE = new Float32Array(1024);
+
+/** A piece of arithmetic that is always the same, a sine through a filter with a delay line, and the time of its own it took. */
+function yard(): number {
+  const before = process.cpuUsage();
+  let a = 0;
+  let b = 0;
+  let x = 0;
+  for (let i = 0; i < 1e6; i++) {
+    x += 0.0371;
+    const y = Math.sin(x) + 1.6 * a - 0.7 * b + 0.1 * LINE[i & 1023]!;
+    b = a;
+    a = y;
+    LINE[i & 1023] = 0.3 * y;
+  }
+  const { user, system } = process.cpuUsage(before);
+  return (user + system) / 1e3;
+}
+
+/**
+ * Percent of one core that `work` needs for a second of sound, as if nothing else ran on the machine. Whoever shares a
+ * processor makes everything dearer, also what one counts in one's own time, by a half or twice as much. But `yard()`,
+ * done in between, gets dearer with it: a piece of work costs so and so many yards, however crowded it is.
+ */
+export function percent(work: () => void, rounds = 12): number {
+  const each: number[] = [];
+  for (let round = 0; round < rounds + 2; round++) {
+    const [first, before] = [yard(), process.cpuUsage()];
+    work();
+    const { user, system } = process.cpuUsage(before);
+    // The first two rounds still include compiling.
+    if (round >= 2) each.push(((user + system) / 1e4 / ((first + yard()) / 2)) * YARD);
+  }
+  return each.sort((a, b) => a - b)[each.length >> 1]!;
+}
+
+/** Percent of one core a voice needs with these parameters. */
 export function cost<K extends VoiceKind>(kind: K, params: Parameters<ReturnType<(typeof VOICES)[K]['make']>['set']>[0], rate = 48000): number {
   const voice = VOICES[kind].make(rate) as Voice<object>;
   const out = voice.outputs.map(() => new Float32Array(QUANTUM));
   voice.set(params);
-  let best = Infinity;
-  for (let round = 0; round < 6; round++) {
-    const seconds = 3;
-    const before = process.cpuUsage();
-    for (let at = 0; at < seconds * rate; at += QUANTUM) voice.render(out, QUANTUM);
-    const { user, system } = process.cpuUsage(before);
-    // The first round still includes compiling.
-    if (round > 0) best = Math.min(best, (user + system) / 1e4 / seconds);
-  }
-  return best;
+  return percent(() => {
+    for (let at = 0; at < rate; at += QUANTUM) voice.render(out, QUANTUM);
+  });
 }

@@ -1,6 +1,6 @@
 # The frame and the set
 
-The frame (`src/app/app.ts`) owns the window, the papers, the saves, the sound and the picture. What is played in it is a **scene** (`src/app/scene.ts`): it owns a game and everything one sees and hears of it. `?scene=shop` opens the shop, nothing opens the first build. The shop is `src/world/scenes/shop.ts`, and beside it in `shop/` lies one file for each thing it owns.
+The frame (`src/app/app.ts`) owns the window, the papers, the saves, the sound and the picture. What is played in it is a **scene** (`src/app/scene.ts`): it owns a game and everything one sees and hears of it. The address by itself opens the shop, `?scene=onebolt` the first build there was. The shop is `src/world/scenes/shop.ts`, and beside it in `shop/` lies one file for each thing it owns.
 
 ## Who owns what
 

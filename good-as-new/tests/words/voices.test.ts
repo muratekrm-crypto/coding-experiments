@@ -56,8 +56,8 @@ describe('three voices', () => {
     assert.ok(short >= hurt.length * 0.8, `${short} of ${hurt.length}`);
   });
 
-  test('Sabri has five words, unless he shouts', () => {
-    const wordy = everything('sabri').filter((one) => longest(one) > 5 && one.say !== one.say.toUpperCase());
+  test('Sabri has five words, unless he shouts, and six for the key that he has hung up', () => {
+    const wordy = everything('sabri').filter((one) => longest(one) > (/^It hangs here/.test(one.say) ? 6 : 5) && one.say !== one.say.toUpperCase());
     assert.deepEqual(list(wordy), []);
   });
 

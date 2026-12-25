@@ -9,7 +9,7 @@ import type { Around, Weather } from './types.ts';
 /** What an ordinary day under such a sky is like, for whoever has no calendar to look it up in. */
 export const DEGREES: Readonly<Record<Weather, number>> = { sun: 22, grey: 13, rain: 11, snow: 0 };
 
-export function aroundOf({ jobs, days, desk }: GameState, who: PersonId, day: number, degrees: number): Around {
+export function aroundOf({ jobs, days, desk, people }: GameState, who: PersonId, day: number, degrees: number): Around {
   const planned = days.number > 0;
   const open = days.stage === 'open' || !planned;
   // With the shutter down only what they have left with you is still in here.
@@ -27,6 +27,7 @@ export function aroundOf({ jobs, days, desk }: GameState, who: PersonId, day: nu
     dear: todays.filter(({ claim, paid }) => claim !== null && paid > claim.fair).map((one) => one.who),
     said: [...new Set(todays.flatMap(({ said, unfound }) => (said === null || unfound === true ? [] : [said.say])))],
     untrue: [...new Set(todays.flatMap(({ lied = [] }) => lied))],
+    feast: people[who]?.feast === day,
     amends: todays.some(({ back }) => jobs.find(({ id }) => id === back)?.outcome === 'settled'),
   };
 }

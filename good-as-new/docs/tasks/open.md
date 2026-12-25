@@ -9,6 +9,7 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | `assets-src/cars/keklik/skin.py` belongs in `assets-src/lib/` before a second car is built | second car |
 | Wet ground hardly looks wet: ripples, darker stone, long reflections | 1.18 |
 | Snow takes the treble out of the street, not yet out of the echo and your own hands | winter milestone |
+| Snow lies on the road (1.18), but the plane tree beside the shop still stands in full green, and roofs, canopy and cars have none | 5.03 |
 | A cloudburst with everything on costs 7 % of a core for the street alone (limit was 6) | when frame time is looked at |
 | Brakes, wheels, joints and `strangers` have no effect in the simulation yet | in the briefs of 3.03 and 3.08 |
 | On `low` only 7 % of the triangles are left with one car and one man: every pack needs a coarser copy | 1.02 to 1.11 |

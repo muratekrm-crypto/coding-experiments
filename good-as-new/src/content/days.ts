@@ -8,7 +8,7 @@ import type { CauseId } from '../sim/car/types.ts';
 import type { Look, PartOfDay, Plan, PlannedVisit, Sky } from '../sim/day/types.ts';
 import { instead, passing, WRONG } from './day-causes.ts';
 
-type More = Partial<Pick<PlannedVisit, 'how' | 'only' | 'just' | 'sure'>>;
+type More = Partial<Pick<PlannedVisit, 'how' | 'only' | 'just' | 'sure' | 'clock' | 'corner'>>;
 
 const visit = (who: string | null, car: string | null, at: PartOfDay, causes: readonly CauseId[], since: number, more: More = {}): Omit<PlannedVisit, 'id'> =>
   ({ who, car, at, causes, since, ...more });
@@ -22,6 +22,8 @@ const gulizar = (at: PartOfDay, causes: readonly CauseId[], since: number) => vi
 const anahit = (at: PartOfDay, causes: readonly CauseId[], since: number) => visit('anahit', 'blue', at, causes, since);
 const onur = (at: PartOfDay, causes: readonly CauseId[], since: number, more?: More) => visit('onur', 'patchwork', at, causes, since, more);
 const zeki = (at: PartOfDay, causes: readonly CauseId[], since: number) => visit('zeki', 'airliner', at, causes, since);
+/** At five she gets married. Until ten past eleven there was nothing wrong with the car that anybody knew of. */
+const bride = visit('bride', 'ribbon', 'afternoon', [], 0, { corner: WRONG.tinsOverHose, clock: 14 * 60 + 30, sure: true });
 
 interface Written {
   visits: readonly Omit<PlannedVisit, 'id'>[];
@@ -92,6 +94,8 @@ export const whole: Plan = {
   ...common,
   tin: 120,
   sky,
+  // On any day of the first three weeks, once the heat is over: at thirty degrees her car would steam on the way to you already.
+  once: [{ visit: { id: 'the bride', ...bride }, days: [5, 15] }],
   days: days(RENT, [
     {
       monday: 1,
@@ -150,6 +154,6 @@ export const slice: Plan = {
       visits: [{ id: 'day 1, 1', ...hayri('morning', WRONG.slackBelt, 3, { sure: true }) }, { id: 'day 1, 2', ...fikret('noon', WRONG.crackedLead, 2, { sure: true }) }],
     },
     // One of them has something to say about last week, and whoever comes last is the bride (docs/tasks/1.29f.md).
-    { on: 8, room: 2, scenes: ['cloudburst'], visits: [] },
+    { on: 8, room: 2, scenes: ['cloudburst'], visits: [{ id: 'day 2, 1', ...bride }] },
   ],
 };

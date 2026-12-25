@@ -5,7 +5,7 @@
 import type { Claim } from '../job/types.ts';
 import type { Sentence } from './lines.ts';
 import { TUNE } from './tune.ts';
-import type { Character, Need } from './types.ts';
+import type { Character, Need, PeopleContent, PeopleState, PersonId } from './types.ts';
 
 export interface Needed {
   what: Need;
@@ -25,6 +25,14 @@ export function needOf({ needs = ['daily'] }: Pick<Character, 'needs'>, day: num
   const until = (ON[what] - ((day - 1) % WEEK) + WEEK) % WEEK;
   // Nobody brings a car on a Monday that is sold by then.
   return { what, until: what === 'sale' && until === 0 ? WEEK : until };
+}
+
+/** The same for somebody in particular, on some day. Whoever marries needs it for that, once, and then for the shopping. */
+export function needFor({ people }: PeopleState, content: Partial<PeopleContent>, id: PersonId, day: number): Needed {
+  const who = content.people?.[id] ?? people[id]?.character;
+  if (who?.marries === undefined) return needOf(who ?? {}, day);
+  const { feast = -1 } = people[id] ?? {};
+  return day <= feast ? { what: 'wedding', until: feast - day } : { what: 'daily', until: null };
 }
 
 /** Days they may expect of it. `told`: they know that it is a patch. */

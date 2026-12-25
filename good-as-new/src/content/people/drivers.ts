@@ -39,4 +39,6 @@ export const drivers: Record<string, Driver> = {
   salih: { trips: [there([leg('town', 10, 32), leg('open', 12, 55)], 7), there([leg('open', 12, 55), leg('town', 10, 30)], 16)], cargo: 320, revs: 0.3, heed: 0.6, tops: false },
   /** At walking pace, with tin cans behind it. */
   zeki: { trips: [there([leg('town', 25, 18), leg('stand', 10, 0)], 4), there([leg('town', 18, 28)], 40)], cargo: 240, revs: 0.35, heed: 0.4, tops: false },
+  /** To the bus station and back, in time for the first one. */
+  bride: { trips: [there([leg('town', 9, 34)], 9), there([leg('town', 9, 34)], 14)], cargo: 90, revs: 0.35, heed: 0.75, tops: false },
 };
