@@ -7,7 +7,7 @@ The frame (`src/app/app.ts`) owns the window, the papers, the saves, the sound a
 | | |
 |---|---|
 | `shop.game` | The one game. Changed by `dispatch` alone. After a save has been opened it is another object, so nobody keeps it. |
-| `shop.cars` | Every car that is here: `bay`, `get(id)`, each with `view`, `signals`, `spot`, `pose`, `seats`. `arrive`, `leave`, `put`; `load(who, …)` for somebody who gets in. What a car looks like is made in one place only, ahead of time (`views.ts`). Whose turn it is in the yard decides `traffic.ts`. |
+| `shop.cars` | Every car that is here: `bay`, `get(id)`, each with `view`, `signals`, `spot`, `pose`, `seats`. `arrive`, `leave`, `put`; `load(who, …)` for somebody who gets in. What a car looks like is made in one place only, ahead of time (`views.ts`), and whoever comes next gets the same body: whatever you have hung on it is taken off when its owner drives away. Whose turn it is in the yard decides `traffic.ts`. |
 | `shop.hands` | Your two hands (`hands.ts`), on the car that has come to rest in the bay, and on none while one rolls. `hands.verbs` is what `docs/hands.md` tells about: a verb, a tool or a sense joins in the constructor, beside `equip`. `hands.parts` for new parts out of a box. `hands.lid.go(true)` lifts the bonnet. |
 | `shop.day` | Whoever comes and goes. With `greets = false` nobody is greeted any more just by standing in the bay; `give(car)` hands one back, as two slaps on its roof do (`farewell.ts`). |
 | `shop.room`, `shop.ground` | The building, its lamps and its doors; where one can walk. `ground.gate(name, …)` puts something in the way, or takes it out. |
