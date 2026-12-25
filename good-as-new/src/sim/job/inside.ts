@@ -7,6 +7,7 @@ import { park } from '../drive/trip.ts';
 import type { ClockState } from '../clock.ts';
 import type { Inside } from '../game.ts';
 import type { Action, Facts, How, LineId, Said, Sentence } from '../people/lines.ts';
+import type { Sign } from '../people/notice.ts';
 import { characterOf, trust } from '../people/opinion.ts';
 import type { Trust } from '../people/opinion.ts';
 import type { Ask, Character, PeopleContent, PeopleState, PersonId, Proof } from '../people/types.ts';
@@ -36,9 +37,10 @@ export type JobCommand =
   /**
    * Somebody stands in the door with a car that is already here. `since`: days it has been like this.
    * `how`: how they come, if that isn't what the road says. `agreed`: what it is and what it costs has
-   * been settled by others, so nobody shakes hands about it.
+   * been settled by others, so nobody shakes hands about it. `signs`: what they have noticed, if they
+   * have thought it over already.
    */
-  | { type: 'job.open'; car: CarId; who?: PersonId; since?: number; how?: How; agreed?: Agreed }
+  | { type: 'job.open'; car: CarId; who?: PersonId; since?: number; how?: How; agreed?: Agreed; signs?: Sign[] }
   /** Three questions a visit. */
   | { type: 'job.ask'; job: number; ask: Ask }
   | { type: 'job.tea'; job: number }

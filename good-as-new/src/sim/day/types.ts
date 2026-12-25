@@ -13,6 +13,7 @@ import type { CarCommand, CarEvent, CarsState } from '../car/module.ts';
 import type { ClockCommand, ClockEvent } from '../clock.ts';
 import type { How } from '../people/lines.ts';
 import type { PeopleCommand, PeopleEvent } from '../people/module.ts';
+import type { Sign } from '../people/notice.ts';
 import type { Signs } from '../people/opinion.ts';
 import type { PeopleContent, PeopleState, PersonId } from '../people/types.ts';
 
@@ -178,6 +179,8 @@ export interface Caller {
   late?: true;
   /** You have asked whether you may keep the car until tomorrow, and this is what they said. */
   stays?: boolean;
+  /** What they have noticed about their car. It is thought over while they are still on their way, and gone once it has been said. */
+  signs?: Sign[];
 }
 
 /** What somebody did about their car when it wasn't you. */

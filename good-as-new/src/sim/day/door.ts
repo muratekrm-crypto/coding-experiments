@@ -3,7 +3,7 @@
  * or when there is nothing left to do. Nobody arrives by a timer, so nothing here is lost when the
  * player looks out of the window for an hour.
  */
-import { leavesHow } from '../job/ears.ts';
+import { leavesHow, noticed } from '../job/ears.ts';
 import { carOf } from '../job/inside.ts';
 import type { How } from '../people/lines.ts';
 import type { PersonId } from '../people/types.ts';
@@ -82,6 +82,8 @@ function arrive(game: Here, caller: Caller, early: number): void {
   caller.at = now(game);
   caller.until = caller.at + patience(game, caller);
   caller.stage = 'door';
+  // That takes the rules longer than anything else, so it is done before anybody can be seen.
+  if (caller.job === null) caller.signs = noticed(game as unknown as Parameters<typeof noticed>[0], caller);
   game.emit({ type: 'day.arrives', visit, who, car, why, how, from, ...(late && { late }) });
 }
 
@@ -97,14 +99,15 @@ export function greet(game: Here, { visit }: { visit: number }): void {
   const caller = waiting(game, visit);
   if (inHand(game).length >= DAYS.jobs) return sit(game, { visit });
   const { errand } = game.content.plan;
-  const { who, car, why, how, since } = caller;
+  const { who, car, why, how, since, signs } = caller;
   if (caller.job === null) {
     game.send({
-      type: 'job.open', car, who,
+      type: 'job.open', car, who, ...(signs && { signs }),
       ...(since > 0 ? { since } : {}), ...(how === 'foot' || how === 'here' ? {} : { how }),
       ...(why === 'sent' || why === 'rent' ? { agreed: { slot: errand.slot, action: 'replace', grade: 'original', price: why === 'sent' ? errand.price : 0 } } : {}),
     });
     caller.job = game.state.jobs.at(-1)!.id;
+    delete caller.signs;
     const garage = garageOf(game, car);
     if (garage.bill !== undefined) game.emit({ type: 'line.said', who, line: 'arrive.across', facts: garage.bill, job: caller.job });
     delete garage.bill;
