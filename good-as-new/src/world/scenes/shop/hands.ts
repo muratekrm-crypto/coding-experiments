@@ -49,6 +49,7 @@ export class Hands {
     const { stage, player, foley, cars, room, ground } = shop;
     const rules = new CarRules(shop.game, '', (event) => { this.#said.push(event); });
     this.verbs = new Verbs({ stage, player, foley, rules, packs, models: cars.models, view: null });
+    // Whatever else they learn joins them here.
     this.parts = equip(this.verbs);
     this.lid = new Lid(this.verbs, this.parts);
     this.#trolley = new Trolley(room, ground, stage.camera);
