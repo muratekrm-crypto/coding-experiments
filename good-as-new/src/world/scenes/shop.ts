@@ -55,6 +55,8 @@ export interface Play {
 const TITLE = { x: -0.5, z: -3.7, yaw: 2.86, pitch: 0.05 } as const;
 /** And at the beginning: with the chain in sight, and not in the way of whoever comes. */
 const BEGINS = { x: 1.55, z: 2.7, yaw: 2.95, pitch: -0.02 } as const;
+/** Or before the car, if one has come for that. */
+const BEFORE = { x: -0.3, z: -3.05, yaw: 3.06, pitch: -0.36 } as const;
 /** Minutes the sun moves before anything is lit anew, and seconds between two times that is done. */
 const SUN = { minutes: 1.5, every: 0.12 } as const;
 /** Up to here a head passes under the shutter. */
@@ -338,7 +340,7 @@ export class Shop implements Scene {
   /** What a beginning looks like: behind the title a morning that has long begun, and for you one that hasn't. */
   #first(): Place {
     const cars = this.#visitor ?? NOBODY;
-    return { dock: null, ...(this.#title ? TITLE : BEGINS), above: false, title: this.#title, shutter: this.#title || cars !== NOBODY ? UP : 0, open: [], lamps: [], cars, day: { coming: [], leaving: [] }, parts: {} };
+    return { dock: null, ...(this.#title ? TITLE : cars === NOBODY ? BEGINS : BEFORE), above: false, title: this.#title, shutter: this.#title || cars !== NOBODY ? UP : 0, open: [], lamps: [], cars, day: { coming: [], leaving: [] }, parts: {} };
   }
 
   stand(kept: unknown): void {
