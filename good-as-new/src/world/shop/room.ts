@@ -33,24 +33,24 @@ export const FRONT = 0.27;
 const [LEFT, RIGHT, BACK, DOOR] = SHOP.bay;
 const [DARK_LEFT, , DARK_BACK] = SHOP.dark;
 
-/** What burns: the part of the light it belongs to, and how bright its glass gets. */
+/** What burns: the part of the light it belongs to, and how bright its glass is to an eye that is used to the day. */
 const LAMPS = {
-  'lamp:tube_1': ['tubes', 9], 'lamp:tube_2': ['tubes', 9], 'lamp:tube_office': ['tubes', 9],
-  'lamp:bulb_bench': ['fire', 14], 'lamp:bulb_loft': ['fire', 14], 'lamp:pit': ['fire', 8], 'bench-lamp-bulb': ['fire', 14], 'lamp:desk-glass': ['fire', 9],
+  'lamp:tube_1': ['tubes', 5], 'lamp:tube_2': ['tubes', 5], 'lamp:tube_office': ['tubes', 5],
+  'lamp:bulb_bench': ['fire', 12], 'lamp:bulb_loft': ['fire', 12], 'lamp:pit': ['fire', 8], 'bench-lamp-bulb': ['fire', 12], 'lamp:desk-glass': ['fire', 7],
 } as const;
 export type LampName = keyof typeof LAMPS;
 export const LAMP_NAMES = Object.keys(LAMPS) as LampName[];
 /** Nobody lets a light burn in the pit or in the loft. */
 const SELDOM: ReadonlySet<LampName> = new Set(['lamp:pit', 'lamp:bulb_loft']);
 /** What all of them together give when somebody switches them on by day. */
-const BY_DAY = { tubes: 0.3, fire: 1 } as const;
+const BY_DAY = { tubes: 0.35, fire: 1.2 } as const;
 /** Metres the shutter moves before the light is made anew: that draws every still shadow and mirror again. */
 const NOTCH = 0.03;
 /** Panes the sun shines through. */
 const PANES = ['skylight-milky', 'office-panes', 'dark_wall-panes', 'office-door_glass'];
 const SUNLIT = 1;
 /** Share of the daylight in here that comes in by the roof and the back windows. */
-const ABOVE = 0.3;
+const ABOVE = 0.12;
 /** What is moved by hand or by a clock, and so isn't merged with the rest. */
 const APART = ['take:job_card', 'trolley', 'telephone-handset', 'clock-hour', 'clock-minute', 'calendar-leaf', 'lamp:desk-glass', 'lamp:telephone', 'scribbler-paper', 'scribbler-needle', 'scribbler-drum'];
 const ELSEWHERE: Readonly<Record<string, RegionName>> = { bicycle: 'dark', 'take:ball': 'dark', 'door:dark': 'dark', 'dark_wall-panes': 'dark', suitcase: 'loft', wedding_photo: 'loft', 'lamp:bulb_loft': 'loft' };
@@ -204,7 +204,7 @@ export class Room {
     const { tubes, fire } = inside;
     this.#notch = this.shutter.gap;
     const gap = Math.min(1, this.#notch / SHOP.door.high);
-    const [door, bounce] = [inside.door.strength * (ABOVE + (1 - ABOVE) * gap ** 0.7), inside.bounce.strength * (0.06 + 0.94 * gap)];
+    const [door, bounce] = [inside.door.strength * (ABOVE + (1 - ABOVE) * gap ** 0.7), inside.bounce.strength * (0.03 + 0.97 * gap)];
     const share = { tubes: 0, fire: 0 };
     const many = { tubes: 0, fire: 0 };
     for (const [name, { mesh }] of this.#lamps) {
@@ -213,7 +213,7 @@ export class Room {
       const strength = this.#strength(part);
       const on = this.burns(name);
       if (on) share[part] += strength;
-      mesh.material.glow = on ? bright * strength : 0;
+      mesh.material.glow = on ? bright / exposure.inside : 0;
     }
     const night = isDark(this.#light) ? 1 - Math.min(1, share.tubes / many.tubes / this.#strength('tubes') + share.fire / many.fire / this.#strength('fire')) : 0;
     this.#stage.light = {
