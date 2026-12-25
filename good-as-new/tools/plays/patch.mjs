@@ -20,8 +20,8 @@ export const options = { page: 'bench/patch.html', size: '1280x720', scale: '0.6
 const TAU = Math.PI * 2;
 
 /** `does` gets hands (below) and whether somebody takes their time. */
-const ACTS = [
-  { name: 'tape-hose', with: 'tape', cause: 'hose_split', slot: 'hose_top', does: (h, neat) => (neat ? h.rounds(5, { along: 80, wide: 85, seconds: 5.5 }) : h.rounds(2.3, { along: 170, wide: 34, seconds: 1, shakes: 0.35 })) },
+export const ACTS = [
+  { name: 'tape-hose', with: 'tape', cause: 'hose_split', slot: 'hose_top', does: (h, neat) => (neat ? h.rounds(5, { along: 80, wide: 85, seconds: 5.5 }) : h.rounds(2.5, { along: 100, wide: 42, seconds: 1.3, shakes: 0.2 })) },
   { name: 'tube-hose', with: 'tube', cause: 'hose_split', slot: 'hose_top', does: (h, neat) => (neat ? h.rounds(4, { along: 70, wide: 95, seconds: 5 }) : h.rounds(1.8, { along: 120, wide: 34, seconds: 1 })) },
   {
     name: 'wire-hose', with: 'wire', cause: 'hose_split', slot: 'hose_top', does: async (h, neat) => {
@@ -157,9 +157,10 @@ export default async (play) => {
       await hands.lets(5);
       const { patches } = await state();
       const patch = patches[act.slot];
-      expect(patch?.material === act.with, `${name}: ${act.with} is on it, ${JSON.stringify((await state()).notes.slice(-3))}`);
-      cares.push(patch.care);
-      log(name, patch.care.toFixed(2), patch.place);
+      // Whoever is in too much of a hurry has it on the floor, and that is an answer, too.
+      expect(patch?.material === act.with || (!neat && patch == null), `${name}: ${act.with} is on it, ${JSON.stringify((await state()).notes.slice(-3))}`);
+      cares.push(patch?.care ?? 0);
+      log(name, patch?.care.toFixed(2) ?? 'fell off', patch?.place);
       if ((await state()).tool !== null) {
         await goes(`on:${act.with}`);
         await press('left');

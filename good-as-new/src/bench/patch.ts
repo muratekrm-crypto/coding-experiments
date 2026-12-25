@@ -26,6 +26,7 @@ import { readSettings } from '../input/settings.ts';
 import { createGame, loadGame, runFor, signals, STEP } from '../sim/index.ts';
 import type { CarRun, Game, GameEvent, Limit, PlaceKind, SlotId } from '../sim/index.ts';
 import { installTestApi, provide, testing, whenReady } from '../test/api.ts';
+import type { FreeCam } from '../test/api.ts';
 import { cameraMarks, counters, onScreen } from '../test/three.ts';
 import { Player } from '../world/camera/player.ts';
 import { Patches } from '../world/car/patches.ts';
@@ -194,7 +195,8 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
   work.done = done;
   player.goTo(query.get('at') ?? 'bay_front');
 
-  let free = false;
+  /** Where somebody looks from who isn't there. */
+  let free: string | FreeCam | null = null;
   let late = 0;
   loop.on('input', (dt) => {
     time += dt;
@@ -217,7 +219,8 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
     const { pointer, rig, gestures } = player;
     graph.listen(rig.eye.toArray(), stage.camera.getWorldDirection(ahead).toArray());
     cursor.style.transform = `translate(${pointer.at.x}px, ${pointer.at.y}px)`;
-    cursor.style.opacity = free ? '0' : gestures.busy ? '0.25' : '0.9';
+    cursor.style.opacity = free !== null ? '0' : gestures.busy ? '0.25' : '0.9';
+    if (free !== null) look(free);
   });
   loop.on('render', (dt) => stage.draw(dt));
 
@@ -236,8 +239,7 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
     }),
     look: counters(stage.renderer, loop),
     cam: (where) => {
-      free = true;
-      look(where);
+      look(free = where);
       stage.blink();
     },
     hit: forScripts(input, player.pointer, (name) => {
@@ -246,6 +248,7 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
     }),
     send: (command) => {
       const { save, back, go, act, car: next, age, work, lay, fails } = command as { fails?: [SlotId, Limit]; lay?: string; save?: true; back?: true; go?: string; act?: object[]; car?: string; age?: [SlotId, number, Limit]; work?: [SlotId, unknown] };
+      if (go !== undefined || lay !== undefined || next !== undefined) free = null;
       if (go !== undefined) player.goTo(go);
       if (lay !== undefined && next === undefined) fetches(lay);
       for (const one of act ?? []) rules.act(one as Parameters<CarRules['act']>[0]);
