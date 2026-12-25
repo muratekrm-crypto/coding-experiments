@@ -35,7 +35,7 @@ The conditions and facts, with a line on each, are in `types.ts`; places in `pla
 
 **Nothing twice.** An act is seen as often on one day as there are ways to say it, and never a third time. So write two, or let it be once. What has to come back is another act (`fikret.roof`, `fikret.roof again`), and the third time is the payoff (`fikret.stops drumming`). When it is used up a habit is passed over, and in a scene the row above it for the same person is taken, or they simply stand there; whatever they had to say is said all the same. Nobody begins a day with what they did on the last one. `{ played: 'sabri.asks tarp', day: 'today' }` and `day: 'before'` ask for the same thing in a condition.
 
-**What it names is there.** If the words speak of rain, the sun, tape, a car or somebody else, `when.ts` says so, once, for every place the act is ever used in. `tests/story/mentions.ts` knows the words.
+**What it names is there.** If the words speak of rain, the sun, tape, a car or somebody else, `when.ts` says so, once, for every place the act is ever used in. `tests/story/mentions.ts` knows the words. The same goes for you: whatever needs your hand, your ear or your sleeve asks whether you are in here (`{ not: { is: 'you', of: 'out' } }`), for you may be standing in the street.
 
 **People are in one place.** `leaves`: gone home. `out`: gone for a while, at `'away'`. After either of them they do nothing and say nothing until an act with `comes` brings them in again, so a scene that needs somebody back asks for that first.
 
@@ -68,7 +68,7 @@ node tools/story.ts curve 3                    honest, crooked, careless: what i
 npm test -- tests/story
 ```
 
-Aim for something new every forty seconds, something funny every three or four minutes, and one silence that hurts. `GAN_SEEDS=50 npm test -- tests/story/contrary.test.ts` is for the evening before you hand anything in. `tests/story/scenes.test.ts` plays a new scene to its end without being told about it: with somebody who does what it waits for, somebody who does it from the back, somebody who does nothing and somebody who does two hundred other things.
+Aim for something new every forty seconds, something funny every three or four minutes, and one silence that hurts. Before you hand anything in, play fifty games of each kind: `GAN_SEEDS=50 node --test tests/story/days.test.ts tests/story/contrary.test.ts`. `tests/story/scenes.test.ts` plays a new scene to its end without being told about it: with somebody who does what it waits for, somebody who does it from the back, somebody who does nothing and somebody who does two hundred other things.
 
 ## For whoever shows it
 
