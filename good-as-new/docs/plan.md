@@ -130,7 +130,7 @@
 | 1.11b | 4 | The bride, her father, five tins | 1.11, 1.12, 1.04 | todo |
 | 1.12 | 4 | How they move | 1.10 | doing |
 | 1.13 | 3 | Baked light for the shop | 1.02, 1.03 | todo |
-| 1.14 | 3 | Forecourt, view across the street, tow truck | 1.01 | doing |
+| 1.14 | 3 | Forecourt, view across the street, tow truck | 1.01 | done |
 | 1.15 | 4 | Car view: simulation to meshes | 1.07, 1.04 | done |
 | 1.15c | 4 | A car comes in without a stutter: what belongs to the model is made once, the rest in small steps | 1.05, 1.16 | todo |
 | 1.16 | 4 | Verbs on the real car: the ground, bolts, parts, cloth, belt | 1.08, 1.15 | doing |
