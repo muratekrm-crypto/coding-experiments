@@ -22,6 +22,8 @@ const ONE = new Vector3(1, 1, 1);
 const UP = new Vector3(0, 1, 0);
 /** Metres round it that still mean it, and that a cloth is thick. */
 const [NEAR, THICK] = [0.009, 0.002];
+/** Metres beside something thin that still are on it. */
+const SLIM = 0.008;
 /** Metres over the ground from where somebody looks what is under it, the share of its half that it stands on, and how far it follows an edge down. */
 const [ABOVE, SOLE, DROPS] = [1.4, 0.4, 0.012];
 /** Metres by which something counts as further away that a ray only passes. */
@@ -183,14 +185,30 @@ export class Lying {
     const hits: Intersection[] = [];
     caster.ray.copy(own);
     this.#probe.raycast(caster, hits);
-    return hits.length > 0 ? Math.min(...hits.map(({ distance }) => distance)) : own.origin.distanceTo(near) + MISSED;
+    if (hits.length > 0) return Math.min(...hits.map(({ distance }) => distance));
+    // Nobody hits a wire with a pointer. Whoever comes as close as that has meant it, even with something else behind it.
+    const corners = this.#probe.geometry.getAttribute('position');
+    let [far, off] = [0, SLIM ** 2];
+    const [corner, along] = [new Vector3(), new Vector3()];
+    for (let i = 0; i < corners.count; i++) {
+      own.closestPointToPoint(corner.fromBufferAttribute(corners, i), along);
+      const by = along.distanceToSquared(corner);
+      if (by < off) [far, off] = [along.distanceTo(own.origin), by];
+    }
+    return far > 0 ? far : own.origin.distanceTo(near) + MISSED;
   }
 
   /** Its middle, and then more and more of its edges. */
   get places(): readonly Vector3[] {
     const [middle, size] = [this.#box.getCenter(new Vector3()), this.#box.getSize(new Vector3())];
     return SHARES.flatMap((x) => SHARES.map((z) => new Vector3(middle.x + x * size.x, middle.y, middle.z + z * size.z)))
-      .sort((a, b) => a.distanceTo(middle) - b.distanceTo(middle)).map((at) => at.applyMatrix4(this.piece.home));
+      .sort((a, b) => a.distanceTo(middle) - b.distanceTo(middle)).concat(this.#corners(24)).map((at) => at.applyMatrix4(this.piece.home));
+  }
+
+  /** So many of its corners, from everywhere on it. A ring has nothing but these. */
+  #corners(many: number): Vector3[] {
+    const all = this.#probe.geometry.getAttribute('position');
+    return Array.from({ length: many }, (_, i) => new Vector3().fromBufferAttribute(all, Math.floor((i / many) * all.count)));
   }
 
   /** The hand of an arm, either of them, as a goal, that has this there. */

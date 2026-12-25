@@ -1,7 +1,8 @@
 /** Everything here is done with a mouse on a real car: what one takes, how one leads it, when one lets go. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Vector3 } from 'three';
+import { Raycaster, Vector3 } from 'three';
+import type { Mesh } from 'three';
 import { cars as content } from '../../src/content/cars/index.ts';
 import { materials } from '../../src/content/materials.ts';
 import { goal } from '../../src/hands/job.ts';
@@ -123,6 +124,28 @@ test('whoever saves in the middle of it finds it half done, and goes on', async 
   assert.ok(turnsOf(l.patching.now!.work) > before + 1.5, `${turnsOf(l.patching.now!.work)} after ${before}`);
   l.lets(3);
   assert.equal(l.rules.part('hose_top').patch!.material, 'tube');
+});
+
+test('whoever points at a wire beside an inner tube gets the wire, although nobody hits it exactly', async () => {
+  const l = await lab(['tube'], { game: arrived('hose_split'), at: 'bay_front' });
+  l.patching.lay('wire');
+  l.step(0.3);
+  const lies = (stuff: string) => l.stage.scene.getObjectByName(`patching take:${stuff}`) as Mesh;
+  const [wire, tube, { eye }] = [lies('wire'), lies('tube'), l.player.rig];
+  const corners = wire.geometry.getAttribute('position');
+  let [seen, got] = [0, 0];
+  for (let i = 0; i < corners.count; i += 7) {
+    // Four millimetres beside it.
+    const to = new Vector3().fromBufferAttribute(corners, i).add(new Vector3(0, 0, 0.004)).applyMatrix4(wire.matrixWorld);
+    const ray = new Raycaster(eye, to.sub(eye).normalize());
+    if (ray.intersectObject(tube).length > 0) continue;
+    seen++;
+    if (l.patching.lying(ray.ray)?.stuff === 'wire') got++;
+  }
+  assert.ok(seen > 20, `one sees only ${seen} of its corners`);
+  assert.ok(got > 0.95 * seen, `${got} of ${seen}`);
+  l.take('wire');
+  assert.equal(l.verbs.tool, 'patch:wire');
 });
 
 test('wire over an inner tube ties it down, and a last pull too many snaps it', async () => {
