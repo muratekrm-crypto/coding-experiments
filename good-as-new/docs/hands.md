@@ -67,7 +67,9 @@ With a finger on the belt or a hand on the alternator it is 7.3 % on average and
 
 - **The nearer hand does it.** A bolt has a grip for the right hand, the left one, or both (`grips` in `bay.ts`). In this bay each has just one: `radiator_bolt_2` and `shield_screw_1` belong to the left hand, the other four to the right. Where a bolt has both, the hand that's working goes on, so a line doesn't change hands twice. Jobs without a tool are always the right hand's.
 - **A line that crosses the middle** changes hands once. As soon as the line has touched a bolt of the other side, that hand comes in from its own edge, with its own spanner of the right size, and waits two fingers above it. When the first hand's last bolt is out, the second one is on its bolt two frames later (one hand alone takes 16 to the next), and the first goes back to its edge.
-- **The shoulder leans** (`lean`) so that the arm takes the shortest way out at the side, level with the wrist or below it. From above it would look like somebody else's.
+- **The shoulder leans** (`lean`) so that the arm takes the shortest way out at the side, level with the wrist or below it.
+- **An arm comes in from below or through the lower two thirds of its side**, and an elbow one sees isn't above both that and its hand. From higher up it would be somebody else's. `leaves` in `reach.ts` makes that dearer than everything else together, so whoever looks for a way to do something keeps to it by themselves, or leaves it to the other hand. On the way from one thing to the next `limb.ts` sees to it (`#hang`): the elbow hangs down as far as it takes, whatever `lean` and `elbow` a verb has asked for.
+- **A fist is at the far end of a spanner**, right before the free ring: there the force is, and one sees the ring on its bolt. Of 77 bolts of the car, from all three sides, 75 show at least half of it when a pull begins.
 - **The sleeve gets slimmer the nearer it comes to the eye.** Nobody notices, everybody sees more.
 - **A way passes over what is in between.** Before it sets out, a hand tries its way against the triangles of the bay and bows it up or aside as little as it takes, but never close to the eye (`#findRoom` in `limb.ts`).
 - **A hand with nothing to do** stays where it was for a moment, then rests low at its own edge.
@@ -236,7 +238,7 @@ hands.on(null);                      // before it rolls out, and before `car.lea
 
 **The ground does these by itself**, for every verb: hands come up when somebody leans in and sink when they leave; they, dish and cloth go along to another side of the car (`places.ts`, `stand.ts`: `asSeen` turns a direction that was measured in front of the car); smudges, breath, shaking and flecks; the bolts.
 
-**Bolts** come out of the car's own table. `bench.ts` makes a spot of each one, `grip.ts` finds out how a hand gets a spanner on it: it tries handles all round, leans and elbows against the triangles of the car, and takes the one with a straight wrist, an arm from its own side and nothing in metal; where only bad ones are left it takes a tube. It is asked again when something near has come off or somebody stands elsewhere, a few milliseconds a frame before anybody wants it. A bolt no hand gets at from here (`verbs.reaches`) isn't offered. One that hides is none either until a finger has been on it (`verbs.finds`, `finding.ts`): then one knows where it is, and the head leans over for it by itself (`peeking.ts` finds out how far, for every bolt there is).
+**Bolts** come out of the car's own table. `bench.ts` makes a spot of each one, `grip.ts` finds out how a hand gets a spanner on it: it tries handles all round, leans and elbows against the triangles of the car, and takes the one with a straight wrist, an arm from its own side and nothing in metal; where only bad ones are left it takes a tube. It is asked again when something near has come off or somebody stands elsewhere, a few milliseconds a frame before anybody wants it. A bolt no hand gets at from here (`verbs.reaches`) isn't offered. One that hides is none either until a finger has been on it (`verbs.finds`, `finding.ts`): then one knows where it is (after a load, too, if it lies in the dish or its part is off), and the head leans over for it by itself (`peeking.ts` finds out how far, for every bolt there is). Where it ends up nearly right above, it nods and doesn't turn, or the picture would swing round the bolt (`steadied` in `craning.ts`); and a pull is measured as one saw things at the press, so a head that goes over meanwhile never counts as pulling (`#across` in `ways.ts`).
 
 A bolt is meant within 5 % of the picture's height, within 3.4 % if it sits on a part one could take hold of, and within 2 % beside a part it has nothing to do with (`CROWDED` in `ways.ts`). A line takes only what is of the same kind and holds the same part, so nobody loses a nut of the intake while they undo the cover. Neighbours that stand within a hand's breadth are reached on the way back: pull, and go over them.
 
@@ -245,6 +247,31 @@ Once in a hundred a bolt misses the dish (`slipping.ts`). It hops from one thing
 **Parts** (`pull.ts`). Everything that has a slot, is no bolt itself and isn't fixed for good is a `Thing`: `shapes.ts` finds out how big it is, how it is held and how it lies, `hold.ts` how fingers close round it. Press and pull: it rocks as long as it sticks, gives with a pop and is in the hand. What still holds it is shown by a finger, what is in front of it is knocked against. Let go and it is laid on the cloth, in the order in which things came, or on the trolley or beside it when it's too big (`tray.ts`). A click on it, or on the place where it's missing, puts it back; whoever keeps the button down gets everything back, the last one first, until a decision is theirs. Things of one kind fit in each other's place. A part that is its own bolt (a plug, a cap) comes out of the dish instead: where another hole of its kind is empty too, the hand holds it over the one the pointer is at until somebody lets go (`swapping.ts`), so plugs 3 and 4 change places as leads do.
 
 `equip()` gives back these `Parts`, for whoever owns the shop around it: `parts.bring(slot, grade)` puts a new one beside the old one on the cloth, and the one that is put in is `part.fit` or `part.on` for the rules. If there is no room for both, the old one goes to the trolley; a new cap or plug lies in the dish. It isn't in a save as long as nobody has fitted it: whoever keeps the boxes brings it again after a load; `parts.gone(slot)` when an owner or the box has the old one; `parts.remind()` before the bonnet comes down: if something still lies there, a finger taps on it, and it says `true`.
+
+### Senses
+
+What fingers feel, an ear hears and a bottle shows is one thing more (`senses.ts`), made once after `equip`:
+
+```ts
+await sparing;                                                      // src/world/fx/sparse.ts
+const senses = new Senses({ verbs: hands, stage, tools, shelf, graph });  // tools: the hands' Model of the pack `tools`; shelf: what Models.load('tools') gives
+senses.hear(signals);                                               // every frame, with the engine's own voice: the rod listens to it
+```
+
+It adds its verbs by itself:
+
+| | |
+|---|---|
+| `touch.ts` | A bare hand on what is where it belongs. A belt gives, a wheel runs on in its bearing, a hose is soft or tight, a thin pipe is pinched, a clamp twists on its pole, a sheet of tin is held still. Everything else gets a flat hand, and hot is hot (`hurt.ts`) |
+| `listen.ts` | The rod: the head comes down to its handle, the shop goes away, and along a housing it is another noise every few centimetres |
+| `pour.ts`, `spray.ts` | Water, coolant, oil and petrol are tipped, soapy water and cleaner are pointed and squeezed. Soap shows where air goes |
+| `tune.ts`, `start.ts` | The distributor by its body once its clamp is loose, the choke by its cable, the accelerator between two fingers. Key, lights and horn are written (`Sitting`), and no scene has them yet |
+| `feel/tea.ts` | A glass of tea on whichever side one leans in: it shows what the engine does to all it hangs in |
+
+- **No word says what a hand has found.** It is in how the finger moves, and in what one hears. `feel/ask.ts` only gives numbers that a skin could have got hold of, and none of them knows a cause.
+- **Where things stand** is in `homes` of each of them, once for every place one leans in at; without one there it stays in front. `tests/verbs/feel/homes.test.ts` says what stands in what.
+- **Which act tells which cause from its nearest double**: `tests/verbs/feel/acts.ts`. The tests do them without a picture, `tools/plays/feel.mjs` does them on `/bench/feel.html` (`?only=…`), `node tools/hands/splits.ts` prints the numbers. Three causes have none from the bonnet: `hanger_broken`, `boot_roller`, `tool_left`.
+- `tools/plays/shop/senses.mjs` has rod, paper and tea together in the shop.
 
 ### What answers
 

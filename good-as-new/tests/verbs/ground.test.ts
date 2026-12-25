@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { Matrix4, Object3D, Vector3 } from 'three';
+import { STANDS } from '../../src/hands/verbs/places.ts';
 import { lab } from './lab.ts';
 import type { Lab } from './lab.ts';
 
@@ -54,6 +55,17 @@ describe('one car, not two', () => {
     assert.ok(l.bench.dish.position.distanceTo(front) > 0.5, 'and the dish is, too');
     undo(l, 'intake_nut_4');
     assert.equal(l.turn('intake_nut_4'), 0, 'and what one sees from here comes off here');
+  });
+
+  test('the cloth lies flat at every stand, and hangs on nothing that sticks up there', async () => {
+    const l = await lab();
+    for (const { id } of STANDS) {
+      l.begin(l.game, id, 0);
+      const { geometry } = l.bench.cloth;
+      geometry.computeBoundingBox();
+      const { min, max } = geometry.boundingBox!;
+      assert.ok(max.y - min.y < 0.05, `${id}: ${max.y - min.y}`);
+    }
   });
 
   test('what has come off is in nobody\'s way', async () => {

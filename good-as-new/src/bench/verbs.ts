@@ -27,11 +27,15 @@ import { CarView, loadCar } from '../world/car/view.ts';
 import { DAYLIGHT } from '../world/render/daylight.ts';
 import { Models } from '../world/render/model.ts';
 import { Place, evenVolume } from '../world/render/place.ts';
+import { QUALITIES } from '../world/render/quality.ts';
+import type { QualityName } from '../world/render/quality.ts';
 import { Stage } from '../world/render/stage.ts';
 
 const CAR = 'car';
-/** Seconds of sound that are kept to be held against the picture. */
+/** So many sounds are kept, to be held against the picture. */
 const KEEP = 4000;
+/** And so many of them a script is told: one that asks ten times a second would wait for them longer than for the hands. */
+const LATELY = 300;
 
 function light(stage: Stage): void {
   stage.room = new Place('shop', { low: [-3, -0.2, -4], high: [3, 3.4, 4], mirrorAt: [0, 1.25, -1.7] }, evenVolume({
@@ -160,9 +164,13 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
       time, task: work.task, size: work.size, busy: work.busy, tool: verbs.tool, offers: offers(), gives: rules.give(),
       bolts: Object.fromEntries(work.bolts.map((bolt) => [bolt.spot.id, { where: bolt.where, turn: bolt.thread.turn, load: bolt.thread.load, stripped: bolt.thread.stripped, rules: rules.bolt(bolt.spot.id).turn }])),
       parts: Object.fromEntries(Object.entries(rules.car.parts).map(([slot, { fitted, adjust }]) => [slot, { fitted, adjust }])),
-      ...work.measure(), notes: work.notes, sounds, said,
+      ...work.measure(), notes: work.notes.slice(-LATELY), sounds: sounds.slice(-LATELY), said: said.slice(-LATELY),
     }),
     look: counters(stage.renderer, loop),
+    quality: (name) => {
+      if (!(QUALITIES as readonly string[]).includes(name)) throw new Error(`There is no quality "${name}", only ${QUALITIES.join(', ')}`);
+      whenReady(stage.setQuality(name as QualityName).then(() => stage.settle()), `quality ${name}`);
+    },
     cam: (where) => {
       free = true;
       look(where);
@@ -174,7 +182,8 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
     }),
     send: (command) => {
       const { save, back, go, act, stops, bring } = command as { save?: true; back?: true; go?: string; act?: object[]; stops?: string; bring?: string };
-      if (stops !== undefined) return [rules.stops(stops)];
+      // What is in its way, and which of its bolts have what they go into.
+      if (stops !== undefined) return [rules.stops(stops), rules.boltsOf(stops).filter((id) => spec.bolts[id]!.slot === stops || spec.bolts[id]!.holds.every((slot) => rules.part(slot).fitted))];
       if (bring !== undefined) parts.bring(bring, 'original');
       if (go !== undefined) player.goTo(go);
       for (const one of act ?? []) rules.act(one as Parameters<CarRules['act']>[0]);

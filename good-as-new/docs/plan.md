@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M1 "It makes a sound". M0 closed on 24 December (0.19) |
-| **Doing** | In worktrees: 1.11b the bride, her father and shut eyes that look shut, 1.16 and 1.16b your hands on the real car, 1.19 paper sounds, the Scribbler and tea, 1.29f the bride's visit in rules, words and acts, 1.30c the cast: people who do what the director says, 2.16 the trade in parts, because the slice needs it. The set (1.30b) stands on the main branch since 25 December: shop, street, light, a car that comes and goes, your legs and hands in one scene. **The way to the slice comes before everything else:** 1.16 and 1.30c, then 1.30; 1.17 to 1.20, 1.26, 1.13 and the bride beside it. The processor is the narrow place, not the render slots |
+| **Doing** | In worktrees: 1.11b the bride, her father and shut eyes that look shut, 1.16c the key, 1.20 patching by hand, 1.29f the bride's visit in rules, words and acts, 1.30c the cast: people who do what the director says. On the main branch since 25 December: the set (1.30b) with shop, street, light, a car that comes and goes and your legs; and in it your hands on the whole engine, what they feel, what an ear hears, sounds cut out of paper, tea, and the trade in parts as rules (1.16, 1.16b, 1.19, 2.16). **The way to the slice comes before everything else:** 1.16c (without the key nobody can wake an engine) and 1.30c, then 1.30; 1.15c, 1.17, 1.18, 1.20, 1.26, 1.13, 1.33, 1.34 and the bride beside it. The processor is the narrow place, not the render slots |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
 | **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December, 23:59 UTC, the one-bolt build of commit `be11b44f`: M0 as it was closed, now with the finished engine of 1.07 under the bonnet, and the listening room as `listen.html` inside it ("Only listen" on the title). How it is put there: [`publishing.md`](publishing.md) |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -133,12 +133,13 @@
 | 1.14 | 3 | Forecourt, view across the street, tow truck | 1.01 | done |
 | 1.15 | 4 | Car view: simulation to meshes | 1.07, 1.04 | done |
 | 1.15c | 4 | A car comes in without a stutter: what belongs to the model is made once, the rest in small steps | 1.05, 1.16 | todo |
-| 1.16 | 4 | Verbs on the real car: the ground, bolts, parts, cloth, belt | 1.08, 1.15 | doing |
-| 1.16b | 4 | Verbs on the real car: touch, listen, spray, pour, tune, start | 1.16 (ground), 1.07 | doing |
+| 1.16 | 4 | Verbs on the real car: the ground, bolts, parts, cloth, belt | 1.08, 1.15 | done |
+| 1.16b | 4 | Verbs on the real car: touch, listen, spray, pour, tune, start | 1.16 (ground), 1.07 | done |
+| 1.16c | 3 | The key: a hand at the driver's window; what stands on the wings, once more | 1.16, 1.16b | doing |
 | 1.17 | 3 | Wiping, wetness, dirt | 1.15 | todo |
 | 1.18 | 3 | Steam, smoke, sparks, drips, dust, rain | 1.01 | todo |
-| 1.19 | 3 | Paper sounds, Scribbler, tea | 0.04 | doing |
-| 1.20 | 4 | Patching by hand | 1.16 | todo |
+| 1.19 | 3 | Paper sounds, Scribbler, tea | 0.04 | done |
+| 1.20 | 4 | Patching by hand | 1.16 | doing |
 | 1.21 | 3 | Twelve noises and the rod | 0.06 | done |
 | 1.22 | 3 | Sounds of liquids, air and the shop | 0.13 | done |
 | 1.23 | 4 | Voices and impressions | 0.06 | done |
@@ -166,6 +167,7 @@
 | 1.25f | 3 | Small rules that two strangers missed: done before the price, "what brings you back?", dead cars leave on the hook | 1.25e, 1.30a | done |
 | 1.29f | 4 | The bride: rules, words and acts of the slice's last visit, and sentences nobody has written yet | 1.25f, 1.30a | doing |
 | 1.33 | 4 | You answer: nod, shake your head, do the noise yourself · a: rules and words · b: head, mouth and sound | a: 1.29f · b: 1.30b, a | todo |
+| 1.34 | 3 | A new one: the shelf, the telephone, a paper bag, and what is said about it | 2.16, 1.16, 1.30c, 1.29f | todo |
 | 1.31c | 2 | The shop in words, third round: what two strangers typed in their first week | 1.25e, 1.30a | todo |
 | 1.31 | 3 | Blind diagnosis, round 1 (ten causes) | 1.30 | todo |
 | 1.32 | 3 | Strict critic, rounds until clean | 1.30 | todo |
@@ -247,7 +249,7 @@
 | 2.13 | 4 | Driving and what you learn from it | 2.12, 2.19 | todo |
 | 2.14 | 3 | Arrivals, parking, traffic, tow truck | 2.01 | todo |
 | 2.15 | 4 | Days: clock, visits, rent, siftah, return of cars, gossip (pulled forward: the slice lives by it) | 1.25 | done |
-| 2.16 | 4 | Parts, tools and favours: Nurten, Rıza, Vahit, the shelf (pulled forward: the slice needs it) | 2.15 | doing |
+| 2.16 | 4 | Parts, tools and favours: Nurten, Rıza, Vahit, the shelf (pulled forward: the slice needs it) | 2.15 | done |
 | 2.17 | 5 | Zeyno watches, learns, does chores | 2.15 | todo |
 | 2.18 | 4 | The notebook: findings, rules, drawings | 2.17, 1.27 | todo |
 | 2.19 | 4 | The road as rules, and the last six causes of week 1 (sim only, may run beside M1) | 0.04 | done |
@@ -261,6 +263,7 @@
 | 2.27 | 5 | Week 1 in one piece | all | todo |
 | 2.28 | 3 | Blind diagnosis, round 2 | 2.27 | todo |
 | 2.29 | 3 | Strict critic | 2.27 | todo |
+| 2.30 | 3 | The Scribbler in your hands: rod in its clip, the crank, strips on the edge of the bonnet, and showing one | 1.16b, 1.19, 1.26 | todo |
 | 2.31 | 3 | Keklik underside: floor, axles, springs, exhaust, tank, propshaft, hubs, brakes | 1.04 | todo |
 
 All briefs of this milestone are written (`tasks/2.*.md`); 2.28 and 2.29 follow [`tasks/review.md`](tasks/review.md). The plan of the street, with every plot, room and way in numbers, is a contract like the shop's: [`shop.md`](shop.md), section "The street", and `src/content/places/street.ts`. Good order: 2.01 first; then 2.02, 2.03, 2.04 and the people beside each other; light and life when both are in; words after Zeyno's rules.

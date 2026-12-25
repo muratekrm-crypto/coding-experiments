@@ -30,7 +30,7 @@ class SKULL(Near):
     over = 0.42
     third = 'rust_light'
     # The left corner of his mouth has its own opinion. Hurt, it has none; and when he means it, both go up.
-    own = {'pressed': dict(w=2.6, corner=(-0.75, -1.60), lips=0.55), 'wide': dict(corner=(0.65, -0.05)), 'ciyk': dict(corner=(-0.30, -0.15))}
+    own = {'pressed': dict(w=2.6, corner=(-0.75, -1.60), lips=0.55), 'wide': dict(corner=(0.65, -0.05)), 'ciyk': dict(corner=(0.10, 0.40))}
 
     def stains(self, p):
         """Brown on the side of the window, but not where the sunglasses were all day: round, and most of it is lid."""

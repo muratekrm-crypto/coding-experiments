@@ -57,6 +57,8 @@ export type JobCommand =
   | { type: 'job.off'; job: number; towed?: boolean }
   /** "That was me." About a part, or about whatever of yours lies where that part sits. */
   | { type: 'job.own'; job: number; slot: SlotId }
+  /** "Could you pay for the part first?" There isn't enough in the tin. */
+  | { type: 'job.ahead'; job: number }
   /** They have asked for the old one. The real one from the cloth, any one out of the box, or "I've thrown it away". */
   | { type: 'job.old_part'; job: number; give: Given }
   /**
@@ -95,7 +97,12 @@ export type JobEvent =
   | ({ type: 'job.felt'; job: number; who: PersonId } & Felt)
   /** You have told them, and there was something to tell. `job` is the one it was done in. */
   | { type: 'job.owned'; job: number; who: PersonId; slot: SlotId; what: Gap[]; mended: boolean }
-  | { type: 'job.old_part'; job: number; who: PersonId; part: KindId; give: Given }
+  /** "Another one?" They have paid you `paid` for the last one, so many days ago, and this is how many new ones that makes. `asks`: and they want to see the old one. */
+  | { type: 'job.again'; job: number; who: PersonId; part: KindId; days: number; paid: number; times: number; asks: boolean }
+  /** `trusts`: whether they give it to you as one gives money to somebody one trusts. */
+  | { type: 'job.ahead'; job: number; who: PersonId; amount: number; trusts: boolean }
+  /** `plain`: anybody can see on it what was wrong with it. */
+  | { type: 'job.old_part'; job: number; who: PersonId; part: KindId; give: Given; plain: boolean }
   /** They don't take it: it is still there, or something is that wasn't, or something is owed. */
   | { type: 'job.refused'; job: number; who: PersonId }
   /** `alone`: there was nothing wrong with it, and they went before you had said anything else. `say` is only what it comes to. */

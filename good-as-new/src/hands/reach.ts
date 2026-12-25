@@ -46,15 +46,63 @@ export function seen(at: Vector3): { x: number; y: number; deep: number } {
   return { x: from.dot(RIGHT) / Math.max(0.01, deep) / ((WIDE * 16) / 9), y: from.dot(HIGH) / Math.max(0.01, deep) / WIDE, deep };
 }
 
-/** How bad it looks when the arm leaves the picture there. */
-export function leaves(wrist: Vector3, elbow: Vector3, shoulder: Vector3): number {
-  for (let i = 0; i <= 24; i++) {
-    const { x, y, deep } = seen(i <= 12 ? wrist.clone().lerp(elbow, i / 12) : elbow.clone().lerp(shoulder, i / 12 - 1));
-    if (deep > 0.05 && Math.abs(x) < 1 && Math.abs(y) < 1) continue;
-    return Math.abs(x) < y ? 6 : x < 0 ? 4 : Math.max(0, y - 0.1) * 3 + Math.max(0, y - 0.45) * 12;
-  }
-  return 8;
+/** The same without the picture: metres to the right, up and ahead. */
+function ahead(at: Vector3): readonly [number, number, number] {
+  const from = at.clone().sub(NOSE);
+  return [from.dot(RIGHT), from.dot(HIGH), from.dot(AHEAD)];
 }
+
+/** Where a line comes into the picture, as share of its length, or null. */
+function comesIn(a: readonly [number, number, number], b: readonly [number, number, number]): number | null {
+  let [from, to] = [0, 1];
+  const wide = (WIDE * 16) / 9;
+  for (const side of [([, , z]: typeof a) => z - NEAR, ([x, , z]: typeof a) => z * wide - x, ([x, , z]: typeof a) => z * wide + x, ([, y, z]: typeof a) => z * WIDE - y, ([, y, z]: typeof a) => z * WIDE + y]) {
+    const [p, q] = [side(a), side(b)];
+    if (p < 0 && q < 0) return null;
+    if (p < 0) from = Math.max(from, p / (p - q));
+    else if (q < 0) to = Math.min(to, p / (p - q));
+  }
+  return from <= to ? from : null;
+}
+
+/** Where an arm comes into the picture on its way from the shoulder, or null if nothing of it does. `bare`: one would see where it ends. */
+export function entry(wrist: Vector3, elbow: Vector3, shoulder: Vector3): { x: number; y: number; bare: boolean } | null {
+  const joints = [shoulder, elbow, wrist].map(ahead);
+  for (const i of [0, 1]) {
+    const [a, b] = [joints[i]!, joints[i + 1]!];
+    const share = comesIn(a, b);
+    if (share === null) continue;
+    const [x, y, z] = [0, 1, 2].map((k) => a[k]! + (b[k]! - a[k]!) * share) as [number, number, number];
+    return { x: x / z / ((WIDE * 16) / 9), y: y / z / WIDE, bare: i === 0 && share === 0 };
+  }
+  return null;
+}
+
+/**
+ * Whether an arm comes from somebody else. One's own come in from below or from the side, no higher than two
+ * thirds of the picture, and an elbow one sees isn't above both that and its hand.
+ */
+export function isStrange(wrist: Vector3, elbow: Vector3, shoulder: Vector3): boolean {
+  const at = entry(wrist, elbow, shoulder);
+  if (at === null || at.bare) return false;
+  if (at.y > HIGHEST) return true;
+  const bent = seen(elbow);
+  return bent.y > HIGHEST && bent.deep > NEAR && Math.max(Math.abs(bent.x), Math.abs(bent.y)) < 1 && bent.y > seen(wrist).y;
+}
+
+/** How bad it looks when an arm comes in there. */
+export function leaves(wrist: Vector3, elbow: Vector3, shoulder: Vector3): number {
+  const at = entry(wrist, elbow, shoulder);
+  if (at === null || at.bare) return 8;
+  if (isStrange(wrist, elbow, shoulder)) return NEVER + at.y;
+  return at.x < 0 ? 4 : Math.max(0, at.y - 0.1) * 3;
+}
+/** Metres ahead of the eye before which nothing is drawn. */
+const NEAR = 0.05;
+/** Two thirds up is 1/3 here. A view that follows the cursor and a head that leans take some of it. */
+const HIGHEST = 0.24;
+/** What costs that much is out of the question as long as there is anything else. */
+const NEVER = 40;
 
 /** On how many of eight lines along an arm there is metal in the way. */
 export function sleeveIn(metal: Metal, wrist: Vector3, elbow: Vector3, shoulder: Vector3): number {

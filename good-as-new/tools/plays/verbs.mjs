@@ -8,11 +8,16 @@ export const options = { page: 'bench/verbs.html', query: 'done=5', size: '1280x
 const STANDS = ['bay_front', 'bay_left', 'bay_right'];
 const FRONT = ['lead_1', 'lead_2', 'dist_cap', 'rotor', 'hose_top', 'belt', 'fan', 'alternator', 'water_pump', 'thermostat', 'radiator'];
 const SHORT = ['belt', 'alternator'];
-/** Turns from which on a bolt holds. */
-const HOLDS = 0.85;
+/** Turns from which on a bolt holds, and up to which it lets something swing. */
+const [HOLDS, SLACK] = [0.85, 0.5];
+const NUTS = ['alt_arm', 'alt_pivot'];
+/** Millimetres. */
+const GIVES = 10;
+/** The bar among the tools (`spanner.ts`). */
+const BAR = 250;
 const FRAME = 1 / 60;
 
-export default async ({ page, gan, state, step, press, release, moveTo, shot, key, expect }) => {
+export default async ({ page, gan, state, step, press, release, moveTo, shot, expect }) => {
   const short = page.url().includes('short');
   let at = STANDS[0];
   const order = [];
@@ -65,13 +70,15 @@ export default async ({ page, gan, state, step, press, release, moveTo, shot, ke
     if (offers.bolt !== id) return false;
     await press();
     await step(FRAME);
-    const [a, b] = await spot(`${id}+0.15`) ?? [x, y - 90];
+    // As far that way as the window goes.
+    const [c, d] = await spot(`${id}+0.03`) ?? [x, y - 18];
+    const [a, b] = [Math.min(1278, Math.max(1, x + (c - x) * 5)), Math.min(718, Math.max(1, y + (d - y) * 5))];
     const far = out ? 1 : 0.5;
     await moveTo([x + (a - x) * far, y + (b - y) * far], 0.4);
-    await until(({ bolts }) => bolts[id].rules <= (out ? 0.05 : 0.6), 1.2);
+    await until(({ bolts }) => bolts[id].rules <= (out ? 0.05 : SLACK), 1.2);
     await release();
     await rests(2);
-    return await turn(id) < 0.6;
+    return await turn(id) <= SLACK;
   });
   const tighten = (id) => anywhere(id, async ({ offers }) => {
     if (offers.bolt !== id) return false;
@@ -125,14 +132,40 @@ export default async ({ page, gan, state, step, press, release, moveTo, shot, ke
     }
     return false;
   };
-  const on = async (slot, holds) => {
+  const on = async (slot) => {
     if (!await brings(slot)) {
+      // No belt goes over an alternator that has its arm right out: then those two nuts are slackened first.
       const why = await stops(slot);
       if (why?.why !== 'bolted') return false;
       for (const id of why.stops) await undo(id, false);
       if (!await brings(slot)) return false;
     }
-    for (const id of holds) if (!await tighten(id)) return false;
+    const [, holds] = await gan('send', { stops: slot });
+    for (const id of holds) if (await turn(id) < HOLDS && !await tighten(id)) return false;
+    return true;
+  };
+  /** Both nuts slack, the bar behind the alternator, and out with it until the belt gives a finger's breadth. */
+  const tension = async () => {
+    for (const id of NUTS) if (!await undo(id, false)) return false;
+    await stand(STANDS[0]);
+    // Beside its middle if that is where one of its nuts is.
+    const [a, b] = await go('alternator');
+    let [x, y] = [a, b];
+    for (const [right, down] of [[0, 0], [-30, -10], [-20, 25], [25, 25], [30, -20], [0, 45]]) {
+      [x, y] = [a + right, b + down];
+      await moveTo([x, y], 0.1);
+      await step(0.3);
+      const { offers } = await state();
+      if (offers.slot === 'alternator' && offers.bolt === null) break;
+    }
+    await press();
+    const { size } = await until((now) => now.size === BAR, 2);
+    expect(size === BAR, 'and has the bar');
+    for (let far = 0; far < 160 && (await state()).gives > GIVES - 0.3; far += 3) await moveTo([x + far, y], 0.12);
+    await shot('bar');
+    await release();
+    await rests(3);
+    for (const id of NUTS) if (!await tighten(id)) return false;
     return true;
   };
 
@@ -153,13 +186,9 @@ export default async ({ page, gan, state, step, press, release, moveTo, shot, ke
   await step(0.5);
 
   for (const slot of order.toReversed()) {
-    const { bolts, parts } = await state();
-    if (parts[slot].fitted) continue;
-    const loose = Object.keys(before.bolts).filter((id) => before.bolts[id].rules >= HOLDS && bolts[id].rules < HOLDS);
-    expect(await brings(slot) || await on(slot, []), `${slot} goes on again`);
-    // What can be done up by now is.
-    for (const id of loose) if ((await gan('hit', id)) !== null && (await state()).bolts[id].rules < HOLDS) await tighten(id);
+    if (!(await state()).parts[slot].fitted) expect(await on(slot), `${slot} goes on again`);
   }
+  expect(await tension(), 'the belt is set with the bar');
   await stand(STANDS[0]);
   await moveTo([640, 200], 0.3);
   await step(1);
@@ -169,7 +198,5 @@ export default async ({ page, gan, state, step, press, release, moveTo, shot, ke
   const loose = Object.keys(before.bolts).filter((id) => before.bolts[id].rules >= HOLDS && after.bolts[id].rules < HOLDS);
   expect(missing.length === 0, `nothing is missing (${missing})`);
   expect(loose.length === 0, `nothing is loose (${loose})`);
-  await key('KeyQ', 0.1);
-  await step(0.5);
-  await shot('done');
+  expect(Math.abs(after.gives - GIVES) < 4, `the belt gives a finger's breadth (${after.gives.toFixed(1)} mm)`);
 };

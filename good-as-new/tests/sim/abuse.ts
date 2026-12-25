@@ -21,6 +21,7 @@ const ACTS: { [T in Act['type']]: (rng: Rng) => Extract<Act, { type: T }> } = {
   'part.off': (rng) => ({ type: 'part.off', slot: rng.pick(names.slot) }),
   'part.on': (rng) => ({ type: 'part.on', slot: rng.pick(names.slot) }),
   'part.fit': (rng) => ({ type: 'part.fit', slot: rng.pick(names.slot), grade: rng.pick(['original', 'copy', 'used'] as const) }),
+  'part.take': (rng) => ({ type: 'part.take', slot: rng.pick(names.slot) }),
   'part.swap': (rng) => ({ type: 'part.swap', slot: `plug_${1 + rng.int(4)}`, with: `plug_${1 + rng.int(4)}` }),
   'part.clean': (rng) => ({ type: 'part.clean', slot: rng.pick(names.slot), care: rng.range(-0.5, 1.5) }),
   'part.adjust': (rng) => ({ type: 'part.adjust', slot: rng.pick(names.slot), to: rng.range(-30, 60) }),
@@ -101,6 +102,7 @@ export function away(game: Game, rng: Rng, days: number): void {
 export function heal({ parts, bolts: screws, fluids, battery, grime }: CarState): void {
   for (const part of Object.values(parts)) {
     Object.assign(part, { wear: 0, damage: 0, dirt: 0, adjust: cars.kinds[part.kind]!.adjust?.right ?? 0, fitted: true, patch: null });
+    delete part.away;
   }
   for (const bolt of Object.values(screws)) Object.assign(bolt, { turn: 1, stripped: false, missing: false });
   for (const fluid of Object.values(fluids)) Object.assign(fluid, { level: 1, age: 0, foreign: 0, stirred: {} });

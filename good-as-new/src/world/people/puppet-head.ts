@@ -23,6 +23,8 @@ export interface Socket {
 
 /** Eyes that are torn open look alike on everybody, however heavy the lids are when nothing happens: degrees. */
 const WIDE = 37;
+/** Metres that a head comes down for every degree it is raised. */
+const SINKS = 0.0006;
 
 export class Head {
   readonly #rig: Rig;
@@ -32,9 +34,13 @@ export class Head {
   readonly #chest = new Late(0.1, 0.62);
   /** What he looks at, in the space of the puppet. */
   readonly #at = new Vector3();
+  /** How long the neck is, metres. */
+  readonly #high: number;
 
+  /** `rig` as it was built for this person. */
   constructor(rig: Rig, sockets: Record<Side, Socket>) {
     this.#rig = rig;
+    this.#high = rig.joint('head').offset.y;
     this.#sockets = sockets;
   }
 
@@ -50,6 +56,8 @@ export class Head {
       to.y -= head.at.y + 0.03;
       to.x -= head.at.x;
       to.z -= head.at.z;
+      // What he holds under his nose is before him, however far he bends over it: nobody turns round to see his own hands.
+      if (to.y < -0.1 && Math.hypot(to.x, to.z) < 0.25) to.z = Math.min(to.z, -0.12);
       // Behind him: he looks as far round as he can.
       yaw = clamp(Math.atan2(-to.x, -to.z) * DEG, -100, 100);
       pitch = Math.atan2(to.y, Math.hypot(to.x, to.z)) * DEG;
@@ -66,6 +74,8 @@ export class Head {
     const bow = face.now.near * 1.15;
     more('waist', -bow * 0.5, 0, 0);
     more('chest', -bow * 0.5, twist, 0);
+    // A head that is raised lies back on its neck, it doesn't grow out of the collar.
+    head.offset.y = this.#high - clamp(nod.now + up, 0, 40) * SINKS;
     more('neck', nod.now * 0.35 + up * 0.35 - bow * 0.6, turn.now * 0.42 + left * 0.4, lean * 0.35 - turn.now * 0.03);
     more('head', nod.now * 0.65 + up * 0.65 + bow * 1.6, turn.now * 0.58 + left * 0.6, lean * 0.65);
   }
@@ -89,13 +99,15 @@ export class Head {
       rig.follow(eye);
       const socket = this.#sockets[side];
       const { open, below, slant } = socket;
-      // Lids ride on the eye. Shut, they meet a little below the middle.
-      const meet = below * 0.45;
+      // Lids ride on the eye. Shut, both are at one line below the middle: the lower one comes up the last of the way,
+      // or white would look out between them.
+      const meet = below * 0.62 + up * 0.35;
       const more = now.lids[k] - 1;
-      const upper = open + up * 0.55 + (more > 0 ? (more / 0.4) * Math.max(WIDE - open, 6) : more * (open - meet));
-      const lower = below + up * 0.35 + now.under[k] * -below * 0.6;
+      const upper = open + up * 0.55 + (more > 0 ? (more / 0.4) * Math.max(WIDE - open, 6) : more * (open + up * 0.55 - meet));
+      const raised = below + up * 0.35 + now.under[k] * -below * 0.6;
+      const lower = raised + Math.max(0, meet - raised) * clamp(1 - now.lids[k] * 2.2, 0, 1);
       const axis = v1.set(Math.cos(slant / DEG), -w * Math.sin(slant / DEG), 0);
-      rig.joint(`lid_${side}`).turn.setFromAxisAngle(axis, (Math.max(upper, lower + 1) - open) / DEG);
+      rig.joint(`lid_${side}`).turn.setFromAxisAngle(axis, (Math.max(upper, lower) - open) / DEG);
       rig.joint(`under_${side}`).turn.setFromAxisAngle(axis, (lower - below) / DEG);
       const high = now.brows[k];
       const knit = now.knit[k];

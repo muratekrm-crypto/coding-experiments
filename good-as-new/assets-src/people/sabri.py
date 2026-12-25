@@ -108,7 +108,7 @@ def stick() -> Shape:
 
 def build(pack: Pack) -> None:
     pack.slots(**SLOTS)
-    p = Person(pack, BODY, FACE, OLD, seed=3, face_tris=6500, mouth_tris=800, made=SKULL)
+    p = Person(pack, BODY, FACE, OLD, seed=3, face_tris=6200, mouth_tris=800, made=SKULL)
     f, n = p.frame, p.frame.nape[1]
     p.put_face(brows=(False, False))
     face = on_face(p.head, p.skin, p.rng)

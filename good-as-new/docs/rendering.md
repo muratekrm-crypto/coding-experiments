@@ -136,6 +136,48 @@ Four baked components, stored without colour or strength: `door` (sky through do
 
 A `Place` is a box of its own light: a volume, a reflection cube and the box the reflections are corrected for. At a wall with an opening, `low`/`high` end at its outer face and light fades over the last `fade` metres; at closed walls put them a metre further out. `opening` is its big door: the sun's beam hangs in it, and people get a rim of light from it. `stage.room` is where you are, `stage.outside` what lies around it (at first an endless, evenly lit street). In a car the room is its cabin and the outside is the shop.
 
+## Sounds one can see
+
+Bits of paper that pop out of the metal, Sabri's Scribbler and a glass of tea (`src/world/fx/paper.ts`, `src/hands/scribbler.ts`, `src/world/fx/tea.ts`). They know the noises in `signals(run)` and nothing about causes. Try them: `/bench/seen.html`; `src/bench/seen.ts` has every call below in its place.
+
+**Once for a car**, before `stage.prepare`, or the game stands still when the first shape appears:
+
+```ts
+await sparing;                                                     // src/world/fx/sparse.ts, once for the game
+const hull = hullOf(models);                                       // once for a model of car: where its skin is. Half a second, so behind the loading paper
+const paper = new PaperSounds(stage, run, hull);                   // joins the stage by itself. `null` for run: nobody is there yet
+const box = new Scribbler(stage.materials, tools, run);            // tools: a copy of the pack `tools`
+const tea = new Tea(stage.materials, tools, run.spec.engine.cylinders);
+stage.join(box.root); stage.join(tea.root);
+```
+
+**In every frame**, after the machine has moved on and the car stands where it stands in this picture:
+
+```ts
+const now = signals(run);
+paper.step(dt, now, view.root.matrixWorld, camera.position, view.isOpen('bonnet') < 0.3);
+box.sparse = tea.sparse = stage.quality === 'low';                 // costs nothing while nothing changes
+box.step(dt, now, run.car.heat.engine);
+tea.step(dt, now);
+```
+
+**When something happens:**
+
+| | |
+|---|---|
+| A setting has changed (`changed` of the `Ui`, also once at the start) | `paper.how = paperHow(settings)` from `src/ui/settings.ts`: *Sounds as paper* and *Larger paper sounds* |
+| Another car, or this one leaves | `paper.meets(run)`, or `null` when nobody comes: what was in the air is gone. `box.dispose()` and a new one, `save()` before and `load()` after. The tea can stay as long as the engine has as many cylinders |
+| The rod stands on something, or is in the air | `box.rod = 'alternator'` or `null`, and `box.hold(tail, away)` for the cable, `box.hold(null)` when it is back in its clip |
+| A hand turns the crank, a strip is torn | `box.cranking = 1`, `box.tear(day)`: plain data, `new Sheet(materials, strip)` shows it anywhere |
+| What one hears of the box in this frame | `box.cues`, after `step` |
+| Somebody drinks, a door is shut, the glass stands on the bench | `tea.level`, `tea.jolt(1)`, `tea.shaken = 0.1` |
+
+**In the shop** (`docs/app.md`) the paper is a part of its own, `src/world/scenes/shop/seen.ts`: two lots that change cars. The setting comes as `shop.sounds`. The tea belongs to the hands (`src/hands/verbs/feel/tea.ts`): there is one on whichever side somebody leans in. Nobody has the Scribbler there yet; whoever puts it in keeps `box.save()` in `keep`, does `box.load()` in `stand`, and everything else in `step`, not in `view`: `cars.bay` has been brought up to date by then, and behind a screen time stands still for paper, too. `src/app/paper-sounds.ts` is something else: what the papers of the interface sound like.
+
+All the paper in the air is two draw calls. On `low`, box and tea with their shadows are 4,900 triangles together instead of 25,600 (`sparse.ts`; a test holds them under 5,000): only the box and the glass throw a shadow there, each a simple one. The rod is another node of the pack and goes by `tools.refine`.
+
+White paper that was just torn is the whitest thing in the bay: on the side it turns to the eye it has at least the light of the room beside the car (`TORN` in `sheets.ts`). That is a least and no glow, so it never outshines a cloth in the sun or under a lamp.
+
 ## Files the baker writes
 
 A scene script per set, `assets-src/light/<name>.py`, says which packs stand where, which lamps there are, what they give to which component, and how many pixels a metre of what gets. `assets-src/light/corner.py` is the one to copy.

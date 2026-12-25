@@ -237,6 +237,13 @@ export class Cast implements Part {
     this.#yours.does(event);
   }
 
+  /** A sign to whoever sits at the wheel of a car: the key. False if nobody does. Nobody has said yet with which face it is done. */
+  asks(car: CarId, wish: 'start' | 'stop'): boolean {
+    const who = [...this.troupe.all.keys()].find((one) => this.room.rides(one) && this.room.of(one)?.id === car);
+    if (who !== undefined) this.#does(who, 'key', wish === 'start' ? 1 : 0);
+    return who !== undefined;
+  }
+
   // ---- What a director may see of the rules
 
   /** Whoever is still at the wheel hasn't come, and a day that began behind a shutter hasn't begun. */

@@ -36,6 +36,11 @@ export const DOOR = {
   gone: { doubt: 0.6, looks: 0.5 },
   /** What is left of the patience for a second handshake, and how far they doubt what you have only just found. */
   again: { patience: 0.6, doubt: 0.45 },
+  /**
+   * Days within which a second new one in the same place is something to ask about, and how far they doubt it.
+   * Whoever can read neither a car nor a face so well only says what a lot of coils a car needs.
+   */
+  another: { days: 60, doubt: 0.35, sees: 0.25 },
   /** A bolt turned out this far lies on your cloth, where everybody can see it. */
   out: 0.05,
 } as const;

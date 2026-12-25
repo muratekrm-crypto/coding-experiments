@@ -139,9 +139,9 @@ export class Lid {
     this.#stood = FRONT;
     this.#clearing = new Clearing({ dish, cloth, bottle: new Object3D() });
     this.#clears = this.#away = view === null || view.isOpen('bonnet') <= UP;
-    if (!this.#away) return;
-    this.#clearing.go(true, true);
-    this.#puts();
+    // Also where they lie already: whoever took them off the last car has gathered up the cloth.
+    this.#clearing.go(this.#away, true);
+    if (this.#away) this.#puts();
   }
 
   /** Somebody wants it up, or shut. */

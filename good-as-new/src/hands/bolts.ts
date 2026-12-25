@@ -9,6 +9,7 @@ import { Loose, ballsOf } from './dish.ts';
 import type { Dish } from './dish.ts';
 import { GONE, GRAVITY, HAND, LAST, SPIN, TURN } from './feel.ts';
 import { Wobble, clamp, soft } from './ease.ts';
+import type { Side } from './limb.ts';
 import { Thread } from './thread.ts';
 
 export type Where = 'hole' | 'rising' | 'ring' | 'loose' | 'entering';
@@ -45,6 +46,8 @@ export class Bolt {
   astray = false;
   /** Degrees by which the handle has to stand otherwise than over the dish, to get at it there. */
   aside = 0;
+  /** The hand that gets down to it there, or null while it doesn't matter which. */
+  fetches: Side | null = null;
   #time = 0;
   #lasts = 1;
   #from = 0;
@@ -165,9 +168,15 @@ export class Bolt {
   take(dish: Dish): void {
     dish.things.delete(this.loose);
     this.astray = false;
-    this.aside = 0;
+    this.#lay();
     this.where = 'ring';
     this.#leave();
+  }
+
+  /** Wherever it lay, it lies there no more. */
+  #lay(): void {
+    this.aside = 0;
+    this.fetches = null;
   }
 
   /** From where it is seen now it goes over to where it belongs, in a few frames. */
@@ -199,7 +208,8 @@ export class Bolt {
   recall(turn: number, stripped: boolean, dish: Dish, at: Vector3 | null): void {
     const { thread, loose } = this;
     dish.things.delete(loose);
-    this.awake = this.aside = 0;
+    this.awake = 0;
+    this.#lay();
     this.astray = false;
     this.lost = at === null;
     Object.assign(thread, { turn, stripped, load: 0 });
@@ -218,7 +228,7 @@ export class Bolt {
   lies(dish: Dish, at: Vector3): void {
     const { loose } = this;
     this.lost = this.astray = false;
-    this.aside = 0;
+    this.#lay();
     loose.put(at, new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2));
     loose.velocity.set(0, 0, 0);
     loose.spin.set(0, 0, 0);

@@ -24,6 +24,7 @@ import type { Game, GameEvent, Signals } from '../../sim/index.ts';
 import { aimAt } from '../camera/docks.ts';
 import type { Dock } from '../camera/docks.ts';
 import { Player } from '../camera/player.ts';
+import type { How } from '../fx/paper.ts';
 import { SABRI, buildSet } from '../corner/set.ts';
 import type { CornerSet } from '../corner/set.ts';
 import { Lint } from '../looks/motion/lint.ts';
@@ -884,6 +885,9 @@ export class OneBolt implements Scene {
     this.#bright = much;
     this.#shine();
   }
+
+  /** There is no paper in it. */
+  sounds: How = { when: 'near', larger: false };
 
   /** The eye doesn't lean in by itself. */
   set calm(on: boolean) {

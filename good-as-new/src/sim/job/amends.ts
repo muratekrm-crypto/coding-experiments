@@ -1,6 +1,7 @@
 /** They stand there again. What they say, what you can do about it, and what it is worth. */
 import type { How } from '../people/lines.ts';
 import type { Want } from '../people/types.ts';
+import { square } from './ahead.ts';
 import { agreedFor, lineFor, linesOf } from './bill.ts';
 import { comeAbout, due, isLie, isOut, reveal, struck, wantOf, worstFirst } from './back.ts';
 import { leavesHow } from './ears.ts';
@@ -166,6 +167,7 @@ function deny(game: Here, job: Job, visit: Job | undefined, how: 'deny' | 'charg
     const run = carOf(game, visit);
     const how = leavesHow(run, visit.how, run === null || pieces(run, visit).missing.length === 0);
     Object.assign(visit, { stage: 'done', outcome: 'left', near: [] });
+    square(game, visit, 0, 'back');
     drivesOff(game, visit);
     game.emit({ type: 'job.left', job: visit.id, who: visit.who, how });
   }

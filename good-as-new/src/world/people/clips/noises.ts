@@ -26,7 +26,9 @@ import type { HandShape, Out, Spot, Where } from './spots.ts';
  * least that works. The mouth is the same in all three.
  */
 type Style = 'show' | 'shy' | 'least';
-const STYLES: Readonly<Record<string, Style>> = { sabri: 'least', hayri: 'shy', fikret: 'show' };
+const STYLES: Readonly<Record<string, Style>> = { sabri: 'least', hayri: 'shy', fikret: 'show', bride: 'show' };
+/** Who has a picture of her own for a noise. */
+const OWN: Readonly<Record<string, Readonly<Record<string, string>>>> = { bride: { rattle: 'tins' } };
 const styleOf = ({ stage: { name }, manner: { show } }: Actor): Style => STYLES[name] ?? (show > 0.7 ? 'show' : show > 0.45 ? 'shy' : 'least');
 /** How much of the rest of the body goes along. */
 const BODY: Readonly<Record<Style, number>> = { show: 1, shy: 0.8, least: 0.38 };
@@ -92,6 +94,8 @@ const stays = (at: Spot): Hand => ({ ready: at, key: at });
 /** As far as this from the middle of the wheel, centimetres. */
 const RIM = 17;
 const WHEEL = stays(spot([RIM, 5, 30], [-0.25, 0.4, 0.88], [-1, 0.05, -0.15], 'fist', [1, -0.7, 0]));
+/** An elbow as high as a shoulder, and the rest hangs down from it. */
+const STRING = spot([31, -12, 16], [-0.1, -1, 0.15], [-0.75, 0, -0.6], 'soft', [0.9, 0.75, 0.1]);
 /** The hat is the wheel, with the brim in both hands. */
 const HAT_WHEEL = (side: Side): Spot => ({ ...POSES.brim[side], from: 'chest', at: [15.2, 1, 28] });
 const PINCHED = (at: Out): Spot => spot(at, [-0.35, 0.55, 0.75], [-0.6, 0.1, -0.7], 'pinch');
@@ -118,13 +122,6 @@ const aside = (a: Actor) => (): Vector3 => {
 const nudged = (a: Actor, side: Side | null, [out, up, front]: Out, twist = 0, tip = 0, sway = 0): void => {
   if (side !== null) a.follow({ [`hand_${side}`]: [out, up, front, twist, tip, sway] });
 };
-
-/** People from the crowd have fewer mouths. The nearest one would do for talking, but not here: this is the one that opens as far. */
-const AS_WIDE: Readonly<Partial<Record<Mouth, Mouth>>> = { round: 'open', ciyk: 'teeth', teeth: 'wide' };
-const has = (a: Actor, mouth: Mouth): boolean => a.puppet.mould.pack.nodes.some(({ name }) => name.endsWith(`mouth.${mouth}`));
-
-/** The one that is meant, or whichever comes closest among those he has. */
-const fits = (a: Actor, mouth: Mouth): Mouth => (has(a, mouth) || AS_WIDE[mouth] === undefined ? mouth : fits(a, AS_WIDE[mouth]));
 
 const CALM: Mien = { brows: [0.5, 0.5], knit: [0, 0], lids: [0.1, 0.1], under: [0, 0], cheeks: [0, 0] };
 const SCREWED: Mien = { brows: [-0.9, -0.9], knit: [1, 1], lids: [-1.2, -1.2], under: [1, 1], cheeks: [1.3, 1.3] };
@@ -167,7 +164,7 @@ const NOISES: Readonly<Record<string, Doing>> = {
    * two fingers, a little further with every beat, and he is up on his toes and stays there.
    */
   squeal: {
-    mouth: ['ciyk', 3, 'teeth', 2],
+    mouth: ['ciyk', 9],
     stays: true,
     ready: { back: { waist: [-5, -2, 0], chest: [-4, 0, 0], neck: [-3, 0, 0], head: [2, 0, 0], shift: [0, -4, 0], shoulders: [1, 1, 1] }, face: CALM },
     key: { back: { waist: [2, 0, -1], chest: [4, 0, -2], neck: [3, 0, 0], head: [-3, 0, 8], shift: [0, 5, 0], shoulders: [9, 9, 1], heels: 26 }, face: SCREWED },
@@ -267,6 +264,24 @@ const NOISES: Readonly<Record<string, Doing>> = {
       const { a, big } = now;
       steer(now, 20 * s, [0, 2.4 * s, 0]);
       a.hit({ head: [0, 6 * s, 11 * s], chest: [0, 3 * s * big, 3 * s * big], shoulders: [3 * s * big, -3 * s * big, 0], hips: [0, -5 * s * big, 0], shift: [1.6 * s * big, 0, 0], cheeks: [0.5 * s, -0.5 * s], brows: [0.3 * s, -0.3 * s] });
+    },
+  },
+  /** *Dangır dungur*: five tins on five strings. The strings are her arms, elbows up, and what hangs on them jumps over the street behind her. */
+  tins: {
+    mouth: ['wide', 36, 'teeth', 22],
+    ready: { back: { waist: [-3, 0, 0], shoulders: [5, 5, 0], head: [3, 0, 0], shift: [0, -2, 0] }, face: CALM },
+    key: { back: { waist: [-8, 0, 0], chest: [-3, 0, 0], neck: [-3, 0, 0], head: [8, 0, 0], shoulders: [7, 7, 0], shift: [0, -5, 0] }, face: { ...POPPING, cheeks: [0.9, 0.9] } },
+    hands: { show: { main: stays(STRING), spare: stays(STRING) }, shy: { main: stays(STRING), spare: stays(STRING) }, least: { main: stays(STRING) } },
+    goes: ({ a, main, spare, t, n, strikes, up, big }) => {
+      // No two of them jump together, and none as high as the last time.
+      const jumps = (k: number): Out => {
+        const high = Math.abs(Math.sin(t * 1.9 + k * 2.2)) * (0.6 + 0.4 * Math.sin(t * 0.7 + k));
+        return [9 * Math.sin(t * 1.3 + k * 1.7) * up, 19 * high * up, 7 * Math.cos(t * 1.1 + k * 2.6) * up];
+      };
+      nudged(a, main, jumps(0), 50 * Math.sin(t * 1.7), 24 * Math.cos(t * 1.4));
+      nudged(a, spare, jumps(1), 50 * Math.sin(t * 1.5 + 2), 24 * Math.cos(t * 1.6 + 1));
+      const s = n % 2 === 0 ? 1 : -1;
+      if (strikes) a.hit({ hips: [0, 7 * s * big, 0], shift: [2.5 * s * big, 3 * big, 0], head: [0, 5 * s, 9 * s], shoulders: [3 * s, -3 * s, 0] }, { long: 2 });
     },
   },
   /** *Gırç*: iron over tin, one hand grinds over the other, and it goes through all his teeth. */
@@ -421,7 +436,7 @@ const noise: Clip = clip(['body', 'hands', 'face', 'eyes'], function* (a, { how 
   a.strict = true;
   a.mouths = true;
   const { voice } = a.stage;
-  const doing = NOISES[how] ?? NOISES.squeal as Doing;
+  const doing = NOISES[OWN[a.stage.name]?.[how] ?? how] ?? NOISES.squeal as Doing;
   const style = styleOf(a);
   const big = BODY[style];
   const hat = a.has('hat') === 'r' || a.has('hat') === 'l';
@@ -466,8 +481,7 @@ const noise: Clip = clip(['body', 'hands', 'face', 'eyes'], function* (a, { how 
     const look = line?.at(t / 12);
     return look !== undefined && look.shape !== 'closed' && look.shape !== 'pressed' && Math.max(look.loud, look.open - 0.1) > HEARD;
   };
-  const [shape, jaw, turn = shape, falls = jaw] = doing.mouth;
-  const [one, two] = [fits(a, shape), fits(a, turn)];
+  const [one, jaw, two = one, falls = jaw] = doing.mouth;
   let [up, was, sounded] = [0, -1, false];
   while (a.on && (line === null || voice?.now === line) && clock() < ends) {
     const t = clock();

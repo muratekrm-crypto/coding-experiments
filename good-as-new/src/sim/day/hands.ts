@@ -118,7 +118,7 @@ function mend(hands: Hands, slot: SlotId, anew: boolean): boolean {
   const own = part(run, slot);
   const { adjust } = run.kit.kinds[own.kind]!;
   const { arm, slot: belt } = run.spec.belt;
-  if (anew || own.damage > 0.12 || own.wear > (slot === run.spec.engine.points ? BURNT : WORN)) {
+  if (anew || own.away === true || own.damage > 0.12 || own.wear > (slot === run.spec.engine.points ? BURNT : WORN)) {
     renew(hands, slot);
     snug(hands, slot);
     if (slot === arm || slot === belt) tighten(hands);

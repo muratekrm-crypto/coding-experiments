@@ -22,16 +22,22 @@ export interface GameSettings {
   paperSize: number;
   names: boolean;
   soundMarks: boolean;
+  /** Sounds as bits of coloured paper: `paperHow` says it as `PaperSounds` wants it. */
+  soundPaper: 'off' | 'near' | 'always';
+  soundPaperLarge: boolean;
   hints: boolean;
 }
 
 export const QUALITIES = ['auto', 'low', 'medium', 'high'] as const;
+export const SOUND_PAPERS = ['off', 'near', 'always'] as const;
+/** Settings that are one of a few words. */
+const WORDS = { quality: QUALITIES, soundPaper: SOUND_PAPERS } as const;
 
 export const DEFAULTS: Readonly<GameSettings> = {
   quality: 'auto', sharpness: 1, brightness: 1,
   master: 1, engine: 1, hands: 1, street: 1, voices: 1, music: 1, interface: 1,
   calm: false, smooth: false,
-  subtitles: true, subtitleSize: 1, paperSize: 1, names: true, soundMarks: false, hints: true,
+  subtitles: true, subtitleSize: 1, paperSize: 1, names: true, soundMarks: false, soundPaper: 'near', soundPaperLarge: false, hints: true,
 };
 
 const LOUD = [0, 1.5] as const;
@@ -51,8 +57,8 @@ export function readGameSettings(saved: unknown, usual: Readonly<GameSettings> =
   for (const [name, fallback] of Object.entries(usual)) {
     const value = given[name];
     if (typeof value !== typeof fallback) continue;
-    if (name === 'quality') {
-      if ((QUALITIES as readonly unknown[]).includes(value)) settings[name] = value;
+    if (name in WORDS) {
+      if ((WORDS[name as keyof typeof WORDS] as readonly unknown[]).includes(value)) settings[name] = value;
     } else if (typeof value === 'number') {
       if (!Number.isFinite(value)) continue;
       const [low, high] = RANGES[name as keyof typeof RANGES];
@@ -62,3 +68,7 @@ export function readGameSettings(saved: unknown, usual: Readonly<GameSettings> =
   }
   return settings as unknown as GameSettings;
 }
+
+/** What `PaperSounds.how` is to be, today and whenever a setting has changed. */
+export const paperHow = ({ soundPaper, soundPaperLarge }: Readonly<GameSettings>): { when: GameSettings['soundPaper']; larger: boolean } =>
+  ({ when: soundPaper, larger: soundPaperLarge });

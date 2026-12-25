@@ -25,7 +25,7 @@ def kept(make):
     """Of a function that makes a shape: looks into the stock first."""
     source = Path(inspect.getfile(make))
     # Read now, not when a part is made: the file may be edited while a long run still works with the old lines.
-    lines = b''.join((HERE / file).read_bytes() for file in (source.name, *BESIDES.get(source.name, ('frame.py', 'clay.py'))))
+    lines = b''.join(file.read_bytes() for file in (source, *(HERE / beside for beside in BESIDES.get(source.name, ('frame.py', 'clay.py')))))
 
     @functools.wraps(make)
     def again(*args, **how):

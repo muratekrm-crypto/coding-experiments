@@ -19,20 +19,24 @@ import { goal } from './job.ts';
 import type { Goal, Hint, Job } from './job.ts';
 import type { Limb, Side } from './limb.ts';
 import type { Sense } from './line.ts';
-import { ringOf } from './spanner.ts';
+import { FINGERS, ringOf } from './spanner.ts';
 import { AHEAD, RIGHT, STAND } from './stand.ts';
 import { loadOf } from './thread.ts';
 
 const DEGREE = Math.PI / 180;
 const MOUNTS: readonly Mount[] = ['engine', 'radiator', 'body'];
 const UP = new Vector3(0, 1, 0);
+const DOWN = new Vector3(0, -1, 0);
 /**
  * Where a hand with nothing to do is kept, as the eye sees it: to its own side, up and ahead. The right one is whole in
- * the picture, low in its corner. The left one is out of it, and so is whichever hand is getting something from a pocket.
+ * the picture, low in its corner, unless there is metal: beside a car that corner is its wing. The left one is out of it,
+ * and so is whichever hand is getting something from a pocket.
  */
 const REST = {
   right: [0.184, -0.128, 0.557], left: [0.19, -0.46, 0.5], pocket: [0.24, -0.42, 0.5],
   along: [0.87, -0.25, 0.42], out: [0.49, 0.44, -0.75], lean: [0, 0, 0], elbow: -50,
+  /** Metres from the ring towards the wrist at which one looks for metal, and how much a fist needs above and below. */
+  room: { at: [0, 0.07, 0.14, 0.21], above: 0.2, below: 0.06 },
 } as const;
 /** So far to the side for each metre ahead the cursor has to look before the other hand comes up. */
 const MIDDLE = 0.12;
@@ -163,6 +167,8 @@ export class Work {
   #ray = new Ray();
   /** Seconds without anything to do. */
   #idle = 0;
+  /** Where one stands now there is room for a hand in the corner of the picture. */
+  #room = true;
   readonly #goal = goal();
   readonly #other = goal();
   readonly #rolls = new Map<Grip, number>();
@@ -203,8 +209,9 @@ export class Work {
     return this.limb.size;
   }
 
-  /** The hand a bolt is for: the one that has it easier, and in the middle the one that's working. */
-  sideOf({ spot: { grips } }: Bolt): Side {
+  /** The hand a bolt is for: the one that has it easier, or gets at it where it lies, and in the middle the one that's working. */
+  sideOf({ spot: { grips }, fetches }: Bolt): Side {
+    if (fetches !== null) return fetches;
     const { side } = this.limb;
     return grips[side] !== undefined ? side : side === 'left' ? 'right' : 'left';
   }
@@ -290,6 +297,7 @@ export class Work {
     this.#leaveJob();
     this.#idle = HAND.lingers;
     this.#take('right');
+    this.#room = this.#looks();
     for (const limb of Object.values(this.limbs)) {
       this.#rest(limb, this.#goal);
       limb.put(this.#goal);
@@ -404,7 +412,7 @@ export class Work {
     const { bolt, sense, nips = false } = order;
     // What is that far already is left alone. Only an empty hole says that it is one.
     if (sense === 'undo' ? (!bolt.in && bolt.where !== 'loose') || this.slack(bolt) : bolt.where === 'hole' && bolt.thread.turn > (nips ? TURN.right : LINE.tight) - 0.02) return;
-    this.#orders.push({ right: LINE.right + LINE.differs * Math.sin(this.done * 2.4 + this.#orders.length * 1.7), ...order });
+    this.#orders.push({ right: LINE.right + LINE.differs * Math.sin(this.done * 2.4 + this.bolts.indexOf(bolt) * 1.7), ...order });
   }
 
   /** What the bare hand does of its own accord when it is done with what it has, unless somebody wants something else. */
@@ -1169,16 +1177,26 @@ export class Work {
     return direction.dot(RIGHT) / Math.max(0.1, direction.dot(AHEAD));
   }
 
+  #looks(): boolean {
+    const up = RIGHT.clone().cross(AHEAD);
+    const [at, along] = [REST.right, REST.along].map(([right, high, ahead]) => new Vector3().addScaledVector(RIGHT, right).addScaledVector(up, high).addScaledVector(AHEAD, ahead)) as [Vector3, Vector3];
+    at.add(new Vector3(...STAND.at));
+    const { above, below } = REST.room;
+    return REST.room.at.every((far) => this.bay.tris.cast(at.clone().addScaledVector(along, far).addScaledVector(UP, above), DOWN, above + below) === null);
+  }
+
   /** Low and at its own edge of the picture, where it hides nothing, and a little curious about the cursor. An empty hand gets its spanner first. */
   #rest(limb: Limb, into: Goal): 'rest' | 'pocket' {
     const side = limb.side === 'right' ? 1 : -1;
+    // Fingers that have just held a cap hold nothing now.
+    if (limb.size !== null && limb.size >= FINGERS) limb.tool(null);
     if (limb.size === null && limb.to === 'pocket' && limb.carried.left < 0.05) limb.has(13);
     const where = limb.size === null ? 'pocket' : 'rest';
     Object.assign(into, { bare: false, closed: 0.93, elbow: REST.elbow });
     const { direction } = this.#ray;
     const [up, t] = [RIGHT.clone().cross(AHEAD), this.time + side];
     const eye = ([right, high, ahead]: readonly [number, number, number], to: Vector3) => to.addScaledVector(RIGHT, side * right).addScaledVector(up, high).addScaledVector(AHEAD, ahead);
-    eye(where === 'pocket' ? REST.pocket : REST[limb.side], into.at.set(...STAND.at));
+    eye(where === 'pocket' ? REST.pocket : REST[this.#room ? limb.side : 'left'], into.at.set(...STAND.at));
     into.at.addScaledVector(direction, 0.06).addScaledVector(AHEAD, -0.06);
     into.at.add(new Vector3(Math.sin(t * 1.1) * 0.0012, Math.sin(t * 1.7) * 0.0018, 0));
     eye(REST.out, into.out.set(0, 0, 0)).normalize();

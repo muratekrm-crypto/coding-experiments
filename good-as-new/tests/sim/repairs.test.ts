@@ -194,3 +194,28 @@ test('"it wasn\'t doing that before you": the loud noise hides the quiet one', (
     assert.deepEqual(kinds(), ['growl'], `car ${seed} after`);
   }
 });
+
+test('a new plug has nothing on it of what was baked onto the old one', () => {
+  const game = arrive(1);
+  const back = takeOff(game, 'plug_1');
+  const plug = machine(game).car.parts['plug_1']!;
+  Object.assign(plug, { baked: 0.8, soft: 5 });
+  work(game, { type: 'part.fit', slot: 'plug_1', grade: 'original' }, ...back);
+  assert.ok(!('baked' in plug) && !('soft' in plug), JSON.stringify(plug));
+});
+
+test('what has been carried off isn\'t there any more, and only another one goes into its place', () => {
+  const game = arrive(1);
+  const back = takeOff(game, 'coil');
+  work(game, { type: 'part.take', slot: 'coil' });
+  const tries = (act: Act): string | undefined => {
+    game.drain();
+    game.dispatch({ ...act, car: 'car', by: 'me' });
+    return game.drain().flatMap((event) => (event.type === 'act.blocked' ? [event.why] : []))[0];
+  };
+  for (const act of [{ type: 'part.on', slot: 'coil' }, { type: 'part.take', slot: 'coil' }, { type: 'part.clean', slot: 'coil', care: 1 }] satisfies Act[]) assert.equal(tries(act), 'none', act.type);
+  const seen = see(machine(game), { kind: 'look', slot: 'coil' });
+  assert.ok(seen.test === 'look' && !seen.fitted && seen.signs.length === 0);
+  work(game, { type: 'part.fit', slot: 'coil', grade: 'original' }, ...back);
+  assert.ok(machine(game).car.parts['coil']!.away === undefined);
+});

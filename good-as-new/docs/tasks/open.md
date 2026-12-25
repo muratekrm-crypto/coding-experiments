@@ -44,30 +44,24 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | The third strict critic (24 December): the hanging hose has corners; under parts that lie on the cloth there is no shade of contact | hose 1.07, shade 1.09 and 1.12 |
 | The same critic: the back of the shop is bare, the panes of the door are flat olive, the patches of brick look stuck on | 1.13, with the building of 1.02 |
 | The same critic: hammers, drawers, compressor and pit do nothing when one clicks them. What can be reached has to answer, if only with a sound | 1.09, 1.13 |
-| The same critic: the forearm bends oddly at the lower bolt | the lead, when 1.16 has been through the grips |
+| The same critic: the forearm bends oddly at the lower bolt. The arms of 1.16 are new: look again with the strangers of the slice | 1.31, 1.32 |
 | The tiles of the old corner stood up to 9 mm clear of the plaster, and the sky shone through as a thin bright line, also in the paint of the car. `bead()` in `src/world/corner/set.ts` closes it. Look for the same in the new building, with a white sky behind it | 1.13 |
-| Taking hold of small bolts, one uses the whole hand; two fingers would do | 1.16 |
-| Things go back to the front panel on their own, without a hand | 1.16 |
+| Taking hold of small bolts, one uses the whole hand; two fingers would do. Look again with the strangers of the slice | 1.31, 1.32 |
 | The chalk street behind the shutter (`src/ui/screens/farewell.ts`, `src/world/scenes/onebolt/leaving.ts`) was made for one bolt. It can stay as the way out for every car whose noise can be heard from the street | 1.30, 1.31 |
 | A thumb over the ring finger, and a palm that isn't black (`thumb` in `sign.ts`, `lit()` in `sabri.ts`): every sign with a hand needs the same look from where the player stands | 1.12 |
 | The fourth strict critic (24 December, "thumbs up, narrowly"): one job three times over. Another owner, another body, another fault with every car is what M1 is for: check it again with a stranger as soon as the slice plays | 1.30, 1.31 |
-| The same critic: one's own hand covers alternator, belt and nut while one judges the tension | 1.16, with the place at the belt from 1.07 |
 | The same critic: what Sabri mimes happens behind the back of whoever works, who only hears a cough. Bent over an engine, one has to hear what kind of sign it is, or see it when one straightens up | 1.12, 1.30 |
 | The same critic: bench, board and pit are beautiful and dead. Only the radio answers | 1.13, 1.30 |
-| The same critic: pouring water, there is no bottle in the fist, the water looks like pale gravel, its level never drops, and the bottle is back while the button is still down | 1.09, 1.16 |
-| The same critic: the hand that wipes itself paws above a rag that never moves | 1.16 |
 | What is in the cars of the one-bolt build (`belongings.ts` there: six things for the key, five for the dashboard, four for the seat, and a dog that nods with the engine) can go to the real owners | in the brief of 1.05; 1.30 |
-| The head leans over for a bolt that hides (`craning.ts`): the places are in `CRANES` in `feel.ts`, one for each bolt that can't be seen from the dock | 1.16 |
 | The second stranger who read the faces of 1.11 (24 December; all twenty-four named as meant, seventeen the first time): the eyelids are smooth hard half shells, without a crease or a lash; Fikret's mouth is a pale slab with blotches round it, and as his face at rest already smirks, his listening, noticing and amusement look alike; both old men look worried at rest; Sabri's cap is a faceted lump like bark, and the yellow in his moustache is paint | 1.32, in `assets-src/people/kit/head.py` and the three people |
 | Nothing in the game calls `noticed()` yet (what a hand, a nose or an ear tells: `src/content/words/noticed.ts`). The shop in words (`describe.ts`) and the views have to | 1.30a, 1.30 |
 | A line that is nothing but a gesture (`seen` without `say`): the view shows the gesture for as long as a sentence, without a bubble, and nobody talks into it. Salih answers "That was me" in no other way, Perihan likes to let you wait | 1.27b, 1.30 |
 | On the nineteenth day Sabri's own car comes in. What he says at the door and afterwards is his; how he tells it and how he pays is still anybody's | 3.09 |
 | Nevzat's thanks are written and may never be heard, because his car seldom comes back quiet in twenty days | 4.06 |
 | The wording of 1.29d's second round (strangers in a hurry, half the brackets) has not been read by a stranger yet | with the readers of 1.31b's second round |
-| The fingers of the Scribbler are `turn:scribbler.*` nodes in the pack `tools`: `turn` is a prefix of the contract, whoever measures moves them | 1.19 |
 | The shop still has tools of its own from 1.03 (`take:spanner_8/10/14`, hammer, pliers, wire brush, drivers, oil can, funnel, hand lamp, tea glass, sugar, chalk, scribbler): swap them for those of the pack `tools`. Spanners 16, 18, 20 and 22, the mallet and the hacksaw have no counterpart there yet | 1.13, 1.30 |
-| A stubby driver, sockets, the feeler gauge and chalk nearly vanish in the fist. Of the tools only the 10, the hammer, the pliers and a few others have been in a hand so far | 1.16 |
-| A tool in the hand has at most 2,000 triangles. The patches (`tape`, `wire`, `tin`, `putty`, …) have never lain on the car itself | 1.16, 1.20 |
+| A stubby driver, sockets, the feeler gauge and chalk nearly vanish in the fist. Of the tools only the 10, the hammer, the pliers and a few others have been in a hand so far (since 1.16 and 1.16b also rod, spray, bottles, feeler gauge) | 1.17, 1.20 |
+| A tool in the hand has at most 2,000 triangles. The patches (`tape`, `wire`, `tin`, `putty`, …) have never lain on the car itself. Four tools are over it | 1.20, 1.15c |
 | Outlines of the tools at 60 pixels: about two in three are recognised by their shape alone; colour and lettering do the rest | accepted by the lead |
 | The moments every job passes through had two to five lines for strangers; believing, shaking on it, taking and paying now have seven or eight. The offers (`shake.offers`) still have five | 2.22 |
 | The shop in words still asks back at about one in five invented sentences ("let him drive", "is the battery charging?"), and somebody whose car is said to stand at home is then waved in | before the next round of strangers there |
@@ -76,8 +70,21 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | Nobody can own up to Şeref: the paper only has the nod. What the player says to a fence is a scene of its own | 3.07 |
 | The third blind reader of the engine should get plugs and points closer up and lit: at 60 pixels the end that matters could only be read after enlarging | 1.07b |
 | The engine's own list (1.07): the slot `valve` should say `under: ['rocker_cover']`; oily, white, nested, creamy and torn have no numbers of their own yet; the words for damage don't know coil, water pump, carburettor and fuel pump; coil and washer bottle hang on the wings | 1.07b |
-| Turning the choke and the throttle by hand (`turn:choke`, `turn:throttle` in `keklik_bay`) isn't driven by anything; the new place at the belt (`bay_belt`) isn't used | 1.16, 1.16b, 1.30b |
+| Turning the choke and the throttle by hand (`turn:choke`, `turn:throttle` in `keklik_bay`) isn't driven by anything; the new place at the belt (`bay_belt`) isn't used | 2.13 (choke), 2.20 |
 | Some scenes of the director never came up in a hundred games of the bots | 1.30 looks which, and whether that is a pity |
 | Thirty strangers have a wonderful line in `town.ts` (a magician on his way to a birthday, a goalkeeper of the second division, nine pigeons) and sentences anybody could say. Each needs one thing only theirs, seen and heard, before the first week is played: what they've brought, one habit, one answer | 2.22 a |
 | "Hayri never came back, and I missed him" (whoever had sold him a belt he didn't get). People one has wronged should be seen again, if only through the gate | 1.30, 2.22 |
 | Every car that passes in the street would carry the same number: `91 KL 407` is pressed into the plates of the far Keklik (`assets-src/cars/keklik/far.py`, pack `keklik_far`). The near one leaves the works with bare plates since 25 December and gets its number from `src/world/car/plate.ts`: do the same for the far one, or give it a handful of numbers and colours | whoever puts the first passing car into the picture: 2.14 |
+| `hanger_broken`, `boot_roller` and `tool_left` can't be tried by hand yet: there is no dock behind the car or under it, and the exhaust and the boot have no metal that carries a sound | 2.20, 2.31 |
+| The screw of the idle mixture turns and nothing happens: the simulation has no number for it, and the carburettor needs `frees: []` in `slots.ts` | 2.20 (`vacuum_leak` needs the screw) |
+| How full a bottle still is isn't saved: after loading they are all full | 2.30 |
+| `src/hands/touch.ts:114` measures a left arm against metal that hasn't been mirrored | whoever next touches `src/hands/touch.ts` |
+| Pressing a bolt that something covers can send the hand to the part behind it | 1.31 (does a stranger notice?) |
+| The blind test of the senses is still owed: a fresh agent gets the strips of rod, hand, soap and water and says in eight cases out of ten what is wrong | 1.31, or the lead before it |
+| Soap on a gasket can hardly be told from soap on a sound one by ear alone, and soap on a thin pipe hardly shows in a still | 1.18, 2.20 |
+| `truth.ts` calls a worn belt that has been set to its ten millimetres bad work. Is it? | the lead |
+| The clunk and pop stars and the *larger* setting of the paper sounds have never been seen in a picture | 1.30 |
+| The bench of the paper sounds draws 354,242 of 350,000 triangles on *low* from the front until it has settled | 1.13 |
+| Trade: words for its events, part by part for the slice, properly for Rıza and Vahit | 1.34, 2.22 |
+| Trade: how soon the torque wrench hangs on the wall depends on how freely a bot spends (a fifth of the tin). A person buys it when they want it: watch the first strangers | 2.28 |
+| A hedge of the trade that wants to be seen: with `state.trade` a part can be `away` (`part.taken`) and a fitted one can come from anywhere (`why: 'none'`). The views don't know either yet | 1.34 |
