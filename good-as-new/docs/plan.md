@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M1 "It makes a sound". M0 closed on 24 December (0.19) |
-| **Doing** | In worktrees: 1.11b the bride, her father and shut eyes that look shut, 1.15c a car that comes in without a stutter, 1.16c the key, 1.18 steam, smoke and rain, 1.20 patching by hand, 1.29f the bride's visit in rules, words and acts, 1.30c the cast: people who do what the director says. On the main branch since 25 December: the set (1.30b) with shop, street, light, a car that comes and goes and your legs; and in it your hands on the whole engine, what they feel, what an ear hears, sounds cut out of paper, tea, and the trade in parts as rules (1.16, 1.16b, 1.19, 2.16). **The way to the slice comes before everything else:** 1.16c (without the key nobody can wake an engine) and 1.30c, then 1.30; 1.15c, 1.17, 1.18, 1.20, 1.26, 1.13, 1.33, 1.34 and the bride beside it. The processor is the narrow place, not the render slots |
+| **Doing** | In worktrees: 1.11b the bride, her father and shut eyes that look shut, 1.15c a car that comes in without a stutter, 1.16c the key, 1.18 steam, smoke and rain, 1.20 patching by hand, 1.29f the bride's visit in rules, words and acts, 1.30c the cast: people who do what the director says, 1.30d a whole visit from the gate to the farewell. On the main branch since 25 December: the set (1.30b) with shop, street, light, a car that comes and goes and your legs; and in it your hands on the whole engine, what they feel, what an ear hears, sounds cut out of paper, tea, and the trade in parts as rules (1.16, 1.16b, 1.19, 2.16). **The way to the slice comes before everything else:** 1.16c (without the key nobody can wake an engine) and 1.30c, then 1.30; 1.15c, 1.17, 1.18, 1.20, 1.26, 1.13, 1.33, 1.34 and the bride beside it. The processor is the narrow place, not the render slots |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
 | **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December, 23:59 UTC, the one-bolt build of commit `be11b44f`: M0 as it was closed, now with the finished engine of 1.07 under the bonnet, and the listening room as `listen.html` inside it ("Only listen" on the title). How it is put there: [`publishing.md`](publishing.md) |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -155,7 +155,7 @@
 | 1.30a | 4 | The director: scenes that can be interrupted, habits, the whole slice in words | 1.25b, 1.25c, 1.31b | done |
 | 1.30b | 4 | The set: No. 14, the street, a car and you, in one scene | 1.05, 1.14, 1.16 | done |
 | 1.30c | 4 | The cast: what the director says, done by people | 1.12, 1.30a | doing |
-| 1.30d | 4 | A whole visit, with your own hands: asking, pointing, the card, your word, the money, the night | 1.30c, 1.16c, 1.27b | todo |
+| 1.30d | 4 | A whole visit, with your own hands: asking, pointing, the card, your word, the money, the night | 1.30c, 1.16c, 1.27b | doing |
 | 1.30 | 5 | The slice from first light to the bouquet | all | todo |
 | 1.29e | 4 | A short round after the fourth stranger: the money on the floor, the part's name back as a question, the swindler's price | 1.29c, 2.19 | done |
 | 1.31a | 3 | The shop in words: the whole loop in a terminal, for blind diagnosis from now on | 1.25, 1.29 | done |
