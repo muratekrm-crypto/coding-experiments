@@ -56,9 +56,7 @@ const FOR: Readonly<Record<string, Kind>> = {
 export type Forced = Map<string, string>;
 
 /** Says when a face is seen. */
-export function faceWhen(slot: string, face: string, has: ReadonlySet<string>, forced: Forced): (car: CarState) => boolean {
-  return ({ parts }) => {
-    const asked = forced.get(slot);
-    return asked === undefined ? shows(face, has, parts[slot] ?? GOOD) : face === asked;
-  };
-}
+export const faceWhen = (slot: string, face: string, has: ReadonlySet<string>) => ({ parts }: CarState, forced: Forced): boolean => {
+  const asked = forced.get(slot);
+  return asked === undefined ? shows(face, has, parts[slot] ?? GOOD) : face === asked;
+};
