@@ -96,7 +96,7 @@ let copies = 0;
 
 /** A header as the game would write it. */
 export function headerFor(state: WorldState, changes: Partial<Header> = {}): Header {
-  return { ...factsOf(state), shop: 'corner', name: 'Corner shop', begun: 1000, at: 2000 + ++copies, count: 1, why: 'asked', picture: null, ...changes };
+  return { ...factsOf(state), shop: 'corner', name: 'D. Quill · Provisions', begun: 1000, at: 2000 + ++copies, count: 1, why: 'asked', picture: null, ...changes };
 }
 
 /** Every page that was opened here. */

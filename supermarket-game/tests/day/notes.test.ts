@@ -19,7 +19,7 @@ import { startLab, type Lab } from '../game/lab';
 import { playDay } from '../sim/minds-lab';
 import { must } from '../sim/shop-helpers';
 
-const seen: Seen = { hasEmptied: true, hasServed: true, sheet: 'none', till: null, knowsGlasses: false, hasJustLooked: false };
+const seen: Seen = { hasEmptied: true, hasServed: true, sheet: 'none', till: null, knowsGlasses: false, hasJustLooked: false, knowsClipboard: false, hasPost: false };
 const next = (state: WorldState, more: Partial<Seen> = {}) => whatIsNext(state, { ...seen, ...more }, () => null);
 const again = (sim: Sim) => loadSim(JSON.parse(JSON.stringify(sim.state)));
 
@@ -144,14 +144,16 @@ describe('the last guest', () => {
       playDay(sim, 'average', () => {
         if (isEarly && next(sim.state).note === 'last') must(sim, { type: 'shop.close' });
       });
-      const { lines, ...rest } = sheetOf(sim, 1)!;
-      // Only the hour above it is another one.
+      const { lines, remark, remarks, ...rest } = sheetOf(sim, 1)!;
+      // Only the hour above it is another one, and what Dot thinks of the hour.
       const [head, date, ...others] = lines;
-      return { hour: sim.state.clock.time, sheet: JSON.stringify([head, { ...date, value: null }, others, rest]) };
+      expect(remarks).toContain(remark);
+      return { hour: sim.state.clock.time, remark, sheet: JSON.stringify([head, { ...date, value: null }, others, rest]) };
     });
     const [early, late] = evenings;
     expect(early!.hour).toBeLessThan(late!.hour - 2 * 3600);
     expect(early!.sheet).toBe(late!.sheet);
+    expect(early!.remark).not.toBe(late!.remark);
   });
 });
 

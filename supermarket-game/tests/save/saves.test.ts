@@ -362,14 +362,14 @@ describe('the same shop on two pages', () => {
     const { value: id } = first.saves.current;
     expect(await evening(second, 7)).toBe(true);
     expect(await evening(first, 5)).toBe(true);
-    expect(await shopsNow()).toEqual([['Corner shop', 7], ['Corner shop 2', 5]]);
-    expect(first.said).toEqual(['Another page has saved this shop, too, so here it goes on as “Corner shop 2”.']);
+    expect(await shopsNow()).toEqual([['D. Quill · Provisions', 7], ['D. Quill · Provisions 2', 5]]);
+    expect(first.said).toEqual(['Another page has saved this shop, too, so here it goes on as “D. Quill · Provisions 2”.']);
     expect(first.saves.shops.value).toHaveLength(2);
     expect(second.saves.current.value).toBe(id);
     expect(first.saves.current.value).not.toBe(id);
     // From then on they are out of each other's way.
     for (let i = 0; i < 6; i++) await Promise.all([evening(first, 1), evening(second, 1)]);
-    expect(await shopsNow()).toEqual([['Corner shop', 13], ['Corner shop 2', 11]]);
+    expect(await shopsNow()).toEqual([['D. Quill · Provisions', 13], ['D. Quill · Provisions 2', 11]]);
     expect([first.said.length, second.said.length]).toEqual([1, 0]);
 
     // Somebody opens the second one twice as well.
@@ -378,7 +378,7 @@ describe('the same shop on two pages', () => {
     await nextMillisecond();
     await evening(first, 1);
     await evening(third, 2);
-    expect(await shopsNow()).toEqual([['Corner shop', 13], ['Corner shop 2', 12], ['Corner shop 3', 13]]);
+    expect(await shopsNow()).toEqual([['D. Quill · Provisions', 13], ['D. Quill · Provisions 2', 12], ['D. Quill · Provisions 3', 13]]);
   });
 
   it('stays one if somebody only had a look at one of them', async () => {
@@ -391,15 +391,15 @@ describe('the same shop on two pages', () => {
     await settled();
     await nextMillisecond();
     expect(await evening(first, 5)).toBe(true);
-    expect(await shopsNow()).toEqual([['Corner shop', 5]]);
+    expect(await shopsNow()).toEqual([['D. Quill · Provisions', 5]]);
     // An old page is looked at long after the shop went on elsewhere.
     for (let i = 0; i < 10; i++) second.app.tick();
     second.saves.leave();
     await settled();
-    expect(await shopsNow()).toEqual([['Corner shop', 5]]);
+    expect(await shopsNow()).toEqual([['D. Quill · Provisions', 5]]);
     // But whoever goes on there after that has a shop.
     expect(await second.saves.now()).toBe(true);
-    expect(await shopsNow()).toEqual([['Corner shop', 5], ['Corner shop 2', 1]]);
+    expect(await shopsNow()).toEqual([['D. Quill · Provisions', 5], ['D. Quill · Provisions 2', 1]]);
     expect([first.said.length, second.said.length]).toEqual([0, 1]);
   });
 
@@ -439,7 +439,7 @@ describe('a shop as text', () => {
     expect(current.value).toBe(open);
     expect(await other.saves.load(imported.shop)).toEqual({ ok: true, repair: null });
     expect(hashState(other.app.ctx.sim.state)).toBe(hashState(desk.app.ctx.sim.state));
-    expect(other.saves.shops.value.map(({ newest }) => newest.name)).toEqual(['Corner shop', 'Harbour Lights']);
+    expect(other.saves.shops.value.map(({ newest }) => newest.name)).toEqual(['D. Quill · Provisions', 'Harbour Lights']);
 
     expect(await other.saves.importText(exported.text.slice(0, -40))).toEqual({ ok: false, reason: 'no_text' });
     expect(await other.saves.importText('two pints of milk')).toEqual({ ok: false, reason: 'no_text' });

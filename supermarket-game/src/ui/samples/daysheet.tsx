@@ -8,8 +8,9 @@ const SHEET: Sheet = {
   weekday: 'Tuesday',
   profit: 4_310,
   remark: 'Nobody bends for tea. I said so for forty-one years.',
+  remarks: [],
   lines: [
-    { kind: 'head', shop: 'Quill’s Corner Shop', street: '17 Lantern Street, Ternsea' },
+    { kind: 'head', shop: 'D. Quill · Provisions' },
     { kind: 'entry', name: 'Tuesday, Spring 9', value: '19:04' },
     { kind: 'rule', weight: 'line' },
     { kind: 'entry', name: 'In the till this morning', value: 'ƒ124.60' },
@@ -19,9 +20,7 @@ const SHEET: Sheet = {
     { kind: 'entry', name: 'In the till tonight', value: 'ƒ171.70', strong: true },
     { kind: 'entry', name: 'Profit', value: 'ƒ43.10' },
     { kind: 'rule', weight: 'hair' },
-    { kind: 'entry', name: 'People', value: '24' },
-    { kind: 'entry', name: 'Of them bought', value: '19' },
-    { kind: 'entry', name: 'Found everything', value: '17' },
+    { kind: 'count', of: [{ name: 'People', value: 24 }, { name: 'Bought', value: 19 }, { name: 'Found all', value: 17 }] },
     { kind: 'say', text: 'Looked in vain for' },
     { kind: 'miss', goods: 'tinned fish (3)', why: 'among other goods' },
     { kind: 'miss', goods: 'sweets (2)', why: 'too high' },
@@ -33,11 +32,16 @@ const SHEET: Sheet = {
     { kind: 'change', name: 'Butter Biscuits', how: 'to another shelf, next to the tea', looks: { before: 5, now: 14 }, sold: { before: 2, now: 7 }, outcome: '4 took both.', pair: 'tea + biscuits' },
     { kind: 'change', name: 'Chopped Tomatoes and 3 more', how: 'has more light', looks: { before: 11, now: 12 }, sold: { before: 4, now: 4 }, outcome: 'It made no difference.', pair: null },
     { kind: 'rule', weight: 'hair' },
-    { kind: 'entry', name: 'Most seen, never bought', value: 'Wine Vinegar, 9 looks' },
+    { kind: 'entry', name: 'Only looked at', value: 'Wine Vinegar, 9 looks' },
     { kind: 'entry', name: 'Darkest corner', value: 'by the Plum Jam' },
+    { kind: 'rule', weight: 'double' },
+    { kind: 'title', text: 'Ahead' },
+    { kind: 'ahead', when: 'Tomorrow', what: 'New: Bars' },
+    { kind: 'ahead', when: 'Thursday', what: 'New: Crunch' },
+    { kind: 'ahead', when: 'Sunday', what: 'Rent ƒ60.00', note: 'As things go, the till will do.' },
   ],
 };
 
-export function DaySheetSample({ close }: ScreenView) {
-  return <DaySheet sheet={SHEET} onOrder={close} close={close} />;
+export function DaySheetSample({ close, sheet = SHEET }: ScreenView & { sheet?: Sheet | undefined }) {
+  return <DaySheet sheet={sheet} onOrder={close} close={close} />;
 }

@@ -8,6 +8,7 @@ import type { Ctx, Module } from '../../app';
 import { furniture as specs } from '../../data/index';
 import { startWords } from '../../data/text/start';
 import { DEFAULT_SETTINGS } from '../../settings';
+import type { LineId } from '../../data/types';
 import { HOUR } from '../../shared/calendar';
 import { toWorld } from '../../shared/grid';
 import type { GoodsTarget } from '../../render/goods/types';
@@ -35,6 +36,8 @@ import { duskAt, lateAt, morningAt, nightAt, NIGHT, QUIET } from './hours';
 import { createLids } from './lids';
 import { FIRST_MORNING, MORNING, nightView, titleView } from './places';
 import { goRound, prepareTitle, TITLE, titleGame } from './title';
+import { mail, pickUp } from '../verbs/post';
+import { createPost, type Post } from './post';
 import { createRibbon, type Ribbon } from './ribbon';
 
 export interface Day {
@@ -85,6 +88,11 @@ const WIDENS = 14;
 /** Seconds for which Dot says what one has just seen through her glasses. */
 const TELLS = 9;
 
+/** Under this name the settings know that somebody has opened the clipboard with its key. */
+const CLIPBOARD = 'clipboard';
+/** Seconds after which one has read of it, and hears of something else for the rest of the day. */
+const TOLD = 20;
+
 type Scene = 'none' | 'title' | 'night';
 
 export function createDay(): Module {
@@ -105,12 +113,13 @@ export function createDay(): Module {
   let dusk: { closed: number; seconds: number } | null = null;
   let dawn: { seconds: number; opened: number | null } | null = null;
   let isLate = false;
-  let seen: Seen = { hasEmptied: false, hasServed: false, sheet: 'none', till: null, knowsGlasses: false, hasJustLooked: false };
+  let seen: Seen = { hasEmptied: false, hasServed: false, sheet: 'none', till: null, knowsGlasses: false, hasJustLooked: false, knowsClipboard: false, hasPost: false };
   /** Lines that were printed while nobody stood there. */
   let printed = 0;
   let glow: { next: Next; seconds: number; key: string } = { next: { thing: null, note: null }, seconds: 0, key: '' };
   let glowing: Solid | 'goods' | null = null;
   let ribbon: Ribbon | null = null;
+  let post: Post;
   /** On the way to bed: lamps that still burn, the farthest first. */
   let round: { lamps: Piece[]; each: number; since: number } | null = null;
   let noted: string | null = null;
@@ -144,7 +153,7 @@ export function createDay(): Module {
   /** What one sees when nothing special is going on. */
   function forget(): void {
     [dusk, dawn, isLate, printed, noted, tells] = [null, null, false, 0, null, null];
-    seen = { hasEmptied: false, hasServed: false, sheet: 'none', till: tillOf(), knowsGlasses: knowsGlasses(), hasJustLooked: false };
+    seen = { hasEmptied: false, hasServed: false, sheet: 'none', till: tillOf(), knowsGlasses: knowsGlasses(), hasJustLooked: false, knowsClipboard: isKnownKey(), hasPost: false };
     unglow();
     shutStairs();
     ribbon?.show(null, 0);
@@ -329,6 +338,7 @@ export function createDay(): Module {
       dawn = { seconds: 0, opened: null };
       enter('none');
       ctx.music?.page(null);
+      post.arrive();
       await ctx.save?.now();
     });
   }
@@ -370,9 +380,11 @@ export function createDay(): Module {
     });
   }
 
-  function showOrder(): void {
+  /** `first`: the coupon one has in the hand lies in front. */
+  function showOrder(first?: LineId): void {
+    if (!partly(ctx).ui?.show) return;
     ctx.ui.hud.wake();
-    ctx.ui.show({ id: 'order', title: 'Order', kind: 'hand', section: 'orders', walks: false, pauses: true, view: ({ close }) => OrderClipboard({ ctx, close }) });
+    ctx.ui.show({ id: 'order', title: 'Order', kind: 'hand', section: 'orders', walks: false, pauses: true, view: ({ close }) => OrderClipboard({ ctx, close, first }) });
   }
 
   function printAlone(dt: number): void {
@@ -393,6 +405,14 @@ export function createDay(): Module {
 
   const knowsGlasses = () => (ctx.settings.get('known')[KNOWN] ?? 0) > 0;
 
+  const isKnownKey = () => (ctx.settings.get('known')[CLIPBOARD] ?? 0) > 0;
+
+  function openClipboard(): void {
+    if (!isKnownKey()) ctx.settings.set('known', { ...ctx.settings.get('known'), [CLIPBOARD]: 1 });
+    seen.knowsClipboard = true;
+    showOrder();
+  }
+
   /** The first look through the glasses, and what may be said about it when they are down again. */
   function followGlasses(dt: number): void {
     const { glasses } = partly(ctx);
@@ -409,6 +429,7 @@ export function createDay(): Module {
     if (!view || !thing) return null;
     if ('glasses' in thing) return partly(ctx).glasses?.lying ?? null;
     if ('door' in thing) return view.doors.get(thing.door);
+    if ('post' in thing) return post.solid;
     return 'piece' in thing ? view.furniture.get(thing.piece) : 'goods';
   }
 
@@ -423,11 +444,12 @@ export function createDay(): Module {
     const next = isSaved() && scene === 'none' && !lids.isMoving ? whatIsNext(ctx.sim.state, seen, emptySlot) : { thing: null, note: null };
     const key = JSON.stringify([next, clock.phase]);
     glow = key === glow.key ? { ...glow, seconds: glow.seconds + dt } : { next, seconds: 0, key };
+    if (next.note === 'gone' && glow.seconds > TOLD) seen.knowsClipboard = true;
     const { ui } = partly(ctx);
     const words = wordsOf(next);
     if (words !== noted && ui) {
       noted = words;
-      ui.hud.note.value = words === null ? null : { by: 'dot', text: words };
+      ui.hud.note.value = words === null ? null : { by: 'dot', text: words, ...(next.key && { key: ctx.player.codeOf(next.key) }) };
     }
     // What one points at has its outline already, and keeps it.
     const target = ctx.player.aim?.target;
@@ -448,7 +470,7 @@ export function createDay(): Module {
   }
 
   const isSolid = (target: Target, thing: NonNullable<Next['thing']>): boolean =>
-    ('glasses' in thing && target.kind === 'glasses') || ('piece' in thing && 'piece' in target && target.piece === thing.piece) || ('door' in thing && (target.kind === 'sign' ? thing.door === 'shop_door' : target.kind === 'door' && target.door === thing.door));
+    ('glasses' in thing && target.kind === 'glasses') || ('post' in thing && target.kind === 'post') || ('piece' in thing && 'piece' in target && target.piece === thing.piece) || ('door' in thing && (target.kind === 'sign' ? thing.door === 'shop_door' : target.kind === 'door' && target.door === thing.door));
 
   const targetOf = ({ thing }: Next): GoodsTarget | null =>
     thing && 'carton' in thing ? thing : thing && 'slot' in thing ? { slot: thing.slot, part: 'all' } : null;
@@ -509,12 +531,16 @@ export function createDay(): Module {
       if (ctx.test) ctx.test.day = day;
       ctx.player.verbs.add(bed);
       ctx.player.verbs.add(sheet, true);
+      post = createPost(ctx, showOrder);
+      ctx.player.things.add(mail(post));
+      for (const verb of pickUp(post)) ctx.player.verbs.add(verb);
       const { ui } = partly(ctx);
       if (ui?.pointer) ui.pointer.menu ??= showMenu;
     },
 
     reset() {
       forget();
+      post.reset();
       const { clock } = ctx.sim.state;
       // Somebody comes back in the evening: the light is gone, and the sheet hangs in the till.
       if (clock.phase === 'evening' && isSaved()) {
@@ -577,6 +603,8 @@ export function createDay(): Module {
         view.moment.sign = scene === 'night' ? 0 : 1;
       }
       if (scene !== 'none') return;
+      post.frame(dt);
+      seen.hasPost = post.lying.length > 0;
       if (dusk) printAlone(dt);
       followGlasses(dt);
       showNext(dt);
@@ -584,7 +612,7 @@ export function createDay(): Module {
         ribbon ??= createRibbon(view);
         ribbon.show(seen.sheet === 'ready' && !isReading() ? mouthOfTill() : null, Math.floor(printed) / LINES);
       }
-      if (ctx.player.isPressed('clipboard') && ui?.show && !ui.pointer.taken.peek()) showOrder();
+      if (ctx.player.isPressed('clipboard') && ui?.show && !ui.pointer.taken.peek()) openClipboard();
     },
   };
 }

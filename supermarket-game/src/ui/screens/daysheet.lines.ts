@@ -1,28 +1,34 @@
 /** What stands on the day sheet, line by line, and what Dot writes beside it. Nothing here draws. */
 import { lightWords } from '../../data/attention';
-import { groups, products } from '../../data/index';
+import { products } from '../../data/index';
 import type { GroupId, ProductId } from '../../data/types';
-import { categoryWords, changeWords, dotOnMisses, dotOnNone, dotOnSmallOnes, dotTooEarly, inShort, outcomes, outcomeWords, sheetWords as words } from '../../data/text/daysheet';
-import { called, remarks } from '../../data/text/dot.slice';
+import { aheadWords, categoryWords, changeWords, dayNames, outcomes, outcomeWords, sheetWords as words } from '../../data/text/daysheet';
 import { reasons } from '../../data/text/reasons';
 import { capitalise, plural } from '../../shared/text';
 import { clockText, dayOfSeason, seasonOf, weekdayOf, yearOf } from '../../shared/calendar';
 import type { World } from '../../sim/look/heights';
 import { darkestCorner, isForChildren, mainMisses, mostLookedAtNeverBought, type Missed } from '../../sim/look/report';
+import { shelvesOf } from '../../sim/look/shelves';
+import { slotAt } from '../../sim/state/displays';
 import type { Miss } from '../../sim/state/looks';
 import { daySheet, type DaySheet } from '../../sim/state/daysheet';
 import { smallChanges, type SmallChange } from '../../sim/systems/changes';
 import { florins } from '../money';
+import { aheadOf, type AheadLine } from './daysheet.ahead';
+import { groupName, isPair, MANY_LOOKS, nameOf, remarksOn, saidOf } from './daysheet.remark';
 
 export type SheetLine =
-  | { kind: 'head'; shop: string; street: string }
+  | { kind: 'head'; shop: string }
   /** `till`: cents in the till once this line is counted. */
   | { kind: 'entry'; name: string; value: string; strong?: boolean; till?: number }
+  /** A few numbers side by side. */
+  | { kind: 'count'; of: { name: string; value: number }[] }
   /** "tea (7)": so many went without it, "too low": and why. */
   | { kind: 'miss'; goods: string; why: string }
   | { kind: 'rule'; weight: 'hair' | 'line' | 'double' }
   | { kind: 'title'; text: string }
   | ChangeLine
+  | AheadLine
   | { kind: 'say'; text: string };
 
 export interface ChangeLine {
@@ -45,6 +51,8 @@ export interface Sheet {
   lines: SheetLine[];
   /** What Dot has to say about it. */
   remark: string;
+  /** All she might have said tonight for the same reason. They take turns. */
+  remarks: string[];
   /** Cents earned, and the name of the day. */
   profit: number;
   weekday: string;
@@ -52,15 +60,6 @@ export interface Sheet {
 
 const MOST_CHANGES = 3;
 const MOST_MISSES = 4;
-/** So many have to go without a thing before Dot takes up her pen. */
-const WORTH_A_WORD = 2;
-/** So many people have to take both before it is a pair. */
-const PAIR_FROM = 2;
-const DAYS = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
-
-const nameOf = (product: ProductId) => products.get(product).name;
-const saidOf = (product: ProductId) => called[product] ?? nameOf(product).toLowerCase();
-const groupName = (group: GroupId) => inShort[group] ?? groups.get(group).name.toLowerCase();
 
 /** The sheet of the last finished day. null as long as there is none. */
 export function sheetOf(world: World, day: number): Sheet | null {
@@ -68,26 +67,27 @@ export function sheetOf(world: World, day: number): Sheet | null {
   if (!sheet?.isClosed) return null;
   const changes = smallChanges(world.state, day).slice(0, MOST_CHANGES);
   const misses = missesOn(world, changes);
-  const hints = hintsOn(world, misses);
+  const hints = hintsOn(world, misses, changes);
+  const ahead = aheadOf(world.state, day);
   const lines: SheetLine[] = [
-    { kind: 'head', shop: words.shop, street: words.street },
+    { kind: 'head', shop: words.shop },
     { kind: 'entry', name: dateOf(day), value: clockText(world.state.clock.time) },
     { kind: 'rule', weight: 'line' },
     ...moneyOf(sheet),
     { kind: 'rule', weight: 'hair' },
     ...peopleOf(world, sheet, misses),
     { kind: 'rule', weight: 'double' },
-    ...changesOf(changes),
-    { kind: 'rule', weight: 'hair' },
-    { kind: 'entry', name: words.ignored, value: hints.ignored ? `${nameOf(hints.ignored.product)}, ${plural(hints.ignored.looks, 'look')}` : words.noIgnored },
-    { kind: 'entry', name: words.dark, value: hints.dark ? `by the ${nameOf(hints.dark)}` : words.noDark },
+    ...changesOf(world, changes),
+    ...hintLines(hints),
+    ...(ahead.length > 0 ? [{ kind: 'rule', weight: 'double' } as const, { kind: 'title', text: aheadWords.title } as const, ...ahead] : []),
   ];
-  return { day, lines, remark: remarkOn(world, sheet, changes, misses, hints), profit: sheet.profit, weekday: DAYS[weekdayOf(day)] };
+  const remarks = remarksOn(world, { sheet, changes, misses, found: foundAll(world), ...hints });
+  return { day, lines, remark: remarks[day % remarks.length] ?? '', remarks, profit: sheet.profit, weekday: dayNames[weekdayOf(day)] };
 }
 
 function dateOf(day: number): string {
   const year = yearOf(day) > 1 ? `, year ${yearOf(day)}` : '';
-  return `${DAYS[weekdayOf(day)]}, ${capitalise(seasonOf(day))} ${dayOfSeason(day)}${year}`;
+  return `${dayNames[weekdayOf(day)]}, ${capitalise(seasonOf(day))} ${dayOfSeason(day)}${year}`;
 }
 
 /** From the money of the morning to that of the evening: it adds up. */
@@ -113,9 +113,7 @@ function moneyOf(sheet: DaySheet): SheetLine[] {
 
 function peopleOf(world: World, { visitors, buyers }: DaySheet, misses: readonly Missed[]): SheetLine[] {
   return [
-    { kind: 'entry', name: words.people, value: String(visitors) },
-    { kind: 'entry', name: words.bought, value: String(buyers) },
-    { kind: 'entry', name: words.found, value: String(foundAll(world)) },
+    { kind: 'count', of: [{ name: words.people, value: visitors }, { name: words.bought, value: buyers }, { name: words.found, value: foundAll(world) }] },
     ...(misses.length > 0 ? [{ kind: 'say', text: words.vain } as const] : []),
     ...misses.map(({ group, why, count }): SheetLine => ({ kind: 'miss', goods: `${groupName(group)} (${count})`, why: reasons[why] })),
   ];
@@ -151,34 +149,47 @@ interface Hints {
 }
 
 /** The last two lines, in keeping with those above them. */
-function hintsOn(world: World, misses: readonly Missed[]): Hints {
+function hintsOn(world: World, misses: readonly Missed[], changes: readonly SmallChange[]): Hints {
   const inDark = new Set(misses.filter(({ why }) => why === 'dark').map(({ group }) => group));
   const corner = darkestCorner(world);
   const goods = corner?.isDark ? corner.products : [];
   // By day it may have been darker than it is tonight: then it is the place where something was missed.
   const elsewhere = products.all.filter(({ id, group }) => inDark.has(group) && world.state.stats.days.at(-1)?.products[id]).map(({ id }) => id);
   const [dark = null] = [...goods.filter((product) => inDark.has(products.get(product).group)), ...goods, ...elsewhere];
-  return {
-    ignored: mostLookedAtNeverBought(world, misses.filter(({ why }) => UNSEEN.has(why)).map(({ group }) => group)),
-    dark,
-  };
+  const ignored = mostLookedAtNeverBought(world, misses.filter(({ why }) => UNSEEN.has(why)).map(({ group }) => group));
+  // What was changed has its numbers above, of the hours that can be compared: a second one would contradict them.
+  const isAbove = changes.some(({ from, products: about }) => from !== null && about.includes(ignored?.product ?? ''));
+  return { ignored: ignored && !isAbove && ignored.looks >= MANY_LOOKS ? ignored : null, dark };
+}
+
+/** Only what there is something to say about. */
+function hintLines({ ignored, dark }: Hints): SheetLine[] {
+  if (!ignored && !dark) return [];
+  return [
+    { kind: 'rule', weight: 'hair' },
+    ...(ignored ? [{ kind: 'entry', name: words.ignored, value: `${nameOf(ignored.product)}, ${plural(ignored.looks, 'look')}` } as const] : []),
+    ...(dark ? [{ kind: 'entry', name: words.dark, value: `by the ${nameOf(dark)}` } as const] : []),
+  ];
 }
 
 /* ------------------------------------------------------------------ small changes */
 
-function changesOf(changes: readonly SmallChange[]): SheetLine[] {
+function changesOf(world: World, changes: readonly SmallChange[]): SheetLine[] {
   const title: SheetLine = { kind: 'title', text: words.changes };
   if (changes.length === 0) return [title, { kind: 'say', text: words.untouched }];
-  return [title, ...changes.map(lineOf), ...(changes.every(({ before }) => !before) ? [{ kind: 'say', text: words.tomorrow } as const] : [])];
+  // What is only new has nothing to compare, and gives way to what has.
+  const isPlain = ({ from }: SmallChange) => from === null;
+  const plain = changes.filter(isPlain).map(({ products: [product = ''], after: { looks, sold } }): SheetLine => ({ kind: 'entry', name: changeWords.freshly(nameOf(product)), value: `${plural(looks, 'look')}, ${sold} ${words.sold}` }));
+  return [title, ...changes.filter((change) => !isPlain(change)).map((change) => lineOf(world, change)), ...plain, ...(changes.every(({ before }) => !before) ? [{ kind: 'say', text: words.tomorrow } as const] : [])];
 }
 
-function lineOf(change: SmallChange): ChangeLine {
+function lineOf(world: World, change: SmallChange): ChangeLine {
   const { products: goods, before, after } = change;
   const [first = ''] = goods;
   return {
     kind: 'change',
     name: goods.length > 1 ? changeWords.more(nameOf(first), goods.length - 1) : nameOf(first),
-    how: howOf(change),
+    how: howOf(world, change),
     looks: { before: before?.looks ?? null, now: after.looks },
     sold: { before: before?.sold ?? null, now: after.sold },
     outcome: outcomeOf(change),
@@ -186,15 +197,25 @@ function lineOf(change: SmallChange): ChangeLine {
   };
 }
 
-const isPair = ({ what, to, after }: SmallChange) => what.includes('paired') && to.beside !== null && after.paired >= PAIR_FROM;
+/** Whether both stand on one board with nothing between them; otherwise they are only near each other. */
+function isBeside(world: World, { products: [product], to: { piece, level, beside } }: SmallChange): boolean {
+  const { shop } = world.state;
+  const rows = shelvesOf(world).all.filter(({ place }) => place.piece === piece && place.level === level).map(({ row }) => row);
+  return [...new Set(rows)].some(({ shelves }) => {
+    // What is sold out keeps its place, and whatever has one stands between them.
+    const row = shelves.flatMap(({ place }) => slotAt(shop, place)?.product ?? []);
+    return row.some((one, i) => one === product && [row[i - 1], row[i + 1]].some((next) => next !== undefined && products.get(next).group === beside));
+  });
+}
 
 /** Two things at most: where it went, and what stands there. */
-function howOf({ what, from, to }: SmallChange): string {
+function howOf(world: World, change: SmallChange): string {
+  const { what, from, to } = change;
   if (!from) return changeWords.fresh;
   const said = what.map((one) => {
     if (one === 'up' || one === 'down') return changeWords[one](to.height);
     if (one === 'dearer' || one === 'cheaper') return changeWords[one](florins(from.price), florins(to.price));
-    if (one === 'paired') return changeWords.paired(groupName(to.beside as GroupId));
+    if (one === 'paired') return changeWords[isBeside(world, change) ? 'beside' : 'near'](groupName(to.beside as GroupId));
     return changeWords[one];
   });
   // What belongs together is worth more words than the light above it.
@@ -224,34 +245,3 @@ function outcomeOf(change: SmallChange): string | null {
   return outcomes[looks][sold];
 }
 
-/* ------------------------------------------------------------------ Dot */
-
-/** The first that is true, in the order of what is worth most to know. Whatever she writes about stands on the sheet. */
-function remarkOn(world: World, { day, visitors, buyers }: DaySheet, changes: readonly SmallChange[], misses: readonly Missed[], { ignored, dark }: Hints): string {
-  const { state } = world;
-  const find = (wanted: (change: SmallChange) => boolean) => changes.find(wanted);
-  const pair = find(isPair);
-  // What sold better comes before what was only seen more.
-  const good = find(({ sold }) => sold === 'more') ?? find(({ looks: seen, sold }) => seen === 'more' && sold === 'same');
-  const bad = find(({ sold, looks: seen }) => sold === 'fewer' || (seen === 'fewer' && sold !== 'more'));
-  const none = find(({ sold, looks: seen }) => sold === 'same' && seen === 'same');
-  const say = (list: readonly string[], goods = '', partner = '') => capitalise((list[day % list.length] ?? list[0] ?? '').replace('{goods}', goods).replace('{partner}', partner));
-  if (visitors === 0) return say(remarks.shut);
-  if (buyers === 0) return say(remarks.empty);
-  if (pair) return say(remarks.paired, saidOf(pair.products[0] as ProductId), groupName(pair.to.beside as GroupId));
-  if (good) return say(good.what[0] === 'up' ? remarks.up : good.what[0] === 'dearer' ? remarks.dearer : remarks.worked, saidOf(good.products[0] as ProductId));
-  if (bad) return say(bad.what[0] === 'dearer' ? remarks.tooDear : remarks.harm, saidOf(bad.products[0] as ProductId));
-  if (state.stats.days.length <= 1) return say(remarks.first);
-  if (foundAll(world) >= visitors) return say(dotOnNone);
-  if (misses.some(({ why }) => why === 'waited')) return say(remarks.waited);
-  if (none) return say(remarks.nothing);
-  const [first] = misses;
-  if (first && first.count >= WORTH_A_WORD) {
-    const isForSmallOnes = first.why === 'too_high' && isForChildren(first.group);
-    return say(first.why === 'sold_out' ? remarks.soldOut : isForSmallOnes ? dotOnSmallOnes : (dotOnMisses[first.why] ?? remarks.usual), groupName(first.group));
-  }
-  if (dark) return say(remarks.dark, saidOf(dark));
-  if (ignored && ignored.looks >= 4) return say(remarks.ignored, saidOf(ignored.product));
-  if (changes.length > 0) return say(dotTooEarly);
-  return say(visitors >= 25 ? remarks.busy : remarks.usual);
-}

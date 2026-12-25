@@ -6,6 +6,7 @@ import { formatMoney } from '../../shared/money';
 import { Icon } from '../icons/icon';
 import { florins } from '../money';
 import { roll } from '../motion';
+import { Key } from '../parts/key';
 import { Meter } from '../parts/meter';
 import { Paper } from '../paper/paper';
 import { after } from '../timers';
@@ -111,12 +112,13 @@ function Money({ cents, woken, stays }: { cents: number | null; woken: ReadonlyS
 
 function Note({ note, woken }: { note: Hud['note']['value']; woken: ReadonlySignal<number> }) {
   if (!note) return null;
-  const { by, text, done, of } = note;
+  const { by, text, key, done, of } = note;
   return (
     <Fading key={text} because={done} seconds={SECONDS.note} woken={woken} class="hud-note">
       {by === 'dot' ? (
         <Paper shape="notice" stock="butter">
           <p class="t-dot">{text}</p>
+          {key && <Key code={key} />}
         </Paper>
       ) : (
         <Paper shape="card">

@@ -115,6 +115,22 @@ it('goes from morning to morning three times, by the sign, the clipboard and the
   expect(lamps.length).toBeGreaterThan(0);
   expect(lamps.every(({ on }) => on)).toBe(true);
   expect(lab.played.filter((sound) => sound === 'switch_off')).toHaveLength(3 * (lamps.length + 1));
+
+  expect(lab.played.filter((sound) => sound === 'letterbox')).toHaveLength(1);
+  // This is the first morning with something on the mat. Whoever picks it up has the clipboard in the hand.
+  lab.place(6.4, -1.3, { x: 6.4, y: 0, z: -0.4 });
+  lab.run(0.2);
+  expect(ctx.player.aim).toMatchObject({ target: { kind: 'post' } });
+  expect(lab.offers.map(({ verb }) => verb)).toEqual(['Pick it up']);
+  lab.tap('MouseLeft');
+  // The hand holds it up now, and no words lie on it.
+  lab.run(0.05);
+  expect(lab.offers).toEqual([]);
+  await pass(lab, 1);
+  expect(lab.screens).toEqual(['order']);
+  lab.close('order');
+  await pass(lab, 0.3);
+  expect(ctx.player.aim?.target?.kind).not.toBe('post');
   expect(ctx.log.errors()).toEqual([]);
 });
 

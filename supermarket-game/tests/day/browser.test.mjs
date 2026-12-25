@@ -166,4 +166,30 @@ describe.skipIf(!hasBrowser())('the first day in a browser', () => {
     expect(await page.evaluate(() => __sc.errors())).toEqual([]);
     expect(game.problems).toEqual([]);
   });
+
+  it('finds the post on the fourth morning, and has it in front on the clipboard', { timeout: 60_000 }, async () => {
+    for (let day = (await now()).day; day < 4; day++) {
+      for (const type of ['shop.open', 'shop.close', 'day.end']) {
+        await page.evaluate((next) => __sc.do({ type: next }), type);
+        await pass(0.3);
+      }
+    }
+    expect(await now()).toMatchObject({ day: 4, phase: 'morning' });
+    await page.evaluate(() => __sc.do({ type: 'player.pose', x: 6.4, z: -1.3, heading: 0, pitch: -1.05, crouched: false }));
+    await pass(2.5);
+    await page.mouse.down();
+    await pass(0.1);
+    await page.mouse.up();
+    await pass(1.2);
+    expect((await now()).screens).toEqual(['Order']);
+    expect(await page.locator('.coupon').first().getAttribute('class')).toContain('coupon-new');
+    expect(await page.locator('.coupon').first().innerText()).toMatch(/From the sea/i);
+    await page.keyboard.press('Escape');
+    await pass(0.6);
+    // Once is enough: it hangs with the others now.
+    await page.keyboard.press('Tab');
+    await pass(0.6);
+    expect(await page.locator('.coupon-new').count()).toBe(0);
+    expect(await page.evaluate(() => __sc.errors())).toEqual([]);
+  });
 });

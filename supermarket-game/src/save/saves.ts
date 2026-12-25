@@ -13,7 +13,7 @@ import { revive, type Revived } from './revive';
 import { goodsReturned, LEFT_ALONE, NOT_LASTING, olderCopy, otherPage, REASONS, type SaveReason } from './words';
 
 export const MOST_SHOPS = 5;
-const USUAL_NAME = 'Corner shop';
+const USUAL_NAME = 'D. Quill · Provisions';
 
 export type SaveResult<T = Record<never, never>> = { ok: false; reason: SaveReason } | ({ ok: true } & T);
 

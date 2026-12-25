@@ -5,7 +5,7 @@ import { whatIsNext, type Seen } from '../../src/game/day/guide';
 import { must } from '../sim/shop-helpers';
 import { join, openShop, PEAS, shopFor } from '../sim/till-helpers';
 
-const seen: Seen = { hasEmptied: true, hasServed: false, sheet: 'none', till: null, knowsGlasses: false, hasJustLooked: false };
+const seen: Seen = { hasEmptied: true, hasServed: false, sheet: 'none', till: null, knowsGlasses: false, hasJustLooked: false, knowsClipboard: false, hasPost: false };
 
 it('shows the counter for as long as the first customer waits at it alone', () => {
   const { sim, till } = openShop();

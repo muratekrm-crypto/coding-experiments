@@ -11,4 +11,5 @@ export const solidPacks = [
   'carried',
   'till',
   'glasses',
+  'post',
 ];

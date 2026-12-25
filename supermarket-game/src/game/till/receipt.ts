@@ -146,7 +146,7 @@ export function createReceipt(ctx: Ctx, desk: Desk, leaving: Leaving, mine: Mine
   function head(): void {
     if (hasHead) return;
     hasHead = true;
-    waiting.push(() => print("D. QUILL'S", '', LOUD), () => print('Lantern Street'));
+    waiting.push(() => print('D. QUILL · PROVISIONS', '', LOUD), () => print('Lantern Street'));
   }
 
   function takeOff(): Strip {

@@ -33,7 +33,7 @@ const Row = ({ children }: { children: ComponentChildren }) => <div class="parts
 const nothing = () => {};
 
 const SHOPS = [
-  { id: 'one', name: 'Quill’s Corner Shop', detail: 'Day 23, summer. Five lamps', after: florins(84_120) },
+  { id: 'one', name: 'D. Quill · Provisions', detail: 'Day 23, summer. Five lamps', after: florins(84_120) },
   { id: 'two', name: 'The other one', detail: 'Day 4, spring. One lamp', after: florins(6_045) },
   { id: 'three', name: 'Only tins', detail: 'Day 12, spring. Two lamps', after: florins(-1_210) },
 ];
@@ -45,7 +45,7 @@ export function PartsPage({ ui, close }: ScreenView & { ui: Ui }) {
   const [loud, setLoud] = useState(0.6);
   const [kind, setKind] = useState<'easy' | 'usual' | 'hard'>('usual');
   const [part, setPart] = useState<'day' | 'week' | 'year'>('week');
-  const [name, setName] = useState('Quill’s');
+  const [name, setName] = useState('D. Quill · Provisions');
   const [word, setWord] = useState('');
   const [key, setKey] = useState<string | null>('KeyC');
   const [shop, setShop] = useState('one');

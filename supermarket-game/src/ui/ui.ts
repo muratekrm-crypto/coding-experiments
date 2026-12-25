@@ -83,6 +83,8 @@ export interface HudNote {
   /** Dot writes by hand; goals are printed. */
   by: 'dot' | 'goal';
   text: string;
+  /** Of Dot's: a key that goes with it, as `ctx.player.codeOf` says it. */
+  key?: string;
   /** Of a goal: 3 of 5. */
   done?: number;
   of?: number;

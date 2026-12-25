@@ -21,7 +21,7 @@ export function listenToDot({ state }: Sim, knows: Partial<Seen> = {}): { said: 
       const { phase, day, time } = state.clock;
       if (events.some(({ type }) => type === 'till.paid')) hasServed = true;
       if (events.some(({ type }) => type === 'day.began')) hasServed = false;
-      const note = phase === 'open' ? whatIsNext(state, { hasEmptied: true, hasServed, sheet: 'none', till: null, knowsGlasses: false, hasJustLooked: false, ...knows }, () => null).note : null;
+      const note = phase === 'open' ? whatIsNext(state, { hasEmptied: true, hasServed, sheet: 'none', till: null, knowsGlasses: false, hasJustLooked: false, knowsClipboard: true, hasPost: false, ...knows }, () => null).note : null;
       if (note === null) last = null;
       else if (last?.note === note) last.seconds += 0.1;
       else said.push((last = { day, note, hour: time / 3600, seconds: 0.1 }));

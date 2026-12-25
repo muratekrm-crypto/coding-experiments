@@ -1,7 +1,7 @@
 /** The day sheet says what the books and the counts say, and calls nothing a success that was none. */
 import { describe, expect, it } from 'vitest';
 import * as sheetText from '../../src/data/text/daysheet';
-import { called, notes, remarks } from '../../src/data/text/dot.slice';
+import { called, notes, onMisses, remarks } from '../../src/data/text/dot.slice';
 import { reasons } from '../../src/data/text/reasons';
 import { groups, products } from '../../src/data/index';
 import type { GroupId } from '../../src/data/types';
@@ -19,6 +19,8 @@ const TEA = 'fennimore_breakfast_tea';
 
 const sheetNow = (sim: Sim): Sheet => sheetOf(sim, sim.state.clock.day) as Sheet;
 const valueOf = (sheet: Sheet, name: string) => sheet.lines.find((line) => line.kind === 'entry' && line.name === name) as { value: string } | undefined;
+/** People, bought, found all: one line, three numbers. */
+const countOf = (sheet: Sheet, name: string) => sheet.lines.flatMap((line) => (line.kind === 'count' ? line.of : [])).find((one) => one.name === name)?.value;
 const cents = (text = 'ƒ0') => Math.round(Number(text.replace('−', '-').replace('ƒ', '')) * 100);
 const missesOn = (sheet: Sheet) => sheet.lines.filter((line): line is Extract<Sheet['lines'][number], { kind: 'miss' }> => line.kind === 'miss');
 const changesOn = (sheet: Sheet) => sheet.lines.filter((line): line is ChangeLine => line.kind === 'change');
@@ -63,11 +65,11 @@ describe('the day sheet', () => {
     const sales = book?.lines.filter(({ category }) => category === 'sales').reduce((sum, line) => sum + line.cents, 0);
     expect(cents(valueOf(second, words.sales)?.value)).toBe(sales);
     const day = stats.days.at(-1);
-    expect(valueOf(second, words.people)?.value).toBe(String(day?.visitors));
-    expect(valueOf(second, words.bought)?.value).toBe(String(day?.buyers));
+    expect(countOf(second, words.people)).toBe(day?.visitors);
+    expect(countOf(second, words.bought)).toBe(day?.buyers);
     const { count = 0, without = 0 } = looks.yesterday?.visits ?? {};
     expect(count).toBe(day?.visitors);
-    expect(valueOf(second, words.found)?.value).toBe(String(count - without));
+    expect(countOf(second, words.found)).toBe(count - without);
   });
 
   it('says of each thing that people went without how many it were, and what kept most of them from it', () => {
@@ -128,15 +130,15 @@ describe('one sheet never says two things that do not go together', () => {
     expect(said(sheetWith(sim, { sugar: { dark: 9 }, spreads: { few: 8 }, baking: { dear: 7 }, bread: { not_carried: 6 }, eggs: { not_carried: 5 } }))).toHaveLength(4);
   });
 
-  it('has no heading above nothing, and lets Dot say that nobody went without', () => {
+  it('has no heading above nothing, and lets Dot say that hardly anybody went without', () => {
     const { sim: happy } = twoDays(() => {});
     const { vain, found, people } = sheetText.sheetWords;
     expect(sheetWith(happy, { tea: { few: 1 } }).lines).toContainEqual({ kind: 'say', text: vain });
     if (happy.state.looks.yesterday) happy.state.looks.yesterday.visits.without = 0;
     const sheet = sheetWith(happy, {});
     expect(sheet.lines).not.toContainEqual({ kind: 'say', text: vain });
-    expect(valueOf(sheet, found)?.value).toBe(valueOf(sheet, people)?.value);
-    expect(sheetText.dotOnNone).toContain(sheet.remark);
+    expect(countOf(sheet, found)).toBe(countOf(sheet, people));
+    expect(remarks.allFound).toContain(sheet.remark);
   });
 
   it('knows a dark corner if something was missed in the dark', () => {
@@ -149,7 +151,7 @@ describe('one sheet never says two things that do not go together', () => {
     Object.assign(corn, { looks: 90, taken: 0, returned: 0, sold: 0 });
     const ignoredWith = (why: Miss) => valueOf(sheetWith(sim, { tinned_vegetables: { [why]: 3 } }), sheetText.sheetWords.ignored)?.value;
     expect(ignoredWith('dear')).toBe('Sweetcorn, 90 looks');
-    expect(ignoredWith('too_low')).not.toMatch(/Sweetcorn/);
+    expect(ignoredWith('too_low') ?? '').not.toMatch(/Sweetcorn/);
   });
 
   it('lets Dot speak only of what stands on it', () => {
@@ -158,10 +160,9 @@ describe('one sheet never says two things that do not go together', () => {
     const name = (goods: string) => new RegExp(`\\b${goods}\\b`, 'i');
     for (const why of misses) {
       const remark = dotOn({ sugar: { [why]: 6 }, eggs: { not_carried: 2 } });
-      expect(remark, why).toMatch(why === 'waited' ? /queue/ : name('sugar'));
+      if (onMisses[why]) expect(remark, why).toMatch(why === 'waited' ? /queue/ : name('sugar'));
       expect(remark, why).not.toMatch(/eggs|\{/);
     }
-    expect(dotOn({ sweets: { too_high: 3 } })).toMatch(/children|kneel/i);
     // She had written about whoever left the queue, and nothing on the sheet said so.
     expect(dotOn({ sugar: { few: 9 }, tea: { few: 8 }, eggs: { few: 7 }, bread: { few: 6 }, soups: { waited: 5 } })).toMatch(name('sugar'));
   });
@@ -190,15 +191,11 @@ describe('the words', () => {
     for (const text of all) expect(countWords(text), text).toBeLessThanOrEqual(12);
     const kinds = Object.values(groups.all).map(({ id, name }) => sheetText.inShort[id] ?? name.toLowerCase());
     const longest = kinds.toSorted((a, b) => countWords(b) - countWords(a))[0] ?? '';
-    for (const text of [...Object.values(sheetText.dotOnMisses).flat(), ...sheetText.dotOnSmallOnes, ...sheetText.dotOnNone, ...sheetText.dotTooEarly]) expect(countWords(text.replace('{goods}', longest)), text).toBeLessThanOrEqual(12);
+    for (const text of Object.values(onMisses).flat()) expect(countWords(text.replace('{goods}', longest)), text).toBeLessThanOrEqual(12);
   });
 
-  it('has a reason of three words at most for everything, and something for Dot to say about it', () => {
-    for (const why of misses) {
-      expect(countWords(reasons[why]), why).toBeLessThanOrEqual(3);
-      const said = why === 'sold_out' ? remarks.soldOut : why === 'waited' ? remarks.waited : why === 'purse' ? ['–'] : sheetText.dotOnMisses[why];
-      expect(said?.length, why).toBeGreaterThan(0);
-    }
+  it('has a reason of three words at most for everything', () => {
+    for (const why of misses) expect(countWords(reasons[why]), why).toBeLessThanOrEqual(3);
   });
 
   it('knows a short name for everything the first suppliers bring', () => {

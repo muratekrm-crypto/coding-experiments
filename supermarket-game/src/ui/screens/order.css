@@ -67,6 +67,19 @@
 .clipboard-more .coupon-gone {
   visibility: hidden;
 }
+/* From the hand onto the board: it lies there as one puts something down, not as it was pinned. */
+.coupon-new {
+  z-index: 1;
+  rotate: -1.6deg;
+  animation: coupon-lands var(--t-tear) var(--ease-paper) backwards;
+}
+@keyframes coupon-lands {
+  from {
+    translate: 0 5rem;
+    rotate: 5deg;
+    scale: 1.3;
+  }
+}
 .coupon > h3 {
   font: 1.125rem / 1.2 var(--face-shop);
   color: var(--deep);

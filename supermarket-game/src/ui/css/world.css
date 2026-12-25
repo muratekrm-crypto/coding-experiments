@@ -216,6 +216,11 @@
   top: var(--s6);
   width: 16rem;
 }
+.hud-note .key {
+  display: block;
+  width: fit-content;
+  margin: var(--s2) 0 0 auto;
+}
 .hud-note .paper-card {
   padding: var(--s3) var(--s4);
 }

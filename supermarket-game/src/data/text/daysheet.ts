@@ -1,12 +1,12 @@
 /** Everything the till prints on the day sheet, and what stands beside it. */
-import type { Miss } from '../../sim/state/looks';
+import type { Weekday } from '../../shared/calendar';
 import type { Category } from '../../sim/state/money';
 import type { Effect, Height } from '../../sim/systems/changes';
 import type { GroupId } from '../types';
 
 export const sheetWords = {
-  shop: 'Quill’s Corner Shop',
-  street: '17 Lantern Street, Ternsea',
+  /** As it is painted on the counter and over the door. */
+  shop: 'D. Quill · Provisions',
   morning: 'In the till this morning',
   sales: 'Sales',
   goods: 'New goods',
@@ -17,8 +17,9 @@ export const sheetWords = {
   /** After costs, and what the sold goods had cost. */
   earned: 'Profit',
   people: 'People',
-  bought: 'Of them bought',
-  found: 'Found everything',
+  bought: 'Bought',
+  /** Went home with everything they came for. */
+  found: 'Found all',
   /** Above the list of what the others went without. */
   vain: 'Looked in vain for',
   changes: 'Small Changes',
@@ -29,10 +30,9 @@ export const sheetWords = {
   sold: 'sold',
   /** The stamp beside two that belong together. */
   pair: 'Pair found',
-  ignored: 'Most seen, never bought',
+  /** The goods most people had their eyes on and nobody bought, and those in the darkest corner. Nothing is printed if there are none. */
+  ignored: 'Only looked at',
   dark: 'Darkest corner',
-  noDark: 'none',
-  noIgnored: 'none',
   /** No change was made, on the first day and later. */
   untouched: 'Nothing was moved. Nothing to compare.',
   /** Changes were made, but there was no day before. */
@@ -41,6 +41,22 @@ export const sheetWords = {
   faster: 'Print faster',
   away: 'Put it away',
   order: 'Order for tomorrow',
+} as const;
+
+export const dayNames: Record<Weekday, string> = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
+
+/** The foot of the sheet: what is to come, and only what is certain. */
+export const aheadWords = {
+  title: 'Ahead',
+  tomorrow: 'Tomorrow',
+  /** Exactly a week from now. */
+  inAWeek: (weekday: string) => `Next ${weekday}`,
+  goods: (names: string) => `New: ${names}`,
+  rent: (sum: string) => `Rent ${sum}`,
+  /** What the till will do about the rent, if the days go on like the last ones. */
+  usual: { enough: 'As things go, the till will do.', close: 'As things go, the till will just do.', short: (sum: string) => `As things go, ${sum} will be missing.` },
+  /** The same after one day or two, which say little. */
+  early: { enough: 'Early to say. The till should do.', close: 'Early to say. The till may just do.', short: (sum: string) => `Early to say. ${sum} may be missing.` },
 } as const;
 
 /** Lines of money besides sales and goods. */
@@ -65,8 +81,11 @@ export const changeWords = {
   darker: 'has less light',
   wider: 'more room',
   narrower: 'less room',
-  paired: (group: string) => `next to the ${group}`,
+  /** On the same board with nothing between them, and otherwise. */
+  beside: (group: string) => `next to the ${group}`,
+  near: (group: string) => `near the ${group}`,
   fresh: 'new on the shelf',
+  freshly: (name: string) => `${name}, new`,
   /** "Sugar and 3 more" */
   more: (name: string, others: number) => `${name} and ${others} more`,
 };
@@ -85,7 +104,7 @@ export const outcomeWords = {
   chance: 'May be chance. One more day will tell.',
   /** The looks are certain, the sales are not. */
   unsure: { more: 'Seen more. The sales may be chance.', fewer: 'Seen less. The sales may be chance.' },
-  early: 'Too few people to tell. Ask tomorrow.',
+  early: 'Too early to tell. Ask tomorrow.',
   /** People took it because of what stands beside it. */
   paired: (times: number) => `${times} took both.`,
   /** Nobody looked at it on the day before, and now it is bought. */
@@ -93,35 +112,6 @@ export const outcomeWords = {
   /** At least twice as many looks, and more of it sold. */
   many: (times: number) => `${TIMES[Math.min(times, TIMES.length - 1)]} the looks, and it sells.`,
 };
-
-/**
- * What Dot writes about the first line of what people went without: so that she never speaks of something that does not
- * stand on the sheet. {goods} is a group as in `inShort`, one or many: no word may depend on it.
- */
-export const dotOnMisses: Partial<Record<Miss, readonly string[]>> = {
-  too_low: ['The {goods}? By the ankles. Nobody bends, dear.', 'I kept the {goods} down there, too. Nine years.'],
-  too_high: ['Nobody brings a ladder for the {goods}.', 'Up there I forgot about the {goods} myself.'],
-  dark: ['I kept a torch by the {goods}. Buy a lamp.', 'The {goods}? In the dark I sold mostly the wrong things.'],
-  untidy: ['What is left of the {goods} hides at the back.', 'Face up the {goods}. It is like combing hair.'],
-  few: ['A board with hardly any {goods} looks closed.', 'Nobody trusts the last of the {goods}. Fill up.'],
-  misplaced: ['The {goods} among strangers. I would get lost, too.', 'The {goods} would like company of the same kind.'],
-  overlooked: ['They stood right before the {goods}. I was like that.'],
-  not_passed: ['Nobody gets as far as the {goods}. I rarely did.', 'The {goods}? People turn round before they get there.'],
-  not_carried: ['They ask for {goods}. The clipboard listens, dear.', 'No {goods} in the house. I would write that down.'],
-  dear: ['They saw the price first and the {goods} second.'],
-  crowded: ['Everybody wants the {goods} at once. Give them room.'],
-  narrow: ['A pram does not bend. Make way to the {goods}.'],
-  closed: ['Some came for {goods} at the last bell. Some always do.'],
-};
-
-/** The same for goods that mostly children want: "too high" may be the eye level of everybody else. */
-export const dotOnSmallOnes: readonly string[] = ['Children want {goods}, dear. Children are short.', 'Kneel down once. Can you see the {goods} from there?'];
-
-/** Everybody went home with all they came for. */
-export const dotOnNone: readonly string[] = ['Everybody found everything. I had to sit down.', 'Nobody went without. Write down the date, dear.'];
-
-/** And about something that was moved, on a day with too few people to tell. */
-export const dotTooEarly: readonly string[] = ['Too early to tell. Leave it alone for one more day.', 'One day says little. Do not move it back yet.'];
 
 /** Short names of groups, as one says them in the shop: "next to the tea". */
 export const inShort: Partial<Record<GroupId, string>> = {
