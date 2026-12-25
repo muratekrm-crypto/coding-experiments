@@ -1,4 +1,5 @@
 /** A car with its picture, without a graphics card: everything but the last step to the screen. */
+import '../../src/world/render/still.ts';
 import { readFileSync } from 'node:fs';
 import { PerspectiveCamera, Scene, Vector3 } from 'three';
 import type { BufferAttribute, BufferGeometry, Object3D } from 'three';
@@ -7,6 +8,7 @@ import { signals, STEP, stepCar } from '../../src/sim/index.ts';
 import type { Act, CarRun, CarSpec, Game, GameEvent } from '../../src/sim/index.ts';
 import { drive } from '../../src/sim/car/driver.ts';
 import { machine } from '../../tools/sim/lab.ts';
+import { Batch } from '../../src/world/car/batch.ts';
 import { coarser, only, simplifying } from '../../src/world/car/coarse.ts';
 import { CarView } from '../../src/world/car/view.ts';
 import type { CarModels } from '../../src/world/car/view.ts';
@@ -26,7 +28,9 @@ await simplifying;
 export const spec = cars.cars.keklik as CarSpec;
 
 const read = (name: string) => parsePack(readFileSync(new URL(`../../public/assets/packs/${name}.wasm`, import.meta.url)));
-const packs = { body: await read('keklik_body'), bay: await read('keklik_bay'), cabin: await read('keklik_cabin') };
+export const packs = { body: await read('keklik_body'), bay: await read('keklik_bay'), cabin: await read('keklik_cabin') };
+/** Cars made from the same packs share what belongs to their model. These get copies, so they are another model. */
+const richer = { body: { ...packs.body }, bay: { ...packs.bay } };
 
 /** What a view needs of the stage. */
 export function table(): { stage: Stage; scene: Scene; of: (pack: Pack) => Mould } {
@@ -73,16 +77,28 @@ function withCopies(mould: Mould): Mould {
 /**
  * `without` leaves nodes out of the models, as if nobody had made them yet. `rich` gives every part
  * the coarser copies that the final models will have. `wears`: the dress of its owner.
- * `inside`: with everything one sees when one gets in.
+ * `inside`: with everything one sees when one gets in. `batches`: what the view draws with, and what
+ * nobody but a test ever asks for.
  */
-export function look(without: readonly string[] = [], rich = false, wears: readonly string[] = [], inside = false): Seen {
+export function look(without: readonly string[] = [], rich = false, wears: readonly string[] = [], inside = false): Seen & { batches: readonly Batch[] } {
   const { stage, scene, of } = table();
   const less = (pack: Pack): Pack => (without.length === 0 ? pack : { ...pack, nodes: pack.nodes.map((node) => (without.includes(node.name) ? { ...node, name: `no ${node.name}` } : node)) });
-  const [body, bay] = [of(less(packs.body)), of(less(packs.bay))];
+  const { body: ofBody, bay: ofBay } = rich ? richer : packs;
+  const [body, bay] = [of(less(ofBody)), of(less(ofBay))];
   const models: CarModels = { ...(rich ? { body: withCopies(body), bay: withCopies(bay) } : { body, bay }), ...(inside && { cabin: of(less(packs.cabin)) }) };
-  const view = new CarView(stage, spec, models, { wears });
-  view.open('bonnet', 1, true);
-  return { view, stage, scene };
+  const batches: Batch[] = [];
+  const { join } = Batch.prototype;
+  Batch.prototype.join = function (this: Batch, ...to: Parameters<typeof join>) {
+    batches.push(this);
+    return join.apply(this, to);
+  };
+  try {
+    const view = new CarView(stage, spec, models, { wears });
+    view.open('bonnet', 1, true);
+    return { view, stage, scene, batches };
+  } finally {
+    Batch.prototype.join = join;
+  }
 }
 
 /** One frame, as the game does it: the machine, the picture, and what three.js does before it draws. */
@@ -92,12 +108,12 @@ export function frame({ view, scene }: Seen, run: CarRun, dt = 1 / 60): void {
     stepCar(run, STEP);
   }
   view.update(run.car, signals(run), dt);
-  scene.updateMatrixWorld();
+  scene.updateMatrixWorld(false);
 }
 
 /** Where everything on the car is, as numbers to compare. What isn't drawn isn't there. */
 export function picture({ view, scene }: Seen): Map<string, readonly number[]> {
-  scene.updateMatrixWorld();
+  scene.updateMatrixWorld(false);
   const all = new Map<string, readonly number[]>();
   const walk = (object: Object3D) => {
     if (!object.visible) return;
@@ -160,7 +176,7 @@ export function paint({ scene }: Seen): Map<string, readonly number[]> {
   const all = new Map<string, readonly number[]>();
   scene.traverse((object) => {
     const { geometry } = object as unknown as { geometry?: { attributes: Record<string, BufferAttribute> } };
-    if (geometry === undefined || !object.name.endsWith(' set')) return;
+    if (geometry === undefined || !/ set( soft)?$/.test(object.name)) return;
     for (const name of ['position', 'mat', 'mask']) all.set(`${object.name} ${name}`, [...(geometry.attributes[name] as BufferAttribute).array]);
   });
   return all;

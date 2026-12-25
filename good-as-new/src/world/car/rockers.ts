@@ -2,7 +2,7 @@
 import { Quaternion, Vector3 } from 'three';
 import type { CarSpec, CarState } from '../../sim/index.ts';
 import type { Part, Rig } from './rig.ts';
-import type { Contacts } from './shape.ts';
+import type { Contacts, Shape } from './shape.ts';
 import { wrap } from './sums.ts';
 
 const DEGREE = Math.PI / 180;
@@ -39,10 +39,10 @@ export class Rockers {
 }
 
 /** The cam under the points lifts them once for every cylinder, and just when they open it sparks. */
-export function breaks({ contacts, part }: { contacts: Contacts; part: Part }, car: CarState, crank: number, cylinders: number): void {
+export function breaks({ contacts, shape, part }: { contacts: Contacts; shape: Shape; part: Part }, car: CarState, crank: number, cylinders: number): void {
   const t = wrap((crank * cylinders) / 2);
   const lift = t < 0.42 ? Math.sin((Math.PI * t) / 0.42) ** 0.5 : 0;
-  contacts.show(lift * (car.parts[part.id]?.adjust ?? 0.4));
+  contacts.show(shape, lift * (car.parts[part.id]?.adjust ?? 0.4));
 }
 
 const turn = new Quaternion();

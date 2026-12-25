@@ -2,6 +2,7 @@
  * The hands on the real car without a browser: real packs, real rules, the car as it is drawn but for the
  * last step to the screen, and a made-up mouse. What it can't tell is how it looks.
  */
+import '../../src/world/render/still.ts';
 import { readFileSync } from 'node:fs';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { Foley } from '../../src/audio/foley.ts';
@@ -113,7 +114,7 @@ function build(game: Game) {
       view.update(rules.car, signals(run), FRAME * lab.shows);
       verbs.show();
       // The car has just done that for all its parts.
-      for (const child of scene.children) if (child !== view.root) child.updateMatrixWorld();
+      for (const child of scene.children) if (child !== view.root) child.updateMatrixWorld(false);
     }
     player.rig.apply(camera);
     for (const act of each) act();

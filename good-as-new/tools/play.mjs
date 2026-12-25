@@ -19,6 +19,7 @@ Options, which win over those in the script
   --page <file>  --query <text>  --dist <folder>  --size 1280x720  --scale 1
   --lock grant         pointer lock works, in full Chromium. Default: it is refused
   --full               full Chromium without granting pointer lock
+  --sound              with a sound card, for whoever measures what comes out of it. As dear as the whole game
   --draw-all           draws every frame, not only those on pictures. Many times slower
   --out <folder>       for pictures, default shots/<name of the script>
   --timeout <seconds>  for loading, default 60
