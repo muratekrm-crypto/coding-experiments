@@ -52,6 +52,8 @@ const HEADS: Readonly<Record<VoiceId, Head>> = {
   nevzat: { face: [0.34, 0.76, 0.18], skin: WARM, nose: [0.1, 0.18], brows: ['#2a2320', 0.045, -0.14], hair: ['slick', '#292424'], coat: '#c69c63', shirt: '#2f3340', worn: 'tie', card: '#4b3a3a' },
   salih: { face: [0.31, 0.8, 0.06], skin: BROWN, nose: [0.1, 0.2], brows: ['#b7b1a4', 0.05, 0.08], hat: ['wool', '#2f4157'], beard: ['full', '#c4beb0'], coat: '#7a6a35', shirt: '#46586a', card: '#38505f' },
   zeki: { face: [0.31, 0.78, 0.12], skin: WARM, nose: [0.08, 0.17], brows: ['#7c3a22', 0.026, 0.22], hair: ['quiff', '#c4562b'], coat: '#5b2948', shirt: '#eadfc8', worn: 'sequins', lips: '#a94f4c', card: '#d08a96' },
+  bride: { face: [0.29, 0.78, 0.04], skin: WARM, nose: [0.075, 0.2], brows: ['#2c1d18', 0.034, 0.02], hair: ['bun', '#3a241c'], coat: '#f4efe2', shirt: '#efe6d2', worn: 'pearls', gap: true, lips: '#c5402f', card: '#6f9aa0' },
+  bride_father: { face: [0.31, 0.8, 0.12], skin: WARM, nose: [0.1, 0.23], brows: ['#b9b2a6', 0.044, 0.3], hair: ['bald', '#a9a196'], beard: ['thick', '#1f1a1a'], coat: '#6c8896', shirt: '#f1ede2', worn: 'tie', ears: 1.4, card: '#8a5a3f' },
 };
 
 /** One number in, the same small unevenness out: scissors, not a printer. */

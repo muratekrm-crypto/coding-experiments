@@ -10,6 +10,7 @@ import { solidsOf } from '../../shop/ground.ts';
 import { STREET_PACK } from '../../shop/outside.ts';
 import type { Shop } from '../shop.ts';
 import type { Car } from '../shop/cars.ts';
+import { poseAt } from '../shop/way.ts';
 import { PLACES } from './reach.ts';
 import type { Room, Wheels } from './room.ts';
 
@@ -36,6 +37,8 @@ export class LiveRoom implements Room {
   told: (who: PersonId, what: string, much: number) => void = () => {};
   readonly #shop: Shop;
   readonly #seats = new Map<string, Seat>();
+  /** One is on its way into the bay. */
+  #comes = false;
   /** Where every car stood when ways were last asked about it. */
   readonly #blocks = new Map<string, string>();
   readonly #before = new Vector3();
@@ -77,6 +80,13 @@ export class LiveRoom implements Room {
       this.#blocks.set(car.id, where);
       this.ways.block(`car ${car.id}`, carSolid(x, z, turn * DEG));
       this.ways.block(`door ${car.id}`, open ? doorSolid(x, z, turn * DEG) : null);
+    }
+    // A car that comes in stops for you, and for nobody else. So nobody sets out through the bay any more.
+    const comes = cars.all.some(({ rolls }) => rolls.going?.to === 'bay');
+    if (comes !== this.#comes) {
+      this.#comes = comes;
+      const { x, z, turn } = poseAt('car.hook');
+      this.ways.block('bay', comes ? carSolid(x, z, turn * DEG) : null);
     }
     for (const id of [...this.#blocks.keys()]) {
       if (here.has(id)) continue;

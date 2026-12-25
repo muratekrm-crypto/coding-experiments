@@ -16,7 +16,7 @@ The director counts seconds, a body takes as long as it takes. So the only thing
 
 ## Who is in whose way
 
-`src/world/people/walk.ts`. They plan round furniture, cars, open doors and each other, and round you if you stand still. If the only way is through somebody, they ask with their eyebrows: whoever can, makes room, and goes back afterwards; if nobody can, they go past shoulder to shoulder, or round the other side. Whoever doesn't get a step further for nine seconds does what they came for from where they are. Nobody waits for ever, and no scene does.
+`src/world/people/walk.ts`. They plan round furniture, cars, open doors and each other, and round you if you stand still. From the moment a car sets out for the bay the bay counts as taken: it brakes for you, and for nobody else. If the only way is through somebody, they ask with their eyebrows: whoever can, makes room, and goes back afterwards; if nobody can, they go past shoulder to shoulder, or round the other side. Whoever doesn't get a step further for nine seconds does what they came for from where they are. Nobody waits for ever, and no scene does.
 
 ## Where they come from
 

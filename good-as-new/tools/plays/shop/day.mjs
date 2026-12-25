@@ -23,13 +23,15 @@ export default async (play) => {
   const car = (now) => now.cars[0];
   /** Somebody may stand before what one wants to take hold of. Then one waits until he has gone on, and not for ever. */
   const takes = async (name) => {
-    let under = null;
-    for (let t = 0; t < 10 && under !== name; t += 0.25) {
-      await moveTo(name, 0.25);
+    let [free, under] = [0, null];
+    // One picture isn't enough: a shoulder comes and goes.
+    for (let t = 0; t < 12 && free < 5; t += 0.15) {
+      await moveTo(name, 0.15);
       ({ under } = await state());
+      free = under === name ? free + 1 : 0;
     }
-    expect(under === name, `the hand gets to the ${name}, and not to ${under}`);
-    await click(name);
+    expect(free === 5, `the hand gets to the ${name}, and not to ${under}`);
+    await click();
   };
   /** Closes the page as a player does, and goes on with the first line on the shutter. */
   const again = async () => {

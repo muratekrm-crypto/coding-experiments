@@ -59,7 +59,8 @@ export interface Wish {
 
 function handle(app: App): Handle {
   const scene = (): Shop => app.picture!.scene as Shop;
-  const people = (): Cast | undefined => scene().part('cast') as Cast | undefined;
+  /** Through the side door one comes in alone. */
+  const people = (): Cast | undefined => (scene().alone ? undefined : scene().part('cast') as Cast | undefined);
   const visit = (): Visiting | undefined => scene().part('visit') as Visiting | undefined;
   return {
     views,

@@ -268,10 +268,13 @@ export class Troupe {
   load({ people }: TroupeNow): void {
     this.#open = 0;
     for (const who of [...this.all.keys()]) this.#leaves(who);
-    for (const [name, kept] of Object.entries(people)) {
-      const who = name as PersonId;
-      const one = this.#joins(who);
-      if (one === null) continue;
+    const here = Object.entries(people).flatMap(([who, kept]) => {
+      const one = this.#joins(who as PersonId);
+      return one === null ? [] : [{ one, kept }];
+    });
+    // They look at each other, so everybody has to be somewhere before anybody turns his head.
+    for (const { one, kept: { person: { at, yaw } } } of here) one.person.place(new Vector3(...at), yaw);
+    for (const { one, kept } of here) {
       one.leaves = kept.leaves;
       one.plays.load(kept);
     }

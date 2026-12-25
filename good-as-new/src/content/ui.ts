@@ -102,19 +102,6 @@ export const CALENDAR = {
   dish: 'Dish of the day',
 } as const;
 
-/** On the lower part of a leaf. One a day, over and over. */
-export const LEAVES = [
-  { dish: 'Lentil soup, rice, quince in syrup', says: 'Whoever hurries drinks his tea twice: once hot, once off his shirt.' },
-  { dish: 'Beans with butter, pickles', says: 'A borrowed spanner has long legs.' },
-  { dish: 'Stuffed peppers, yoghurt', says: 'Ask the price before you sit down and the news after.' },
-  { dish: 'Leek with carrots, bread', says: 'The road is as long as your worst tyre.' },
-  { dish: 'Meatballs, potatoes', says: 'He who knows everything has never opened a gearbox.' },
-  { dish: 'Whatever is left', says: 'A good neighbour knocks. A better one brings soup.' },
-  { dish: 'Chicken, rice, more rice', says: 'On Sundays even a donkey walks slower.' },
-  { dish: 'Chickpeas, onion salad', says: 'New day, same bolt.' },
-  { dish: 'Aubergine, somehow', says: 'Tea goes cold for nobody but the one who talks.' },
-] as const;
-
 export const TIN = {
   title: 'In the tin',
   owed: 'Owed',

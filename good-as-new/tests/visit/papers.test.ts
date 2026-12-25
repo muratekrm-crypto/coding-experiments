@@ -321,7 +321,8 @@ test('whoever has gone for a walk is called back by two slaps, and nothing is sa
   visit.slaps();
   assert.ok(life.job.near.includes('hayri'), 'he has heard it');
   life.waits(7);
-  assert.equal(desk.top, null, 'there is nobody to say it to');
+  const { length } = desk.lies;
+  assert.equal(length, 0, 'there is nobody to say it to');
   cast.here = true;
   life.waits(1);
   assert.equal(desk.top?.name, 'say');

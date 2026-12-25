@@ -75,9 +75,16 @@ describe('the first morning', () => {
     // Whoever only waits for you has time for something else.
     const tells = (): boolean => director.story.runs.some(({ id, step }) => id === 'first light' && step === (near || back ? 'the key' : 'he tells it'));
     stage.begin();
-    for (let i = 0; i < 4; i++) stage.do('pull the chain');
-    for (let i = 0; i < 400 && !tells(); i++) stage.pass(1);
-    assert.ok(tells(), 'he tells what it does');
+    // A line of the typed game goes on by itself until there is something to do. Here it stops in the middle.
+    const there = new Error('there');
+    stage.onBeat = () => {
+      if (tells()) throw there;
+    };
+    assert.throws(() => {
+      for (let i = 0; i < 4; i++) stage.do('pull the chain');
+      stage.pass(400);
+    }, there, 'he tells what it does');
+    stage.onBeat = () => {};
     if (near) {
       // Another scene, on top of the one he is in.
       stage.you({ type: 'you.crowds', who: 'hayri' });

@@ -15,7 +15,7 @@ Everything the player reads was made by somebody on this street with what lay th
 | Tag on a wire, flap of a box, corner of a filing card | the parts shop; you | what you can put into an open hand |
 | Small notebook, squared paper, rubber band | Hayri Bey, who has corrected exercise books for forty years | his week. You hold it, turn it to the light, give it back |
 | Corner of a filing card, pencil | you | a nod, or what you'd rather say, once somebody has told you something |
-| Wall calendar | Topaç Tyres, for good customers | the day |
+| Wall calendar | Topaç Tyres, for good customers | the day, with a saying and a dish of its own for each of the 97 (`src/content/leaves.ts`) |
 | Cash tin with slips | everybody who owes something | money |
 | Exercise book | you | notes; others fill its pages |
 | Slate | Sabri | a key, the first time somebody hesitates |

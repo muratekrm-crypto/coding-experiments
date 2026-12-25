@@ -6,13 +6,14 @@
 import type { ActId } from '../acts.ts';
 import type { Cond, Doing, Scene, Step } from '../types.ts';
 
+/** Their car stays here tonight, they have gone home without it, and it is too late for anybody else. */
+const left: Cond = { all: [{ is: 'stays' }, { is: 'hour', of: { min: 17 } }, { not: { is: 'waiting' } }] };
 /** The last car has gone, or it is so late that whoever still sits there goes home on foot. */
-const overnight: Cond = { all: [{ is: 'stays' }, { is: 'hour', of: { min: 17 } }, { not: { is: 'waiting' } }] };
-const over: Cond = { all: [{ is: 'open' }, { any: [{ all: [{ is: 'empty' }, { is: 'stage', of: ['none', 'done'] }, { not: { is: 'waiting' } }] }, overnight, { is: 'hour', of: { min: 19 } }] }] };
+const over: Cond = { all: [{ is: 'open' }, { any: [{ all: [{ is: 'empty' }, { is: 'stage', of: ['none', 'done'] }, { not: { is: 'waiting' } }] }, left, { is: 'hour', of: { min: 19 } }] }] };
 /** They are still going to come past this evening, or she is still in here, and nobody shuts before that. */
 const coming: Cond = { any: [{ is: 'convoy', of: 'due' }, { all: [{ is: 'feast' }, { is: 'stage', of: ['talk', 'work'] }, { not: { is: 'stays' } }] }] };
 /** Whoever pulls at the chain while somebody is expected finds them in the gate, and the day goes on. */
-const enough: Cond = { any: [{ is: 'empty' }, overnight, { is: 'hour', of: { min: 18 } }] };
+const enough: Cond = { any: [{ is: 'empty' }, left, { is: 'hour', of: { min: 18 } }] };
 const wet: Cond = { is: 'weather', of: 'rain' };
 /** The same farewell two evenings running is a habit, and then it is nothing any more. */
 const lately = (played: ActId): Cond => ({ played, day: 'before' });

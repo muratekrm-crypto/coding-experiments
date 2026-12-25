@@ -40,6 +40,22 @@ export function moulded(mesh: SkinnedMesh<BufferGeometry, SceneMaterial>): Buffe
 }
 const q = new Vector3();
 
+/** Two such meshes as one: from the other end of the street nobody sees through tulle. */
+export function together(a: BufferGeometry, b: BufferGeometry): BufferGeometry {
+  const out = new BufferGeometry();
+  const count = a.getAttribute('position').count;
+  for (const name of ['position', 'normal', 'uv', 'mat', 'mask']) {
+    const [one, two] = [a.getAttribute(name), b.getAttribute(name)] as [BufferAttribute, BufferAttribute];
+    const Kind = one.array.constructor as new (length: number) => Float32Array;
+    const array = new Kind(one.array.length + two.array.length);
+    array.set(one.array);
+    array.set(two.array, one.array.length);
+    out.setAttribute(name, new BufferAttribute(array, one.itemSize, one.normalized));
+  }
+  out.setIndex([...(a.index as BufferAttribute).array, ...Array.from((b.index as BufferAttribute).array, (corner) => corner + count)]);
+  return out;
+}
+
 export class Far {
   readonly mesh: Mesh<BufferGeometry, SceneMaterial>;
   readonly #poses: Readonly<Record<FarPose, BufferGeometry>>;

@@ -4,7 +4,8 @@
  */
 import { h, Paper } from '../desk.ts';
 import type { Desk } from '../desk.ts';
-import { CALENDAR, LEAVES, MONTHS, WEEKDAYS } from '../../content/ui.ts';
+import { LEAVES } from '../../content/leaves.ts';
+import { CALENDAR, MONTHS, WEEKDAYS } from '../../content/ui.ts';
 import { clear, hex, stock } from '../look/colours.ts';
 import { dice } from '../look/dice.ts';
 import { printLine } from '../look/sheet.ts';
@@ -13,7 +14,7 @@ import { leaves } from '../motion.ts';
 import { choosable } from './marks.ts';
 
 export interface Leaf {
-  /** The day of the game, for the saying at the foot. */
+  /** Nights from the first day, which is 1: every leaf has its own saying at the foot. */
   day: number;
   /** 0 is Monday. */
   weekday: number;
@@ -184,7 +185,7 @@ export class WallCalendar {
   #page({ day, weekday, date, month }: Leaf, front: boolean): Paper {
     const sunday = weekday === 6;
     const colour = hex(sunday ? 'red' : 'ink');
-    const { dish, says } = LEAVES[(day - 1) % LEAVES.length]!;
+    const [dish, says] = LEAVES[(day - 1) % LEAVES.length]!;
     const sheet: SheetSpec = {
       colour: stock('form'), seed: 200 + date, lift: front ? 0.5 : 0.2, rule: colour,
       print(pen, width, _height, unit) {

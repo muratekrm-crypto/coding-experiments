@@ -15,6 +15,8 @@ export interface EyesNow {
   late: number;
   /** Whether they were speaking a moment ago. */
   spoke: boolean;
+  /** What they are on, by its name. */
+  to: string | null;
 }
 
 /** Seconds: how long one looks at somebody, how long away, and how long it takes one to notice a voice. */
@@ -33,7 +35,7 @@ const EYES: Readonly<Record<string, Looks>> = {
 };
 
 export const eyesOf = (who: string): Looks => EYES[who] ?? MOST;
-export const freshEyes = (): EyesNow => ({ on: true, left: 4, hears: null, late: 0, spoke: false });
+export const freshEyes = (): EyesNow => ({ on: true, left: 4, hears: null, late: 0, spoke: false, to: null });
 
 /** Seconds that somebody looks at whom he speaks to, before he dares to look at anything else. */
 const FIRST_WORD = [1.3, 2.2] as const;
