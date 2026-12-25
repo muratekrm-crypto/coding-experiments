@@ -20,6 +20,8 @@ export interface Wheels {
 }
 
 export interface Room {
+  /** The same as this one sees it: "the car" is the one they have come with. */
+  for(who: PersonId): Room;
   readonly ways: Ways;
   /** The eyes of whoever plays, and the way they look, flat. */
   readonly you: Vector3;

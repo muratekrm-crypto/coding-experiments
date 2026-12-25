@@ -65,6 +65,8 @@ interface One extends Actress {
 
 export class Troupe {
   readonly all = new Map<PersonId, One>();
+  /** Whoever sits at a wheel although nobody has said a word about them yet, or any more. */
+  readonly drives = new Set<PersonId>();
   readonly #company: Company;
   /** Seconds that a sentence has been waiting for whoever says it. */
   #waited = 0;
@@ -109,11 +111,15 @@ export class Troupe {
         one.plays.asks({ does, at, with: thing, looks, since });
       }
     }
+    for (const who of this.drives) {
+      here.add(who);
+      if (!this.all.has(who)) this.#joins(who)?.plays.boards();
+    }
     const speaker = this.#speaks(story, dt);
     for (const [who, one] of [...this.all]) {
       if (!here.has(who) && !one.leaves) {
         one.leaves = true;
-        if (one.plays.now.asked?.at !== 'away') one.plays.asks({ does: 'any.leaves', at: 'away', with: null, looks: null, since: story.now });
+        if (one.plays.now.asked?.at !== 'away' && !one.plays.now.rides && !this.#boards(one)) one.plays.asks({ does: 'any.leaves', at: 'away', with: null, looks: null, since: story.now });
       }
       one.plays.pass(dt, speaker === who ? null : speaker);
       if (one.mouth !== null) {
@@ -121,31 +127,45 @@ export class Troupe {
         one.mouth.move([x, y, z]);
         one.mouth.update(dt);
       }
-      const gone = one.leaves || one.plays.now.asked?.at === 'away';
-      if (gone && one.plays.at.z > 6 && !this.#company.room.sees(one.plays.at)) this.#leaves(who);
+      const { rides, asked } = one.plays.now;
+      const { room } = this.#company;
+      const gone = one.leaves || asked?.at === 'away';
+      if (gone && (rides ? room.car(who) === null : one.plays.at.z > 6 && !room.sees(one.plays.at))) this.#leaves(who);
     }
+  }
+
+  /** He is on his way into his car, and the last word about him was that he drives off. */
+  #boards({ plays: { now } }: One): boolean {
+    return now.asked !== null && (now.asked.at === 'seat' || ACTS[now.asked.does].like === 'gets_in');
+  }
+
+  #joins(who: PersonId): One | null {
+    const made = this.#company.makes(who);
+    if (made === null) return null;
+    const { room } = this.#company;
+    const one: One = { ...made, plays: new Performer(who, made.person, room.for(who), seedOf(who)), leaves: false };
+    this.all.set(who, one);
+    made.person.speaks(made.mouth);
+    room.ways.meets(made.person, () => (one.plays.now.rides ? null : made.person.puppet.position));
+    return one;
   }
 
   #comes(intent: Intent, open: boolean): One | null {
     // Whoever is out there is no one until they come back.
     if (SPOTS[intent.at].away === true) return null;
-    const made = this.#company.makes(intent.who);
-    if (made === null) return null;
+    const one = this.#joins(intent.who);
+    if (one === null) return null;
+    const { plays, person } = one;
     const { room } = this.#company;
-    const plays = new Performer(intent.who, made.person, room, seedOf(intent.who));
-    const one: One = { ...made, plays, leaves: false };
-    this.all.set(intent.who, one);
-    made.person.speaks(made.mouth);
-    room.ways.meets(made.person, () => made.person.puppet.position);
     const { does, at, with: thing, looks, since } = intent;
     // Behind a shutter anybody may have been standing for as long as he likes, and so may whoever isn't said to come.
     if (!open || ACTS[does].comes !== true) plays.puts({ does, at, with: thing, looks, since });
-    else if (ACTS[does].like === 'gets_out' && room.seat('car.seat') !== null) made.person.placeSeated(room.seat('car.seat')!);
+    else if (ACTS[does].like === 'gets_out' && room.for(intent.who).seat('car.seat') !== null) plays.boards();
     else {
       const [x, z] = FROM.find(([px, pz]) => !room.sees(new Vector3(px, 1.2, pz))) ?? FROM.at(-1)!;
       const from = new Vector3(x, 0, z);
       const [tx, , tz] = SPOTS[at].at;
-      made.person.place(from, yawOf(new Vector3(tx, 0, tz).sub(from)));
+      person.place(from, yawOf(new Vector3(tx, 0, tz).sub(from)));
     }
     return one;
   }
@@ -196,14 +216,10 @@ export class Troupe {
     for (const who of [...this.all.keys()]) this.#leaves(who);
     for (const [name, kept] of Object.entries(people)) {
       const who = name as PersonId;
-      const made = this.#company.makes(who);
-      if (made === null) continue;
-      const { room } = this.#company;
-      const plays = new Performer(who, made.person, room, seedOf(who));
-      this.all.set(who, { ...made, plays, leaves: kept.leaves });
-      made.person.speaks(made.mouth);
-      plays.load(kept);
-      room.ways.meets(made.person, () => made.person.puppet.position);
+      const one = this.#joins(who);
+      if (one === null) continue;
+      one.leaves = kept.leaves;
+      one.plays.load(kept);
     }
   }
 }

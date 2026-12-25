@@ -123,6 +123,10 @@ export class Bare implements Room {
     this.ways.block('car', this.#car === null ? null : carSolid(0, now, 0));
   }
 
+  for(): Room {
+    return this;
+  }
+
   where(name: string): Vector3 | null {
     if (name === 'your hands') return this.you.clone().addScaledVector(this.ahead, 0.5).setY(1);
     const face = this.troupe.face(name);

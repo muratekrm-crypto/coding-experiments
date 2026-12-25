@@ -44,7 +44,7 @@ export const HOLDS: ReadonlySet<string> = new Set(['leans', 'looks_into', 'pushe
 /** Somebody is startled where they are, and not after a walk. */
 export const SHOCKS: ReadonlySet<string> = new Set(['startled', 'steps_back', 'lets_pass']);
 /** These walk by themselves to where they are done. */
-export const GOES_ITSELF: ReadonlySet<string> = new Set(['pushes', 'gets_in', 'gets_out']);
+export const GOES_ITSELF: ReadonlySet<string> = new Set(['pushes', 'gets_in']);
 /** What is about whoever or whatever one looks at, and not about what is in reach. */
 const ABOUT: ReadonlySet<string> = new Set(['turns', 'points', 'listens', 'nods', 'crouches', 'peers', 'startled']);
 /** What is given to somebody, or got from them. */
@@ -68,6 +68,8 @@ export function movementOf(does: ActId, at: SpotId, thing: Thing | null, looks: 
   };
   if (clip === 'looks_into') return { clip, args: { ...args, at: 'car.engine' } };
   if (clip === 'pushes') return { clip, args: { at: 'car.tail' } };
-  if (clip === 'gets_in' || clip === 'gets_out') return { clip, args: {} };
+  // Getting out of a car is how one gets to where one is wanted, and that is done when one is there.
+  if (clip === 'gets_out') return null;
+  if (clip === 'gets_in') return { clip, args: {} };
   return { clip, args };
 }

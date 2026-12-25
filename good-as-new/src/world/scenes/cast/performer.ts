@@ -22,6 +22,8 @@ import { begins, pieces } from './speech.ts';
 import type { SaysNow } from './speech.ts';
 
 type Asked = Pick<Intent, 'does' | 'at' | 'with' | 'looks' | 'since'>;
+/** The seat behind it. */
+const WHEEL = 'car.seat';
 type Stage = 'ends' | 'goes' | 'does' | 'rests';
 
 /** Plain JSON, and with `Person.save()` all there is to know of him. */
@@ -32,12 +34,16 @@ export interface PerformerNow {
   stage: Stage;
   /** Seconds in this stage. */
   time: number;
+  /** How often he has set out for there. */
+  tries: number;
   /** It has been done already, before he went there: a fright doesn't wait. */
   did: boolean;
   goal: { at: readonly [number, number, number]; yaw: number; seat: string | null } | null;
   /** Where you were when he set out to come to you. */
   you: readonly [number, number] | null;
   eyes: EyesNow;
+  /** He sits at the wheel, and goes wherever that goes. */
+  rides: boolean;
   /** Seconds for which whom he means has been behind him. */
   behind: number;
   says: SaysNow | null;
@@ -50,6 +56,7 @@ const ENDS = 1.3;
 const MOST = 14;
 /** On the way for longer than that, he isn't on the way any more. */
 const WAY = 26;
+const TRIES = 3;
 /** From the street to between the posts, with two breathers. */
 const PUSHES = 34;
 /** Metres and degrees within which one is there already. */
@@ -65,7 +72,7 @@ const FACE = 1.35;
 export class Performer {
   readonly who: PersonId;
   readonly person: Person;
-  now: PerformerNow = { asked: null, from: null, stage: 'rests', time: 0, did: false, goal: null, you: null, eyes: freshEyes(), behind: 0, says: null, luck: 0 };
+  now: PerformerNow = { asked: null, from: null, stage: 'rests', time: 0, tries: 0, did: false, goal: null, you: null, eyes: freshEyes(), rides: false, behind: 0, says: null, luck: 0 };
   readonly #room: Room;
   #luck: () => number;
   readonly #seed: number;
@@ -113,6 +120,17 @@ export class Performer {
     this.now.goal = { at: [at.x, at.y, at.z], yaw, seat };
   }
 
+  /** At the wheel, from one moment to the next: he has come with the car. */
+  boards(): void {
+    this.now.rides = true;
+    this.person.stands(this.#floor());
+    this.person.placeSeated(this.#room.seat(WHEEL)!);
+  }
+
+  #floor(): number {
+    return this.#room.where('car.foot r')!.y;
+  }
+
   #stand({ does, at, looks }: Asked): ReturnType<typeof standAt> {
     const { like } = ACTS[does];
     const to = looks === null ? null : this.#point(looks);
@@ -130,17 +148,24 @@ export class Performer {
   /** Something new to do. */
   asks(asked: Asked): void {
     const { now, person } = this;
-    const was = now.asked;
+    const { asked: was, goal } = now;
     now.asked = asked;
-    now.did = false;
+    [now.did, now.tries] = [false, 0];
+    now.goal = null;
     now.from = was?.at ?? null;
     const { like } = ACTS[asked.does];
-    if (like === 'talks' && was !== null && was.at === asked.at) return;
+    if (like === 'talks' && was !== null && was.at === asked.at) {
+      now.goal = goal;
+      return;
+    }
     if (SHOCKS.has(like) && !person.puppet.moves.sits) {
       this.#does();
       return;
     }
-    if (like === 'stands' && was?.at === asked.at && now.stage === 'goes') return;
+    if (like === 'stands' && was?.at === asked.at && now.stage === 'goes') {
+      now.goal = goal;
+      return;
+    }
     if (!person.busy) this.#goes();
     else {
       person.ends();
@@ -156,7 +181,17 @@ export class Performer {
     const { person, now } = this;
     const asked = now.asked!;
     const { like } = ACTS[asked.does];
-    if (GOES_ITSELF.has(like) && !this.now.did) {
+    // Whoever sits in a car gets out of it before he does anything else, and nobody gets out while it rolls.
+    const inside = like === 'sits' || like === 'gets_in' || like === 'talks' || like === 'stands';
+    if (now.rides && !(inside && (asked.at === 'seat' || like === 'gets_in'))) {
+      this.#stage('goes');
+      if (this.#room.car(this.who)?.rolls === true) return;
+      person.do('gets_out');
+      now.rides = false;
+      return;
+    }
+    if (like === 'gets_out') now.did = true;
+    if (GOES_ITSELF.has(like) && !now.did) {
       this.#does();
       return;
     }
@@ -164,6 +199,14 @@ export class Performer {
     const { at, yaw, seat } = this.#stand(asked);
     now.goal = { at: [at.x, at.y, at.z], yaw, seat };
     now.you = asked.at === 'you' ? [this.#room.you.x, this.#room.you.z] : null;
+    if (seat === WHEEL) {
+      if (now.rides) this.#arrives();
+      else {
+        person.do('gets_in');
+        this.#stage('goes');
+      }
+      return;
+    }
     if (seat !== null) {
       if (moves.sits && Math.hypot(at.x - moves.root.x, at.z - moves.root.z) < 0.6) this.#does();
       else {
@@ -177,6 +220,7 @@ export class Performer {
       this.#arrives();
       return;
     }
+    now.tries++;
     person.do('goes', { at: [at.x, FACE, at.z], yaw });
     this.#stage('goes');
   }
@@ -184,6 +228,7 @@ export class Performer {
   #does(): void {
     const { does, at, with: thing, looks } = this.now.asked!;
     const movement = movementOf(does, at, thing, looks);
+    if (movement?.clip === 'gets_in') this.now.rides = false;
     if (movement !== null && !(movement.clip === 'sits' && this.person.puppet.moves.sits)) this.person.do(movement.clip, movement.args);
     this.#stage('does');
   }
@@ -194,6 +239,10 @@ export class Performer {
   pass(dt: number, speaker: PersonId | null): void {
     const { now, person } = this;
     now.time += dt;
+    if (now.rides) {
+      const seat = this.#room.seat(WHEEL);
+      if (seat !== null && person.seat !== null && seat.at.distanceToSquared(person.seat.at) > 1e-8) person.seatAt(seat);
+    }
     switch (now.stage) {
       case 'ends':
         if (person.busy && now.time < ENDS) break;
@@ -201,7 +250,8 @@ export class Performer {
         break;
       case 'goes':
         if (now.you !== null && now.time > 1 && Math.hypot(this.#room.you.x - now.you[0], this.#room.you.z - now.you[1]) > FOLLOWS) this.#goes();
-        else if ((!person.busy && person.still) || now.time > WAY) this.#arrives();
+        else if (!person.busy && person.still) this.#got();
+        else if (now.time > WAY) this.#arrives();
         break;
       case 'does':
         if (!person.busy) this.#done();
@@ -217,6 +267,25 @@ export class Performer {
     person.pass(dt);
   }
 
+  /** He is where this piece of the way went to. In or out of a car is only a piece of it. */
+  #got(): void {
+    const { now, person } = this;
+    if (now.rides && now.goal?.seat !== WHEEL) this.#goes();
+    else if (now.goal?.seat === WHEEL && !now.rides) {
+      now.rides = true;
+      this.#arrives();
+    } else if (person.puppet.moves.sits || this.#there()) this.#arrives();
+    else this.#goes();
+  }
+
+  /** As near as one gets: whoever has walked and stands doesn't set off again for a hand's width. */
+  #there(): boolean {
+    const { goal, tries } = this.now;
+    if (goal === null) return false;
+    if (tries >= TRIES) return true;
+    return Math.hypot(goal.at[0] - this.at.x, goal.at[2] - this.at.z) < THERE * 1.5;
+  }
+
   #arrives(): void {
     if (this.now.did) this.#stage('rests');
     else this.#does();
@@ -226,6 +295,7 @@ export class Performer {
   #done(): void {
     const { now } = this;
     this.#stage('rests');
+    if (ACTS[now.asked!.does].like === 'gets_in') now.rides = true;
     if (!SHOCKS.has(ACTS[now.asked!.does].like) || now.did) return;
     now.did = true;
     this.#goes();
