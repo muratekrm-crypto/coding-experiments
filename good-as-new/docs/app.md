@@ -37,7 +37,7 @@ Write `src/world/scenes/shop/<yours>.ts` with a function `(shop) => Part` and ad
 | `keep`, `stand` | at every save; at every beginning and every opened save | – ; what `keep` gave, or `undefined` |
 | `wake`, `stop` | when sound is allowed; for good | – |
 
-- **People**: a part. Marks are in `content/places/shop.ts`, seats are the nodes `sit:*` (`shop.room.small.find('sit:sabri')`), in a car `cars.get(id).seats.driver`. Whoever stands about is a `ground.gate`, whoever can be spoken to is one of the `things`. Take `day.greets` away and call `day.give`.
+- **People**: a part, `shop/people.ts`; who does what is told in `docs/cast.md`. What they say goes to `shop.subtitles`. Marks are in `content/places/shop.ts`, seats are the nodes `sit:*` (`shop.room.small.find('sit:sabri')`), in a car `cars.get(id).seats.driver`. Whoever stands about is a `ground.gate` and one of the `things`, by the name of the person. `shop.alone` is true behind the side door: nobody comes in there, and a car greets you itself.
 - **What flies and drips**: a part with `step`; where it comes from says `cars.bay?.view.at('exhaust', out)`, how much of it `cars.bay?.signals`.
 - **Dirt on a car**: `cars.bay?.view`, in `view`. It has been brought up to date when you get there.
 - **Sounds one sees**: `seen.ts` has two lots of torn paper, one for whoever is in the bay, one for whoever runs within 14 m of you. They change cars and are never made while somebody plays. `shop.sounds` says who wants to see them and how large (`Scene.sounds`, set by the app from the settings).
@@ -49,11 +49,11 @@ Write `src/world/scenes/shop/<yours>.ts` with a function `(shop) => Part` and ad
 ## What is loaded when
 
 - **Now**, in `Shop.build`: what the title and the first minute can't do without. The strip on the title waits for it, and it is full: 25 MB.
-- **Soon**, a part that returns a promise: fetched as soon as the room stands, beside the title and while the chain is pulled. Nobody waits for it. People belong here, for none is seen before `shop.room.shutter.gap` is a hand's width; the tow truck comes this way too.
+- **Soon**, a part that returns a promise: fetched as soon as the room stands, beside the title and while the chain is pulled. Nobody waits for it; `shop.soon` holds the promises, and only a play waits until all of it is there. People belong here, for none is seen before `shop.room.shutter.gap` is a hand's width; the tow truck comes this way too.
 - **Later**, a part when it first needs it: what only some days have. Nothing so far.
 
 Whatever comes soon or later is drawn once where nobody sees it, as `views.ts` does with a car. Otherwise the graphics card first meets it in the middle of a step, and one feels that.
 
 ## The side door
 
-`?visit=<cause>&seed=<n>&who=<owner>&at=<morning|noon|afternoon|evening>&up` opens the shop with exactly that car in the bay, with `up` its bonnet too; the cause `none` is a car that has nothing. Its saves lie in a drawer of their own. Under `?test=1` (docs/testing.md) `state()`, `text()` and `hit(name)` know every one of the things, and `send` takes `shutter`, `minute`, `weather`, `lamps`, `use`, `to`, `put`, `arrive`, `leave` and any `command` of the rules (`src/app/shop.ts`). The plays are in `tools/plays/shop/`.
+`?visit=<cause>&seed=<n>&who=<owner>&at=<morning|noon|afternoon|evening>&up` opens the shop with exactly that car in the bay, with `up` its bonnet too; the cause `none` is a car that has nothing. Its saves lie in a drawer of their own. Under `?test=1` (docs/testing.md) `state()`, `text()` and `hit(name)` know every one of the things, and `send` takes `shutter`, `minute`, `weather`, `lamps`, `use`, `to`, `put`, `arrive`, `leave` `you` (what only people understand: a nod, a question) and any `command` of the rules (`src/app/shop.ts`). `state().people` says of everybody who, where and what he is doing, `state().story` which scenes run and which are due. The plays are in `tools/plays/shop/`.

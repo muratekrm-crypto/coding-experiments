@@ -4,6 +4,7 @@ import { ahead, between, flat, yawOf } from '../puppet-moves.ts';
 import type { Seat } from '../puppet-moves.ts';
 import type { Feeling } from '../face.ts';
 import { POSES } from '../puppet-poses.ts';
+import type { Pose } from '../puppet-poses.ts';
 import type { PoseName } from '../puppet-poses.ts';
 import type { Side } from '../puppet-rig.ts';
 import { ALL, clip } from './actor.ts';
@@ -11,6 +12,7 @@ import type { Actor, At, Clip, Script } from './actor.ts';
 import { puts_on, takes_off } from './hat.ts';
 import type { Spot, Where } from './spots.ts';
 import { GLASS_HIGH, ROUND } from './things.ts';
+import type { ThingName } from './things.ts';
 
 // ---- Small things that many clips need
 
@@ -66,10 +68,23 @@ const SIGHTS: Readonly<Record<string, readonly string[]>> = {
 };
 const ANYWHERE = ['car.bonnet', 'floor', 'left', 'right', 'street', 'you', 'ahead'] as const;
 
-/** A hand on the wheel of the car he sits in. Beside his left elbow there is a door. */
+/** A hand on the wheel of the car he sits in, wherever that is by now. Beside his left elbow there is a door. */
 export const at_wheel = (a: Actor, side: 'r' | 'l') => {
-  const out = flat(a.puppet.moves.yaw, to(side) * 0.17, 0).setY(0.05);
-  return { on: a.where('car.wheel').add(out), fingers: [-0.35, 0.65, 0.7], palm: [-0.8, -0.3, 0.5], elbow: [side === 'l' ? 0.3 : 0.8, -1, -0.1], grip: 'hold' } as const;
+  const on = (): Vector3 => a.where('car.wheel').add(flat(a.puppet.moves.yaw, to(side) * 0.17, 0).setY(0.05));
+  return { on, fingers: [-0.35, 0.65, 0.7], palm: [-0.8, -0.3, 0.5], elbow: [side === 'l' ? 0.3 : 0.8, -1, -0.1], grip: 'hold' } as const;
+};
+
+/** What somebody has with him is held as one holds it while one goes or stands about with it. */
+const carried = (at: Spot['at'], fingers: Spot['fingers'], palm: Spot['palm'], grip: Spot['grip'], elbow: Spot['elbow'] = [0.8, -0.9, -0.4]): Spot => ({ from: 'chest', at, fingers, palm, grip, elbow } as Spot);
+export const CARRIED: Readonly<Partial<Record<ThingName, Spot>>> = {
+  tea: carried([8, -14, 21], [-0.55, 0.1, 0.85], [-0.8, 0.1, -0.5], 'glass'),
+  lid: carried([8, -14, 21], [-0.55, 0.1, 0.85], [-0.8, 0.1, -0.5], 'hold'),
+  thermos: carried([9, -15, 17], [-0.6, 0.1, 0.8], [-0.8, 0.1, -0.6], 'hold'),
+  tray: carried([17, -4, 18], [-0.1, -0.1, 1], [-1, 0, 0], 'hold', [0.7, -0.9, -0.3]),
+  newspaper: { from: 'side', at: [5, -8, 5], fingers: [0, -0.9, 0.45], palm: [-1, 0, 0], elbow: [0.6, 0, -1], grip: 'hold' },
+  rod: { from: 'side', at: [5, -8, 6], fingers: [0, -0.6, 0.8], palm: [-1, 0, 0], elbow: [0.6, 0, -1], grip: 'fist' },
+  broom: carried([24, -8, 14], [-0.2, 0, 1], [-1, 0, 0], 'fist'),
+  spanner: { from: 'side', at: [5, -8, 5], fingers: [0, -0.7, 0.7], palm: [-1, 0, 0], elbow: [0.6, 0, -1], grip: 'fist' },
 };
 
 const drives = (a: Actor): boolean => a.puppet.moves.sits && a.knows('car.wheel') && seatOf(a, 'car.seat').at.clone().setY(0).distanceTo(a.puppet.moves.root.clone().setY(0)) < 0.15;
@@ -97,7 +112,13 @@ const stands: Clip = clip(ALL, function* (a) {
     const own: Hands = goes && !STROLLS.has(hands) ? 'goes' : hands;
     const felt: Hands = mood === undefined ? own : holds === null ? mood : a.stage.feels === 'hurt' || a.stage.feels === 'tired' ? 'clutches' : goes ? 'swings_one' : 'hip_and_hat';
     const now = drives(a) ? 'drives' : moves.sits ? 'sits' : felt;
-    if (now !== was) {
+    const full = (['r', 'l'] as const).flatMap((side) => {
+      const thing = a.stage.things.in(side);
+      const how = thing === null ? undefined : CARRIED[thing];
+      return how === undefined ? [] : [{ side, thing, how }];
+    });
+    const all = [now, ...full.map(({ side, thing }) => `${side} ${thing}`)].join();
+    if (all !== was) {
       if (now === 'drives') for (const side of ['r', 'l'] as const) a.hand(side, at_wheel(a, side), { over: 9 });
       else if (now === 'sits' || now === 'goes') a.calm(8);
       else if (now === 'clutches') for (const side of ['r', 'l'] as const) a.hand(side, clutched(side), { over: 9 });
@@ -106,8 +127,14 @@ const stands: Clip = clip(ALL, function* (a) {
         a.calm(8);
         a.hand(side, POSES.brim[side] as Where, { over: 9 });
         if (now === 'hip_and_hat') a.hand(other(side), 'hip', { over: 8 });
-      } else a.pose(now, { over: 9 });
-      was = now;
+      } else {
+        a.pose(now, { over: 9 });
+        // A hand that this one has no use for hangs, and isn't left where the last one had it.
+        const { r, l, both }: Pose = POSES[now];
+        for (const [side, at] of [['r', r ?? both], ['l', l ?? both]] as const) if (at === undefined) a.hand(side, null, { over: 9 });
+      }
+      for (const { side, how } of full) a.hand(side, how, { over: 7 });
+      was = all;
     }
     if (idle.stays < 0 && now === hands) [idle.home, idle.stays] = [a.pick(homes), a.between(160, 520)];
     if (idle.looks < 0) [idle.at, idle.looks] = [moves.drive > 0.3 ? 'ahead' : a.pick(sights), a.between(12, 60) * a.manner.stare];
@@ -120,18 +147,24 @@ const stands: Clip = clip(ALL, function* (a) {
 
 // ---- To go, to sit, to lean
 
+/** Share of the time that a step takes otherwise. */
+const BRISK = 0.64;
+
 const goes: Clip = clip(['body'], function* (a, { at = 'ahead', yaw }) {
   a.look(at);
+  // Two steps are taken as they come. Whoever has to go through the whole shop goes there.
+  a.pace(Math.max(BRISK, 1 - 0.1 * Math.max(0, a.where(at).sub(a.puppet.moves.root).setY(0).length() - 1.2)));
   yield 2;
   yield* a.walk(at, yaw ?? null);
 });
 
-/** Somebody comes through where he stands: half a step out of the way, a nod, and he stays there. */
-const lets_pass: Clip = clip(['body', 'eyes'], function* (a) {
-  const spot = a.stage.around.ways?.aside(a.stage, a.puppet.moves.root) ?? null;
-  a.look('you');
+/** Somebody comes through where he stands: half a step out of the way, or to where he has been asked to go, a nod, and he stays there. `how`: who it is. */
+const lets_pass: Clip = clip(['body', 'eyes'], function* (a, { at, how: who = 'you' }) {
+  const spot = at !== undefined ? a.where(at).setY(0) : a.stage.around.ways?.aside(a.stage, a.puppet.moves.root) ?? null;
+  a.look(who);
   a.bend({ waist: [3, 0, 0], chest: [6, 0, 0], shoulders: [3.5, 3.5, -1.5], neck: [-2, 0, 0], head: [3, 0, 0] }, { over: 4, lead: 'head' });
-  if (spot !== null) {
+  if (at !== undefined && spot !== null) yield* a.walk(spot, a.puppet.moves.yaw);
+  else if (spot !== null) {
     a.stage.walk([spot], a.puppet.moves.yaw);
     yield* a.still();
   }
@@ -144,7 +177,14 @@ const turns: Clip = clip(['body', 'eyes'], function* (a, { at = 'you' }) {
   a.look(at);
   a.bend({ chest: [0, 6 * Math.sign(between(a.puppet.moves.yaw, yawOf(a.where(at).sub(a.puppet.position)))), 0] }, { over: 5, lead: 'head' });
   yield 4;
-  yield* a.face(at, 0, 8);
+  // Nobody gets up from a chair to look round.
+  if (a.sits) {
+    const off = Math.max(-34, Math.min(34, between(a.puppet.moves.yaw, yawOf(a.where(at).sub(a.puppet.position))) * 0.5));
+    a.bend({ waist: [0, off * 0.35, 0], chest: [0, off * 0.65, 0] }, { over: 8 });
+    yield* a.hold(18);
+    a.bend({ waist: [0, 0, 0], chest: [0, 0, 0] }, { over: 9 });
+    yield 6;
+  } else yield* a.face(at, 0, 8);
 });
 
 const sits: Clip = clip(['body', 'eyes', 'hands'], function* (a, { at = 'stool' }) {
@@ -227,7 +267,10 @@ const steps_back: Clip = clip(ALL, function* (a, { at = 'car.engine' }) {
   a.mien({ lids: [-0.9, -0.7], knit: [0.5, 0.5] }, { over: 3, at: 2 });
   a.pace(0.6);
   yield 2;
-  yield* a.walk(besides(a, -0.62, 0.1), a.puppet.moves.yaw);
+  // As far as there is room behind him.
+  const { ways } = a.stage.around;
+  const back = [0.62, 0.5, 0.38, 0.26].map((far) => besides(a, -far, 0.1)).find(({ x, z }) => ways?.fits(x, z) !== false);
+  if (back !== undefined) yield* a.walk(back, a.puppet.moves.yaw);
   a.mien({ lids: [-0.2, 0.1], knit: [0, 0] }, { over: 5 });
   yield 8;
   a.feel('doubting', 6);
@@ -591,43 +634,96 @@ const wipes: Clip = clip(['hands', 'eyes', 'body'], function* (a, { at, times = 
 const pushes: Clip = clip(ALL, function* (a, { at = 'car.tail' }) {
   yield* puts_on(a);
   const tail = () => a.where(at);
-  const back = tail().sub(a.puppet.position).setY(0);
-  const yaw = yawOf(back);
-  yield* a.walk(tail().setY(0).add(ahead(yaw, -0.78)), yaw);
+  // From behind it, on whichever side of it he comes from.
+  const [nose, end] = [a.where('car.nose'), a.where('car.tail')];
+  const yaw = yawOf(nose.add(end).multiplyScalar(0.5).sub(tail()).setY(0));
+  const stood = tail();
+  // It may be rolling before he is ready: a loaded game does all this again behind a car that is on its way already.
+  const leaves = (): boolean => {
+    const off = tail().sub(stood).setY(0).length() > 0.03;
+    const to = tail().sub(a.puppet.position).setY(0);
+    return off && to.dot(ahead(yaw)) > 0 && Math.abs(to.cross(ahead(yaw)).y) < 0.4;
+  };
+  for (const pose of a.walk(stood.clone().setY(0).add(ahead(yaw, -BEHIND)), yaw)) {
+    if (leaves()) break;
+    yield pose;
+  }
   a.look(at);
   a.hand('both', null);
   const grip = (side: Side) => () => tail().add(flat(a.puppet.moves.yaw, to(side) * 0.3, 0)).setY(tail().y);
   for (const side of ['l', 'r'] as const) a.hand(side, { on: grip(side), fingers: [0.1, 0.75, 0.6], palm: [0, -0.4, 1], elbow: [0.7, -0.9, -0.2], grip: 'flat' }, { over: 7, at: side === 'r' ? 1.5 : 0 });
-  yield 6;
+  yield* a.until(leaves, 6);
   const drives = a.right;
   // Short legs can't stand as far behind them.
   const leg = Math.min(1, a.puppet.rig.joint('thigh_r').rest.at.y / 0.8) ** 2;
   a.foot(drives, { front: -30 * leg, heel: 30 }, { over: 7 });
   a.bend({ hips: [-18, 0, 0], waist: [-12, 0, 0], chest: [-8, 0, 0], shift: [0, -8, -4], shoulders: [2.5, 2.5, 2] }, { over: 9, exact: true });
-  yield 9;
+  yield* a.until(leaves, 9);
   a.feel('furious', 5);
-  while (a.on) {
+  const gone = (): number => tail().sub(a.puppet.position).setY(0).dot(ahead(yaw)) - BEHIND;
+  const rolls = (): boolean => gone() >= 0.05;
+  while (a.on && !rolls()) {
     // Winds up, throws himself into it, and has to breathe.
     a.bend({ hips: [-15, 0, 0], shift: [0, -11, -12], chest: [-14, 0, 0], neck: [8, 0, 0] }, { over: 6, exact: true });
-    yield 6;
+    yield* a.until(rolls, 6);
     a.bend({ hips: [-28, 0, 0], waist: [-8, 0, 0], shift: [0, -7, 11 * leg], chest: [-2, 0, 0], neck: [-14, 0, 0], head: [-14, 0, 0], shoulders: [4, 4, 3], heels: [drives === 'r' ? 14 : 8, drives === 'r' ? 8 : 14] }, { over: 5, how: 'wind', exact: true });
     a.mouth('teeth');
     a.mien({ lids: [-0.8, -0.8], cheeks: [0.7, 0.7] }, { over: 4 });
     a.tell('pushes', 1);
-    for (let i = 0; i < 9 && a.on; i++) {
+    for (let i = 0; i < 9 && a.on && !rolls(); i++) {
       a.hit({ chest: [a.between(-1.5, 1.5), a.between(-1, 1), 0], head: [a.between(-2, 2), 0, a.between(-2, 2)] });
       yield 2;
     }
-    const gone = tail().sub(a.puppet.position).setY(0).length() - 0.72;
-    if (gone > 0.12) yield* a.walk(besides(a, gone, 0), a.puppet.moves.yaw);
+    if (rolls()) break;
     a.tell('pushes', 0);
     a.mouth('open');
     a.mien({ lids: [0, 0], cheeks: [0, 0], brows: [0.4, 0.4] }, { over: 5 });
     a.bend({ hips: [-16, 0, 0], shift: [0, -7, -2], chest: [-12, 0, 0], neck: [-6, 0, 0], head: [-8, 0, 0], shoulders: [0.5, 0.5, 2], heels: [0, 0] }, { over: 9, exact: true });
-    yield 12;
+    yield* a.until(rolls, 12);
     a.mouth('teeth');
   }
+  if (a.on) yield* goes_along(a, gone, yaw, drives);
 });
+
+/** How far behind it somebody stands who pushes it. */
+const BEHIND = 0.76;
+
+/** It rolls, and now it mustn't stop. Behind it, for as long as it goes, with straight arms; and then nobody has any breath left. */
+function* goes_along(a: Actor, gone: () => number, yaw: number, drives: Side): Script {
+  const { moves } = a.puppet;
+  a.foot(drives, { front: 0, heel: 0 }, { over: 3 });
+  a.weight('both', { over: 3 });
+  a.bend({ hips: [-17, 0, 0], waist: [-8, 0, 0], chest: [-4, 0, 0], shift: [0, -5, 4], neck: [-4, 0, 0], head: [-7, 0, 0], shoulders: [3.5, 3.5, 3], heels: [0, 0] }, { over: 7, exact: true });
+  a.stage.walk([moves.root.clone().add(ahead(yaw, FAR))], yaw);
+  let [stands, was] = [0, moves.root.clone()];
+  for (let i = 0; a.on && stands < 6; i++) {
+    const now = gone();
+    // Where the car is, whoever walks behind it: does that still change?
+    const car = moves.root.clone().add(ahead(yaw, now));
+    // An arm is longer or shorter by a hand, and his steps do the rest.
+    a.pace(Math.min(1.5, Math.max(0.42, 0.62 - 2.2 * now)));
+    stands = car.distanceTo(was) < 0.004 ? stands + 1 : 0;
+    was = car;
+    if (i % 9 === 0) a.mouth(i % 27 === 18 ? 'open' : 'teeth');
+    a.hit({ chest: [a.between(-1, 1), 0, 0] });
+    yield 1;
+  }
+  a.stage.stop();
+  a.tell('pushes', 0);
+  a.pace(1);
+  // Not off it at once: one last look whether it stays.
+  yield* a.still();
+  a.mouth('open');
+  a.mien({ lids: [0, 0], cheeks: [0, 0], brows: [0.5, 0.5] }, { over: 5 });
+  for (let i = 0; i < 2 && a.on; i++) {
+    a.bend({ shoulders: [3, 3, 0], chest: [4, 0, 0] }, { over: 5 });
+    yield 7;
+    a.bend({ shoulders: [0, 0, 0], chest: [-3, 0, 0] }, { over: 7 });
+    yield 9;
+  }
+}
+/** Farther than anybody pushes a car: he goes until it stands. */
+const FAR = 12;
 
 /** A fist below the chin that holds together whatever he has on, in front of any scarf, with the elbow down where it is dry. */
 const HOLDS_SHUT: Spot = { from: 'chest', at: [1, 7, 8], fingers: [-0.7, 0.7, -0.1], palm: [-0.2, 0, -1], elbow: [0.3, -1, 0.1], grip: 'fist' };
@@ -660,6 +756,8 @@ const in_rain: Clip = clip(ALL, function* (a) {
     huddles();
   };
   a.foot(two, { out: -5 }, { over: 6 });
+  // Round him, and not through him: it may have been behind his back.
+  if (a.free(one)) a.hand(one, HOLDS_SHUT, { over: 10 });
   yield* asks();
   yield 12;
   while (a.on) {

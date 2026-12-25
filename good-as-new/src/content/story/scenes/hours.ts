@@ -7,8 +7,13 @@
 import type { ActId } from '../acts.ts';
 import type { Cond, Doing, Scene } from '../types.ts';
 
+/** Whoever goes says goodbye first, and that may take a moment to begin. The clock has jumped to the next one already. */
+const goodbye: Cond = { any: [
+  { all: [{ lately: 'job.handed', within: 30 }, { not: { played: 'the farewell', within: 30 } }] },
+  { lately: 'job.left', within: 2 },
+] };
 /** In the evening the day goes by in its own way (`the last car has gone`). */
-const day: Cond = { all: [{ is: 'open' }, { any: [{ is: 'waiting' }, { is: 'near' }, { is: 'empty', of: false }] }, { not: { played: 'the last car has gone', day: 'today' } }] };
+const day: Cond = { all: [{ is: 'open' }, { not: goodbye }, { any: [{ is: 'waiting' }, { is: 'near' }, { is: 'empty', of: false }] }, { not: { played: 'the last car has gone', day: 'today' } }] };
 const rain: Cond = { is: 'weather', of: 'rain' };
 const dry: Cond = { not: rain };
 

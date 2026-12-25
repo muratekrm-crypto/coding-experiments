@@ -280,6 +280,10 @@ export class Director {
     for (const { id, on } of this.#sets.get(event.type) ?? []) {
       if ((Array.isArray(on) ? on : [on]).some((one) => happened(one, event, { owner, comer }))) story.dues.push({ id, at: story.now, owner, comer, job });
     }
+    // What somebody was in the middle of, and will come back to, is over when his car is let go. What comes now is his goodbye.
+    if ((event.type === 'job.handed' || event.type === 'job.left') && owner !== null) {
+      for (const run of [...story.runs]) if (this.#paused(run) && this.#castOf(this.#scene(run.id), run).includes(owner)) this.#ends(run);
+    }
     // Whether it runs round now or only less badly one hears in a moment, and not from this.
     if (event.type === 'cylinder.back') {
       story.round = story.now;

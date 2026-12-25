@@ -6,6 +6,7 @@
 import type { GameEvent } from '../../../sim/index.ts';
 import type { Daylight } from '../../render/daylight.ts';
 import type { Shop } from '../shop.ts';
+import { cast } from './people.ts';
 import { clock } from './clock.ts';
 import { farewell } from './farewell.ts';
 import { gives } from './gives.ts';
@@ -34,4 +35,4 @@ export interface Part {
 }
 
 /** In this order, and by these names in a save. One that has to load something first comes when it is there. */
-export const PARTS: Readonly<Record<string, (shop: Shop) => Part | Promise<Part>>> = { clock, radio, openings, farewell, seen, weather, gives };
+export const PARTS: Readonly<Record<string, (shop: Shop) => Part | Promise<Part>>> = { clock, radio, openings, farewell, seen, weather, gives, cast };

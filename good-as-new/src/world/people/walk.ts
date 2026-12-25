@@ -10,7 +10,8 @@
  * Whoever plans keeps an arm's length from things if there is room, and squeezes past if there
  * isn't. People are no part of the first plan, because they will be somewhere else by then: `ahead`
  * tells a walker who is in front of him right now. `Actor.walk` goes round whoever stands, and of
- * two who meet one steps into a `nook` until the other has passed. You always go first.
+ * two who meet one steps into a `nook` until the other has passed. You always go first. Where the way
+ * round is a long one, whoever stands there is asked to make room (`asks`, `makes_room`).
  */
 import { Box3, Vector3 } from 'three';
 import type { Object3D } from 'three';
@@ -25,9 +26,29 @@ const TIGHT = 0.29;
 const EASY = 0.46;
 /** From the middle of him to the middle of somebody else. */
 const APART = 0.56;
+/** Shoulder past shoulder, with a hand on somebody's back. */
+const PAST = 0.42;
+/** So near somebody is that he can't be overlooked. */
+const BESIDE = 1.3;
+/** Metres of his way that one step commits somebody to, with the one that ends it. */
+const STEP = 0.8;
+/** Past somebody, shoulder to shoulder: any nearer is through him. */
+const SQUEEZES = 0.38;
+/** Whoever walks as near as this, one lets by before one sets out oneself. */
+const NEAR_BY = 2.6;
 const TALL = 1.7;
 /** Farther than this nobody in the street walks in one go; a search that finds nothing has to end. */
 const MOST = 24_000;
+/** Metres that somebody goes to let somebody else through. */
+const ROOM = 4.5;
+
+/** Where everybody else is, and how far one keeps from them. */
+interface Others {
+  readonly at: readonly Vector3[];
+  readonly apart: number;
+  /** Where you are, if you are one of them. */
+  readonly you?: Vector3 | null;
+}
 
 const at = (i: number): number => i * CELL;
 const cell = (x: number): number => Math.round(x / CELL);
@@ -78,7 +99,8 @@ const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1,
 export class Ways implements Paths {
   readonly #plan: FloorPlan;
   readonly #blocks = new Map<string, Solid>();
-  readonly #people = new Map<unknown, () => Vector3 | null>();
+  readonly #asked = new Map<unknown, { who: unknown; line: readonly Vector3[] }>();
+  readonly #people = new Map<unknown, { where: () => Vector3 | null; still: () => boolean }>();
   /** What a step into a cell costs, for as long as nothing is moved. */
   readonly #costs = new Map<number, number>();
   #floor: Floor;
@@ -97,13 +119,14 @@ export class Ways implements Paths {
     this.#floor = new Floor({ ...this.#plan, solids: [...this.#plan.solids, ...this.#blocks.values()] });
   }
 
-  /** Somebody who stands or walks about here, and where; `null` while he is away. */
-  meets(who: unknown, where: () => Vector3 | null): void {
-    this.#people.set(who, where);
+  /** Somebody who stands or walks about here, and where; `null` while he is away. A `Person` knows himself whether he stands. */
+  meets(who: unknown, where: () => Vector3 | null, still = (): boolean => (who as { still?: boolean }).still === true): void {
+    this.#people.set(who, { where, still });
   }
 
   forget(who: unknown): void {
     this.#people.delete(who);
+    this.#asked.delete(who);
   }
 
   /** Does a body of this size fit here? */
@@ -115,15 +138,29 @@ export class Ways implements Paths {
 
   /**
    * Corners from here to there, or to as near as one gets. The last one is the place itself, unless
-   * somebody stands on it. `round`: also round everybody where he is now.
+   * somebody stands on it. `round`: also round everybody where he is now. You are gone round from the
+   * beginning if you stand there, because nobody knows whether you ever go away again. `past`: they have
+   * made room for him as well as they could, and he turns his shoulder.
    */
-  way(who: unknown, from: Vector3, to: Vector3, round = false): Vector3[] {
-    const all = this.#others(who);
-    const others = round ? all : all.filter((p) => flatly(p, to) < APART);
-    const goal = this.#nearest(to, others);
-    const start = this.#nearest(from, others);
-    const taken = others.some((p) => flatly(p, to) < APART);
-    const { cells, whole } = this.#search(start, goal, others);
+  way(who: unknown, from: Vector3, to: Vector3, round = false, past = false): Vector3[] {
+    const all = this.others(who);
+    const near = all.filter((p) => flatly(p, to) < APART);
+    // Whoever stands right beside him he sees before he sets out. All others may have gone by the time he is there.
+    const beside = [...this.#people].flatMap(([other, { where, still }]) => {
+      const p = other === who || !still() ? null : where();
+      return p !== null && flatly(p, from) < BESIDE && !near.some((one) => flatly(p, one) < CELL) ? [p] : [];
+    });
+    const stands = this.stood();
+    const you = this.#people.get('you')?.where() ?? null;
+    const search = (at: readonly Vector3[]) => {
+      const others = { at, apart: past ? PAST : APART, you };
+      return { others, ...this.#search(this.#nearest(from, others), this.#nearest(to, others), others) };
+    };
+    const seen = [...near, ...beside];
+    let found = search(round ? all : stands === null || seen.some((p) => flatly(p, stands) < CELL) ? seen : [...seen, stands]);
+    if (!round && !found.whole) found = search(near);
+    const { others, cells, whole } = found;
+    const taken = near.length > 0;
     const points = this.#pulled(cells, others).map(([x, z]) => new Vector3(x, 0, z));
     // Whoever stands close to something first takes a step away from it; whoever is free just goes.
     if (flatly(points[0] as Vector3, from) < CELL) points.shift();
@@ -135,17 +172,62 @@ export class Ways implements Paths {
     return this.#careful(from, points);
   }
 
-  /** Is there nobody else on this place? */
-  free(who: unknown, place: Vector3): boolean {
-    return this.#others(who).every((p) => flatly(p, place) >= APART);
+  stood(): Vector3 | null {
+    const you = this.#people.get('you');
+    return you?.still() === true ? you.where() : null;
   }
 
-  /** Who is in front of him on the next two metres, and how much room there is until then. */
-  ahead(who: unknown, from: Vector3, yaw: number): Met | null {
+  /** Is there nobody else on this place? */
+  free(who: unknown, place: Vector3): boolean {
+    return this.others(who).every((p) => flatly(p, place) >= APART);
+  }
+
+  /** Whoever the next step along a way leads into, wherever he looks. Not through anybody, but away from everybody. */
+  into(who: unknown, points: readonly Vector3[]): Met | null {
+    const way = new Path(points);
+    if (way.length < 0.15) return null;
+    let first = true;
+    for (const [other, { where, still }] of this.#people) {
+      if (other === who) first = false;
+      const p = other === who ? null : where();
+      if (p === null) continue;
+      const far = (to: Vector3): number => Math.hypot(p.x - to.x, p.z - to.z);
+      const now = far(points[0]!);
+      let least = Infinity;
+      for (let at = 0.15; at < STEP && at <= way.length; at += 0.15) least = Math.min(least, far(way.at(at)));
+      if (least < SQUEEZES && least < now - 0.01) return { who: other, at: () => (where() ?? p).clone(), room: now - PAST, first: other === 'you' || first, stands: still() };
+    }
+    return null;
+  }
+
+  /** Everybody else who is walking. `first` as in `ahead`. */
+  walking(who: unknown): { readonly who: unknown; readonly at: Vector3; readonly first: boolean }[] {
+    const all: { who: unknown; at: Vector3; first: boolean }[] = [];
+    let first = true;
+    for (const [other, { where, still }] of this.#people) {
+      if (other === who) first = false;
+      const p = other === who || still() ? null : where();
+      if (p !== null) all.push({ who: other, at: p.clone().setY(0), first: other === 'you' || first });
+    }
+    return all;
+  }
+
+  /** How far away the nearest is who is on his feet and about to pass, or Infinity. */
+  walks_by(who: unknown, from: Vector3): number {
+    let least = Infinity;
+    for (const [other, { where, still }] of this.#people) {
+      const p = other === who || still() ? null : where();
+      if (p !== null) least = Math.min(least, flatly(p, from));
+    }
+    return least < NEAR_BY ? least : Infinity;
+  }
+
+  /** Who is in front of him on the next two metres, and how much room there is until then. `past` as above. */
+  ahead(who: unknown, from: Vector3, yaw: number, past = false): Met | null {
     const way = ahead(yaw);
     let met: Met | null = null;
     let first = true;
-    for (const [other, where] of this.#people) {
+    for (const [other, { where, still }] of this.#people) {
       if (other === who) {
         first = false;
         continue;
@@ -155,10 +237,11 @@ export class Ways implements Paths {
       const [dx, dz] = [p.x - from.x, p.z - from.z];
       const along = dx * way.x + dz * way.z;
       const beside = Math.abs(dx * way.z - dz * way.x);
-      if (along < 0.05 || along > 2.4 || beside > APART * 0.86) continue;
-      const room = Math.hypot(dx, dz) - APART;
+      // Two who walk towards each other come closer from the side as well.
+      if (along < 0.05 || along > 2.4 || beside > (past ? PAST : APART) * (still() ? 0.86 : 1.1)) continue;
+      const room = Math.hypot(dx, dz) - (past ? PAST : APART);
       // Whoever came into the shop first goes first, and you before everybody.
-      if (met === null || room < met.room) met = { who: other, at: () => (where() ?? p).clone(), room, first: other === 'you' || first, stands: (other as { still?: boolean }).still === true };
+      if (met === null || room < met.room) met = { who: other, at: () => (where() ?? p).clone(), room, first: other === 'you' || first, stands: still() };
     }
     return met;
   }
@@ -168,7 +251,7 @@ export class Ways implements Paths {
     const line = from.clone().sub(comes).setY(0);
     if (line.lengthSq() < 1e-6) return null;
     line.normalize();
-    const others = this.#others(who);
+    const others = this.others(who);
     const room = (side: 1 | -1): Vector3 | null => {
       let best: Vector3 | null = null;
       for (let far = 0.1; far < 0.64; far += 0.05) {
@@ -184,9 +267,50 @@ export class Ways implements Paths {
     return flatly(a, from) >= flatly(b, from) ? a : b;
   }
 
+  /** "May I?" Whoever stands in the way of `who`, who wants to go along there, is asked once. */
+  asks(who: unknown, other: unknown, line: readonly Vector3[]): void {
+    this.#asked.set(other, { who, line });
+  }
+
+  /**
+   * Whether somebody has asked `who` to make room, and where he goes for it: the nearest place he gets to that
+   * isn't on the other one's way. Null if nobody has, or there is none.
+   */
+  makes_room(who: unknown, from: Vector3): { at: Vector3; for: unknown } | null {
+    const asked = this.#asked.get(who);
+    if (asked === undefined) return null;
+    this.#asked.delete(who);
+    const line = new Path([...asked.line]);
+    const off = (x: number, z: number): boolean => {
+      for (let far = 0; far <= line.length; far += 0.15) if (flatly(line.at(far), { x, z }) < APART) return false;
+      return true;
+    };
+    const others = { at: this.others(who), apart: APART };
+    const start = this.#nearest(from, others);
+    const known = new Map<number, number>([[key(...start), 0]]);
+    const queue = new Queue();
+    queue.push({ key: key(...start), cost: 0 });
+    while (!queue.empty) {
+      const k = queue.pop();
+      const cost = known.get(k)!;
+      const [i, j] = [Math.floor(k / 8192) - 4096, (k % 8192) - 4096];
+      if (cost > ROOM) return null;
+      if (off(at(i), at(j))) return { at: new Vector3(at(i), 0, at(j)), for: asked.who };
+      for (const [a, b] of AROUND) {
+        const step = this.#cost(i + a, j + b, others);
+        const next = key(i + a, j + b);
+        const all = cost + step * Math.hypot(a, b) * CELL;
+        if (step === Infinity || (known.get(next) ?? Infinity) <= all) continue;
+        known.set(next, all);
+        queue.push({ key: next, cost: all });
+      }
+    }
+    return null;
+  }
+
   /** Where he steps when you come so close that he would have to be walked through; `null` while nobody does. */
   aside(who: unknown, from: Vector3): Vector3 | null {
-    const others = this.#others(who);
+    const others = this.others(who);
     const near = others.find((p) => flatly(p, from) < APART);
     if (near === undefined) return null;
     const away = from.clone().sub(near).setY(0);
@@ -200,16 +324,17 @@ export class Ways implements Paths {
     return null;
   }
 
-  #others(who: unknown): Vector3[] {
+  /** Where everybody else is. */
+  others(who: unknown): Vector3[] {
     const all: Vector3[] = [];
-    for (const [other, where] of this.#people) {
+    for (const [other, { where }] of this.#people) {
       const p = other === who ? null : where();
       if (p !== null) all.push(p);
     }
     return all;
   }
 
-  #cost(i: number, j: number, others: readonly Vector3[]): number {
+  #cost(i: number, j: number, others: Others): number {
     const k = key(i, j);
     let cost = this.#costs.get(k);
     if (cost === undefined) {
@@ -217,16 +342,18 @@ export class Ways implements Paths {
       this.#costs.set(k, cost);
     }
     if (cost === Infinity) return cost;
-    for (const p of others) {
+    for (const p of others.at) {
       const far = Math.hypot(p.x - at(i), p.z - at(j));
-      if (far < APART) return Infinity;
-      if (far < APART + 0.25) cost += 1.5;
+      // People squeeze past each other, and nobody past you.
+      const apart = others.you && flatly(p, others.you) < CELL ? APART : others.apart;
+      if (far < apart) return Infinity;
+      if (far < apart + 0.25) cost += 1.5;
     }
     return cost;
   }
 
   /** The nearest cell where he can stand. */
-  #nearest({ x, z }: Vector3, others: readonly Vector3[]): readonly [number, number] {
+  #nearest({ x, z }: Vector3, others: Others): readonly [number, number] {
     const [i, j] = [cell(x), cell(z)];
     let best: readonly [number, number] | null = null;
     let least = Infinity;
@@ -244,7 +371,7 @@ export class Ways implements Paths {
     return best ?? [i, j];
   }
 
-  #search([i0, j0]: readonly [number, number], [i1, j1]: readonly [number, number], others: readonly Vector3[]): { cells: [number, number][]; whole: boolean } {
+  #search([i0, j0]: readonly [number, number], [i1, j1]: readonly [number, number], others: Others): { cells: [number, number][]; whole: boolean } {
     const guess = (i: number, j: number): number => {
       const [a, b] = [Math.abs(i - i1), Math.abs(j - j1)];
       return Math.max(a, b) + 0.414 * Math.min(a, b);
@@ -284,7 +411,7 @@ export class Ways implements Paths {
   }
 
   /** The same way without its small corners, as if somebody had pulled a string tight. */
-  #pulled(cells: readonly [number, number][], others: readonly Vector3[]): [number, number][] {
+  #pulled(cells: readonly [number, number][], others: Others): [number, number][] {
     const costs = cells.map(([i, j]) => this.#cost(i, j, others));
     const straight = (a: number, b: number): boolean => {
       const [[i0, j0], [i1, j1]] = [cells[a]!, cells[b]!];
@@ -328,7 +455,7 @@ export class Ways implements Paths {
   }
 }
 
-const flatly = (a: Vector3, b: Vector3): number => Math.hypot(a.x - b.x, a.z - b.z);
+const flatly = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** What a car needs on the floor, standing at `x`, `z` with its nose to `yaw`. */
 export const carSolid = (x: number, z: number, yaw: number, [wide, long]: readonly [number, number] = [1.6, 4.05]): Solid =>
