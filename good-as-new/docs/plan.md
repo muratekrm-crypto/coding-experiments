@@ -136,7 +136,7 @@
 | 1.16 | 4 | Verbs on the real car: the ground, bolts, parts, cloth, belt | 1.08, 1.15 | done |
 | 1.16b | 4 | Verbs on the real car: touch, listen, spray, pour, tune, start | 1.16 (ground), 1.07 | done |
 | 1.16c | 3 | The key: a hand at the driver's window; what stands on the wings, once more | 1.16, 1.16b | doing |
-| 1.17 | 3 | Wiping, wetness, dirt | 1.15 | todo |
+| 1.17 | 3 | Wiping, wetness, dirt | 1.15c, 1.20 | todo |
 | 1.18 | 3 | Steam, smoke, sparks, drips, dust, rain | 1.01 | doing |
 | 1.19 | 3 | Paper sounds, Scribbler, tea | 0.04 | done |
 | 1.20 | 4 | Patching by hand | 1.16 | doing |
