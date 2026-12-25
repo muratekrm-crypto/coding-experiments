@@ -17,7 +17,7 @@ import type { World } from '../world.ts';
 import type { Act } from './act.ts';
 import {
   biteOf, bountyOf, CITY_EFFECTS, cityOf, comeAgain, districtOf, flatnessOf, foldFloor, giantAt, goesDone, hereOf, levelsWith, oiledOf, outside, peopleIn, rulesAt, rulesOf,
-  shouted, spaceOf, stamp, takeOff, unitOf, type CityEffect, type Gesture, type RuleGlance, type RuleId,
+  shouted, spaceOf, spared, stamp, takeOff, unitOf, type CityEffect, type Gesture, type RuleGlance, type RuleId,
 } from './cityrules.ts';
 import { inside } from './inside.ts';
 import { districtAt, districtsOf, nightOf } from './nightplaces.ts';
@@ -197,10 +197,10 @@ function progress(w: World, s: City, bus: Bus, crooked: boolean): void {
     type: 'swallowed', level: 0, kind: d.kind, index: d.giants.indexOf(giant), go: Math.floor((now - from) / each + 1e-9), goes: of, whole, clean, last: now === peopleIn(d), coins,
   });
   news(w, 'giant', `${d.id}.${d.giants.indexOf(giant)}`);
-  if (whole) for (const { effect } of effects) {
+  if (whole) for (const { effect, n } of effects) {
     if (effect.type !== 'salute') continue;
-    w.state.breath.sigh = Math.max(w.state.breath.sigh, effect.longer);
-    calm(bus, effect.calm);
+    w.state.breath.sigh = Math.max(w.state.breath.sigh, 1 + n * (effect.longer - 1));
+    calm(bus, 1 - (1 - effect.calm) ** n);
   }
   if (clean) s.folding = CITY.fold;
   if (!stuck) return;
@@ -465,7 +465,7 @@ export const city: Act<City> = {
 };
 
 /** Of so many who a burst has thrown out, those who come back by themselves. */
-const comeBack = (w: World, n: number): number => Math.floor(n * Math.min(1, CITY.back + levelsWith(w, 'returns').reduce((sum, x) => sum + x.effect.share, 0)));
+const comeBack = (w: World, n: number): number => Math.floor(n * Math.min(1, CITY.back + levelsWith(w, 'returns').reduce((sum, x) => sum + x.n * x.effect.share, 0)));
 
 const isAboutTheDriver = (bus: Bus): boolean => [...bus.riders, ...bus.queue, ...(bus.hand ? [bus.hand.party] : [])].some((p) => p.kind === DRIVER);
 
@@ -476,7 +476,7 @@ function tow(w: World, s: City, bus: Bus): void {
   const d = districtOf(s.at);
   const now = aboardOf(s, bus);
   if (share === 0 || !giant || !d || giantAt(d, now)?.from === now) return;
-  const piece = takeOff(w, bus, Math.min(share * spaceOf(w, bus), 0.6 * giant.people));
+  const piece = takeOff(w, bus, Math.min(share * spaceOf(w, bus), 0.6 * giant.people, giant.people - spared(w, s, bus)));
   if (!piece) return;
   s.settled += piece.people;
   w.emit({ type: 'gesture', level: 0, what: 'tows', n: 0, people: piece.people });
@@ -520,7 +520,9 @@ export interface CityGlance {
   folding: boolean;
   /** All districts, in the order of the map. */
   map: readonly Place[];
-  /** Everybody who is not aboard, the driver included. */
+  /** After a burst: so many climb in again by themselves before the door opens. Nobody has lost them. */
+  back: number;
+  /** Everybody else who is not aboard, the driver included. */
   outside: number;
 }
 
@@ -590,6 +592,7 @@ export function glanceAtCity(w: World): CityGlance | null {
       state: s.done.includes(x.id) ? 'empty' : x.id === s.at ? 'here' : (night ? going.includes(x) : x.after <= s.done.length) ? 'open' : 'locked', after: night ? 0 : x.after, part: night ? null : (PART_OF.get(x.id) ?? null),
     })),
     // At night those who are home are not out there any more.
-    outside: EVERYBODY - (night?.home ?? 0) - w.live(bus).people,
+    outside: EVERYBODY - (night?.home ?? 0) - w.live(bus).people - s.back,
+    back: s.back,
   };
 }

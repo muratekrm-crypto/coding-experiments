@@ -30,10 +30,10 @@ const parts4: readonly PartDef[] = ACT4.parts;
 const LONGEST: Readonly<Record<keyof typeof text | keyof typeof text2 | keyof typeof text3 | keyof typeof text4 | 'SAID' | 'GUEST_BARKS' | 'AROUND' | 'NAMES' | 'ABOUT', number>> = {
   NOPE: 28, TIRED: 28, SAID: 28, GUEST_BARKS: 28, AROUND: 28, NAMES: 16, ABOUT: 48,
   WHY: 60, WHY_TIP: 60, NO: 28, BARKS: 28, KIND_BARKS: 28, DEBUT: 48, DRIVER: 28, CRAM: 12, STREAK: 12, SHOUT: 12, HAGGLE: 28, SOLD: 28, AFTER: 28, TITLE: 28, BUTTON: 14, SETTING: 14, MENU: 60,
-  ERROR: 60, PROMPT: 60, SIGNS: 24, BAND: 24, ROAD: 28,
+  DOES: 16, SHOP: 28, MONEY: 14, HOW: 60, ERROR: 60, PROMPT: 60, SIGNS: 24, BAND: 24, ROAD: 28,
   DOUGH_WHY_TIP: 60, DOUGH_BARKS: 28, DOUGH_DEBUT: 48, DOUGH_ROAD: 28, DOUGH_SAID: 28, CREW: 28, PFFT: 28, AIR_TALK: 28, GIFTS: 28, DOUGH_PROMPT: 60, DOUGH_SHOUT: 12, DOUGH_AFTER: 40,
   INSIDE_WHY_TIP: 60, INSIDE_BARKS: 28, CALLING: 28, NEPHEW: 28, FOLDED: 28, APPRENTICE: 28, MUFFLED: 28, TUBE_TALK: 28, RESCUED: 28, INSIDE_ROAD: 28, INSIDE_SAID: 28, INSIDE_PROMPT: 60, INSIDE_SHOUT: 12, INSIDE_AFTER: 40, ABOVE: 12, TRICK_PROMPT: 60, TRICK_TALK: 28, TRICK_SHOUT: 12,
-  CITY_WHY_TIP: 60, CITY_BARKS: 28, DISTRICT_TALK: 28, GESTURES: 28, RULE_PROMPT: 60, JAMMED: 28, PACKED: 28, SPAT: 28, CITY_ROAD: 28, MAP: 24, CITY_SHOUT: 12, LAST_WORDS: 28, END_TALK: 28, CREDITS: 30, END_LONGEST: 28, END_SKIP: 24,
+  CITY_WHY_TIP: 60, CITY_BARKS: 28, DISTRICT_TALK: 28, GESTURES: 28, RULE_PROMPT: 60, RULE_KEYS: 60, JAMMED: 28, PACKED: 28, SPAT: 28, CITY_ROAD: 28, MAP: 24, CITY_SHOUT: 12, LAST_WORDS: 28, END_TALK: 28, CREDITS: 30, CREDITS_NONE: 30, END_LONGEST: 28, END_SKIP: 24,
 };
 
 /** Every string under `x`, with where it is. */
@@ -75,6 +75,8 @@ test('no emoji, and nothing that our alphabet cannot draw', () => {
 test('nothing is said twice', () => {
   const seen = new Map<string, string>();
   for (const [at, s] of said) {
+    // Two parts that do the same say the same: that is what these words are for.
+    if (at.startsWith('text.DOES.')) continue;
     const key = s.toLowerCase();
     assert.equal(seen.get(key), undefined, `${at} and ${seen.get(key)} both say '${s}'`);
     seen.set(key, at);
@@ -132,6 +134,12 @@ test('Acts II to IV: what is written on tags and signs is short enough, and all 
   }
   const names = [...kinds, ...parts, ...ACT1.milestones, ...kinds2, ...parts2, ...ACT2.milestones, ...kinds3, ...parts3, ...ACT3.milestones, ...kinds4, ...parts4, ...ACT4.milestones, ...DISTRICTS].map((x) => x.name.toLowerCase());
   assert.equal(new Set(names).size, names.length, 'every name once');
+});
+
+test('every part has its two or three plain words', () => {
+  assert.deepEqual(Object.keys(text.DOES).sort(), [...parts, ...parts2, ...parts3, ...parts4].map((p) => p.id).sort());
+  for (const [id, s] of Object.entries(text.DOES)) assert.ok(s.split(' ').length <= 4, `${id}: '${s}'`);
+  assert.ok([text.HOW.title, ...text.HOW.steps].join(' ').split(' ').length <= 40, 'one page, not a book');
 });
 
 test('the road sign can promise whatever waits', () => {

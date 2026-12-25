@@ -79,7 +79,7 @@ test('the saves that players have are read, lack nothing, and go on: in the game
         const pockets = before.pockets.map((p: Loose) => ({ ...p, fly: 0 }));
         assert.deepEqual(now, was.v < 6 ? { ...before, pockets, palm: null, idle: 0 } : before, name);
       }
-      play(read.game, new SteadyHand(1), { most: 70 });
+      play(read.game, new SteadyHand(1), { most: 90 });
       read.game.tamper((_s, w) => assert.deepEqual(faults(w), [], name));
       // Whoever has had a hundred aboard already gets into the belly with the next trip, as soon as there is one; and whoever has had two thousand, to the stop in it; and with fifty thousand, to the city.
       const next = was.state['act'] === 'inside' ? (was.state['best'] >= 50_000 ? 3 : 2) : was.state['act'] === 'dough' && was.state['best'] >= 2000 ? 2 : was.state['best'] >= 100 ? 1 : 0;

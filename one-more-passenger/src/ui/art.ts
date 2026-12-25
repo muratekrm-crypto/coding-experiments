@@ -27,11 +27,14 @@ export const DRAWINGS = 2;
 
 /**
  * The stall of the garage: a low rail that stands in the road, before the wheels and under every face. Its origin is the middle of its
- * foot. Each part hangs on its hook with its tag beside it, in a place of its own, `step` wide.
+ * foot. Each part hangs on its hook with its tag beside it, in a place of its own, `step` wide. `body` = up to there it is a shop window, over it
+ * is a board with a sign for each place: the key, and in two words what the part does.
  */
-export const WALL = { w: 936, h: 112, pole: -93, step: 206, hook: 24, hooks: 5 } as const;
+export const WALL = { w: 944, h: 138, body: 99, pole: -93, step: 210, hook: 24, hooks: 5 } as const;
 /** From the hook to the hole of the tag, and from there to the middle of what is written on it. */
-export const TAG = { x: 44, y: 34, mid: 58, wide: 92 } as const;
+export const TAG = { x: 40, y: 34, mid: 61, wide: 98 } as const;
+/** One place, seen from its hook: from here to there. */
+export const PLACE = { from: -42, to: 162, last: 58 } as const;
 
 const GOLD = mix(SUNFLOWER, TOMATO, 0.42);
 const DEEP = mix(TURQUOISE, INK, 0.4);
@@ -169,30 +172,43 @@ function printed(img: HTMLCanvasElement, color: number, dots: number, k: number)
 export const hookX = (i: number): number => -WALL.w / 2 + 20 + WALL.hook + i * WALL.step;
 
 function wall(at: PicAtlas<string>): void {
-  const { w, h, pole } = WALL;
+  const { w, h, body, pole } = WALL;
   const half = w / 2;
   at.add('wall', [-half - 16, -h - 10, half + 16, 14], (p) => {
     const field = mix(PAPER, SUNFLOWER, 0.16);
-    const s = poly(-half + 6, -h + 10, half - 6, -h + 9, half - 4, -3, -half + 4, -2);
-    p.fill(s, field).tone(s, toned(field), (x, y) => 0.4 * Math.max(0, (y + 44) / 44) + 0.3 * Math.max(0, (x - half + 60) / 60));
-    // It is made of boards, and each thing has a place of its own.
-    p.line([-half + 10, -40, 0, -39, half - 10, -41], 2.4, { color: mix(field, INK, 0.24), ends: [0.6, 0.6], uneven: 0.6 });
-    for (let i = 1; i < WALL.hooks; i++) {
-      const x = hookX(i) - 45;
-      p.line([x, pole + 14, x + 1, -8], 3, { color: TOMATO, ends: [0.7, 0.7] });
+    const s = poly(-half + 6, -body, half - 6, -body, half - 4, -3, -half + 4, -2);
+    p.fill(s, field).tone(s, toned(field), (_x, y) => 0.4 * Math.max(0, (y + 44) / 44)).line(s, 7, { closed: true });
+    // The board over it, of tin as on its roof. The signs lie on it.
+    p.solid(poly(-half - 6, -h + 1, half + 6, -h, half + 6, -body + 3, -half - 6, -body + 4), TURQUOISE, 6.4, { shade: 0.3 });
+    p.flecks(-half, -h, w, h, 0.7);
+  }, 1.25);
+  // One place, seen from its hook: nobody can pay for it yet, and the light is out; or it can be bought, and all of it shines.
+  const box = [PLACE.from - 2, -body - 2, PLACE.to + 2, 4] as const;
+  const pane = poly(PLACE.from, -body + 4, PLACE.to, -body + 4, PLACE.to, -6, PLACE.from, -6);
+  at.add('dim', box, (p) => {
+    const dark = mix(TURQUOISE, INK, 0.5);
+    p.fill(pane, dark, { slip: 0 }).tone(pane, mix(dark, INK, 0.45), (x, y) => 0.6 * Math.max(0, (y + 60) / 60) + 0.3 * Math.max(0, (x - 90) / 70), { slip: 0 });
+  }, 1);
+  at.add('lit', box, (p) => {
+    p.fill(pane, mix(SUNFLOWER, PAPER, 0.42), { slip: 0 });
+    // Rays behind the part, as behind the sun of a poster.
+    p.g.save();
+    p.g.clip(pathOf(pane));
+    for (let i = 0; i < 11; i++) {
+      const a = (i / 11) * Math.PI * 2 + 0.12;
+      p.fill(poly(0, -48, Math.cos(a) * 260, -48 + Math.sin(a) * 260, Math.cos(a + 0.29) * 260, -48 + Math.sin(a + 0.29) * 260), SUNFLOWER, { slip: 0, under: null });
     }
-    p.line(s, 7, { closed: true });
-    // The same pole and hooks as at the garage.
+    p.g.restore();
+  }, 1);
+  // The pole with its hooks, over all of it.
+  at.add('pole', [-half - 4, pole - 10, half + 4, pole + 18], (p) => {
     p.line([-half + 12, pole, half - 12, pole - 1], 14, { ends: [1, 1] }).line([-half + 14, pole, half - 14, pole - 1], 6.4, { ends: [1, 1], color: WOOD });
     for (let i = 0; i < WALL.hooks; i++) {
       const x = hookX(i);
       p.line([x - 5, pole - 2, x - 5, pole + 7, x, pole + 12, x + 6, pole + 7], 6, { ends: [1, 0.8] });
     }
-    // Tin along the top, as on its roof.
-    p.solid(poly(-half - 6, -h - 3, half + 6, -h - 4, half + 6, -h + 11, -half - 6, -h + 12), TURQUOISE, 6.4, { shade: 0.4 });
-    for (let x = -half + 16; x < half; x += 25) p.line([x, -h - 2, x, -h + 10], 2.8, { ends: [1, 1] });
-    p.flecks(-half, -h, w, h, 0.7);
   }, 1.25);
+  at.add('post', [-6, -body, 6, 0], (p) => void p.line([0, -body + 4, 0, -4], 6.4, { ends: [1, 1] }), 1);
 }
 
 // --------------------------------------------------------------------------------------------------------------- small things
@@ -203,7 +219,7 @@ const inside = (p: Painter, shape: Pts, draw: () => void): void => {
   draw();
   p.g.restore();
 };
-const starry = (n: number, r1: number, r0: number, wild = 0): number[] => {
+export const starry = (n: number, r1: number, r0: number, wild = 0): number[] => {
   const s: number[] = [];
   for (let i = 0; i < n * 2; i++) {
     const a = (i / (n * 2)) * Math.PI * 2;
@@ -218,13 +234,19 @@ function small(at: PicAtlas<string>): void {
     p.solid(ell(0, 0, 25), SUNFLOWER, 6, { shade: 0.6, slip: 0.5 });
     p.line(ell(0, 0, 17), 2, { closed: true, color: GOLD, press: 0 }).text(COIN, 0, 10.5, 29, INK).line(arc(0, 0, 20, 20, -2.9, -1.9, 5), 3.4, { color: PAPER, ends: [0.3, 0.3] });
   }, 1.2);
-  // Two price tags: one for now, one for later. The hole is the origin; they lie to its right.
-  for (const [name, color] of [['tagYes', SUNFLOWER], ['tagNo', PAPER]] as const) {
-    at.add(name, [-16, -48, 122, 50], (p) => {
-      const s = [-9, 0, 9, -38, 9, -38, 110, -40, 110, -40, 112, 40, 112, 40, 9, 41, 9, 41];
-      p.solid(s, color, 5.4, { shade: name === 'tagYes' ? 0.45 : 0.3 }).solid(ell(3, 0, 4), WOOD, 3, { shade: 0, slip: 0 }).blot(ell(3, 0, 1.7));
-    }, 1.25);
-  }
+  // The price tag. The hole is the origin; it lies to its right. What is written on it needs calm paper: the shade keeps to its edge.
+  at.add('tag', [-16, -50, 128, 52], (p) => {
+    const s = [-9, 0, 9, -41, 9, -41, 116, -43, 116, -43, 118, 42, 118, 42, 9, 43, 9, 43];
+    p.solid(s, PAPER, 5.4, { shade: 0 }).line([14, 38, 60, 38.6, 113, 37.4], 3, { color: mix(PAPER, TOMATO, 0.28), ends: [0.4, 0.4] });
+    p.solid(ell(3, 0, 4), WOOD, 3, { shade: 0, slip: 0 }).blot(ell(3, 0, 1.7));
+  }, 1.25);
+  // A small hand that shows how it is done. The finger tip is the origin.
+  at.add('finger', [-34, -14, 50, 104], (p) => {
+    const s = [0, -4, 9, 2, 12, 16, 13, 32, 24, 28, 32, 34, 40, 36, 43, 46, 41, 64, 34, 80, 34, 80, -4, 82, -4, 82, -14, 66, -24, 50, -24, 40, -14, 40, -8, 46, -9, 16, -7, 2];
+    p.solid(s, PAPER, 6, { shade: 0.35, slip: 0.5 });
+    p.line([13, 32, 13, 46], 4, { ends: [0.8, 0.4] }).line([27, 34, 27, 47], 4, { ends: [0.8, 0.4] });
+    p.solid([-9, 80, -9, 80, 38, 78, 38, 78, 39, 95, 39, 95, -9, 97, -9, 97], TOMATO, 5.4, { shade: 0.4 });
+  }, 1.4);
   // The mechanic, who sells these things, as they look over the rail. The origin is the edge that they hold on to.
   at.add('seller', [-76, -128, 80, 22], (p) => {
     const skin = mix(mix(TOMATO, PAPER, 0.62), SUNFLOWER, 0.25);
@@ -308,7 +330,5 @@ function small(at: PicAtlas<string>): void {
     const s = arc(0, 0, 62, 62, -2.2, 4.25, 22).map((v, i) => v * (1 + 0.03 * Math.sin(i * 1.7)));
     p.line(s, 12, { ends: [0.5, 0.3] }).line(s, 6.4, { ends: [0.4, 0.2], color: SUNFLOWER });
   });
-  // Tin plates with the number of the key.
-  for (let i = 1; i <= 4; i++) at.add(`key${i}`, [-19, -19, 20, 20], (p) => void p.solid(ell(0, 0, 13.6), PAPER, 4, { shade: 0.2, slip: 0.4 }).text(String(i), 0, 8.4, 24, INK), 1.4);
   at.add('nail', [-9, -9, 10, 10], (p) => void p.solid(ell(0, 0, 5), DEEP, 3, { shade: 0, slip: 0 }));
 }

@@ -32,7 +32,19 @@ interface Item {
   fly: { vx: number; vy: number; spin: number; whole: boolean; hops: number } | null;
   /** On its way out of the door. */
   goes: boolean;
+  /** A second one is tied on top of it. */
+  twice: boolean;
 }
+
+/** Where one is and how it looks, for whoever takes it away and brings it back. Units of the belly, foot and width. */
+export interface ParcelSight {
+  x: number;
+  y: number;
+  size: number;
+  rot: number;
+  pic: string;
+}
+
 
 /** The parcels, painted once for everybody who shows some. A little in every frame, and long before. */
 export class ParcelPrints {
@@ -90,21 +102,69 @@ export class Parcels {
   reset(game: Game): void {
     this.items.length = 0;
     this.saved.clear();
+    this.out.clear();
+    this.twins.clear();
+    this.wag.id = -1;
     if (this.dough.on && this.dough.belly) this.update(0, game);
   }
 
   note(e: GameEvent): void {
     if (e.type === 'rescuedParcels') for (const p of e.parcels) this.saved.add(p.id);
-    else if (e.type === 'folded' && e.level === 1) this.falls.add(e.parcel.id);
+    else if (e.type === 'folded' && e.level === 1) {
+      this.falls.add(e.parcel.id);
+      if (e.twice) this.twins.add(e.parcel.id);
+    }
   }
   /** These have just been made, and are still in the air in there. */
   private readonly falls = new Set<number>();
+  /** Folded twice: two of them on one string. */
+  private readonly twins = new Set<number>();
+  /** Drawn by somebody else: in the hand, where its place is kept, or up on the roof, where it needs none in here. See `tricks.ts`. */
+  readonly out = new Map<number, 'hand' | 'roof'>();
+  /** This one shakes by itself, so far. */
+  readonly wag = { id: -1, by: 0 };
+
+  /** The one under a place of the belly, the one in front first. `slack` in parts of its size. */
+  hit(x: number, y: number, slack = 0): number | null {
+    for (let n = this.items.length - 1; n >= 0; n--) {
+      const i = this.items[n]!;
+      if (i.fly || i.goes || i.wait >= 0 || this.out.has(i.id)) continue;
+      const w = i.size.value * (0.5 + slack);
+      if (Math.abs(x - i.x.value) < w && y < i.y.value + (0.1 + slack) * w && y > i.y.value - (i.size.value / ASPECT) * (1.05 + slack)) return i.id;
+    }
+    return null;
+  }
+  sight(id: number): ParcelSight | null {
+    const i = this.items.find((k) => k.id === id);
+    return i && !i.goes ? { x: i.x.value, y: i.y.value, size: i.size.value, rot: i.rot.value, pic: i.pic } : null;
+  }
+  /** Here it is again, and from here it goes on by itself. */
+  put(id: number, at: { x: number; y: number; size: number; rot: number }): void {
+    const i = this.items.find((k) => k.id === id);
+    this.out.delete(id);
+    if (!i) return;
+    i.x.snap(at.x);
+    i.y.snap(at.y);
+    i.size.snap(at.size);
+    i.rot.snap(at.rot);
+  }
+  /** Look at me: a little jump on the spot, or a large one. */
+  hop(id: number, power = 1): void {
+    const i = this.items.find((k) => k.id === id);
+    if (!i || i.fly || i.goes || i.wait >= 0 || i.y.value < i.y.target - 2) return;
+    i.y.kick(-430 * power * Math.sqrt(this.dough.belly!.body.m.g));
+    i.rot.kick(0.9 * power * (i.id % 2 ? 1 : -1));
+  }
+  /** What a parcel looks like, by its number. */
+  static pic(id: number): string {
+    return `parcel${(id * 7) % PARCELS}`;
+  }
 
   /** Side by side on the floor, in the order in which they came, row upon row. */
   private lay(room: number): void {
     const { items, dough } = this;
     const { m } = dough.belly!.body;
-    const there = items.filter((i) => !i.goes && !i.fly && i.wait < 0);
+    const there = items.filter((i) => !i.goes && !i.fly && i.wait < 0 && this.out.get(i.id) !== 'roof');
     const floor = dough.spot(0.5, 0.015).y;
     const area = (i: Item): number => Math.max(LEAST * m.g, Math.sqrt((i.load / room) * m.w * m.h * SHARE * ASPECT));
     let [row, high] = [0, 0];
@@ -159,18 +219,21 @@ export class Parcels {
       const falls = this.falls.delete(p.id);
       const at = back ? { x: door.x, y: door.y } : window;
       const item: Item = {
-        id: p.id, load: p.load, people: p.people, pic: `parcel${(p.id * 7) % PARCELS}`,
+        id: p.id, load: p.load, people: p.people, pic: Parcels.pic(p.id) as Pic,
         x: new Spring(at.x, { freq: 1.7, damping: 0.62 }), y: new Spring(at.y, { freq: 2.3, damping: 0.36 }), size: new Spring(20, { freq: 2.6, damping: 0.4 }), rot: new Spring(back ? 1 : -1.5, { freq: 1.6, damping: 0.4 }),
         // Whoever is carried back in waits until there is a belly again.
-        wait: falls && dt > 0 ? FALLS : back ? 0.75 + 0.15 * items.length : 0, fly: null, goes: false,
+        wait: falls && dt > 0 ? FALLS : back ? 0.75 + 0.15 * items.length : 0, fly: null, goes: false, twice: this.twins.delete(p.id),
       };
       items.push(item);
       if (dt === 0) item.wait = -1;
     }
     const alive = new Set(list.map((p) => p.id));
     let out = 0;
+    // Whoever leaves from up there does so before other eyes: see `tricks-roof.ts`.
+    for (let n = items.length - 1; n >= 0; n--) if (!alive.has(items[n]!.id) && this.out.get(items[n]!.id) === 'roof') this.out.delete(items.splice(n, 1)[0]!.id);
     for (const i of items) {
       if (alive.has(i.id) || i.fly || i.goes) continue;
+      this.out.delete(i.id);
       if (burst) {
         const a = -Math.PI * (0.2 + 0.6 * ((i.id * 0.618) % 1));
         const v = (1100 + 500 * ((i.id * 0.38) % 1)) * Math.sqrt(m.g);
@@ -248,7 +311,7 @@ export class Parcels {
     }
     holes.length = 0;
     if (!burst) for (const i of items) {
-      if (i.fly || i.goes || i.wait >= 0) continue;
+      if (i.fly || i.goes || i.wait >= 0 || this.out.has(i.id)) continue;
       const w = i.size.value;
       holes.push({ x: i.x.value, y: i.y.value - (w / ASPECT) * 0.5, r: w * 0.47 });
     }
@@ -271,11 +334,18 @@ export class Parcels {
     b.begin(items[0]!.x.value, items[0]!.y.value);
     const air = 0.012 * game.breath.air;
     for (const i of items) {
-      if (i.wait >= 0 && !i.goes) continue;
+      if ((i.wait >= 0 && !i.goes) || this.out.has(i.id)) continue;
       const k = i.size.value / PARCEL.w;
       const flat = Math.max(-0.2, Math.min(0.2, -i.y.velocity / 9000));
       if (!i.fly) b.area([i.x.value - 46 * k, i.y.value - 2, i.x.value + 46 * k, i.y.value - 2, i.x.value + 40 * k, i.y.value + 9 * k, i.x.value - 40 * k, i.y.value + 9 * k], INK, undefined, 0.4);
-      b.pic(prints.pics[i.pic]!, { x: i.x.value, y: i.y.value, rot: i.rot.value + 0.012 * Math.sin(time * 1.3 + i.id), sx: k * (1 + air + flat), sy: k * (1 - air - flat) });
+      const rot = i.rot.value + 0.012 * Math.sin(time * 1.3 + i.id) + (i.id === this.wag.id ? this.wag.by : 0);
+      const [sx, sy] = [k * (1 + air + flat), k * (1 - air - flat)];
+      if (i.twice) {
+        // The smaller one behind the bow of the other.
+        const up = (PARCEL.h - 6) * sy;
+        b.pic(prints.pics[`parcel${(i.id * 7 + 3) % PARCELS}`]!, { x: i.x.value + Math.sin(rot) * up, y: i.y.value - Math.cos(rot) * up, rot: rot * 1.8 - 0.06, sx: 0.62 * sx, sy: 0.62 * sy });
+      }
+      b.pic(prints.pics[i.pic]!, { x: i.x.value, y: i.y.value, rot, sx, sy });
     }
     b.end(time);
   }

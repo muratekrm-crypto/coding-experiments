@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { moodTable } from './moods.ts';
 import { nightTable } from './night.ts';
+import { payTable } from './pay.ts';
 import { BOTS } from './roster.ts';
 import { evening, runs as playThrough, type Run } from './run.ts';
 import { asText, summarise } from './summary.ts';
@@ -26,7 +27,8 @@ const HELP = `node tools/bots/report.mjs [--act 4] [--from 4] [--seeds 6 (3 from
   --plain    without the tricks of Act III
   --strict   exit code 1 if anything is outside the targets
   --moods all | rain,photo    instead: what a stop with a mood pays in this act (1 or 2), minded and ignored, against a plain one
-  --nights 12                 instead: so many nights of the Night Shift for each player`;
+  --nights 12                 instead: so many nights of the Night Shift for each player
+  --pay all | campus,airport  instead: what each district pays, hammered, shoved on the breath, and by its rule`;
 
 function work(): void {
   process.on('message', ({ bot, seed, act, from, most }: Job) => process.send!(playThrough(bot, seed, act, most, evening(from, seed))));
@@ -57,11 +59,12 @@ async function main(): Promise<void> {
   const { values: v } = parseArgs({
     options: {
       act: { type: 'string', default: '4' }, from: { type: 'string', default: '1' }, seeds: { type: 'string' }, bots: { type: 'string' }, hours: { type: 'string', default: '3' },
-      json: { type: 'string', default: 'shots/bots.json' }, strict: { type: 'boolean' }, plain: { type: 'boolean' }, moods: { type: 'string' }, nights: { type: 'string' }, help: { type: 'boolean' },
+      json: { type: 'string', default: 'shots/bots.json' }, strict: { type: 'boolean' }, plain: { type: 'boolean' }, moods: { type: 'string' }, nights: { type: 'string' }, pay: { type: 'string' }, help: { type: 'boolean' },
     },
   });
   if (v.help) return console.log(HELP);
   if (v.moods) return console.log(moodTable(seedsOf(v.seeds, 1) * 10, Number(v.act), v.moods === 'all' ? undefined : v.moods.split(',')));
+  if (v.pay) return console.log(payTable(seedsOf(v.seeds, 1), undefined, v.pay === 'all' ? undefined : v.pay.split(',')));
   if (v.nights) return console.log(nightTable(v.bots?.split(',') ?? ['careless', 'average', 'expert', 'stubborn', 'masher', 'gentle'], Number(v.nights)));
   const [act, from, seeds, most] = [Number(v.act), Number(v.from), seedsOf(v.seeds, Number(v.from)), Number(v.hours) * 3600];
   const bots = v.bots?.split(',') ?? Object.keys(BOTS);

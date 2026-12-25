@@ -29,6 +29,11 @@ export const WORDS: Readonly<Record<string, WordStyle>> = {
   'POP!': { color: TOMATO, size: 104, plate: 'none' },
   'PFFFT!': { color: PAPER, size: 118, plate: 'none' },
   'PLOP!': { color: TURQUOISE, size: 92, plate: 'none' },
+  // The three tricks of Act III: `TRICK_SHOUT` in core/data/text3.ts.
+  'UPSTAIRS!': { color: TURQUOISE, size: 104, plate: 'none' },
+  'DOUBLE!': { color: SUNFLOWER, size: 158, plate: 'star' },
+  'EXPRESS!': { color: PAPER, size: 150, plate: 'brush' },
+  'RRRING!': { color: SUNFLOWER, size: 128, plate: 'none' },
 };
 
 export interface BurstOpts {

@@ -193,7 +193,7 @@ test('the bazaar: whoever comes right behind a good shove rides in on its carpet
   assert.equal(rides.game.city!.rule.carpet, 0, 'it has gone in with them');
 });
 
-test('wedding street: every shove on the beat makes the band faster and the bites bigger, and one that is off stops it', () => {
+test('wedding street: one on every drum makes the band faster and the bites bigger; whatever comes in between trips it up', () => {
   const game = cityScene({ at: 'wedding-street' });
   const events = record(game);
   const { tempo } = game.live().sheet;
@@ -202,7 +202,12 @@ test('wedding street: every shove on the beat makes the band faster and the bite
   assert.ok(game.live().sheet.tempo > 1.4 * tempo);
   assert.deepEqual(did(events, 'faster').map((e) => Math.round(8 * e.n)), [1, 2, 3, 4]);
   letGoAt(game, bar(game) + 1.35);
-  assert.deepEqual([game.city!.rule.band, did(events, 'stumbles').length, game.live().sheet.tempo], [0, 1, tempo]);
+  assert.deepEqual([game.city!.rule.band, did(events, 'stumbles').length], [0.25, 1], 'half as fast');
+  // The quick one after the drum is a good shove anywhere else.
+  onBeat(game);
+  letGoAt(game, soon(game) + EXHALE + 0.22);
+  assert.deepEqual([game.city!.rule.band, did(events, 'stumbles').length], [0.125, 2]);
+  assert.ok(game.live().sheet.tempo < 1.2 * tempo);
   // Without a guest it plays slower by itself.
   onBeat(game);
   const { band } = game.city!.rule;
@@ -210,14 +215,18 @@ test('wedding street: every shove on the beat makes the band faster and the bite
   assert.ok(game.city!.rule.band! < band!);
 });
 
-test('the campus: a tap is enough; noise adds up and is forgotten; whoever wakes them has them awake, holding their breath', () => {
+test('the campus: a tap brings more than a push, and hardly a sound; noise adds up and is forgotten; whoever wakes them has them awake, holding their breath', () => {
   const game = cityScene({ at: 'campus' });
   const events = record(game);
   waitFor(game, BEAT);
   const quiet = tap(game);
-  assert.ok(quiet > 0.4 * game.live().unit, 'as good as a hold');
-  const { noise } = game.city!.rule;
-  assert.ok(noise! > 0 && noise! < 0.2);
+  const { noise, listens } = game.city!.rule;
+  assert.ok(noise! > 0 && noise! < 0.1 && listens, 'a pause is wanted before the next one');
+  const [hard, quick] = [cityScene({ at: 'campus' }), cityScene({ at: 'campus' })];
+  assert.ok(size(onBeat(hard)) < quiet && hard.city!.rule.noise! > 4 * noise!, 'somebody has leant on them');
+  waitFor(quick, BEAT);
+  for (let i = 0; i < 3; i++) tap(quick);
+  assert.ok(quick.city!.rule.noise! > 8 * noise!, 'taptaptap');
   const { exhale } = game.live().sheet;
   for (let i = 0; i < 8 && !game.city!.rule.awake; i++) letGoAt(game, Math.max(bar(game), bar(game) + game.breath.phase + 0.2 - 0.4) + 0.5);
   assert.deepEqual([did(events, 'wakes').length, game.city!.rule.awake], [1, RULE.asleep.bars]);
@@ -298,6 +307,8 @@ test('the factory: they stand in the doorway, load after load, until the whistle
   game.tamper((_s, w) => (w.state.layers['city'] as { memo: Record<string, number> }).memo['loads'] = 10);
   tap(game);
   assert.equal(did(events, 'crowded').length, 1);
+  assert.equal((game.state as unknown as { layers: { city: { memo: Record<string, number> } } }).layers.city.memo['loads'], 8, 'two loads are out in the street again');
+  sound(game);
   // And whoever leaves without the whistle leaves half of them behind.
   game.tamper((_s, w) => (w.state.layers['city'] as { memo: Record<string, number> }).memo['loads'] = 0);
   tap(game);
@@ -308,7 +319,7 @@ test('the factory: they stand in the doorway, load after load, until the whistle
   sound(game);
 });
 
-test('the ministry: nobody boards without a stamp; each is a bite more, and on the beat it counts twice; the clerk is slow', () => {
+test('the ministry: nobody boards with fewer than three stamps, and none is lost by trying; each is a bite more, on the beat it counts twice; the clerk is slow', () => {
   const game = cityScene({ at: 'ministry' });
   const events = record(game);
   waitFor(game, 0.05);
@@ -319,16 +330,17 @@ test('the ministry: nobody boards without a stamp; each is a bite more, and on t
   waitFor(game, 0.55);
   assert.equal(game.do({ type: 'stamp', u: 0.4, v: 0.5 }), null);
   assert.equal(game.do({ type: 'stamp', u: 0.5, v: 0.5 }), 'used-up', 'the ink');
-  const one = size(letGoAt(game, bar(game) + BEAT)!);
+  const { stamps, needs } = game.city!.rule;
+  assert.deepEqual([needs, stamps! < needs!, letGoAt(game, bar(game) + BEAT), did(events, 'unstamped').length, game.city!.rule.stamps], [3, true, null, 2, stamps]);
   waitFor(game, 0.995);
   assert.equal(game.do({ type: 'stamp', u: 0.4, v: 0.5 }), null);
   waitFor(game, 2 / 9);
   assert.equal(game.do({ type: 'stamp', u: 0.6, v: 0.5 }), null);
   assert.deepEqual(only(events, 'stamped').map((e) => e.on), [false, true, true]);
   const ready = game.city!.rule.stamps!;
-  assert.ok(ready >= 4);
+  assert.ok(ready >= 5);
   const many = size(letGoAt(game, bar(game) + BEAT)!);
-  assert.ok(many > 2.5 * one, `${many} and ${one}`);
+  assert.ok(many > 1.5 * game.live().unit, `${many}`);
   assert.equal(game.city!.rule.stamps, 0);
   steps(game, 3 * game.breath.period);
   assert.ok(game.city!.rule.stamps! >= 2 && did(events, 'clerk').length >= 2, 'whoever waits gets there, too');
@@ -340,7 +352,7 @@ test('the airport: they breathe by another clock, and every shove on their beat 
   const events = record(game);
   assert.equal(game.city!.rule.lag, 12);
   const ours = onBeat(game);
-  assert.equal(ours.grade, 'dull');
+  assert.deepEqual([ours.grade, game.city!.rule.lag], ['good', 12], 'our beat will do, but it brings them no nearer');
   const theirs = (): number => {
     const place = (EXHALE + 0.02 - game.city!.rule.lag! / 24 + 1) % 1;
     const soonest = bar(game) + game.breath.phase + 0.25;
@@ -352,6 +364,19 @@ test('the airport: they breathe by another clock, and every shove on their beat 
   const home = letGoAt(game, theirs())!;
   assert.ok(size(home) > 2 * size(first));
   assert.deepEqual([did(events, 'nearer').length, game.city!.rule.phase], [6, game.breath.phase]);
+});
+
+test('the last few of the city wait for the hand: left alone, ball, mill and rope stop short of them', () => {
+  const all = peopleIn(DISTRICTS.at(-1)!);
+  const game = cityScene({ at: 'high-rise', aboard: all - 5000, parts: { 'wrecking-ball': 3, windmill: 2, 'soap-bucket': 2, 'tow-rope': 2, cork: 1 } });
+  steps(game, 400);
+  const { left } = game.city!.giant!;
+  assert.ok(left > 0 && left < 1200, `${left}`);
+  sound(game);
+  let shoves = 0;
+  for (; game.city!.giant; shoves++) onBeat(game);
+  assert.ok(shoves >= 3 && shoves <= 20, `${shoves}`);
+  assert.equal(crowded(game), 999_999);
 });
 
 test('high-rise: folded floor by floor while they breathe out, and then the whole block at once; one floor too many and it is up again', () => {

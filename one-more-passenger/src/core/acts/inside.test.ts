@@ -314,7 +314,7 @@ test('what the parts say is what they do', () => {
 
 test('stops inside: lost property is picked up, the cat is walked round, and light is made by ear', () => {
   const at = (mood: string): { game: Game; events: GameEvent[] } => {
-    const game = insideScene({ best: 16_000 });
+    const game = insideScene({ best: 34_000 });
     game.tamper((s) => {
       s.moods.seen = Object.fromEntries([...WHOLE.moods.keys()].filter((id) => id !== mood).map((id) => [id, 1]));
       insideLayer(game).turn = { last: null, wait: 0 };
@@ -345,6 +345,27 @@ test('stops inside: lost property is picked up, the cat is walked round, and lig
   assert.equal(dark.game.worth.mood, 0);
   shove(dark.game, BEAT);
   assert.ok(!dark.game.mood!.dark && dark.game.worth.mood > 0);
+
+  // Both at once: she lies there in the dark.
+  const night = at('night-cat');
+  assert.ok(night.game.mood!.dark && night.game.live().openings.includes(night.game.mood!.taken!));
+  shove(night.game, BEAT, { opening: night.game.live().openings.find((o) => o !== night.game.mood!.taken)! });
+  assert.ok(!night.game.mood!.dark && night.game.worth.mood > 0);
+});
+
+test('the rope is only full when somebody was shoved in: those who walked in by themselves do not wait at it', () => {
+  const game = insideScene({ best: TRICK.rope.at, fill: 0.7 });
+  dive(game);
+  for (let i = 0; i < 6; i++) shove(game);
+  steps(game, 0.1);
+  dive(game, 2);
+  const { bus } = game.inside!.buses[1]!;
+  game.tamper((_s, w) => {
+    bus.riders = [...bus.riders, { id: 9e6, kind: 'regular', people: Math.ceil(game.live(bus).sheet.room), load: Math.ceil(game.live(bus).sheet.room * 0.6), fare: 1, season: false }];
+    w.touch(bus);
+  });
+  assert.equal(bus.trip.last, null);
+  assert.ok(game.live(bus).fill >= TRICK.rope.fill && game.inside!.rope!.full < 1 && game.inside!.trick === null);
 });
 
 // The tricks

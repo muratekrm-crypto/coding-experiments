@@ -2,6 +2,7 @@ import type { CityGlance, Command, Game, GameEvent, Refusal } from '../../core/i
 import type { HandPose } from '../../render/hand.ts';
 import type { Hand } from '../hand.ts';
 import type { Spot, Stage } from '../stage.ts';
+import type { Feel } from './feel.ts';
 import type { Colossus } from './giant.ts';
 
 /** What a press at a place does. `stamp` and `fold` only where the rule of the place knows them. */
@@ -11,6 +12,8 @@ export type Zone = 'shove' | 'stamp' | 'fold';
 const FOLLOW = 0.26;
 const BANG = 0.3;
 const FOLD = 0.32;
+/** Whoever stamps so near to an empty field means that one. */
+const SNAP = 0.13;
 
 /**
  * The hand of Act IV. It leans on a building instead of on somebody's back; in two districts it has something else to do before that. Wherever
@@ -33,6 +36,7 @@ export class Grip {
     private readonly stage: Stage,
     private readonly hand: Hand,
     private readonly giant: Colossus,
+    private readonly feel: Feel,
     private readonly give: (c: Command) => Refusal | null,
     private game: Game,
   ) {}
@@ -44,24 +48,23 @@ export class Grip {
   }
 
   /** The place on the giant, 0..1 from the end with the face to the end that goes in, and from the roof to the street; null = beside it. */
-  private place(x: number, y: number, slack = 0): { u: number; v: number } | null {
-    const { view } = this.giant;
-    if (!view || !this.giant.there) return null;
-    const p = this.giant.find(x, y);
-    const [l, t, r, b] = view.art.box;
-    const { pose } = this.giant;
-    const [u, v] = [(p.x - pose.x - l) / (r - l), (p.y - pose.y - t) / (b - t)];
-    return u < -slack || u > 1 + slack || v < -slack || v > 1 + slack ? null : { u, v };
+  private place(x: number, y: number): { u: number; v: number } | null {
+    return this.giant.view && this.giant.there ? this.giant.under(x, y, 46) : null;
   }
 
   private zoneAt(x: number, y: number): Zone | null {
-    const at = this.place(x, y, 0.04);
+    const at = this.place(x, y);
     if (!at) return null;
     const rules = this.game.city?.rules ?? [];
-    // Whoever takes hold of its end, where the hand has always been, wants to shove.
-    if (rules.includes('stamps') && at.u > 0.13) return 'stamp';
-    if (rules.includes('floors') && at.v < 0.66) return 'fold';
+    // Whoever takes hold of its end, where the hand has always been, wants to shove; unless a field of the form is there.
+    if (rules.includes('stamps') && (at.u > 0.13 || this.fieldAt(at))) return 'stamp';
+    // Of what is still outside, all but the ground floor.
+    const door = this.giant.pose.door ?? 0;
+    if (rules.includes('floors') && at.v < door + 0.66 * (1 - door)) return 'fold';
     return 'shove';
+  }
+  private fieldAt({ u, v }: { u: number; v: number }): { u: number; v: number } | null {
+    return this.fields.find((f) => Math.hypot(f.u - u, f.v - v) < SNAP) ?? null;
   }
   move(x: number, y: number): void {
     this.zone = this.hand.held ? this.zone : this.zoneAt(x, y);
@@ -71,7 +74,7 @@ export class Grip {
   press(x: number, y: number): void {
     const zone = this.zoneAt(x, y);
     this.zone = zone;
-    if (zone === 'stamp') return this.stamp(this.place(x, y, 0.1)!);
+    if (zone === 'stamp') return this.stamp(this.place(x, y)!);
     if (zone === 'fold') return this.pleat();
     this.shove(false);
   }
@@ -87,12 +90,25 @@ export class Grip {
     const rules = this.game.city?.rules ?? [];
     if (rules.includes('floors')) this.pleat();
     else if (rules.includes('stamps')) {
+      const [field] = this.fields;
+      if (field) return this.stamp(field), true;
       const n = this.round++;
       this.stamp({ u: 0.26 + 0.6 * ((n * 0.618034) % 1), v: 0.34 + 0.4 * ((n * 0.38197) % 1) });
     } else return false;
     return true;
   }
-  private stamp({ u, v }: { u: number; v: number }): void {
+  private get fields(): { u: number; v: number }[] {
+    const { city } = this.game;
+    return city?.rules.includes('stamps') ? this.feel.free(city.rule, city.giant?.door ?? 0) : [];
+  }
+  /** Over the next empty field of the form, on the screen: nobody can shove before it is stamped. */
+  get field(): Spot | null {
+    const { hand, giant } = this;
+    const [f] = this.game.bus.phase === 'board' && !hand.held && giant.state === 'stands' ? this.fields : [];
+    return f ? giant.on(f.u, f.v) : null;
+  }
+  private stamp(at: { u: number; v: number }): void {
+    const { u, v } = this.fieldAt(at) ?? at;
     if (this.give({ type: 'stamp', u: Math.max(0.02, Math.min(0.98, u)), v: Math.max(0.05, Math.min(0.95, v)) })) this.refused = 0;
   }
   private pleat(): void {
@@ -102,10 +118,8 @@ export class Grip {
   note(e: GameEvent): void {
     if (e.type === 'stamped') {
       this.bang = 0;
-      const { view, pose } = this.giant;
-      if (!view) return;
-      const [l, t, r, b] = view.art.box;
-      Object.assign(this.hit, this.giant.see({ x: pose.x + l + (r - l) * e.u, y: pose.y + t + (b - t) * e.v }));
+      const at = this.giant.on(e.u, e.v);
+      if (at) Object.assign(this.hit, { x: at.x, y: at.y });
     } else if (e.type === 'gesture' && (e.what === 'folds' || e.what === 'puffs' || e.what === 'springs')) this.fold = 0;
     else if (e.type === 'shoved' && e.shove.by === 'you') this.after = 0;
   }
@@ -114,9 +128,21 @@ export class Grip {
   get stamping(): { x: number; y: number; down: number } | null {
     const { zone, hand } = this;
     if (this.bang < BANG) return { ...this.hit, down: Math.max(0, 1 - this.bang / BANG) };
+    if (hand.rests) {
+      // Nobody has told the hand anything yet. It shows what is wanted here.
+      const { field } = this;
+      return field && { x: field.x, y: field.y, down: 0.25 + 0.25 * Math.sin(this.game.state.time * 5) };
+    }
     if (zone !== 'stamp' || hand.held || this.game.bus.phase !== 'board') return null;
     return { ...hand.at, down: 0 };
   }
+
+  /** Nobody has folded a floor here yet, and somebody has to show how. */
+  private shows(): boolean {
+    const { city } = this.game;
+    return !!city && city.rules.includes('floors') && (city.rule.floors ?? 0) === 0 && !this.known();
+  }
+  known: () => boolean = () => false;
 
   /** Before `pose`. */
   frame(dt: number): void {
@@ -174,6 +200,16 @@ export class Grip {
       const now = game.breath.phase > 0.63;
       this.turn(now ? 5 : 6);
       return { x: hand.at.x, y: hand.at.y + 14 * (1 - game.breath.air), gesture: now ? 'grab' : 'open', angle: 0.9, scale: 0.95 };
+    }
+    if (hand.rests && board && giant.state === 'stands' && this.shows()) {
+      // It takes the roof and pulls, whenever the house breathes out.
+      const at = giant.roof();
+      if (at) {
+        const now = game.breath.phase > 0.63;
+        this.turn(now ? 5 : 6);
+        const far = now ? 90 * Math.sin(Math.min(1, (game.breath.phase - 0.63) / 0.3) * Math.PI * 0.5) : 0;
+        return { x: at.x + far * Math.cos(at.angle) - 170 * giant.unit, y: at.y + 90 * giant.unit + far * Math.sin(at.angle), gesture: now ? 'grab' : 'open', angle: 0.9, scale: 0.95 };
+      }
     }
     if (hand.rests && board && (giant.state === 'stands' || giant.state === 'comes')) {
       // It waits behind it, ready.

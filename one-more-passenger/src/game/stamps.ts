@@ -57,6 +57,10 @@ export class Stamps {
     if (!album) return;
     const { hand } = play;
     album.pace = hand.held || play.game.bus.phase === 'pull' ? BUSY : CALM;
+    // Where the board with the parts begins at the very edge, the slip lies over it and not on it.
+    const { shelf } = play.hud;
+    const v = play.app.visible;
+    album.lift = play.lessons.board && shelf.rect.x < v.x + 345 ? Math.max(0, v.y + v.height - shelf.rect.y - 4) : 0;
     album.update(real, () => play.game.album, { hand: hand.at, hidden: this.hidden || play.pause.isOpen });
     if (album.isOpen !== this.was) {
       this.was = album.isOpen;

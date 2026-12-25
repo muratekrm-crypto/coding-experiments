@@ -67,8 +67,9 @@ export interface HudModel {
   invite: number;
   goal: GoalView | null;
   offers: readonly OfferView[];
-  /** What follows: only its outline is shown. */
+  /** What follows: only its outline is shown. `nextAt`: so many people at once make it come, null = something else does. */
   next: string | null;
+  nextAt: number | null;
   /** Inside of another bus: those around, the outermost first; and how much they want the player back, 0..1. */
   above: readonly AboveView[];
   callsUp: number;
@@ -77,7 +78,7 @@ export interface HudModel {
 }
 
 export function emptyModel(): HudModel {
-  return { count: 0, strain: 0, scream: false, air: 0, money: 0, boarding: true, worth: 0, cram: 1, mayPullAway: false, invite: 0, goal: null, offers: [], next: null, above: [], callsUp: 0, horn: null };
+  return { count: 0, strain: 0, scream: false, air: 0, money: 0, boarding: true, worth: 0, cram: 1, mayPullAway: false, invite: 0, goal: null, offers: [], next: null, nextAt: null, above: [], callsUp: 0, horn: null };
 }
 
 /** Where something is going on at the stop, there is a moment to go: the cord knows it. */
@@ -106,6 +107,7 @@ export function modelOf(game: Game): HudModel {
     goal: goal && { id: goal.milestone.id, at: goal.milestone.at, name: goal.milestone.name, best: goal.best, share: goal.share, kinds: goal.kinds, parts: goal.parts },
     offers: wall.offers.map((o) => ({ id: o.part.id, name: o.part.name, about: o.part.about, hook: o.hook, price: o.price, full: o.full, affordable: o.affordable, trips: o.trips, owned: o.owned })),
     next: wall.next?.id ?? null,
+    nextAt: (wall.next?.shown?.best ?? 0) > game.state.best ? wall.next!.shown!.best! : null,
     above: [],
     callsUp: 0,
     horn: null,

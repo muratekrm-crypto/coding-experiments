@@ -5,7 +5,7 @@ import { Human } from './human.ts';
 import { BOTS } from './roster.ts';
 
 /** No bot does what most of these ask for, and a few are not won in every game. How is in `src/core/album.test.ts`. */
-const BY_HAND: readonly StampId[] = ['nobody', 'cat', 'pigeons', 'not-you', 'window', 'relief', 'domino', 'popcorn', 'shelf', 'tube', 'lost', 'wakes', 'yoyo', 'quiet', 'crest', 'shift', 'approved', 'lag', 'boing', 'cord', 'after-you', 'cold-feet'];
+const BY_HAND: readonly StampId[] = ['nobody', 'cat', 'pigeons', 'not-you', 'window', 'relief', 'domino', 'popcorn', 'shelf', 'tube', 'lost', 'wakes', 'yoyo', 'rug', 'gently', 'quiet', 'crest', 'shift', 'approved', 'lag', 'boing', 'cord', 'after-you', 'cold-feet', 'gently'];
 
 test('a whole story of the average player: two thirds of the stamps come by themselves, each once, spread over all of it; the others are for whoever is curious', () => {
   const game = Game.start(1, WHOLE);

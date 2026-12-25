@@ -64,12 +64,15 @@ export class Credits {
   private readonly spray: { land: number; look: number; late: number; high: number; spin: number }[];
   /** The driver, who only wanted to hold the door. */
   readonly surfer = new Actor(makeLook('driver', 7));
+  /** The numbers of now on the cards that have one. */
+  readonly fill: (journey: Journey) => void;
   private readonly place = { x: 0, y: 0, rot: 0, sx: 1, sy: 1 };
 
   constructor(renderer: Renderer, journey: Journey, rnd: () => number) {
     this.folk = new Folk(renderer);
     this.river = new River(this.folk, rnd);
-    const { sheet, rafts, title } = creditSheet(journey);
+    const { sheet, rafts, title, fill } = creditSheet(journey);
+    this.fill = fill;
     this.sheet = sheet;
     this.photos = new Photos(sheet);
     this.windows = new Windows(sheet);

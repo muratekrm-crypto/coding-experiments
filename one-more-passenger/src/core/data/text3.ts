@@ -74,6 +74,7 @@ export const INSIDE_SAID: Readonly<Record<InsideMoodId, { driver: readonly strin
   'lost-property': { driver: ['Whose teeth are these?', 'Pick it up, it bites ankles.'], won: ['Finders, fares.'], missed: ['Half a trombone. Again.'] },
   'cats-door': { driver: ['She lies there now. So.', 'Round her. Tiptoe. Shove.'], won: ['She did not even blink.'], missed: ['Now she is offended.'] },
   blackout: { driver: ['Who sat on the switch?', 'Listen. They breathe there.'], won: ['Aha! So that is where I am.'], missed: ['Whose hand is this?'] },
+  'night-cat': { driver: ['I see her. She sees more.', 'Green eyes. Not that door.'], won: ['Nobody saw us. She did.'], missed: ['That was not a cushion.'] },
 };
 
 /** What to do next, by `guide.step`, for the first time inside. */
@@ -95,8 +96,8 @@ export const TRICK_PROMPT: Readonly<Record<TrickStep, string>> = {
 };
 
 /**
- * What is said about them. `roof`: as the first one could go up, as one lands there, against the breath, as they wobble, as one slides off, and as there is
- * one more place. `rope`: as it is tied, as both have left, and as it has slipped. `clock`: as one begins to tick, with three bars to go, in time, and as it rings.
+ * What is said about them. `roof`: as the first one could go up, as one lands there, against the breath, as they wobble, as one slides off, as there is
+ * one more place, as there is none, and for whoever always throws against the breath. `rope`: as it is tied, as both have left, and as it has slipped. `clock`: as one begins to tick, with three bars to go, in time, and as it rings.
  */
 export const TRICK_TALK: Readonly<Record<'roof' | 'rope' | 'clock', Readonly<Record<string, readonly string[]>>>> = {
   roof: {
@@ -106,6 +107,8 @@ export const TRICK_TALK: Readonly<Record<'roof' | 'rope' | 'clock', Readonly<Rec
     wobble: ['Nobody sneeze up there!', 'We lean. Do we lean?'],
     slides: ['We get off here, it seems.', 'Ordinary people walk. Bye!', 'So that was the sea view.'],
     more: ['One more up there. Easy.'],
+    full: ['Even the roof is full now.', 'Up there? Standing only.'],
+    breath: ['Throw as they breathe in.'],
   },
   rope: {
     first: ['I tied your cord to mine.', 'You pull, we both go.'],

@@ -1,10 +1,19 @@
+import { MONEY } from '../core/data/text.ts';
 import { approach, Spring } from '../engine/spring.ts';
-import { clamp01, drawNumber, lerp, numberWidth, ramp, type Desk, type Rect } from './kit.ts';
+import { poly } from '../render/ink.ts';
+import { INK, PAPER, TOMATO, TURQUOISE } from '../render/palette.ts';
+import { clamp01, lerp, numberWidth, outBack, printNumber, ramp, smooth, type Desk, type Rect } from './kit.ts';
 import { short, type HudModel } from './model.ts';
+import { widthOf } from './prints.ts';
+
+/** Seconds that the cloud falls into the crowd, and that a torn one leaves its number hanging. */
+const FALL = 0.42;
+const TORN = 1.3;
 
 /**
  * What the driver dreams of: a cloud over the cab with what pulling away now would bring, and on it a star with how many times the
- * plain fare that is. Every passenger makes it bigger; from the middle on it swells fast. A burst pops it.
+ * plain fare that is. Every passenger makes it bigger; from the middle on it swells fast. When the bus pulls away the cloud drops into the
+ * crowd, and out of it come the coins. A burst tears it: the number is crossed out.
  */
 export class Dream {
   /** The head that dreams. Move it with the bus. */
@@ -23,6 +32,13 @@ export class Dream {
   private there = 0;
   private strain = 0;
   private gone = 9;
+  /** Where it has gone to pieces. */
+  private readonly end = { x: 0, y: 0 };
+  private fall: { t: number; to: () => { x: number; y: number } } | null = null;
+  private torn = { t: 99, worth: 0 };
+  /** For somebody who does not know yet what the number is: a sign under it says so. */
+  tell = false;
+  private told = 0;
 
   update(dt: number, m: HudModel): void {
     const on = m.boarding && m.worth > 0;
@@ -40,12 +56,36 @@ export class Dream {
     if (Math.abs(this.shown - this.worth) < 0.6) this.shown = this.worth;
     this.strain = m.strain;
     this.gone += dt;
+    this.torn.t += dt;
+    this.told = approach(this.told, this.tell && on && m.mayPullAway ? 1 : 0, 0.08, dt);
+    if (this.fall) {
+      this.there = 1;
+      this.fall.t += dt;
+      if (this.fall.t >= FALL) {
+        this.pop(this.fall.to());
+        this.fall = null;
+      }
+    }
     this.size.step(dt);
     this.star.step(dt);
   }
 
-  /** The bus has burst. */
-  pop(): void {
+  /** The bus has pulled away, and it comes true: down it falls, to where the people are. False = there is no cloud. */
+  drop(to: () => { x: number; y: number }): boolean {
+    if (this.there < 0.3) return false;
+    this.fall = { t: 0, to };
+    return true;
+  }
+  /** The bus has burst: this will not be paid. Returns how much it would have been. */
+  tear(): number {
+    const worth = this.there > 0.3 ? this.shown : 0;
+    if (worth > 0) this.torn = { t: 0, worth };
+    this.pop(this.at);
+    return worth;
+  }
+  private pop(at: { x: number; y: number }): void {
+    this.end.x = at.x;
+    this.end.y = at.y;
     this.gone = 0;
     this.there = 0;
   }
@@ -58,20 +98,27 @@ export class Dream {
       const u = this.gone / 0.28;
       for (let i = 0; i < 7; i++) {
         const a = i * 0.9 + 0.3;
-        b.pic(art.pic.blob!, { x: this.at.x + Math.cos(a) * (70 + 90 * u) * s, y: this.at.y + Math.sin(a) * (30 + 60 * u) * s, rot: i, sx: s * 1.1 * (1 - u) });
+        b.pic(art.pic.blob!, { x: this.end.x + Math.cos(a) * (70 + 90 * u) * s, y: this.end.y + Math.sin(a) * (30 + 60 * u) * s, rot: i, sx: s * 1.1 * (1 - u) });
       }
     }
-    const k = this.size.value * s * this.there;
+    this.drawTorn(desk);
+    const down = this.fall ? this.fall.t / FALL : 0;
+    const goal = this.fall?.to();
+    const k = this.size.value * s * this.there * (1 - 0.3 * down);
     if (this.there < 0.04) {
       this.rect.width = 0;
       return;
     }
     const nerve = ramp(this.strain, 0.8, 1);
-    const x = this.at.x + 5 * Math.sin(t * 0.9) * s + nerve * 3 * Math.sin(t * 57);
-    const y = this.at.y + 4 * Math.sin(t * 1.3) * s + nerve * 2.4 * Math.sin(t * 66);
+    let x = this.at.x + 5 * Math.sin(t * 0.9) * s + nerve * 3 * Math.sin(t * 57);
+    let y = this.at.y + 4 * Math.sin(t * 1.3) * s + nerve * 2.4 * Math.sin(t * 66);
+    if (goal) {
+      x = lerp(x, goal.x, smooth(down));
+      y = lerp(y, goal.y, down * down) - 50 * s * Math.sin(Math.min(1, down * 2) * Math.PI);
+    }
     // From the head up to the cloud.
     const foot = this.left ? { x: x - 150 * k, y: y + 56 * k } : { x: x + 104 * k, y: y + 66 * k };
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 3 && !goal; i++) {
       const u = (i + 0.35) / 3;
       b.pic(art.pic.blob!, { x: lerp(this.head.x, foot.x, u) + 9 * Math.sin(u * 5 + t), y: lerp(this.head.y, foot.y, u), rot: 0.2 * Math.sin(t + i), sx: (0.26 + 0.24 * u) * s * this.there });
     }
@@ -96,7 +143,7 @@ export class Dream {
       const cy = base - ([4, 4, -5][col]! + row * 12.5) * k;
       b.pic(art.pic.coin!, { x: cx + 2 * Math.sin(i * 3) * k, y: cy, sx: 0.62 * k, sy: 0.32 * k });
     }
-    drawNumber(b, art, 'i', text, x0 + pile, y + 41 * k, size);
+    printNumber(desk, 'i', text, x0 + pile, y + 41 * k, size, s);
 
     const big = this.star.value * s * this.there * (1 + 0.05 * greed * Math.sin(t * (4 + 7 * greed)));
     if (big > 0.05) {
@@ -105,7 +152,45 @@ export class Dream {
       b.pic(art.pic.star!, { x: sx, y: sy, rot: rot + 0.1 * Math.sin(t * 0.8), sx: big });
       const times = `×${this.cram.toFixed(1)}`;
       const w = numberWidth(art, times, 37 * big);
-      drawNumber(b, art, 'n', times, sx - (w / 2) * Math.cos(rot) - 9 * big * Math.sin(-rot), sy - (w / 2) * Math.sin(rot) + 13 * big, 37 * big, { rot });
+      printNumber(desk, 'n', times, sx - (w / 2) * Math.cos(rot) - 9 * big * Math.sin(-rot), sy - (w / 2) * Math.sin(rot) + 13 * big, 37 * big, s, { rot });
     }
+    if (this.told > 0.02 && !goal) this.sign(desk, x - 18 * s, y + (84 * this.size.value + 10) * s, s);
+  }
+
+  /** What it is: said on a small board that hangs from it. */
+  private sign(desk: Desk, x: number, y: number, s: number): void {
+    const size = 29;
+    const half = widthOf(MONEY.go, size, 'Tabela Display') / 2 + 16;
+    const pic = desk.prints.get('if you go', [-half - 8, -30, half + 10, 28], (p) => {
+      p.solid(poly(-half, -22, half, -23, half + 1, 19, -half + 1, 20), TURQUOISE, 5, { shade: 0 }).text(MONEY.go, 0, 9, size, PAPER);
+    });
+    const k = outBack(this.told, 1.4);
+    for (const dx of [-0.6, 0.6]) desk.back.ribbon([x + half * dx * s, y - 34 * s, x + half * dx * s, y - 14 * s], 2 * s * this.told, INK);
+    desk.backPrint.pic(pic, { x, y, rot: 0.025 * Math.sin(desk.time * 1.9), sx: s * k });
+    this.rect.height = Math.max(this.rect.height, y + 24 * s - this.rect.y);
+    this.rect.x = Math.min(this.rect.x, x - half * s);
+  }
+
+  /** What could have been: the number, struck through, until it drops out of the picture. */
+  private drawTorn(desk: Desk): void {
+    const { t, worth } = this.torn;
+    if (t > TORN) return;
+    const s = this.at.scale;
+    const text = short(Math.round(worth));
+    const size = 74 * s * outBack(clamp01(t / 0.16), 2);
+    const w = numberWidth(desk.art, text, size);
+    const off = clamp01((t - TORN + 0.5) / 0.5);
+    const rot = -0.05 + 0.4 * off * off;
+    const [x, y] = [this.at.x - w / 2, this.at.y + 24 * s + 900 * s * off * off];
+    printNumber(desk, 'n', text, x, y, size, s, { rot, front: true });
+    const strike = clamp01((t - 0.22) / 0.14);
+    if (strike <= 0) return;
+    const [x0, y0, x1, y1] = [x - 22 * s, y + 4 * s, x + w + 20 * s, y - 52 * s];
+    const line = [x0, y0, lerp(x0, x1, strike), lerp(y0, y1, strike)];
+    const pic = desk.prints.get(`strike:${Math.round(w / s / 20)}`, [-10, -70, w / s + 60, 30], (p) => {
+      p.line([0, 0, w / s + 42, -56], 19, { ends: [0.8, 0.4] }).line([1, 0, w / s + 41, -56], 11, { ends: [0.8, 0.4], color: TOMATO });
+    });
+    if (strike >= 1) desk.frontPrint.pic(pic, { x: x0, y: y0, rot: rot + 0.05 });
+    else desk.front.ribbon(line, 6 * s, TOMATO);
   }
 }

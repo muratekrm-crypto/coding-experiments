@@ -25,23 +25,23 @@ export type CityEffect =
   | { type: 'space'; times: number }
   /** Every shove takes a bite that is so many times as big. */
   | { type: 'bite'; times: number }
-  /** After each perfect shove this share of it goes in once more, but no more than so many bites. */
+  /** After each perfect shove this share of it goes in once more, but no more than so many bites; for each level. */
   | { type: 'crane'; share: number; units: number }
   /** So many for each level on this beat of every so many bars, until the bus is this full. */
   | { type: 'ball'; bars: number; beat: number; units: number; upTo: number }
   /** So many as air gets out through a vent, once a bar: more air is no better. */
   | { type: 'mill'; units: number; upTo: number; on: 'pfft' }
-  /** The first shoves of a trip take so many times more. */
+  /** The first shoves of a trip, so many for each level, take so many times more. */
   | { type: 'runner'; shoves: number; times: number }
-  /** For a giant that is in: a long breath out, and this share of the shocks is gone. */
+  /** For a giant that is in: a long breath out, longer with each level, and this share of the shocks is gone. */
   | { type: 'salute'; longer: number; calm: number }
   /** What the apprentices fold takes so many times the room. */
   | { type: 'flatter'; times: number }
-  /** A giant of which no more than so many bites are left goes on by itself. */
+  /** A giant of which no more than so many bites for each level are left goes on by itself. */
   | { type: 'slips'; units: number }
-  /** This share of those who are aboard pays the plain fare on every trip. */
+  /** This share of those who are aboard, for each level, pays the plain fare on every trip. */
   | { type: 'toll'; share: number }
-  /** So many more of this trip's people come back after a burst. */
+  /** So many more of this trip's people come back after a burst, for each level. */
   | { type: 'returns'; share: number }
   /** The bonus for a giant is so many times as large. */
   | { type: 'bounty'; times: number }
@@ -66,9 +66,9 @@ export type Gesture =
   | 'faster' | 'stumbles'
   // Bathhouse: held until the soap let go; slipped (n = how dry it is by now)
   | 'held' | 'slipped'
-  // Factory: one more load in the doorway (n = how full it is); there is no more room in it; the whistle blows (n = how many it sends in, 0 = nobody)
+  // Factory: one more load in the doorway (n = how full it is); there is no more room in it, and `people` have been pushed out again; the whistle blows (n = how many it sends in, 0 = nobody)
   | 'stacks' | 'crowded' | 'whistle'
-  // Ministry: pushed without a stamp, and handed back; the clerk has stamped one himself (n = how many are ready)
+  // Ministry: pushed without enough stamps, and handed back with those that there are (n); the clerk has stamped one himself (n = how many are ready)
   | 'unstamped' | 'clerk'
   // Airport: nearer to our time, or further from it (n = hours that are left, 0..12)
   | 'nearer' | 'later'
@@ -89,8 +89,9 @@ export interface RuleGlance {
   /** Laps of the wave under this hand, and where it is, 0..1 round the ring: at 0 it is at the door. */
   laps?: number;
   wave?: number;
-  /** How near they are to waking up, 0..1, and for how many more bars they are awake. */
+  /** How near they are to waking up, 0..1; whether they are still listening after the last tap, so that another one now would be loud; and for how many more bars they are awake. */
   noise?: number;
+  listens?: boolean;
   awake?: number;
   /** How fast the band is, 0..1. */
   band?: number;
@@ -101,10 +102,11 @@ export interface RuleGlance {
   stack?: number;
   stacked?: number;
   whistle?: number;
-  /** Stamps that are ready, and whether the ink is. */
+  /** Stamps that are ready, how many it takes at least, and whether the ink is dry. */
   stamps?: number;
+  needs?: number;
   ink?: boolean;
-  /** Hours behind, 0..12, and the place of the giant in its own breath. */
+  /** Hours behind, 0..12, and the place of the giant in its own breath: that is the one that counts. */
   lag?: number;
   phase?: number;
   /** Floors that are folded, and whether the next one can be: right after a fold there is nothing to get hold of. */
@@ -113,12 +115,12 @@ export interface RuleGlance {
 }
 
 export interface CityRule {
-  /** A tap is as good as a hold. */
-  light?: true;
+  /** Now a tap is as good as a hold. */
+  light?(h: Here): boolean;
   /** Times as many as usual that go in if one lets go like this. 0 = nobody. Changes nothing. */
   bite(h: Here, push: Push): number;
-  /** Another idea of a good moment than the breath of the bus. */
-  moment?(h: Here, push: Push): Moment;
+  /** Another idea of a good moment than the breath of the bus, and of how hard one has to press. */
+  moment?(h: Here, push: Push): Moment & { charge?: number };
   /** Times the shock. */
   rough?(h: Here, push: Push): number;
   numbers?(h: Here, t: Tally): void;
@@ -219,7 +221,7 @@ export const bountyOf = (w: World): number => CITY.bounty * times(w, 'bounty');
 export const levelsWith = bought;
 
 /** How the rules of this place see the moment of a shove. */
-export function momentOf(h: Here, push: Push): Moment {
+export function momentOf(h: Here, push: Push): Moment & { charge?: number } {
   for (const rule of rulesOf(h.s)) if (rule.moment) return rule.moment(h, push);
   return push;
 }
@@ -239,11 +241,11 @@ export function biteOf(h: Here, push: Push, left: number): number {
   let n = unitOf(w, s, bus);
   n *= rulesOf(s)[0]!.bite(h, push) * guestsBite(h, push);
   if (!(n > 0)) return 0;
-  const { quality, best } = momentOf(h, push);
+  const { quality, best, charge = push.charge } = momentOf(h, push);
   const [dull, good, perfect] = CITY.bites;
-  if (!rulesOf(s)[0]!.light) n *= mix([CITY.tap, 1], push.charge);
-  n *= best && push.charge >= FEEL.hand.perfect ? perfect : mix([dull, good], quality);
-  for (const x of bought(w, 'runner')) if (bus.trip.shoves < x.effect.shoves) n *= x.effect.times;
+  if (!rulesOf(s)[0]!.light?.(h)) n *= mix([CITY.tap, 1], firm(push.charge));
+  n *= best && charge >= FEEL.hand.perfect ? perfect : mix([dull, good], quality);
+  for (const x of bought(w, 'runner')) if (bus.trip.shoves < x.effect.shoves * x.n) n *= x.effect.times;
   n *= 1 + CITY.worn * Math.min(CITY.mostWorn, s.worn);
   n *= mix(CITY.pull, Math.min(1, bus.riders.reduce((sum, p) => sum + p.load, 0) / spaceOf(w, bus)));
   const door = 1 - left / d.giants[s.index]!.people;
@@ -301,11 +303,17 @@ export function comeAgain(s: City, bus: Bus): void {
   bus.queue = [];
 }
 
+/** The last few of the whole city are for the hand alone: so many of the giant at the door nobody else may take. The end of it all does not happen to somebody who is making tea. */
+export function spared(w: World, s: City, bus: Bus): number {
+  const d = districtAt(s);
+  return !nightOf(s) && d?.id === DISTRICTS.at(-1)!.id && s.index === d.giants.length - 1 ? CITY.yours * unitOf(w, s, bus) : 0;
+}
+
 /** Something else than the hand gets so many bites of it in. */
 export function nibble(w: World, bus: Bus, by: string, units: number, rough = 0.12): number {
   const s = cityOf(w)!;
   if (!s.at) return 0;
-  const piece = takeOff(w, bus, unitOf(w, s, bus) * units);
+  const piece = takeOff(w, bus, Math.min(unitOf(w, s, bus) * units, (outside(bus)?.people ?? 0) - spared(w, s, bus)));
   if (!piece) return 0;
   helpingHand(w, bus, by, 0.9, { own: piece, rough });
   return piece.people;
@@ -318,6 +326,15 @@ const R = RULE;
 const leanAt = (now: number): number => Math.sin(Math.PI * (now - EXHALE - 0.1 + 0.5));
 const yours = (shove: Shove): boolean => shove.by === 'you';
 const good = (shove: Shove): boolean => shove.quality >= 0.5;
+/** 0 = a tap … 1 = somebody has leant on it. */
+const firm = (charge: number): number => Math.min(1, Math.max(0, (charge - CITY.lean[0]) / (CITY.lean[1] - CITY.lean[0])));
+/** Where they sleep: a push of no more than this is a tap, and does not wake anybody. It goes in as if somebody had leant on it exactly so much. */
+const SOFT = 0.5;
+/** On the drum: at the long beat, and not at the quick one after it. */
+const drum = (h: Here): boolean => {
+  const u = h.phase - EXHALE;
+  return u > -0.06 && u < 0.16;
+};
 
 /** Laps of the wave if one lets go like this. Just before the beat counts as on it. */
 const lapsOf = (h: Here): number => h.get('laps') + (h.phase < EXHALE && h.phase > EXHALE - R.wave.early && h.get('laps') < R.wave.laps.length - 1 ? 1 : 0);
@@ -346,14 +363,16 @@ export const CITY_RULES: { readonly [K in RuleId]: CityRule } = {
   },
 
   carpet: {
+    light: (h) => onCarpet(h) === 'glides',
     bite: (h) => ({ glides: R.carpet.glide, rug: R.carpet.tangled, plain: R.carpet.plain })[onCarpet(h)],
     rough: (h) => ({ glides: R.carpet.soft, rug: R.carpet.rough, plain: 1 })[onCarpet(h)],
     shoved(h, shove) {
       if (!yours(shove)) return;
       const how = onCarpet(h);
+      const lays = how === 'plain' && good(shove) && shove.charge >= FEEL.hand.perfect;
       if (how !== 'plain') h.say(how);
-      else if (good(shove)) h.say('laid');
-      h.put('laid', how === 'plain' && good(shove) ? h.now + 1 : 0);
+      else if (lays) h.say('laid');
+      h.put('laid', lays ? h.now + 1 : 0);
     },
     ready: (h) => void h.put('laid', 0),
     tell(h) {
@@ -389,8 +408,11 @@ export const CITY_RULES: { readonly [K in RuleId]: CityRule } = {
   },
 
   asleep: {
-    light: true,
-    bite: (h) => (h.get('awake') ? R.asleep.awake : R.asleep.bite),
+    // Awake they hold on to their desks: then it wants a real push again.
+    light: (h) => !h.get('awake'),
+    bite: (h, push) => (h.get('awake') ? R.asleep.awake : push.charge <= SOFT ? R.asleep.soft * mix([0.4, 1], push.quality) : R.asleep.firm),
+    moment: (h, push) => ({ quality: push.quality, best: push.best, ...(push.charge <= SOFT && !h.get('awake') && { charge: SOFT }) }),
+    rough: (_h, push) => (push.charge <= SOFT ? R.asleep.gently : 1),
     numbers(h, t) {
       const awake = h.get('awake') > 0;
       t.times('exhale', awake ? R.asleep.short : R.asleep.exhale);
@@ -404,7 +426,12 @@ export const CITY_RULES: { readonly [K in RuleId]: CityRule } = {
         h.w.touch(h.bus);
       } else h.put('noise', h.get('noise') - R.asleep.quiet);
     },
-    shoved: (h, shove) => stir(h, yours(shove) ? R.asleep[shove.grade] : R.asleep.others),
+    shoved(h, shove) {
+      if (!yours(shove)) return stir(h, R.asleep.others);
+      const hurry = listening(h);
+      h.put('tapped', h.w.state.time);
+      stir(h, shove.charge > SOFT ? (good(shove) ? R.asleep.push : R.asleep.dull) : !good(shove) ? R.asleep.early : hurry ? R.asleep.hurry : R.asleep.tap);
+    },
     pfft: (h) => stir(h, R.asleep.air),
     // Everybody breathes out at once, and everybody is awake. It was a megaphone.
     loud: (h) => stir(h, 1),
@@ -412,7 +439,7 @@ export const CITY_RULES: { readonly [K in RuleId]: CityRule } = {
       h.put('noise', 0);
       h.put('awake', 0);
     },
-    tell: (h) => ({ noise: h.get('noise'), awake: h.get('awake') }),
+    tell: (h) => ({ noise: h.get('noise'), listens: listening(h), awake: h.get('awake') }),
   },
 
   band: {
@@ -428,15 +455,18 @@ export const CITY_RULES: { readonly [K in RuleId]: CityRule } = {
     },
     shoved(h, shove) {
       if (!yours(shove)) return;
-      if (good(shove)) return faster(h);
+      // At its own wedding it wants one on every drum, and nothing in between. As a guest it is glad about everybody.
+      const guest = rulesAt(h.s)[0] !== 'band';
+      if (good(shove) && (guest || drum(h))) return faster(h);
       h.put('played', h.now);
       if (h.get('band') === 0) return;
       h.say('stumbles', h.get('band') / R.band.most);
-      h.put('band', 0);
+      h.put('band', Math.floor(h.get('band') / 2));
       h.w.touch(h.bus);
     },
+    // They have played on the road, too, but sitting down.
     ready(h) {
-      h.put('band', 0);
+      h.put('band', Math.floor(h.get('band') / 2));
       h.put('played', h.now);
     },
     tell: (h) => ({ band: h.get('band') / R.band.most }),
@@ -461,9 +491,8 @@ export const CITY_RULES: { readonly [K in RuleId]: CityRule } = {
     bite: () => 0,
     bounced(h, push) {
       const { w, s, bus } = h;
-      if (h.get('loads') >= R.whistle.most) return h.say('crowded', 1);
-      const { quality } = momentOf(h, push);
-      const piece = takeOff(w, bus, unitOf(w, s, bus) * R.whistle.each * mix([R.whistle.dull, 1], quality) * guestsBite(h, push) * (1 + CITY.worn * Math.min(CITY.mostWorn, s.worn)));
+      if (h.get('loads') >= R.whistle.most) return h.say('crowded', 1, squeezeOut(h));
+      const piece = takeOff(w, bus, unitOf(w, s, bus) * R.whistle.each * (1 + R.whistle.press * h.get('loads')) * mix([R.whistle.tap, 1], firm(push.charge)) * guestsBite(h, push) * (1 + CITY.worn * Math.min(CITY.mostWorn, s.worn)));
       if (!piece) return;
       s.stack += piece.people;
       h.say('stacks', h.put('loads', h.get('loads') + 1) / R.whistle.most, piece.people);
@@ -483,8 +512,9 @@ export const CITY_RULES: { readonly [K in RuleId]: CityRule } = {
   },
 
   stamps: {
-    bite: (h) => R.stamps.each * h.get('ready'),
-    bounced: (h) => h.say('unstamped'),
+    // With too few of them it comes back, and the stamps are still on it: nothing is lost.
+    bite: (h) => (h.get('ready') >= R.stamps.least ? R.stamps.each * h.get('ready') : 0),
+    bounced: (h) => h.say('unstamped', h.get('ready')),
     beat(h, beat) {
       if (beat !== 0) return;
       const lazy = h.put('lazy', h.get('lazy') + 1);
@@ -495,20 +525,25 @@ export const CITY_RULES: { readonly [K in RuleId]: CityRule } = {
       h.put('ready', 0);
       h.put('lazy', 0);
     },
-    tell: (h) => ({ stamps: h.get('ready'), ink: h.now - h.get('ink') >= R.stamps.ink }),
+    tell: (h) => ({ stamps: h.get('ready'), needs: R.stamps.least, ink: h.now - h.get('ink') >= R.stamps.ink }),
   },
 
   jetlag: {
     begins: (h, index) => void h.put('lag', R.jetlag.hours[index % R.jetlag.hours.length]!),
-    moment(h) {
-      const { sheet } = h.w.live(h.bus);
-      return judge((h.phase + h.get('lag') / 24) % 1, sheet.window * h.w.state.options.window);
+    moment(h, push) {
+      const theirs = clock(h, h.get('lag'));
+      // By our own clock it goes, too, if one leans on them. But they do not get any nearer to it.
+      const ours = R.jetlag.ours * clock(h, 0).quality * firm(push.charge);
+      return theirs.quality >= ours ? theirs : { quality: ours, best: false };
     },
     bite: (h) => R.jetlag.bite + R.jetlag.home * (1 - h.get('lag') / R.jetlag.most),
     shoved(h, shove) {
       if (!yours(shove)) return;
       const before = h.get('lag');
-      const lag = h.put('lag', Math.min(R.jetlag.most, before + (shove.grade === 'dull' ? R.jetlag.dull : -R.jetlag[shove.grade])));
+      const { quality, best } = clock(h, before);
+      if (quality < 0.5 && good(shove)) return;
+      const hours = quality < 0.5 ? R.jetlag.dull : shove.charge < FEEL.hand.perfect ? 0 : best ? -R.jetlag.perfect : -R.jetlag.good;
+      const lag = h.put('lag', Math.min(R.jetlag.most, before + hours));
       if (lag !== before) h.say(lag < before ? 'nearer' : 'later', lag);
     },
     tell: (h) => ({ lag: h.get('lag'), phase: (h.phase + h.get('lag') / 24) % 1 }),
@@ -537,6 +572,9 @@ const AS_GUEST: Partial<Record<RuleId, CityRule>> = {
   },
 };
 
+/** How good this moment is for somebody who is so many hours behind. */
+const clock = (h: Here, lag: number): Moment => judge((h.phase + lag / 24) % 1, h.w.live(h.bus).sheet.window * h.w.state.options.window);
+
 /** One more on the beat. */
 function faster(h: Here): void {
   h.put('played', h.now);
@@ -552,6 +590,7 @@ function onCarpet(h: Here): 'glides' | 'rug' | 'plain' {
   return age < R.carpet.from || age >= R.carpet.gone ? 'plain' : age <= R.carpet.to ? 'glides' : 'rug';
 }
 
+const listening = (h: Here): boolean => h.w.state.time - h.get('tapped') < R.asleep.slow;
 function stir(h: Here, noise: number): void {
   if (h.get('awake')) return;
   const all = h.put('noise', h.get('noise') + noise);
@@ -565,6 +604,19 @@ function stir(h: Here, noise: number): void {
 /** Pressed all through the breath out, and let go when everybody is full of air again: now they are wedged in. */
 const sticks = (h: Here, held: number): boolean =>
   h.phase >= R.soap.from && h.phase <= R.soap.to && held * h.w.state.breath.rate >= h.phase + 1 - EXHALE - R.soap.slack;
+
+/** One more would not fit into the doorway: some of those who stand there are out in the street again. */
+function squeezeOut(h: Here): number {
+  const { s, bus } = h;
+  const giant = outside(bus);
+  const loads = h.get('loads');
+  if (!giant || loads === 0) return 0;
+  const n = Math.round((s.stack * R.whistle.out) / loads);
+  s.stack -= n;
+  Object.assign(giant, { people: giant.people + n, load: giant.load + n, fare: giant.fare + n });
+  h.put('loads', loads - R.whistle.out);
+  return n;
+}
 
 /** Everybody in the doorway goes in at once. */
 function blow(h: Here): void {
@@ -666,7 +718,7 @@ export const CITY_EFFECTS: Rules<CityEffect> = {
 
   crane: {
     shoved(e, own, w, bus, shove) {
-      if (yours(shove) && shove.grade === 'perfect' && bus.level === 0) say(w, bus, 'lifts', nibble(w, bus, own.from, Math.min(e.units, (e.share * shove.parties[0]!.people) / unitOf(w, cityOf(w)!, bus))));
+      if (yours(shove) && shove.grade === 'perfect' && bus.level === 0) say(w, bus, 'lifts', nibble(w, bus, own.from, own.n * Math.min(e.units, (e.share * shove.parties[0]!.people) / unitOf(w, cityOf(w)!, bus))));
     },
   },
 
@@ -691,15 +743,15 @@ export const CITY_EFFECTS: Rules<CityEffect> = {
     shoved(e, own, w, bus, shove) {
       const giant = outside(bus);
       const s = cityOf(w);
-      if (!yours(shove) || !giant || !s?.at || bus.hand) return;
-      if (giant.people <= e.units * unitOf(w, s, bus)) say(w, bus, 'slides', nibble(w, bus, own.from, giant.people));
+      if (!yours(shove) || !giant || !s?.at || bus.hand || spared(w, s, bus) > 0) return;
+      if (giant.people <= own.n * e.units * unitOf(w, s, bus)) say(w, bus, 'slides', nibble(w, bus, own.from, giant.people));
     },
   },
 
   toll: {
-    pay(e, _own, w, _bus, bill) {
+    pay(e, own, w, _bus, bill) {
       const s = cityOf(w)!;
-      bill.tips += e.share * (s.kept + s.settled);
+      bill.tips += own.n * e.share * (s.kept + s.settled);
     },
   },
 

@@ -156,6 +156,7 @@ export class GameApp {
     this.root.position.set(-v.x * this.scale, -v.y * this.scale);
     this.input.refresh();
     this.events.emit('resize', v);
-    this.render(); // Resizing empties the canvas; fill it now, so that it does not flash.
+    // Resizing empties the canvas. Fill it now, so that it does not flash; and first let everything find its place in the new window.
+    if (!this.clock.still()) this.render();
   }
 }

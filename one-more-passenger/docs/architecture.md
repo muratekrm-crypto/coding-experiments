@@ -194,12 +194,12 @@ That is `FOLD_SECONDS * POP` of `render/interior/fold.ts`, and a test holds the 
 At `folded` the strain outside falls in one step: it must be seen and heard from in there, and it is what the whole act is about.
 
 **Three tricks** (T48): things to *do* between the levels, from 16,000, 25,000 and 36,000 people on (`TRICK` in `data/act3.ts`). **They are only there while
-`TRICK.on` is true.** It is false until the picture shows them; bots and tests put it on (`--plain` leaves them out). None is a part, and none adds a
+`TRICK.on` is true.** It is true: the picture shows them; bots and tests put it on (`--plain` leaves them out). None is a part, and none adds a
 percentage for nothing: each is a choice between the levels.
 
 | | What one does | What it is good for |
 |---|---|---|
-| The roof | Outside, take a parcel off the pile in the belly and throw it up: `hoist {parcel}` | Up there it takes no room, and pays 1.5 times. While they breathe in it goes easily, against the breath out it knocks. Two places, three from 45,000 on. At each scream the topmost slides off, with all its people |
+| The roof | Outside, take a parcel off the pile in the belly and throw it up: `hoist {parcel}` | Up there it takes no room, and pays 1.5 times. While they breathe in it goes easily, against the breath out it knocks. Two places, three from 43,000 on. At each scream the topmost slides off, with all its people |
 | The rope | Two cords, one rope: fill level 2 to half and leave it standing, `dive {to: 1}`, and pull that cord on the breath out | Both leave in one parcel, folded twice: all of it twice as flat, at twice the fare. Off the beat the rope slips, and it is an ordinary load. The bus that waits holds its breath |
 | The parcel that ticks | Leave with the street bus before it rings, 12 bars later | Its fare × 2.5. Too late, and it springs open to twice its room, and everybody jumps (`shock`). On the roof it falls off instead. So: leave now, one more load, or up with it |
 

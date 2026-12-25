@@ -39,7 +39,7 @@ export class Pause {
       bringBack: () => play.bringBack(),
       startOver: () => play.startOver(),
       sound: (what, k) => void play.sound.play('visor', { what, k }),
-    });
+    }, play.hud.art);
     printShop.patient = false;
     this.play.app.hud.addChildAt(this.menu.view, 0);
   }

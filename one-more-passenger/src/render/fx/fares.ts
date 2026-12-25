@@ -44,6 +44,8 @@ const HIGH = 7;
 /** Rolls and sacks lie smaller on the pile than they fly: there are many of them. */
 const LIE = 0.66;
 const COIN = 1.15;
+/** Everybody has their money ready long before it is their turn: from then on they hold it up. */
+const READY = 0.38;
 /** The pile stands for a moment, then jumps into the counter. */
 const REST = 0.34;
 const GULP = 0.3;
@@ -135,7 +137,7 @@ export class Fares {
     for (const p of this.list) {
       const { fares, length, size } = p.plan;
       this.drawPile(b, p, clamp01((p.time - length - REST) / GULP));
-      for (let i = fares.length - 1; i >= p.landed; i--) if (p.time >= fares[i]!.start - 0.1) this.drawFlying(b, p, i, fares[i]!, size);
+      for (let i = fares.length - 1; i >= p.landed; i--) if (p.time > this.ready(i, fares[i]!)) this.drawFlying(b, p, i, fares[i]!, size);
     }
   }
 
@@ -200,6 +202,11 @@ export class Fares {
     this.spot.y = p.o.to.y - (p.big ? 26 + row * 37 + (p.plan.fares[i]!.tier === 'sack' ? 8 : 0) : 12 + row * 13 + (col % 2 ? 4 : 0)) * s;
   }
 
+  /** When this one takes the money out. */
+  private ready(i: number, f: FlyingFare): number {
+    return Math.min(f.start - 0.1, READY + 0.12 * Math.abs(Math.sin(i * 7.7)));
+  }
+
   private drawFlying(b: InkBatch, p: Payout, i: number, f: FlyingFare, size: number): void {
     const t = p.time - f.start;
     const at = this.place;
@@ -210,13 +217,15 @@ export class Fares {
     let s = size * (f.tier === 'coin' ? 1.2 : 1);
     const landing = p.time < f.toss ? 0 : clamp01((p.time - f.toss) / (f.land - f.toss));
     if (landing > 0 && f.tier !== 'coin') s *= 1 - (1 - LIE) * landing;
-    const lx = (k: number): number => p.o.path[f.via[k]! * 2]! + 9 * Math.sin(i * 3.7 + k * 2.1);
-    const ly = (k: number): number => p.o.path[f.via[k]! * 2 + 1]! + 9 * Math.cos(i * 2.9 + k * 1.7);
+    // Each has their own place at first; further on it goes through the same hands.
+    const lx = (k: number): number => p.o.path[f.via[k]! * 2]! + (k === 0 ? 34 : 9) * Math.sin(i * 3.7 + k * 2.1);
+    const ly = (k: number): number => p.o.path[f.via[k]! * 2 + 1]! + (k === 0 ? 52 : 9) * Math.cos(i * 2.9 + k * 1.7);
     if (t < 0) {
       // Held up by the one who pays.
-      s *= outBack(clamp01(1 + t / 0.1));
+      const up = clamp01((p.time - this.ready(i, f)) / 0.1);
+      s *= outBack(up);
       x = lx(0);
-      y = ly(0) - 18 * clamp01(1 + t / 0.1);
+      y = ly(0) - 18 * up - 5 * Math.abs(Math.sin(p.time * 9 + i));
     } else if (p.time < f.toss) {
       const k = Math.min(f.via.length - 2, Math.floor(t / f.hop));
       const u = clamp01(t / f.hop - k);

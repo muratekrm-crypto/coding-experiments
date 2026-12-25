@@ -89,12 +89,12 @@ export const KIT = {
  * `on`: the switch for all three. Off = nobody ever hears of them. Bots and tests put it on; the game does when the picture can show them.
  */
 export const TRICK = {
-  on: false as boolean,
+  on: true as boolean,
   /** Up on the roof: a parcel takes no room there, and pays for the view. When the bus screams the topmost slides off, and from this strain on they wobble. */
   roof: {
     at: 16_000, pays: 1.5, wobbles: 0.8,
     /** So many have a place up there, and one more from this number of people on. */
-    most: 2, more: 45_000,
+    most: 2, more: 43_000,
     /** Seconds until the hand is at the door again, and the shock if they were breathing out. */
     takes: 0.6, knock: 0.16,
   },
@@ -168,7 +168,7 @@ export const ACT3 = {
       effects: [{ type: 'inner', stat: 'room', add: 3 }, { type: 'more', times: 1.12 }, { type: 'mod', stat: 'room', times: 1.065 }],
     },
     {
-      id: 'tube', name: 'Speaking tube', about: 'Shout into it in there, and the driver out here pulls away. With you inside.', price: [7_600_000], shown: { best: 8000 }, slot: 'cab.roof',
+      id: 'tube', name: 'Speaking tube', about: 'Shout into it in there, and the driver out here pulls away. With you inside.', price: [7_600_000], shown: { best: 13_000 }, slot: 'cab.roof',
       effects: [{ type: 'tube' }, { type: 'mod', stat: 'room', times: 1.065 }],
     },
     {
@@ -226,8 +226,13 @@ export const ACT3 = {
     },
     {
       // One hears everything. That is enough.
-      id: 'blackout', name: 'BLACKOUT', about: 'Shove by ear: a perfect one makes light', inside: true, meet: { act: 'inside', best: 13_000 },
+      id: 'blackout', name: 'BLACKOUT', about: 'Shove by ear: a perfect one makes light', inside: true, meet: { act: 'inside', best: 18_000 },
       effects: [{ type: 'dark', share: 0.3, most: 2.4, lit: 2, rough: 1.5 }],
+    },
+    {
+      // Two green eyes, in one of the doors.
+      id: 'night-cat', name: 'THE CAT AT NIGHT', about: 'Two green eyes: not in that door', inside: true, meet: { act: 'inside', best: 30_000 },
+      effects: [{ type: 'lies', bars: 5, share: 0.17, most: 2 }, { type: 'dark', share: 0.2, most: 1.6, lit: 3, rough: 1.3 }],
     },
   ],
 } as const satisfies Content;

@@ -398,6 +398,11 @@ export class Show {
     rig.sag.kick(160);
     street.pay();
     hud.purse.expect(r.total);
+    // What the driver has dreamt of comes true: it falls into the crowd, and there everybody takes out their money.
+    const falls = hud.dream.drop(() => {
+      const c = this.middle;
+      return stage.toScreen(c.x, c.y - 30);
+    });
     // From hand to hand, the ones in the middle of the crowd first in reach.
     const riders = [...crowd.people.values()].filter((p) => p.role === 'aboard').sort((a, b) => a.bean.x - b.bean.x);
     const step = Math.max(1, riders.length / HEADS);
@@ -440,7 +445,7 @@ export class Show {
       const word = words[this.roll++ % words.length]!;
       const c = this.middle;
       const at = stage.toScreen(c.x, c.y);
-      this.after(0.16, () => fx.stamp(word, at.x, at.y - 60, { grade: r.grade as 1 | 2 | 3, sub: `×${r.cram.toFixed(1)}`, size: 0.84, hold: 0.7 + 0.12 * r.grade }));
+      this.after(falls ? 0.44 : 0.16, () => fx.stamp(word, at.x, at.y - 60, { grade: r.grade as 1 | 2 | 3, sub: `×${r.cram.toFixed(1)}`, size: 0.84, hold: 0.7 + 0.12 * r.grade }));
     }
   }
 

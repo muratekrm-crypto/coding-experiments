@@ -6,6 +6,7 @@ import { printShop } from '../render/ink.ts';
 import { Floor, type House } from './floor.ts';
 import type { Knock } from './knock.ts';
 import { ParcelPrints } from './parcels.ts';
+import { Tricks } from './tricks.ts';
 import { ABOVE } from '../core/data/text3.ts';
 import type { AboveView, HudModel } from '../ui/index.ts';
 import type { Rect } from '../render/street/types.ts';
@@ -28,6 +29,9 @@ const ANSWERS = {
   /** The driver, when the cord is pulled before anybody was shoved. */
   first: ['One shove first. Then we go.', 'Not without a shove!', 'Shove one in, then pull.'],
 } as const;
+
+/** Not a level, but something to take: see `over` and `want`. */
+const PARCEL = -1;
 
 const NOBODY: Pick<HudModel, 'above' | 'callsUp'> = { above: [], callsUp: 0 };
 
@@ -53,6 +57,8 @@ export class Below {
   calm = true;
   private waited = 0;
   readonly news: DiveNews;
+  /** The three tricks: a parcel on the roof, one rope for two, and the one that ticks. */
+  readonly tricks: Tricks;
   /** The little light of Act II, where the first window will be. */
   knock: Knock | null = null;
   /** How often each answer was given: they take turns. */
@@ -66,6 +72,7 @@ export class Below {
     app.scene.addChild(this.dive.view);
     home.bend = (aim) => this.dive.bend(0, aim);
     this.news = new DiveNews(this, house);
+    this.tricks = new Tricks(house, this, hand);
     house.sound.within = (level) => this.floors[level] ?? null;
     // Whoever pulls the cord in vain hears why, and sees whom to shove.
     const { cord } = house.hud;
@@ -89,6 +96,7 @@ export class Below {
     this.dive.curtain.snap((inside?.deepest ?? 0) > 0 ? 1 : 0);
     this.waited = 99;
     this.turn();
+    this.tricks.reset(game);
     // Whoever comes back finds everything as it was, at once: while the page opens the rooms are painted with all the rest, behind the paper.
     if (this.wanted === 0) return;
     this.dive.order(this.wanted);
@@ -151,6 +159,7 @@ export class Below {
     } else if (e.type === 'act' && e.act === 'inside') this.reopen();
     for (const f of this.floors) f?.note(e);
     this.house.home.dough.parcels?.note(e);
+    this.tricks.note(e);
     this.news.note(e);
   }
   private reopen(): void {
@@ -162,6 +171,7 @@ export class Below {
   /** Go there: in, out, or bump against the glass, and somebody behind it says why. */
   want(to: number | null): void {
     if (to === null) return;
+    if (to === PARCEL) return this.tricks.grab();
     if (!this.open) return this.ring(true);
     if (this.dove(to)) return;
     const { dive } = this;
@@ -178,9 +188,9 @@ export class Below {
     if (this.open) this.want(this.dive.toggle(back));
     else this.ring(false);
   }
-  /** What a press here would do; null = nothing of ours. */
+  /** What a press here would do: go to that level, or take the parcel; null = nothing of ours. */
   over(x: number, y: number): number | null {
-    if (this.open) return this.dive.tap(x, y);
+    if (this.open) return this.dive.tap(x, y) ?? (this.tricks.over(x, y) ? PARCEL : null);
     const { knock } = this;
     if (!knock) return null;
     return (knock.hot = knock.hit(x, y)) ? 1 : null;
@@ -221,7 +231,7 @@ export class Below {
 
   /** The hand on its way through the window: it goes first. */
   pose(at: Spot): HandPose | null {
-    if (!this.dive.flying) return null;
+    if (!this.dive.flying) return this.tricks.pose(at);
     const p = this.dive.hand(at.x, at.y);
     return { x: p.x, y: p.y, gesture: 'push', angle: 0, press: 0.2, scale: 0.82 * p.scale };
   }
@@ -331,7 +341,7 @@ export class Below {
       const board = b.phase === 'board';
       return { strain: board ? Math.min(1, this.game.strain(b)) : Math.min(0.3, stage?.shown ?? 0), breath: breath.air, scream: b.scream !== null };
     };
-    dive.lay(dt, { windows, buses: [bus(0), bus(1), bus(2)], pointer: this.hand.held ? null : pointer, keep: this.signs });
+    dive.lay(dt, { windows, buses: [bus(0), bus(1), bus(2)], pointer: this.hand.held || this.tricks.drags ? null : pointer, keep: this.signs });
   }
   /** What one wants to read in there, whoever pushes in: how many, on which bus, and the plate. */
   private get signs(): readonly Rect[] {
@@ -401,6 +411,7 @@ export class Below {
 
   finish(dt: number, real: number): void {
     for (const f of this.floors) if (f) f.finish(dt, real);
+    this.tricks.frame(dt);
   }
 
   state(): Record<string, unknown> {
@@ -408,7 +419,7 @@ export class Below {
     return {
       open: this.open, depth: this.depth, deepest: inside?.deepest ?? null, guide: inside?.guide ?? null, resting: inside?.resting ?? null, at: this.at,
       buses: inside?.buses.map((b) => ({ level: b.level, away: b.away, driver: b.driver, size: b.size, folding: b.folding, loose: b.loose, dense: Math.round(b.dense * 100) / 100, parcels: b.parcels, pile: Math.round(b.pile * 100) / 100, sky: Math.round(b.sky * 100) / 100, phase: b.bus.phase, people: this.game.live(b.bus).people, strain: this.game.strain(b.bus), fill: this.game.live(b.bus).fill, helper: b.helper })) ?? [],
-      floors: this.floors.map((f) => f?.state() ?? null), outer: { strain: this.game.strain(this.game.state.bus), people: this.game.live(this.game.state.bus).people, phase: this.game.state.bus.phase, scream: this.game.state.bus.scream },
+      floors: this.floors.map((f) => f?.state() ?? null), tricks: this.tricks.state(), outer: { strain: this.game.strain(this.game.state.bus), people: this.game.live(this.game.state.bus).people, phase: this.game.state.bus.phase, scream: this.game.state.bus.scream },
     };
   }
 }

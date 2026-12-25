@@ -2,7 +2,7 @@ import { Container } from 'pixi.js';
 import type { Command, Game, GameEvent, Glance, Refusal } from '../core/index.ts';
 import { approach, Spring } from '../engine/spring.ts';
 import { InkBatch } from '../render/ink.ts';
-import { INK, mix, PAPER, PLUM, SUNFLOWER } from '../render/street/noon/colors.ts';
+import { INK, mix, PAPER, PLUM, SUNFLOWER, TURQUOISE } from '../render/street/noon/colors.ts';
 import { nameWidth } from '../render/street/moods/art.ts';
 import { LOST } from '../render/street/moods/inside.ts';
 import { figures, type MoodView } from '../render/street/moods/view.ts';
@@ -15,6 +15,8 @@ import type { InteriorView } from '../render/interior/index.ts';
 import type { Spot, Stage } from './stage.ts';
 
 const NIGHT = mix(PLUM, INK, 0.72);
+/** Turquoise and yellow are all the green that this poster has. */
+const CAT = mix(TURQUOISE, SUNFLOWER, 0.55);
 
 /**
  * The odd stops of the street inside: something lies in the door, the cat lies in one of them, or nobody sees anything. What there is to win hangs
@@ -83,8 +85,8 @@ export class Odd {
       if (e.phase === 'arrive' && id) {
         const def = this.game.book.moods.get(id);
         if (def?.name) this.name = { id, t: 0, hold: (this.game.state.moods.seen[id] ?? 0) < 3 ? 3.4 : 1.9, wide: nameWidth(def) };
-        if (id === 'cats-door') sound.play('meow', { x: 420, delay: 0.5 });
-        else if (id === 'blackout') sound.play('press', { x: 900, down: false, delay: 0.35 });
+        if (id === 'cats-door' || id === 'night-cat') sound.play('meow', { x: 420, delay: 0.5 });
+        if (id === 'blackout' || id === 'night-cat') sound.play('press', { x: 900, down: false, delay: 0.35 });
       }
       if (e.phase !== 'board') this.lost = null;
       return;
@@ -295,7 +297,22 @@ export class Odd {
     const l = stage.onBus(d.x + 4, d.y - 6);
     const s = stage.toPicture(l.x, l.y);
     eyes(s.x, s.y, 13 * SCALE * zoom, 5, 1);
+    if (this.cat.there > 0.05) this.green(b, zoom, k);
     b.end(time);
+  }
+
+  /** The cat in the dark: one sees the two of them, and they see everybody. */
+  private green(b: InkBatch, zoom: number, k: number): void {
+    const { cat, stage, time } = this;
+    const at = stage.toPicture(cat.x.value, cat.y.value - 40);
+    const shut = Math.sin(time * 1.3) > 0.97 ? 0.1 : 1;
+    for (const d of [-1, 1]) {
+      const [x, y] = [at.x + d * 21 * zoom, at.y];
+      const eye = (r: number): number[] => Array.from({ length: 24 }, (_, i) => (i % 2 ? y + Math.sin(((i - 1) / 24) * 6.283) * r * 0.82 * shut * zoom : x + Math.cos((i / 24) * 6.283) * r * zoom));
+      b.area(eye(19), CAT, undefined, 0.35 * k);
+      b.area(eye(14), CAT, undefined, k);
+      if (shut === 1) b.ribbon([x, y - 9 * zoom, x, y, x, y + 9 * zoom], [0.5, 2.8 * zoom, 0.5], INK);
+    }
   }
 
   // ----------------------------------------------------------------------------------------------------------------------- signs

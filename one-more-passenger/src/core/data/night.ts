@@ -23,7 +23,7 @@ export const NIGHT = {
   later: 1.05,
   behind: 1.22,
   /** An ordinary shove takes so many times what it took in the city, and in some places still more: nobody wants to spend a night on one ferry. */
-  bite: 2,
+  bite: 2.7,
   slow: { soap: 1.25, jetlag: 1.3, whistle: 1.7 } as Partial<Record<RuleId, number>>,
   /** What a guest's rule can be worth at most, as a factor. */
   guest: 2.2,

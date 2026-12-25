@@ -7,13 +7,16 @@ import { CAST, PeopleView, restRing, type Look, type PersonDraw } from '../../re
 import { clamp01, hash, inRect, type Rect } from '../kit.ts';
 import { Prints, wrap, widthOf } from '../prints.ts';
 import { paintMenu, SHEET, slab, turnOf, V, type MenuArt } from './art.ts';
+import { HOW } from '../../core/data/text.ts';
+import type { UiArt } from '../art.ts';
+import { How, PLACES } from './how.ts';
 import { Field, isFullscreen, setFullscreen, type Page } from './sheet.ts';
 import type { BusBefore, MenuCalls, MenuModel, MenuSettings, MenuSound, MenuSpot } from './types.ts';
 import { HELP, W } from './words.ts';
 
 type Knob = 'music' | 'effects' | 'shake';
 type Lever = 'flash' | 'print' | 'wide' | 'full';
-type OnVisor = Knob | Lever | 'export' | 'import' | 'over' | 'before' | 'night' | 'resume';
+type OnVisor = Knob | Lever | 'export' | 'import' | 'over' | 'before' | 'night' | 'how' | 'resume';
 type Item = OnVisor | 'field' | 'go' | 'no';
 
 const KNOBS: readonly Knob[] = ['music', 'effects', 'shake'];
@@ -21,13 +24,13 @@ const LEVERS: readonly Lever[] = ['flash', 'print', 'wide', 'full'];
 const KEY = { flash: 'flash', print: 'print', wide: 'wideTiming', full: 'fullscreen' } as const;
 const NAME = { ...W, export: W.exportCard, import: W.importCard, resume: 'Resume' } as const;
 /** The order of Tab. */
-const ORDER: readonly OnVisor[] = [...KNOBS, ...LEVERS, 'export', 'import', 'over', 'before', 'resume', 'night'];
+const ORDER: readonly OnVisor[] = [...KNOBS, ...LEVERS, 'export', 'import', 'over', 'before', 'resume', 'night', 'how'];
 /** Where the arrows lead: left, right, up, down. Left and right turn a knob. */
 const WAY: Record<OnVisor, readonly [OnVisor | '', OnVisor | '', OnVisor, OnVisor]> = {
-  music: ['', '', 'resume', 'effects'], effects: ['', '', 'music', 'shake'], shake: ['', '', 'effects', 'flash'],
+  music: ['', '', 'how', 'effects'], effects: ['', '', 'music', 'shake'], shake: ['', '', 'effects', 'flash'],
   flash: ['shake', 'print', 'music', 'resume'], print: ['flash', 'wide', 'music', 'resume'], wide: ['print', 'full', 'effects', 'resume'], full: ['wide', 'over', 'effects', 'resume'],
-  export: ['effects', 'export', 'resume', 'import'], import: ['effects', 'import', 'export', 'over'], over: ['full', 'over', 'import', 'resume'],
-  before: ['shake', 'resume', 'shake', 'music'], resume: ['before', 'night', 'print', 'music'], night: ['resume', 'over', 'over', 'effects'],
+  export: ['how', 'export', 'resume', 'import'], import: ['effects', 'import', 'export', 'over'], over: ['full', 'over', 'import', 'resume'],
+  before: ['shake', 'resume', 'shake', 'music'], resume: ['before', 'night', 'print', 'music'], night: ['resume', 'over', 'over', 'effects'], how: ['music', 'export', 'resume', 'music'],
 };
 const ARROWS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
 const STEP = 0.05;
@@ -74,6 +77,8 @@ export class Menu {
   private readonly photo = new PeopleView({ max: 3 });
   private readonly people: PersonDraw[];
   private readonly field: Field;
+  /** Made when somebody asks. */
+  private how: How | null = null;
   private readonly off: (() => void)[] = [];
 
   private opened = false;
@@ -126,6 +131,8 @@ export class Menu {
   constructor(
     private readonly app: GameApp,
     private readonly calls: MenuCalls = {},
+    /** The pictures of the interface, for the page that explains it. Without them it paints its own. */
+    private readonly ui?: UiArt,
   ) {
     this.art = paintMenu();
     const { source } = this.art;
@@ -177,6 +184,7 @@ export class Menu {
     this.field.destroy();
     for (const b of [this.under, this.roof, this.back, this.backPrint, this.front, this.frontPrint]) b.destroy();
     this.photo.destroy();
+    this.how?.destroy();
     this.prints.destroy();
     this.art.texture.destroy(true);
     this.view.destroy({ children: true });
@@ -368,7 +376,7 @@ export class Menu {
   }
   private list(): readonly Item[] {
     if (!this.page) return ORDER.filter((i) => (i !== 'before' || this.before) && (i !== 'night' || this.night));
-    return this.page === 'done' ? ['go'] : this.page === 'replace' || this.page === 'before' ? ['go', 'no'] : ['field', 'go', 'no'];
+    return this.page === 'done' || this.page === 'how' ? ['go'] : this.page === 'replace' || this.page === 'before' ? ['go', 'no'] : ['field', 'go', 'no'];
   }
   private local(x: number, y: number): [number, number] {
     return [(x - this.at.x) / this.at.scale, (y - this.at.y) / this.at.scale];
@@ -385,7 +393,7 @@ export class Menu {
     for (const k of KNOBS) if (Math.hypot(lx - V[k].x, ly - V[k].y) < (k === 'shake' ? V.small : V.knob) + 24) return k;
     for (const [i, l] of LEVERS.entries()) if (Math.abs(lx - V.switches[i]!) < 72 && Math.abs(ly - V.lever - 4) < 112) return l;
     const box = (r: { x: number; y: number; w: number; h: number }): boolean => Math.abs(lx - r.x) < r.w / 2 + 6 && Math.abs(ly - r.y) < r.h / 2 + 8;
-    return box(V.card) ? 'export' : box(V.envelope) ? 'import' : box(V.licence) ? 'over' : this.before && box(V.tag) ? 'before' : this.night && box(V.moon) ? 'night' : box(V.sign) ? 'resume' : null;
+    return box(V.card) ? 'export' : box(V.envelope) ? 'import' : box(V.licence) ? 'over' : this.before && box(V.tag) ? 'before' : this.night && box(V.moon) ? 'night' : box(V.sign) ? 'resume' : box(V.how) ? 'how' : null;
   }
 
   // -------------------------------------------------------------------------------------------------------- what is done
@@ -429,6 +437,12 @@ export class Menu {
       case 'night':
         this.resume();
         return this.calls.night?.();
+      case 'how':
+        if (!this.how) {
+          this.how = new How(this.ui);
+          this.visor.addChildAt(this.how.view, this.visor.getChildIndex(this.frontPrint.view));
+        }
+        return this.turnTo('how');
       case 'export': {
         let text = '';
         try {
@@ -476,6 +490,7 @@ export class Menu {
     if (it === 'no') return this.shut();
     if (it !== 'go') return;
     if (this.page === 'done') return this.resume();
+    if (this.page === 'how') return this.shut();
     if (this.page === 'export') {
       void this.field.copy().then((ok) => {
         if (this.page !== 'export') return;
@@ -533,7 +548,7 @@ export class Menu {
     this.wantField = page === 'import';
     // Nobody loses a bus by pressing Enter once too often.
     this.focus = page === 'import' ? 'field' : page === 'replace' || page === 'before' ? 'no' : 'go';
-    if (page === 'replace' || page === 'before' || page === 'done') this.field.hide();
+    if (page !== 'export' && page !== 'import') this.field.hide();
   }
   /** Back from the paper to the visor; from the last question, to the text. */
   private shut(): void {
@@ -547,7 +562,7 @@ export class Menu {
     this.wantField = false;
     this.slide.target = 0;
     this.field.hide();
-    this.focus = from === 'import' ? 'import' : from === 'before' || this.wreck ? 'before' : 'export';
+    this.focus = from === 'how' ? 'how' : from === 'import' ? 'import' : from === 'before' || this.wreck ? 'before' : 'export';
     this.wreck = false;
     this.sound('hover');
   }
@@ -594,6 +609,7 @@ export class Menu {
     this.rip(dt);
     if (!this.opened && !this.view.visible) return;
     this.pose();
+    this.frame = dt;
     this.photo.update(this.people, dt);
     this.prints.draw(() => this.draw());
     this.lay();
@@ -645,6 +661,9 @@ export class Menu {
 
   // ---------------------------------------------------------------------------------------------------------------- draw
 
+  /** Seconds since the last picture. */
+  private frame = 0;
+
   private draw(): void {
     const all = [this.under, this.roof, this.back, this.backPrint, this.front, this.frontPrint];
     for (const b of all) b.begin();
@@ -652,6 +671,7 @@ export class Menu {
     this.drawVisor();
     this.drawPapers();
     this.drawSign();
+    if (this.how) this.how.view.visible = this.shown === 'how' && this.slide.value > 0.004;
     if (this.keys && !this.page) this.ring(this.focus as OnVisor);
     if (this.slide.value > 0.004) this.drawSheet();
     for (const b of all) b.end(this.time);
@@ -703,6 +723,13 @@ export class Menu {
     b.pic(pic.catHead!, { x: cx + wob * 60 + shiver * 0.6, y: cy - 60 - Math.abs(wob) * 18, rot: wob * 1.6 });
 
     this.drawDial();
+    {
+      const up = this.lift.get('how') ?? 0;
+      const rot = 0.03 * (1 - up);
+      const s = 1 + 0.05 * up - (this.held === 'how' ? 0.06 : 0);
+      b.pic(up > 0.5 ? pic.howHot! : pic.how!, { x: V.how.x, y: V.how.y, rot, sx: s });
+      this.text(t, W.how, V.how.x + 20, V.how.y + 9, 25, INK, { font: 'Tabela Display', rot, scale: s });
+    }
     for (const k of KNOBS) {
       const c = V[k];
       const name = k === 'shake' ? 'knobS' : 'knob';
@@ -867,6 +894,7 @@ export class Menu {
     } else if (i === 'over') p = box(V.licence.x, V.licence.y - 4, V.licence.w, V.licence.h);
     else if (i === 'before') p = box(V.tag.x, V.tag.y, V.tag.w, V.tag.h);
     else if (i === 'night') p = box(V.moon.x, V.moon.y, V.moon.w, V.moon.h);
+    else if (i === 'how') p = box(V.how.x, V.how.y, V.how.w, V.how.h);
     else if (i === 'resume') p = box(V.sign.x, V.sign.y, V.sign.w + 16, V.sign.h);
     else if (i === 'field') return;
     else p = box(V.switches[LEVERS.indexOf(i)]!, V.lever + 5, 126, 214);
@@ -878,7 +906,7 @@ export class Menu {
   }
 
   private buttonX(i: 'go' | 'no'): number {
-    return this.shown === 'done' ? 0 : i === 'go' ? -160 : 160;
+    return this.shown === 'done' || this.shown === 'how' ? 0 : i === 'go' ? -160 : 160;
   }
 
   private drawSheet(): void {
@@ -891,11 +919,17 @@ export class Menu {
     const put = (p: Pic, x: number, y: number, s = 1): void => b.pic(p, { x: x + dx, y: y + dy, rot, sx: s });
     put(pic.sheet!, 0, 0);
     const left = -SHEET.w / 2 + 46;
+    const how = page === 'how' ? this.how : null;
     const asks = page === 'replace' || page === 'before' || page === 'done';
-    const [title, note] = page === 'export' ? (this.wreck ? [W.wreck, W.wreckNote] : [W.exportTitle, W.exportNote]) : page === 'import' ? [W.importTitle, W.importNote] : page === 'replace' ? [W.replaceTitle, ''] : page === 'before' ? [W.beforeTitle, ''] : [W.loaded.split('. ')[0] + '!', ''];
+    const [title, note] = page === 'export' ? (this.wreck ? [W.wreck, W.wreckNote] : [W.exportTitle, W.exportNote]) : page === 'import' ? [W.importTitle, W.importNote] : page === 'replace' ? [W.replaceTitle, ''] : page === 'before' ? [W.beforeTitle, ''] : how ? [W.how, ''] : [W.loaded.split('. ')[0] + '!', ''];
     this.text(t, title, left + dx, dy + (note ? -230 : -212), note ? 50 : 60, INK, { font: 'Tabela Display', align: 'left', rot });
     if (note) this.text(t, note, left + dx, dy - 194, 26, INK, { align: 'left', rot });
-    if (asks) {
+    if (how) {
+      how.view.position.set(dx, dy);
+      how.view.rotation = rot;
+      how.update(this.frame, (text, x, y, size, color, o = {}) => this.text(t, text, x * Math.cos(rot) - y * Math.sin(rot) + dx, y * Math.cos(rot) + x * Math.sin(rot) + dy, size, color, { font: 'Tabela Display', ...o, rot: (o.rot ?? 0) + rot }));
+      HOW.steps.forEach((step, i) => wrap(step, 212, 27, 'Tabela Display').forEach((l, j) => this.text(t, l, PLACES[i]! + dx, dy + 52 + j * 31, 27, INK, { font: 'Tabela Display', rot })));
+    } else if (asks) {
       // The postcard of the other bus: it stays, or it has arrived.
       const bob = 0.03 * Math.sin(this.time * 2.2);
       const card = this.art.pic.card!;
@@ -910,10 +944,10 @@ export class Menu {
         this.text(t, W.loaded.slice(W.loaded.indexOf('. ') + 2), dx, dy + 126, 34, INK, { rot });
       }
     } else if (this.message) this.text(t, this.message, dx, dy + 134, 32, this.bad ? mix(TOMATO, INK, 0.25) : mix(0x12a6a0, INK, 0.35), { font: 'Tabela Display', rot });
-    const go = page === 'export' ? W.copy : page === 'import' ? W.load : page === 'replace' ? W.replace : page === 'before' ? W.bringBack : W.goOn;
+    const go = page === 'export' ? W.copy : page === 'import' ? W.load : page === 'replace' ? W.replace : page === 'before' ? W.bringBack : how ? W.back : W.goOn;
     const no = page === 'export' ? W.back : page === 'import' ? W.cancel : W.keep;
     for (const i of ['go', 'no'] as const) {
-      if (i === 'no' && page === 'done') continue;
+      if (i === 'no' && (page === 'done' || how)) continue;
       const hot = this.lift.get(i) ?? 0;
       const s = 1 + 0.05 * hot - (this.held === i ? 0.05 : 0);
       put(pic[`btn${i === 'go' ? 'Go' : 'No'}${hot > 0.5 ? 'Hot' : ''}`]!, this.buttonX(i), BUTTON_Y, s);
@@ -927,7 +961,7 @@ export class Menu {
     const { x, y, scale: s } = this.at;
     const at = (p: { x: number; y: number }): { x: number; y: number } => ({ x: x + p.x * s, y: y + p.y * s });
     const places: Record<string, { x: number; y: number }> = {
-      music: at(V.music), effects: at(V.effects), shake: at(V.shake), export: at(V.card), import: at(V.envelope), over: at(V.licence), before: at(V.tag), night: at(V.moon), resume: at(V.sign),
+      music: at(V.music), effects: at(V.effects), shake: at(V.shake), export: at(V.card), import: at(V.envelope), over: at(V.licence), before: at(V.tag), night: at(V.moon), resume: at(V.sign), how: at(V.how),
       go: at({ x: this.buttonX('go'), y: SHEET_Y + BUTTON_Y }), no: at({ x: this.buttonX('no'), y: SHEET_Y + BUTTON_Y }), field: at({ x: 0, y: SHEET_Y - 40 }),
     };
     LEVERS.forEach((l, i) => (places[l] = at({ x: V.switches[i]!, y: V.lever })));

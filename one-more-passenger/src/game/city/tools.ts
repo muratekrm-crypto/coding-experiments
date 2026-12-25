@@ -67,7 +67,15 @@ export class Tools {
     const { stage, giant, ropes, own } = this;
     const v = stage.app.visible;
     const { stamping } = this.grip;
-    this.stamp.visible = stamping !== null;
+    // The hand is elsewhere, and yet nothing goes without it: then it knocks by itself.
+    const lies = stamping ? null : this.grip.field;
+    this.stamp.visible = stamping !== null || lies !== null;
+    if (lies) {
+      const hop = Math.abs(Math.sin(this.time * 5));
+      this.stamp.position.set(lies.x, lies.y - 6 - 40 * hop);
+      this.stamp.rotation = 0.16 * Math.sin(this.time * 5);
+      this.stamp.scale.set(own.stamp * 1.45);
+    }
     if (stamping) {
       const up = 1 - stamping.down;
       this.stamp.position.set(stamping.x, stamping.y - 34 * up);

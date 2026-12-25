@@ -330,7 +330,8 @@ export class GiantView {
     d.way = p.way ?? null;
     d.press = p.press ?? 0;
     // Where one has to go by its breath and not by that of the bus, one has to see it.
-    d.breath = (p.breath ?? 0) * (this.kind === 'airliner' || this.kind === 'tower' ? 2.6 : 1);
+    const air = p.breath ?? 0;
+    d.breath = air * (this.kind === 'airliner' ? (air > 0 ? 17 : 9) : this.kind === 'tower' ? 2.6 : 1);
     d.wave = p.wave ?? null;
     d.lean = (p.lean ?? 0) + (p.slosh ?? 0) * 0.55;
     // On soap nothing stands still: the foot slides one way and the domes go the other.
@@ -703,7 +704,8 @@ export class GiantView {
   private stamps(): void {
     const { stamps } = this.pose;
     if (!stamps?.length || !this.atlas.pics.stamp) return;
-    const [x0, y0, x1, y1] = this.extent();
+    // Where they came down has been measured on the box, as everything has.
+    const [x0, y0, x1, y1] = this.art.box;
     for (const s of stamps) {
       const age = s.age ?? 1;
       const x = x0 + (x1 - x0) * s.u;

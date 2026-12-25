@@ -155,14 +155,6 @@ export class Colossus {
     const l = stage.onBus(p.x * k + this.left / SCALE / stage.k, p.y * k);
     return stage.toScreen(l.x, l.y);
   }
-  /** And back. */
-  find(x: number, y: number): Spot {
-    const { stage, scale } = this;
-    const p = stage.toRoom(x, y);
-    const o = stage.rig.toRoom(p.x - stage.rig.x - this.left / SCALE / stage.k, p.y);
-    const k = stage.dough.k / scale;
-    return { x: o.x * k, y: o.y * k };
-  }
   /** Pixels for each of its units. */
   get unit(): number {
     const { stage, scale } = this;
@@ -176,6 +168,28 @@ export class Colossus {
     const [l, t, r, b] = view.art.box;
     view.body.spot(l + (r - l) * u, t + (b - t) * v, this.o);
     return this.see(this.o);
+  }
+  /** The other way round: which place of the drawing is seen there, however it is bent. `near` = pixels beside it that still count; null = none. */
+  under(x: number, y: number, near: number): { u: number; v: number } | null {
+    let [u, v, far, step] = [0.5, 0.5, Infinity, 0.1];
+    for (let pass = 0; pass < 3; pass++, step /= 4) {
+      const [cu, cv] = [u, v];
+      const n = pass === 0 ? 5 : 4;
+      for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
+        const p = this.on(Math.min(1, Math.max(0, cu + i * step)), Math.min(1, Math.max(0, cv + j * step)));
+        if (!p) return null;
+        const d = Math.hypot(p.x - x, p.y - y);
+        if (d < far) [u, v, far] = [Math.min(1, Math.max(0, cu + i * step)), Math.min(1, Math.max(0, cv + j * step)), d];
+      }
+    }
+    return far <= near ? { u, v } : null;
+  }
+  /** The highest part of a house that is still outside, and the way down along it. */
+  roof(): (Spot & { angle: number }) | null {
+    const v = Math.min(0.55, 0.06 + 0.8 * (this.pose.door ?? 0));
+    const a = this.on(0.5, v);
+    const b = this.on(0.5, v + 0.14);
+    return a && b && { x: a.x, y: a.y, angle: Math.atan2(b.y - a.y, b.x - a.x) };
   }
   get mouth(): Spot | null {
     const { view } = this;

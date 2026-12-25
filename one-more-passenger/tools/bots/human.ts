@@ -170,7 +170,8 @@ export class Human implements Player {
     }
     if (bus.trip !== this.load) {
       this.load = bus.trip;
-      this.nerve = dice.normal(...h.nerve);
+      // Where whole houses go in, whoever is careful leaves a little earlier.
+      this.nerve = dice.normal(...h.nerve) - (see.city && h.careful ? 0.07 : 0);
       this.bold = h.careful ? 1.15 : 1;
       this.tight = h.dive ? dice.normal(h.dive.tight, h.dive.sure) : 9;
       this.goal = this.pull = null;
@@ -216,7 +217,7 @@ export class Human implements Player {
     }
     if (h.idle && see.belly && deep === 0) return this.watchOthers(see);
     if (!this.goal) {
-      if (!this.rule.stay && see.mayPullAway && (this.hint.leave || this.enough(see) || this.knack.both || bus.queue.length === 0)) {
+      if (!this.rule.stay && see.mayPullAway && (this.hint.leave || this.rule.full || this.enough(see) || this.knack.both || bus.queue.length === 0)) {
         // It is not the people, it is the air: then rather once more into the dough.
         const air = see.belly?.air ?? 0;
         const more = h.dough && this.strokes < 4 && air > (this.hint.flat ? 0.006 : this.hint.leave ? 1 : h.dough.last);
@@ -226,7 +227,7 @@ export class Human implements Player {
       if (this.rule.off || bus.queue.length === 0) return h.dough ? (this.reachIn(see, 1.5) ?? null) : null;
       this.goal = this.plan(see);
     }
-    if (this.rule.place !== undefined || this.rule.tap) {
+    if (this.rule.place !== undefined || this.rule.tap !== undefined) {
       // Air first, if there is much of it: once the hand is on the giant it stays there.
       const first = h.dough && see.belly!.air > 2 * h.dough.last ? this.reachIn(see, 2) : undefined;
       if (first === undefined) return this.reach(see);
@@ -441,13 +442,15 @@ export class Human implements Player {
     if (shout) return shout;
     if (this.left(see) > 0 || bus.phase !== 'board') return null;
     if (h.careful && !this.daring(see) && see.risk + dice.normal(0, h.eye) >= 0.985) {
+      // The next one here would be too big. With three quarters of the room taken it is time to go rather than to wait for a small one.
+      if (this.rule.place !== undefined && see.mayPullAway && see.live().fill > 0.7) return this.done(now, { type: 'pullAway' });
       if (this.rule.place !== undefined && this.bold >= 1 && !this.enough(see)) {
-        [this.bold, this.goal] = [0.5, null];
+        [this.bold, this.goal] = [0.7, null];
         return { type: 'aim', opening: null };
       }
       // Too tight for now. Is it ever going to be better?
       if (hand.held > 2 * breath.period || this.enough(see)) return see.mayPullAway ? this.done(now, { type: 'pullAway' }) : { type: 'endShove' };
-      this.goal = { place: breath.bar + 1 + breath.exhale + BEAT, off: dice.normal(h.late, h.uneven) };
+      this.goal = { place: this.rule.place ?? breath.bar + 1 + breath.exhale + BEAT, off: dice.normal(h.late, h.uneven) };
       return null;
     }
     if (this.hint.hold) {
@@ -473,8 +476,8 @@ export class Human implements Player {
     const { least = 0.2, single } = this.hint;
     const soonest = Math.max(bus.hand?.reach ?? 0, bus.next) + least;
     if (single) return { place: breath.bar + (breath.phase < 0.4 ? 0.5 : 1.5), off: 0 };
-    if (h.ear === 'none' && this.rule.place === undefined && !this.rule.tap || (!see.city && see.live().crowd < h.hasty)) return { at: state.time + soonest - 0.2 + this.between(...h.press) };
-    if (this.rule.tap) return { at: state.time + soonest - 0.1 + this.between(0, 0.1) };
+    if (h.ear === 'none' && this.rule.place === undefined && this.rule.tap === undefined || (!see.city && see.live().crowd < h.hasty)) return { at: state.time + soonest - 0.2 + this.between(...h.press) };
+    if (this.rule.tap !== undefined) return { at: state.time + soonest - least + this.rule.tap + this.between(0, 0.06) };
     const off = dice.normal(h.late, h.uneven);
     if (this.rule.place !== undefined) return { place: this.rule.place, off };
     const place = breath.bar + breath.phase;

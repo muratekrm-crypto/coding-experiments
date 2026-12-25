@@ -137,6 +137,15 @@ async function offline() {
         if (problems(d).length || !(far.loud > -46 && far.loud < near.loud - 4)) away.push(from.at(-1));
       }
       say(!away.length, 'through a wall: heard, and far', (away.length ? away : from).join(', '));
+      // The three tricks: all of them clean and about as loud as the rest; and whoever is in there still hears the clock, but as through a wall.
+      const tricks = (await audio.call('sounds')).find((s) => s.id === 'trick').params.what.options, wrong = [], heard = [];
+      for (const what of tricks) {
+        const params = { what, n: 1 }, near = await audio.render({ sound: 'trick', params }, { full: false }), far = await audio.render({ sound: 'trick', params, depth: 1 }, { full: false });
+        const at = `${what} ${near.report.loud.toFixed(0)}, inside ${far.report.loud.toFixed(0)}`;
+        if (problems(near).length || problems(far).length || !(near.report.loud > -29 && near.report.loud < -13)) wrong.push(`${at} ${[...problems(near), ...problems(far)].join(', ')}`);
+        if (['tick', 'rings', 'lands'].includes(what)) heard.push([at, far.report.loud > -34 && far.report.loud < near.report.loud - 1]);
+      }
+      say(!wrong.length && heard.every(([, ok]) => ok), `${tricks.length} sounds of the three tricks, clean, and the clock is heard through the wall`, [...wrong, ...heard.map(([at]) => at)].join('; '));
     }
     if (ACT !== 2 && ACT !== 3 && ACT !== 4) {
       const cut = (n, from = 0.05, to = 0.9) => [n + from, n + to];

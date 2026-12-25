@@ -78,7 +78,8 @@ export const TARGETS: Readonly<Record<number, Readonly<Record<string, Target>>>>
     expert: { ...huge, minutes: [45, 66], dry: [0, 7] },
     gentle: { minutes: [55, 90] },
     deaf: { minutes: [50, 90] },
-    masher: { minutes: [62, 110] },
+    // Hammering is the worst that one can do in every district. It gets there.
+    masher: { minutes: [85, 135] },
     timid: { minutes: [60, 110] },
     burster: { minutes: [80, 180] },
     dry: { minutes: [55, 90] },

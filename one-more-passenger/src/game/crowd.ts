@@ -871,6 +871,16 @@ export class Crowd {
     this.walkers.add(way, { id: this.strays++, x, y, vx: 0, vy: 0, tilt: 0, rest, ray, spin } as unknown as Bean, look, 'flying', null, o);
   }
 
+  /** A parcel has torn in the street at x, in units of the room: `n` of those who were in it sit there and see stars. They get up by `walkers.rise`. */
+  topple(x: number, y: number, n: number, rest: number): void {
+    for (let i = 0; i < n; i++) {
+      const one = this.one(this.strays % 997);
+      if (!one) return;
+      const own = (i * 0.618034 + 0.2) % 1;
+      this.stray('spilled', one.look, x + (own - 0.5) * 120, y - 60 * ((i * 0.5698) % 1), rest, { dir: -1, lane: 0.25 + 0.75 * ((i * 0.754877) % 1), vx: (own - 0.5) * 1100, vy: -380 - 620 * ((i * 0.381966) % 1) });
+    }
+  }
+
   private stepLeaving(dt: number): void {
     for (const p of this.people.values()) {
       if (p.role !== 'leaving') continue;

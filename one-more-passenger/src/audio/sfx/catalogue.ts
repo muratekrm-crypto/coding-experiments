@@ -1,4 +1,5 @@
 import type { BusId } from '../engine.ts';
+import { TRICK_SOUNDS } from './act3.ts';
 import { GESTURES, GIANTS } from './act4.ts';
 import { ALBUM_SOUNDS, NIGHT_SOUNDS } from './paper.ts';
 import type { Sfx } from './index.ts';
@@ -117,6 +118,7 @@ const LIST = {
   tube: row('The bus inside', 'shot', 'Speaking tube', 'Go! Thoomp, three bends, clonk', { call: flag(true), level: deck }),
   doorbell: row('The bus inside', 'shot', 'Doorbell', 'It gets tight out there', { urgent: flag(false) }),
   calling: row('The bus inside', 'shot', 'Somebody calls', 'Knuckles on the inside of the glass', { first: flag(false) }),
+  trick: row('The bus inside', 'shot', 'Three tricks', 'The roof, the rope, the parcel that ticks', { what: choice(TRICK_SOUNDS, 'lands'), n: num(1, 0, 3, 1), force: num(0.5) }),
   // Act IV
   giant: row('The city', 'hold', 'A building in the door', 'Every kind out of its own stuff', { kind, force: num(0.6), strain: num(0.3), door: num(0.4) }),
   bite: row('The city', 'shot', 'Some of it is in', 'FWUMP, and what it says', { kind, part: num(0.4), grade: choice(['good', 'perfect', 'dull']), streak: num(1, 1, 9, 1), cry: flag(true), light: flag(false) }),

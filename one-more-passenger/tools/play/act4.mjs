@@ -20,8 +20,10 @@ async function shove(h, { by = 'mouse', hasty = false } = {}) {
   }
   const { rules, rule } = s.city.glance;
   if (rules.includes('stamps')) {
-    for (let n = 0; n < 3; n++) {
-      await h.mouse.click(WALL.x + 90 * n, WALL.y + 30 * (n % 2));
+    for (let n = (await h.state()).city.glance.rule.stamps ?? 0; n < 3; n++) {
+      // The first bus with the mouse, where the fields are empty; and whatever hangs in the door by key.
+      if ((s.city.giant.door ?? 0) < 0.3) await h.mouse.click(WALL.x + 90 * n, WALL.y + 30 * (n % 2));
+      else await h.key.press('KeyF', 20);
       await h.step(150);
     }
   } else if (rules.includes('floors')) {
@@ -35,10 +37,10 @@ async function shove(h, { by = 'mouse', hasty = false } = {}) {
     await h.mouse.move(260, 800, { ms: 40 });
     await h.mouse.down();
   } else await h.key.down('Space');
-  await h.step(hasty ? 120 : 330);
+  await h.step(hasty ? 400 : 330);
   if (!hasty) {
     const laps = rule.laps !== undefined ? 2 : 0;
-    await h.until(`(s) => s.game.phase !== 'board' || s.game.scream !== null || (s.city.light > 0.84 && (s.city.glance.rule.laps ?? 0) >= ${laps})`, { max: 14000, every: 16 }).catch(() => null);
+    await h.until(`(s) => s.game.phase !== 'board' || s.game.scream !== null || (s.city.light > ${laps ? 0.5 : 0.84} && (s.city.glance.rule.laps ?? 0) >= ${laps})`, { max: 14000, every: 16 }).catch(() => null);
   }
   if (by === 'mouse') await h.mouse.up();
   else await h.key.up('Space');
@@ -208,7 +210,7 @@ export default async (page, h) => {
   if (wanted.includes('burst')) {
     s = await begin(h, { at: 'campus', aboard: 20000, change: (g) => (g.money = 0) });
     const kept = 185000;
-    for (let i = 0; i < 90 && s.game.phase === 'board'; i++) s = await shove(h, { hasty: true });
+    for (let i = 0; i < 200 && s.game.phase === 'board'; i++) s = await shove(h, { hasty: true });
     expect(s.game.phase === 'burst', `it bursts: ${s.game.phase}`);
     await h.step(450);
     await shot('burst');
@@ -304,7 +306,7 @@ export default async (page, h) => {
       await h.step(1500);
       expect((await h.state()).below.depth === 1, 'the hand is still in there');
       s = await begin(h, { at: 'campus', aboard: 20000 });
-      for (let i = 0; i < 90 && s.game.phase === 'board'; i++) s = await shove(h, { hasty: true });
+      for (let i = 0; i < 200 && s.game.phase === 'board'; i++) s = await shove(h, { hasty: true });
       await h.step(700);
       await again('in a burst');
       await h.until(OUTER, { max: 12000 });

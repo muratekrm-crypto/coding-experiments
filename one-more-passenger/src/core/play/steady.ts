@@ -82,7 +82,7 @@ export class SteadyHand implements Player {
     if (hint.first) return this.then(see, hint.first, 0.4);
     if (hint.stay) return hint.off ? null : this.take(see, hint);
     const tight = see.live().crowd + (bus.trip.last?.shock ?? 0) >= nerve;
-    if (see.mayPullAway && (tight || both || bus.queue.length === 0)) {
+    if (see.mayPullAway && (tight || both || hint.full || bus.queue.length === 0)) {
       if (up) return this.then(see, { type: 'dive', to: depth - 1 });
       return taut && see.moment.quality < 0.5 ? null : this.then(see, { type: 'pullAway' });
     }
@@ -92,7 +92,7 @@ export class SteadyHand implements Player {
 
   private take(see: Sight, { tap, place }: CityHint): Command {
     this.place = place ?? null;
-    this.letGo = place !== undefined ? this.dice.normal(this.habits.late, this.habits.uneven) : see.state.time + (tap ? see.bus.next + 0.22 + Math.abs(this.dice.normal(0, 0.05)) : this.untilBeat(see));
+    this.letGo = place !== undefined ? this.dice.normal(this.habits.late, this.habits.uneven) : see.state.time + (tap !== undefined ? see.bus.next + tap + Math.abs(this.dice.normal(0, 0.03)) : this.untilBeat(see));
     return { type: 'beginShove' };
   }
 

@@ -14,6 +14,7 @@ export default async (page, h) => {
     if (s.game.perfect > 0) mark('first perfect', s);
     if (s.game.perfect > 4) mark('fifth perfect', s);
     if (s.lessons.line) mark(`chalk: ${s.lessons.line}`, s);
+    if (s.lessons.guide >= 0) mark('the hand shows how to buy', s);
     if (s.game.scream !== null) mark('first scream', s);
     if (s.game.bursts > 0) mark('first burst', s);
     if (s.game.trips > 0) mark('first fares', s);
@@ -52,9 +53,9 @@ export default async (page, h) => {
       continue;
     }
     line = s.lessons.line;
-    // They do what the chalk says after they have had the time to read it.
+    // They do what the chalk, or the small hand at the stall, says after they have had the time to read it.
     cordSince = s.lessons.line === 'cord' ? (cordSince ?? now) : null;
-    wallSince = s.lessons.line === 'wall' ? (wallSince ?? now) : null;
+    wallSince = s.lessons.guide >= 0 ? (wallSince ?? now) : null;
     if (cordSince !== null && now - cordSince > 1.4) {
       await h.mouse.move(s.hud.cord.x, s.hud.cord.y, { ms: 350 });
       await h.mouse.hold(s.hud.cord.x, s.hud.cord.y, 120);
@@ -62,7 +63,7 @@ export default async (page, h) => {
       continue;
     }
     if (wallSince !== null && now - wallSince > 1.8) {
-      const tag = s.hud.tags[s.game.offers.find((o) => o.affordable)?.hook ?? 0];
+      const tag = s.hud.tags[s.lessons.guide];
       await h.mouse.move(tag.x, tag.y, { ms: 400 });
       await h.mouse.hold(tag.x, tag.y, 90);
       await wait(900);
@@ -102,4 +103,7 @@ export default async (page, h) => {
   expect(seen['first pop'] < 15, 'the first pop within 15 s');
   expect((seen['first fares'] ?? 1e9) < 120 || (seen['first burst'] ?? 1e9) < 120, 'the end of a trip within two minutes');
   expect(s.lessons.written <= 8, 'few lines of chalk');
+  // Whoever is shown how to buy has bought something soon after.
+  const [shown, part] = [seen['the hand shows how to buy'], seen['first part']];
+  expect(shown === undefined || part !== undefined, 'a part after the hand has shown how to buy it');
 };

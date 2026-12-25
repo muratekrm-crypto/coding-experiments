@@ -36,8 +36,8 @@ const at = (game: Game, mood: string): Game => {
   });
   return game;
 };
-const stopInside = (mood: string): Game => {
-  const game = insideScene({ best: 16_000 });
+const stopInside = (mood: string, best = 16_000): Game => {
+  const game = insideScene({ best });
   game.tamper((s) => {
     s.moods.seen = Object.fromEntries([...WHOLE.moods.keys()].filter((id) => id !== mood).map((id) => [id, 1]));
     insideLayer(game).turn = { last: null, wait: 0 };
@@ -215,7 +215,7 @@ const WAYS: Partial<Record<StampId, () => Game>> = {
     return game;
   },
   match() {
-    const game = stopInside('blackout');
+    const game = stopInside('blackout', 19_000);
     for (let i = 0; i < 4; i++) shove(game, BEAT);
     return game;
   },

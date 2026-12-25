@@ -31,13 +31,21 @@ export const PARCELS = {
   ting: { n: 2, make: (r) => ting(r, 2093) },
   dong: { n: 1, make: (r) => plush.dong(r) },
   tube: { n: 2, make: (r) => plush.tube(r) },
+  tock: { n: 4, make: (r, i) => plush.tock(r, i % 2) },
+  reveille: { n: 2, make: (r) => plush.reveille(r) },
+  tin: { n: 3, make: (r) => plush.tin(r) },
 } as const satisfies Record<string, Recipe>;
 
 /** Levels in dB, all in one place. Takes come equally loud. */
 const MIX = {
   plup: -5, cloth: -5, gut: -10, groan: -8, heart: -8, strap: -9, heave: -7, stretch: -11, flop: 1.5, pat: -5, tine: -6, twang: -9, spark: -15, parcel: -4.5, relief: -1, hup: 0.5, wobble: -8,
   tear: -7, tiny: -5, toot: -13, ting: -10, dong: -1.5, tube: -4, voice: -8, knock: -9, coin: -8,
+  tock: -9, reveille: -3.5, tin: -1.5, whoosh: -8, rustle: -9, slideDown: -10,
 } as const;
+
+/** What the three tricks sound like, moment by moment: see `trick`. */
+export const TRICK_SOUNDS = ['lift', 'throw', 'lands', 'knock', 'sways', 'slides', 'opens', 'tied', 'taut', 'double', 'slips', 'tick', 'rings', 'express'] as const;
+export type TrickSound = (typeof TRICK_SOUNDS)[number];
 
 /** Folds in less than this many seconds after each other climb. */
 const QUICK = 18;
@@ -321,6 +329,85 @@ export class ParcelSounds extends MoodSounds {
         this.say(rng.pick(['ay', 'oof', 'eh'] as const), MIX.voice, undefined, { ...p, delay: at + 0.22 }, 3, 3);
       }
     });
+  }
+
+  // The three tricks
+
+  /**
+   * `lift`, `throw`, `lands`, `knock`: a parcel goes up on the roof, the `n`th; `knock` = against the breath out. `sways`: they wobble up there. `slides`, `opens`:
+   * one goes down again, and tears in the street. `tied`, `taut`, `double`, `slips`: the rope between two cords. `tick`: one stroke of the clock, `n` = which one, and
+   * `force` 0..1 how near the end is; `rings`; `express` = it has left in time. All of it happens at `level`, and what is out there is heard in here through the wall.
+   */
+  trick({ what = 'lands', n = 1, force = 0.5, ...w }: { what?: TrickSound; n?: number; force?: number } & Where = {}): void {
+    const { audio } = this, { rng, tuning } = audio, d = w.delay ?? 0, f = clamp(force), k = Math.max(0, Math.round(n));
+    const comb = (step: number, at: number, g = 0): void => void this.shot('tine', MIX.tine + g, w, { rate: note(tuning, step) / TINE_HZ, delay: d + at, rank: 4, max: 12, vary: 0.1 });
+    const rope = (step: number, at: number, g = 0): void => void this.shot('twang', MIX.twang + g, w, { rate: note(tuning, step) / TWANG_HZ, delay: d + at, rank: 4, max: 4, vary: 0.15 });
+    switch (what) {
+      case 'lift':
+        this.shot('parcel', MIX.rustle, w, { rate: 1.25, rank: 4, max: 3 });
+        this.say('eh', MIX.voice - 4, undefined, { ...w, delay: d + 0.03 });
+        break;
+      case 'throw':
+        this.shot('strap', MIX.whoosh, w, { rate: 1.3, rank: 4, max: 2 });
+        this.shout({ ...w, call: 'hop', who: 0, gain: (w.gain ?? 0) - 5 });
+        break;
+      case 'lands':
+      case 'knock':
+        // Higher with every storey: the tower is a scale.
+        this.hullShot('tin', MIX.tin + (what === 'knock' ? 1.5 : 0) + lerp(-2, 1, f), w, { rate: what === 'knock' ? 0.8 : 0.92 + 0.07 * k, rank: 6, max: 2 });
+        this.shot('parcel', MIX.parcel, w, { rate: 0.95, delay: d + 0.012, rank: 4, max: 4 });
+        if (what === 'lands') for (const [i, s] of [0, 2, 4].entries()) comb(5 + 2 * k + s, 0.09 + 0.07 * i, i === 2 ? 1 : -2);
+        else {
+          this.hullShot('creak', MIX.groan + 4, { ...w, delay: d + 0.12 }, { i: 4, rate: 0.8, rank: 4, max: 2 });
+          this.say('ay', MIX.voice, undefined, { ...w, delay: d + 0.14 });
+        }
+        break;
+      case 'sways':
+        this.shot('creak', MIX.groan - 3 + 4 * f, w, { i: clamp(Math.round(2 + 3 * f), 0, 5), rate: lerp(1.25, 1.55, f), rank: 3, max: 2 });
+        break;
+      case 'slides':
+        this.shot('strap', MIX.strap, w, { rate: 0.8, rank: 4, max: 2 });
+        this.shot('slide', MIX.slideDown, w, { delay: d + 0.08, rate: 1.1, rank: 5, max: 2 });
+        break;
+      case 'opens':
+        this.shot('parcel', MIX.parcel + 1.5, w, { rate: 0.86, rank: 5, max: 9 });
+        this.shot('tear', MIX.tear + 1, w, { delay: d + 0.03, rank: 5, max: 4 });
+        for (const [i, id] of (['oof', 'ay', 'eh'] as const).entries()) this.say(id, MIX.voice - i, undefined, { ...w, delay: d + 0.12 + 0.13 * i }, 3, 5);
+        break;
+      case 'tied':
+        this.shot('strap', MIX.strap, w, { rate: 1.1, rank: 4, max: 2 });
+        rope(0, 0.12);
+        rope(4, 0.24);
+        break;
+      case 'taut':
+        this.shot('stretch', MIX.stretch + 3, w, { i: 2, cut: 0.22, rank: 4, max: 2 });
+        for (const [i, s] of [0, 2, 4, 7].entries()) rope(s, 0.1 + 0.06 * i, i === 3 ? 2 : 0);
+        break;
+      case 'double':
+        for (const [i, s] of [0, 7].entries()) {
+          rope(s, 0.1 * i, 2);
+          this.shot('flop', MIX.flop - 3, w, { i: 2 + i, rate: 1 + 0.22 * i, delay: d + 0.1 * i, rank: 5, max: 3 });
+        }
+        for (const [i, s] of [0, 2, 4, 7, 9, 11, 14].entries()) comb(5 + s, 0.2 + 0.048 * i, -1);
+        break;
+      case 'slips':
+        for (const [i, s] of [4, 2, 0].entries()) rope(s, 0.11 * i, 1 - i);
+        this.say('hmm', MIX.voice, undefined, { ...w, delay: d + 0.36 });
+        break;
+      case 'tick':
+        this.hullShot('tock', MIX.tock + lerp(0, 6, f), w, { i: (k % 2) + 2 * rng.int(2), rate: lerp(1, 1.12, f), dull: audio.depth > 0.5 ? 1150 : undefined, rank: 4, max: 3, vary: 0.2 });
+        break;
+      case 'rings':
+        this.hullShot('reveille', MIX.reveille, w, { rate: 1, dull: audio.depth > 0.5 ? 1900 : undefined, rank: 7, max: 1 });
+        this.shot('flop', MIX.flop, w, { i: 6, rate: 0.8, delay: d + 0.62, rank: 5, max: 3 });
+        this.boing({ ...w, size: 1.6, delay: d + 0.64 });
+        this.say('ay', MIX.voice, undefined, { ...w, delay: d + 0.7 });
+        break;
+      case 'express':
+        for (const [i, s] of [11, 11, 14, 18].entries()) this.shot('ting', MIX.ting + 4 + (i === 3 ? 1.5 : 0), w, { rate: note(tuning, s) / 2093, delay: d + [0, 0.1, 0.2, 0.36][i]!, rank: 5, max: 5, vary: 0.1 });
+        for (let i = 0; i < 4; i++) this.shot('coin', MIX.coin - i, w, { rate: note(tuning, 2 + 2 * i) / 293.66, delay: d + 0.4 + 0.06 * i, rank: 3, vary: 0.1, max: 8 });
+        break;
+    }
   }
 
   // Who helps, and who calls

@@ -243,3 +243,43 @@ export function* tube(r: Rng): Slow<Buf> {
   }
   return finish(lowpass(warm(out, 1.15), 6500) as Buf, SR, 0.0005, 0.08);
 }
+
+/** The alarm clock that somebody has packed: a tooth falls on a wheel in a hollow tin box. 0: tick, 1: tock, lower. Its body is low enough to come through a wall. */
+export function tock(r: Rng, low: number): Buf {
+  const out = seconds(0.16), n = new Noise(r), k = (low ? 0.8 : 1) * r.range(0.985, 1.015);
+  const box = new Modes([{ f: 470 * k, tau: 0.02, gain: 1 }, { f: 1130 * k, tau: 0.011, gain: 0.62 }, { f: 2650 * k, tau: 0.005, gain: 0.4 }, { f: 5200 * k, tau: 0.0024, gain: 0.3 }]);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    // The tooth, and 9 ms later the wheel falls back on it.
+    out[i] = box.tick(n.tick() * (hit(0.0002, 0.0008)(t) + 0.45 * (t > 0.009 ? hit(0.0002, 0.0009)(t - 0.009) : 0)));
+  }
+  return finish(lowpass(warm(out, 1.15), 9000) as Buf, SR, 0.0002, 0.03);
+}
+
+/** It rings: a little hammer between two bells that are not quite the same, and the whole clock dances on what it stands on. */
+export function reveille(r: Rng): Buf {
+  const long = 0.95, out = seconds(1.5), n = new Noise(r);
+  const bells = [1870, 2120].map((f) => new Modes([[1, 0.16, 1], [2.76, 0.07, 0.45], [5.4, 0.025, 0.2]].map(([m, tau, gain]) => ({ f: f * m!, tau: tau!, gain: gain! }))));
+  const box = new Modes([{ f: 240, tau: 0.018, gain: 0.9 }, { f: 520, tau: 0.012, gain: 0.7 }]);
+  let [next, side, knock] = [0, 0, 0];
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    if (t >= next && t < long) [next, side, knock] = [t + 0.031 * r.range(0.93, 1.07) * (1 + 0.5 * smooth(0.75, long, t)), 1 - side, 1];
+    knock *= 0.982;
+    const x = knock > 0.02 ? knock * n.tick() * smooth(0, 0.02, t + 0.01) : 0;
+    out[i] = 0.75 * bells[0]!.tick(side ? 0 : x) + 0.75 * bells[1]!.tick(side ? x : 0) + 0.8 * box.tick(x);
+  }
+  return finish(lowpass(warm(out, 1.3), 7500) as Buf, SR, 0.0004, 0.15);
+}
+
+/** Something soft and heavy comes down on a tin roof: whump, the sheet buckles and springs back. */
+export function tin(r: Rng): Buf {
+  const out = seconds(0.62), n = new Noise(r), k = r.range(0.95, 1.05);
+  addTone(out, 0, 0.3, (t) => k * (62 + 74 * Math.exp(-t / 0.028)), (t) => 1.05 * hit(0.002, 0.075)(t), { h2: 0.35 });
+  const sheet = new Modes([{ f: 176 * k, tau: 0.09, gain: 0.8 }, { f: 293 * k, tau: 0.07, gain: 0.55 }, { f: 415 * k, tau: 0.05, gain: 0.4 }, { f: 890 * k, tau: 0.03, gain: 0.25 }, { f: 1720 * k, tau: 0.016, gain: 0.14 }]);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    out[i]! += 0.8 * sheet.tick(n.tick() * (hit(0.0006, 0.004)(t) + 0.6 * (t > 0.115 ? hit(0.0008, 0.003)(t - 0.115) : 0)));
+  }
+  return finish(lowpass(warm(out, 1.5), 5200) as Buf, SR, 0.0004, 0.05);
+}

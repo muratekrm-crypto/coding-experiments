@@ -80,6 +80,8 @@ export class Dough {
   /** Extra air in the dough that is about to become a pfft: for the view of whoever kneads. */
   readonly necks: Neck[] = [];
   readonly pockets: Pocket[] = [];
+  /** So high is what stands on the roof, in units of the bus: the camera steps back for it. See `tricks-roof.ts`. */
+  stack = 0;
   /** How much it is pressed from outside: conductors, a low bridge. */
   squash = 0;
   private readonly pose: BellyPose = { size: 1.5, strain: 0, state: 'idle', plate: '', door: { open: 1, heat: 0, glow: 0 }, mouths: [], vents: [] };
@@ -234,7 +236,7 @@ export class Dough {
     return this.belly!.body.m.w;
   }
   get tall(): number {
-    return this.belly!.body.build.size * 585 - 150;
+    return this.belly!.body.build.size * 585 - 150 + this.stack;
   }
   /** How much further to the rear the stop stands, in units of the bus. */
   get tail(): number {

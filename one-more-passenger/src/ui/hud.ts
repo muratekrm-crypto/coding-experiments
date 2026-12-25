@@ -1,4 +1,5 @@
 import { Container } from 'pixi.js';
+import { SHOP } from '../core/data/text.ts';
 import type { GameApp } from '../engine/app.ts';
 import { approach } from '../engine/spring.ts';
 import { InkBatch } from '../render/ink.ts';
@@ -11,7 +12,7 @@ import { Count } from './count.ts';
 import { Dream } from './dream.ts';
 import { Horn } from './horn.ts';
 import { inRect, type Desk, type Rect } from './kit.ts';
-import type { HudModel } from './model.ts';
+import { short, type HudModel } from './model.ts';
 import { PartsOnBus } from './parts/index.ts';
 import { Prints } from './prints.ts';
 import { Purse } from './purse.ts';
@@ -25,6 +26,8 @@ export interface HudCalls {
   /** Buy this part. Return false if it was not sold: the part shakes its head. */
   buy?: (id: string) => boolean | void;
   pause?: () => void;
+  /** The light over a part has gone on: the money is enough now. */
+  lit?: () => void;
   /** Out to the bus of this level. */
   out?: (level: number) => void;
   /** Into the speaking tube: the outermost bus shall pull away. */
@@ -43,8 +46,10 @@ export interface HudPlaces {
   driver: { x: number; y: number };
 }
 
-/** Under this line there is only road, whatever bus stands there: the wheels end here. */
-const ROAD = 966;
+/** Under this line there is only road and the feet of the wheels, whatever bus stands there. */
+const ROAD = 940;
+/** So much of the foot of the window, at the left edge, belongs to the booklet of the album. */
+const BOOKLET = 118;
 
 export type HudSpot = 'cord' | 'part' | 'pause' | 'above' | 'horn';
 export const HUD_PIECES = ['count', 'cord', 'sign', 'purse', 'dream', 'shelf'] as const;
@@ -127,7 +132,14 @@ export class Hud {
     this.view.addChild(this.chalk.view, this.sign.people.view, desk.back.view, desk.backPrint.view, desk.front.view, desk.frontPrint.view);
     this.cord.onPull = () => this.calls.pullAway?.();
     this.shelf.onBuy = (id) => this.calls.buy?.(id);
-    this.shelf.onShort = () => this.purse.short();
+    this.shelf.onShort = (missing) => {
+      this.purse.short();
+      this.sell(SHOP.short(short(Math.max(1, Math.ceil(missing)))), this.shelf.asked);
+    };
+    this.shelf.onLit = () => {
+      this.purse.lean();
+      this.calls.lit?.();
+    };
     this.off = app.events.on('resize', () => this.layout());
     this.layout();
   }
@@ -200,21 +212,26 @@ export class Hud {
     const under = this.tall && dream.at.x + 172 * s > right - this.corner.w * s ? this.corner.h : 0;
     dream.at.y = top + ((this.tall ? 104 : 112) + under) * s + spare * 0.42 - 300 * s * out('dream');
 
-    // At the foot: the parts between the wheels, the purse in front of the bus.
+    // At the foot: the parts before the wheels, the purse in front of the bus.
     const low = Math.max(0, foot - 1080);
-    // The rail stands in the road and stays under the wheels: only a taller window lets it grow.
-    shelf.at.x = (places.wheels.rear + places.wheels.front) / 2;
-    shelf.at.scale = Math.max(1, Math.min(s, (foot - ROAD) / WALL.h));
-    shelf.at.y = foot - (low > 20 ? 8 * s : 1) + 330 * s * out('shelf');
     purse.at.scale = s;
     purse.at.x = Math.min(right - 316 * s, places.wheels.front + 154 * s + Math.max(0, right - 1920) * 0.5);
     purse.at.y = foot - 14 * s + 260 * s * out('purse');
     purse.room = right - purse.at.x - 104 * s;
-    // Where the window is narrow for its height, the two would touch.
-    shelf.at.x = Math.min(shelf.at.x, purse.at.x - 80 * s - (WALL.w / 2 + 12) * shelf.at.scale);
-    shelf.at.x = Math.max(shelf.at.x, left + (WALL.w / 2 + 14) * shelf.at.scale);
+    // The rail stands in the road and hides no more of the wheels than their feet: a taller window lets it grow. To its left the road stays free for
+    // chalk and for the slip of the album; only where there is much road over it, that is where they go, and it may take all but the booklet.
+    const deep = foot - ROAD > 260;
+    const edge0 = left + (deep ? BOOKLET + 8 : 420 * s);
+    const edge1 = purse.at.x - 84 * s;
+    const lowest = foot - (low > 20 ? 10 * s : 3);
+    shelf.at.scale = Math.max(0.9, Math.min(1.45, (lowest - ROAD) / WALL.h, (edge1 - edge0) / (WALL.w + 24)));
+    const half = (WALL.w / 2 + 12) * shelf.at.scale;
+    shelf.at.x = Math.max(edge0 + half, Math.min(edge1 - half, (places.wheels.rear + places.wheels.front) / 2));
+    shelf.at.y = lowest + 400 * s * out('shelf');
+    Object.assign(shelf.view, v);
     Object.assign(this.horn.at, { x: right - 118 * s, y: top + 452 * s + spare * 0.3, scale: s });
-    this.prints.sharpen(scale * renderer.resolution * s);
+    this.prints.sharpen(scale * renderer.resolution * s, true);
+    shelf.crisp = Math.ceil((shelf.at.scale / s) * 10) / 10;
     this.bubbles.scale = s;
     this.chalk.visible = v;
   }
@@ -235,7 +252,8 @@ export class Hud {
     this.sign.pauseHot = spot === 'pause';
     this.cord.hot = spot === 'cord';
     this.horn.hot = spot === 'horn';
-    this.shelf.hover = spot === 'part' ? this.shelf.hit(x, y) : -1;
+    if (spot === 'part' || (spot === null && this.shown.shelf > 0.5)) this.shelf.point(x, y);
+    else this.shelf.point(-1e5, -1e5);
     this.cord.drag(x, y);
     return spot;
   }
@@ -297,17 +315,28 @@ export class Hud {
     this.cord.shake(k);
     this.sign.shake(k * 1.4);
   }
-  /** Nobody could pay for a long time: the seller takes something off, and says so. */
-  sell(words: string): void {
+  /** The seller comes up behind what hangs on `hook`, or the first thing there is, and speaks. */
+  sell(words: string, hook?: number): void {
     this.shelf.sell(() => {
       const { x, y } = this.shelf.mouth;
       this.say(words, x, y, { who: 'seller', hold: 2.4, head: 60 * this.scale });
-    });
+    }, hook);
   }
   burst(): void {
     this.shake(1.8);
-    this.dream.pop();
+    this.purse.lose(this.dream.tear());
     this.bubbles.hush();
+  }
+
+  /** Where there is room to write on the road, from `x0` to `x1` and up from `foot`: left of the board, or over it where that is too narrow. */
+  get road(): { x0: number; x1: number; foot: number } {
+    const { shelf, shown, scale: s } = this;
+    const v = this.app.visible;
+    const x0 = v.x + BOOKLET + 8 * s;
+    const foot = v.y + v.height;
+    if (shown.shelf < 0.1) return { x0, x1: v.x + v.width - 30 * s, foot };
+    const x1 = shelf.rect.x - 26 * s;
+    return x1 - x0 > 260 * s ? { x0, x1, foot } : { x0, x1: v.x + v.width - 30 * s, foot: shelf.at.y - (WALL.h + 14) * shelf.at.scale };
   }
 
   /** What hangs there for good and must stay readable: the number, the cord, the board, the signpost, the dream. */
@@ -336,6 +365,7 @@ export class Hud {
   update(dt: number, m: HudModel): void {
     const { desk, shown } = this;
     desk.time += dt;
+    this.prints.settle(dt);
     this.within = approach(this.within, m.above.length > 0 ? 1 : 0, 0.13, dt);
     if (Math.abs(this.within - Math.round(this.within)) < 0.002) this.within = Math.round(this.within);
     this.above.update(dt, m.above, m.callsUp);
@@ -349,7 +379,10 @@ export class Hud {
     this.sign.update(dt, m, { x: this.places.door.x + 120, y: this.places.door.y + 200 });
     this.purse.update(dt, m);
     this.dream.update(dt, m);
-    this.shelf.update(dt, m);
+    this.shelf.nextAt = m.nextAt;
+    this.shelf.till.x = this.purse.mouth.x;
+    this.shelf.till.y = this.purse.mouth.y;
+    this.shelf.update(dt, m, this.purse.landed);
     this.horn.update(dt, m);
     this.bubbles.update(dt);
     this.chalk.update(dt);

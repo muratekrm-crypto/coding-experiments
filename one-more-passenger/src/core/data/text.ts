@@ -167,6 +167,54 @@ export const STREAK: readonly string[] = ['NEAT!', 'SMOOTH!', 'SHOW-OFF!', 'AFER
 /** What else is stamped: the charm has held the bus, a hundred are in. */
 export const SHOUT = { saved: 'NOT TODAY!', hundred: 'ONE HUNDRED!' } as const;
 
+/**
+ * What each part does, in two or three plain words. They stand on the board over the part, for whoever does not read the card, and on the bus when the
+ * part has been bolted on. Easy English, and the same words for the same thing: nobody should have to guess twice.
+ */
+export const DOES: Readonly<Record<string, string>> = {
+  benches: 'More room', shoehorn: 'Easy shoves', sill: 'Easy start', 'roof-rack': 'More room', 'front-door': 'More room', 'evil-eye': 'Saves the bus', 'change-tray': 'More tips',
+  'open-window': 'More room', 'mint-gum': 'Longer breath', 'second-hand': 'Two at a time', 'running-board': 'More room', megaphone: 'Breathe out!', goat: 'Calm crowd', hatch: 'New door',
+  'tip-jar': 'More tips', bathtub: 'More room', cologne: 'Longer breath', 'wide-door': 'Faster door', whistle: 'Easy timing', accordion: 'More room', horn: 'More money', tea: 'Calm crowd',
+  wardrobe: 'More room', plunger: '+1 each shove', 'disco-ball': 'More tips', suspenders: 'Steady bus', funnel: 'Better hatch', dish: 'More tips', chandelier: 'Calm crowd', piano: 'More money',
+  weld: 'More room',
+  crew: 'Shoves for you', vent: 'Lets air out', panels: 'More room', snorkels: 'Less air', revolving: 'More at once', cord: 'Drives for you', pin: 'Wider push', yoga: 'Longer breath',
+  pea: 'Crew on beat', corset: 'Steady bus', 'group-ticket': 'More money', foot: '+1 each shove', 'second-belly': 'New door', bellows: 'Lets air out', 'safety-pin': 'Saves the bus',
+  cork: 'More money', organ: 'Air pays', net: 'Lose fewer', hose: 'Easy start', skirt: 'Easy shoves', foghorn: 'All shove', piston: 'Moves the air', glove: 'Push any time', siphon: 'Air pays',
+  ballroom: 'Calm crowd', strip: 'More room',
+  string: 'Flat parcels', slide: 'Faster way in', postage: 'More money', doorbell: 'Rings for you', coach: 'More at once', 'small-tickets': 'More money', 'luggage-horn': 'Flat parcels',
+  periscope: 'More warning', 'second-small': 'Faster bus', 'parcel-press': 'Flat parcels', apprentice: 'Drives for you', mattress: 'Softer bursts', stools: 'Room inside', tube: 'Go from inside',
+  'false-floor': 'Hides a parcel', wax: 'Safe parcels', origami: 'Flat parcels', conveyor: 'Loads for you', cousin: 'Drives for you', seam: 'More room',
+  hangar: 'Bigger bites', crane: 'Lifts for you', 'wrecking-ball': 'Shoves for you', 'red-carpet': 'Easy start', confetti: 'Longer breath', 'return-tickets': 'Lose fewer', 'coffee-urn': 'Better folding',
+  windmill: 'Air pulls in', 'soap-bucket': 'Slides in', 'tow-rope': 'Pulls more in', 'oil-can': 'Fewer jams', turnstile: 'More money', hooter: 'Breathe out!', steamroller: 'More room',
+  triplicate: 'More money', 'air-bag': 'Saves the bus', lane: 'More room',
+};
+
+/** The garage, for somebody who has never bought anything there. In bubbles the mechanic speaks. */
+export const SHOP = {
+  /** Over the last hook, and stuck on what hangs there for the first time. (On the red patch of a tag is `BUTTON.buy`.) */
+  next: 'Next',
+  fresh: 'NEW',
+  hello: 'New parts for your bus!',
+  now: ['You can buy this one!', 'Click it. I bolt it on.', 'Your money is enough!'],
+  /** Somebody wants what they cannot pay for: so much is missing, and what to do about it. */
+  short: (missing: string): string => `${missing} more. Fill the bus!`,
+  /** On the card. */
+  click: 'Click to buy',
+  need: (missing: string): string => `You need ${missing} more`,
+  /** Over the last hook: so many people at once make it come; or nobody knows. */
+  at: (people: string): string => `Get ${people} people on board!`,
+  later: 'It comes later.',
+} as const;
+
+/** What the money is about: under the purse, under the cloud, and in the star on it. */
+export const MONEY = { purse: 'MONEY', go: 'if you GO now', tight: 'TIGHT' } as const;
+
+/** One page behind the pause: four pictures, and under each of them a few words. */
+export const HOW = {
+  title: 'How it works',
+  steps: ['Shove people in while they breathe out.', 'Tight pays more: ×2, ×3! Too tight, and it bursts.', 'Pull GO! Now everybody pays into your purse.', 'Buy the yellow parts. They make the bus better.'],
+} as const;
+
 /** What the mechanic says when the prices come down. */
 export const HAGGLE: readonly string[] = ['Nobody buying? Ten off.', 'Fine. For you, a bit less.', 'I have children, you know.', 'My hand shakes. Less.', 'Half. My very last price.'];
 /** And when it is sold at such a price: from now on the next one costs what it says. */
@@ -260,7 +308,6 @@ export const PROMPT = {
   shove: 'Hold. Let go.',
   exhale: 'Wait for the exhale.',
   pullAway: 'Pull the cord.',
-  buy: 'Buy a part.',
   burst: 'Leave before it bursts.',
 } as const;
 

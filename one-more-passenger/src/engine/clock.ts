@@ -52,6 +52,7 @@ export class Clock {
   private raf: number | null = null;
   private last: number | null = null;
   private wasRunning = false;
+  private busy = false;
 
   constructor(private readonly source: FrameSource) {}
 
@@ -121,6 +122,17 @@ export class Clock {
     for (const fn of [...this.renderFns]) fn();
   }
 
+  /**
+   * No time passes, but every view takes its place and is drawn: when the window has changed, between two frames of the browser.
+   * False = not now: nothing has run yet, or a frame is just being made, which will see to it itself.
+   */
+  still(): boolean {
+    if (this.busy || this.frames === 0 || this.holds.has('context')) return false;
+    this.oneFrame(0);
+    this.render();
+    return true;
+  }
+
   private advance(seconds: number, frame: number): void {
     if (seconds <= 0) return this.oneFrame(0);
     // Whole frames first, then the rest; counting avoids a sliver of a frame from rounding.
@@ -131,6 +143,14 @@ export class Clock {
   }
 
   private oneFrame(dt: number): void {
+    this.busy = true;
+    try {
+      this.pass(dt);
+    } finally {
+      this.busy = false;
+    }
+  }
+  private pass(dt: number): void {
     this.left += dt;
     while (this.left >= STEP - 1e-9) {
       this.left -= STEP;

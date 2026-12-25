@@ -1,5 +1,6 @@
 import type { Breath } from '../../src/audio/engine.ts';
 import { ACT_2, ACT_3, type MusicState } from '../../src/audio/music/index.ts';
+import { TRICK_SOUNDS } from '../../src/audio/sfx/act3.ts';
 import type { Sfx } from '../../src/audio/sfx/index.ts';
 import type { Rng } from '../../src/engine/rng.ts';
 import { poke } from './scenarios-act2.ts';
@@ -23,6 +24,7 @@ export const parcelPoke = (sfx: Sfx, r: Rng): (() => unknown)[] => [
   () => sfx.stack({ height: r.next() }), () => sfx.relief({ room: r.next() }), () => sfx.shaken({ shock: 0.2, chain: r.chance(0.5) }), () => sfx.parcels({ saved: 4, lost: 3 }), () => sfx.apprentice({ what: r.pick(['takes', 'learnt', 'masters'] as const) }),
   () => sfx.tube(), () => sfx.doorbell({ urgent: r.chance(0.5) }), () => sfx.calling({ first: true }), () => sfx.burst({ people: 30, level: 1 }), () => sfx.pop({ level: 1, grade: 'perfect', streak: r.int(9) }), () => sfx.pop({ level: 2, grade: 'good' }),
   () => sfx.thud({ level: 1 }), () => sfx.scream({ level: 1, people: 40 }), () => sfx.driveOff({ level: 1 }),
+  () => sfx.trick({ what: r.pick(TRICK_SOUNDS), n: r.int(4), force: r.next() }),
 ];
 
 /** Something steady on one level, to hear nothing but the way to it. */

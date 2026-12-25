@@ -1,7 +1,7 @@
 import type { GameApp } from '../../engine/app.ts';
 import { css, INK, mix, PAPER, SUNFLOWER, TOMATO } from '../../render/palette.ts';
 
-export type Page = 'export' | 'import' | 'replace' | 'before' | 'done';
+export type Page = 'export' | 'import' | 'replace' | 'before' | 'done' | 'how';
 
 /** The one real text field of the page: here text can be selected, copied and pasted. It lies on the painted paper. */
 export class Field {

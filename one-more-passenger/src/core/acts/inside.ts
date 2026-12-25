@@ -864,7 +864,8 @@ function tricksOf(w: World, s: Inside): Pick<Insight, 'trick' | 'roof' | 'rope' 
   };
   const last = s.decks[1];
   const rope: Insight['rope'] = !known(s, 'rope') || !allowed(w, 'rope') || !last ? null : {
-    full: last.away || last.fold || !isOpen(last.bus) ? 0 : Math.min(1, w.live(last.bus).fill / TRICK.rope.fill), taut: towed(w, s) !== null, now: onTheBreath(w),
+    // Those who walked in by themselves are not enough: a bus that nobody was shoved into does not wait.
+    full: last.away || last.fold || !isOpen(last.bus) ? 0 : Math.min(last.bus.trip.last === null ? 0.9 : 1, w.live(last.bus).fill / TRICK.rope.fill), taut: towed(w, s) !== null, now: onTheBreath(w),
   };
   const clock: Insight['clock'] = s.clock && { parcel: s.clock.id, left: Math.max(0, s.clock.until - breath.bar - breath.phase), of: TRICK.clock.bars, roof: s.roof.some((r) => r.id === s.clock!.id) };
   const fresh = (id: TrickId): boolean => s.tricks[id] === 1;

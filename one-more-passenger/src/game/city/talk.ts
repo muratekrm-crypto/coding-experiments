@@ -1,5 +1,5 @@
 import type { RuleId } from '../../core/acts/cityrules.ts';
-import { CITY_BARKS, DISTRICT_TALK, GESTURES, JAMMED, PACKED, RULE_PROMPT, SPAT } from '../../core/data/text4.ts';
+import { CITY_BARKS, DISTRICT_TALK, GESTURES, JAMMED, PACKED, RULE_KEYS, RULE_PROMPT, SPAT } from '../../core/data/text4.ts';
 import type { CityKindId, DistrictId, Game, GameEvent } from '../../core/index.ts';
 import type { Hud } from '../../ui/index.ts';
 import { widthOf } from '../../ui/prints.ts';
@@ -7,14 +7,20 @@ import type { Speech } from '../speech.ts';
 import type { Spot, Stage } from '../stage.ts';
 import type { Colossus } from './giant.ts';
 
-/** Bad ones in a row, or seconds of doing nothing, until somebody writes it down; and good ones until it is known. */
-const PATIENCE = { bad: 3, idle: 13 } as const;
+/** Bad ones in a row, or seconds of doing nothing, until somebody writes it down. Where the hand has to do something new, it is said at once. */
+const PATIENCE: Readonly<Record<RuleId, { bad: number; idle: number }>> = {
+  slosh: { bad: 2, idle: 10 }, carpet: { bad: 3, idle: 10 }, wave: { bad: 1, idle: 5 }, asleep: { bad: 2, idle: 8 }, band: { bad: 2, idle: 10 },
+  soap: { bad: 2, idle: 9 }, whistle: { bad: 2, idle: 10 }, stamps: { bad: 1, idle: 3.5 }, jetlag: { bad: 1, idle: 6 }, floors: { bad: 1, idle: 3.5 },
+};
+/** And good ones until it is known. */
 const KNOWN = 2;
 /** Whoever does this has not understood yet. */
 const WRONG = new Set<string>(['rolls', 'rug', 'breaks', 'wakes', 'stumbles', 'slipped', 'crowded', 'unstamped', 'springs']);
+/** And whoever does this has. */
+const TRICK: Readonly<Record<string, RuleId | undefined>> = { glides: 'carpet', nearer: 'jetlag' };
 /** Where on the giant the line points: 0..1 from the face to the door, and from the roof to the street. */
 const POINTS: Readonly<Record<RuleId, readonly [number, number]>> = {
-  slosh: [0.5, 0.2], carpet: [0.94, 0.86], wave: [0.45, 0.06], asleep: [0.2, 0.3], band: [0.5, 0.1], soap: [0.2, 0.3], whistle: [0.6, 0.02], stamps: [0.55, 0.3], jetlag: [0.12, 0.25], floors: [0.5, 0.04],
+  slosh: [0.5, 0.2], carpet: [0.94, 0.86], wave: [0.36, -0.02], asleep: [0.2, 0.3], band: [0.5, 0.1], soap: [0.2, 0.3], whistle: [0.6, 0.02], stamps: [0.56, 0.36], jetlag: [0.16, 0.42], floors: [0.5, 0.04],
 };
 /** How likely something that happens all the time is spoken about. */
 const CHANCE: Readonly<Record<string, number>> = { sways: 0.3, glides: 0.35, held: 0.4, slipped: 0.5, whistle: 0.6, clerk: 0.25, nearer: 0.3, later: 0.5, faster: 0.6, lifts: 0.2, knocks: 0.2, winds: 0.15, slides: 0.35, opens: 0.4, unstamped: 0.7 };
@@ -32,6 +38,8 @@ export class Talk {
   readonly known = new Set<RuleId>();
   private line: RuleId | null = null;
   private name = '';
+  /** The last one was by key. */
+  keys = false;
   /** Lines written so far. */
   written = 0;
   /** Where somebody behind the window speaks. */
@@ -88,12 +96,20 @@ export class Talk {
         if (e.shove.by !== 'you' || !rule) break;
         this.idle = 0;
         const people = e.shove.parties.reduce((n, p) => n + p.people, 0);
-        const well = people >= 0.8 * this.game.live().unit || (rule === 'asleep' && people > 0 && e.shove.grade !== 'dull') || (rule === 'band' && e.shove.grade !== 'dull') || (rule === 'whistle' && people > 0);
+        const fine = people > 0 && e.shove.grade !== 'dull';
+        let well = people >= 0.8 * this.game.live().unit;
+        if (rule === 'asleep') well = fine && e.shove.charge <= 0.5;
+        else if (rule === 'band') well = fine;
+        else if (rule === 'whistle') well = people > 0;
+        // An ordinary one works here, too, and yet it is not the trick of the place: see `TRICK`.
+        else if (rule === 'jetlag') well = (city.rule.lag ?? 0) < 1;
+        else if (rule === 'carpet') well = false;
         if (well) this.well();
         else this.bad++;
         break;
       }
       case 'gesture': {
+        if (TRICK[e.what] === rule && rule) this.well();
         if (WRONG.has(e.what)) [this.bad, this.good] = [this.bad + (e.what === 'crowded' ? 0 : 1), 0];
         const lines = (GESTURES as Readonly<Record<string, readonly string[]>>)[e.what];
         if (lines && this.rest < 4.5 && this.chance(CHANCE[e.what] ?? 0.8)) this.after(0.25, () => this.say(e.what, lines, { hold: 1.5 }));
@@ -168,7 +184,7 @@ export class Talk {
     // What to do, once somebody has had the time to find out.
     const rule = city.rules[0];
     if (board && bus.scream === null) this.idle = held ? 0 : this.idle + dt;
-    const wants = board && !!rule && giant.there && !this.known.has(rule) && !city.jam && (this.bad >= PATIENCE.bad || this.idle > PATIENCE.idle || this.line === rule);
+    const wants = board && !!rule && giant.there && !this.known.has(rule) && !city.jam && (this.bad >= PATIENCE[rule].bad || this.idle > PATIENCE[rule].idle || this.line === rule);
     if (wants && giant.view) {
       if (this.line !== rule) {
         this.wipe();
@@ -176,16 +192,26 @@ export class Talk {
         this.written++;
       }
       const [u, w] = POINTS[rule];
-      const to = giant.on(u, w) ?? { x: v.x + 600, y: v.y + 600 };
-      const x = v.x + (night ? 640 : 400) * s;
-      const y = Math.min(v.y + 262 * s, giant.top - 60 * s);
-      hud.chalk.write('rule', RULE_PROMPT[rule], x, y, { size: 54 * s, to: { x: Math.max(v.x + 160 * s, to.x), y: to.y - 12 * s }, bow: 0.22 });
+      const to = (rule === 'floors' ? giant.roof() : giant.on(u, w)) ?? { x: v.x + 600, y: v.y + 600 };
+      const words = (this.keys && RULE_KEYS[rule]) || RULE_PROMPT[rule];
+      // In the sky over it, under its name. One that is as high as the picture has free sky beside it, whether it stands or lies.
+      const tall = city.giant?.kind === 'tower';
+      const size = 54 * s;
+      const half = widthOf(words, size, 'Tabela Display') / 2;
+      const x = Math.max(v.x + 30 * s + half, v.x + (night ? 640 : tall ? 0 : 400) * s);
+      const y = tall ? v.y + 330 * s : Math.max(v.y + 262 * s, Math.min(v.y + 330 * s, giant.top - 90 * s));
+      hud.chalk.write('rule', words, x, y, { size, to: { x: Math.max(v.x + 160 * s, to.x), y: to.y - 12 * s }, bow: tall ? -0.16 : 0.22 });
     } else if (this.line) this.wipe();
 
     // Small talk.
     if (board && !held && at && giant.state === 'stands' && speech.bored && this.rest <= 0 && !this.line) this.say(`bark ${at.kind}`, CITY_BARKS[at.kind as CityKindId]);
   }
 
+  /** What one does here has been understood. */
+  get knows(): boolean {
+    const rule = this.game.city?.rules[0];
+    return rule !== undefined && this.known.has(rule);
+  }
   /** Who is at the door, by name. */
   get who(): string | null {
     return this.name || null;

@@ -76,6 +76,8 @@ export class Album {
   readonly view = new Container({ label: 'album', eventMode: 'none' });
   /** Middle of the booklet. null = the lower left corner of what can be seen. */
   place: { x: number; y: number } | null = null;
+  /** The slip comes so much higher, and from the side: something else stands at the foot of the window there. */
+  lift = 0;
 
   private readonly art: AlbumArt;
   private readonly stamps: StampSheet;
@@ -453,8 +455,9 @@ export class Album {
   private near(frame: AlbumFrame): boolean {
     const h = frame.hand === undefined ? (this.pointer.in ? this.pointer : null) : frame.hand;
     if (!h) return false;
-    const [x, y] = [this.tab.x - 58, this.tab.y - 60];
-    return h.x > x - 60 && h.x < x + SLIP.w + 60 && h.y > y - 60;
+    const { lift } = this;
+    const [x, y] = [this.tab.x - 58, this.tab.y - 60 - lift];
+    return h.x > x - 60 && h.x < x + SLIP.w + 60 && h.y > y - 60 && (lift <= 0 || h.y < y + SLIP.h + 60);
   }
 
   // ---------------------------------------------------------------------------------------------------------------- draw
@@ -480,9 +483,11 @@ export class Album {
     const { top, art } = this;
     const end = COME * 2 + (this.queue.length > 0 ? HURRY : STAY);
     const inn = Math.min(outBack(t / COME, 1.2), smooth((end - t) / COME));
-    this.slipped = clamp01(inn) * (1 - this.duck);
+    this.slipped = this.lift > 0 ? 0 : clamp01(inn) * (1 - this.duck);
     const jolt = this.thump.value * 7;
-    const [x, y] = [this.tab.x - 58, this.tab.y + 2 + (1 - inn) * 170 + this.duck * 104 + jolt];
+    const { lift } = this;
+    const away = (1 - inn) * (lift > 0 ? 400 : 170) + this.duck * (lift > 0 ? 300 : 104);
+    const [x, y] = [this.tab.x - 58 - (lift > 0 ? away : 0), this.tab.y + 2 - lift + (lift > 0 ? 0 : away) + jolt];
     top.art.pic(art.pic.slip!, { x, y, rot: 0.004 * jolt });
     const def = this.name(id);
     const lines = wrap(def, 196, 30, 'Tabela Display').slice(0, 2);

@@ -296,7 +296,9 @@ export class Ending {
     if (part === 'walk' && this.before0) this.measure();
     if (part === 'over' && t > OVER.in) this.dig();
     if (part === 'credits') this.host.music.credits();
-    if (part === 'credits' || part === 'last') this.need();
+    // The cards were painted as somebody came to the last district. The clock has gone on since.
+    if (part === 'credits') this.need().fill(this.journey());
+    else if (part === 'last') this.need();
   }
 
   /** Still running as a program: nothing of it is drawn before it is painted. Call it in every frame from the last district on; it takes `ms`. True = nothing is left to do. */
@@ -704,10 +706,13 @@ export class Ending {
     }
     // -- "This is my stop."
     const deep = (): { x: number; y: number } => this.px(-9800, -5400);
-    if (this.at(OVER.calls)) play('inecekVar', { x: 960 });
+    if (this.at(OVER.calls)) {
+      play('inecekVar', { x: 960 });
+      this.bubbles.push({ text: 'voice', at: this.time, hold: OVER.wide[1] - OVER.calls - 0.5, k: 1, from: deep });
+    }
     if (this.at(OVER.again)) {
       play('inecekVar', { again: true, x: deep().x });
-      this.bubbles.push({ text: 'voice', at: this.time, hold: 1.7, k: 0.85, from: deep });
+      this.bubbles.push({ text: 'voice', at: this.time, hold: 2.9, k: 1.12, from: deep });
     }
     if (t > OVER.again && t < OVER.sigh + 1) crowd.lookAt = { x: -9800, y: -5400 };
     if (this.at(OVER.sigh)) {

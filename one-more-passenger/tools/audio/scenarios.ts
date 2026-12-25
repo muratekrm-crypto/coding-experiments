@@ -71,7 +71,7 @@ export function demo(info: SoundInfo, over: Record<string, unknown>, seconds?: n
       },
     };
   }
-  const len: Record<string, number> = { burst: 4.4, driveOff: 4.4, fanfare: 3, purchase: 1.8, total: 2.8, hubcap: 2.4, snore: 2.1, rivet: 1.4, brake: 1.6, pfft: 5.5, wobble: 1.8, slosh: 1.8, shout: 1.6, boards: 2.6, arrives: 1.9, fold: 1.8, folding: 1.7, relief: 2.4, shaken: 2.8, parcels: 2.4, tube: 2.2, doorbell: 2.6, calling: 2.2,
+  const len: Record<string, number> = { burst: 4.4, driveOff: 4.4, fanfare: 3, purchase: 1.8, total: 2.8, hubcap: 2.4, snore: 2.1, rivet: 1.4, brake: 1.6, pfft: 5.5, wobble: 1.8, slosh: 1.8, shout: 1.6, boards: 2.6, arrives: 1.9, fold: 1.8, folding: 1.7, relief: 2.4, shaken: 2.8, parcels: 2.4, tube: 2.2, doorbell: 2.6, calling: 2.2, trick: 2.4,
     bite: 2.2, wedged: 1.7, swallowed: 2.2, packed: 4.4, jam: 4, spat: 4, district: 3.6, gesture: 2.6, bag: 3.6, driver: 2.2, million: 7.6, inecekVar: 2.2, sighOfAMillion: 6.4 };
   return { about, seconds: seconds ?? len[info.id] ?? 1.3, called: CALL, frame: (s) => void (s.at(CALL) && f(s)(p)) };
 }

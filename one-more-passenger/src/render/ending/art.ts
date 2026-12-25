@@ -1,7 +1,7 @@
 import { CanvasSource, type TextureSource } from 'pixi.js';
 import { MY_STOP } from '../../core/data/stops.ts';
 import { TITLE } from '../../core/data/text.ts';
-import { CITY_ROAD, CITY_SHOUT, CREDITS, END_SKIP, END_TALK, LAST_WORDS } from '../../core/data/text4.ts';
+import { CITY_ROAD, CITY_SHOUT, CREDITS, CREDITS_NONE, END_SKIP, END_TALK, LAST_WORDS } from '../../core/data/text4.ts';
 import { ell, PicAtlas, printShop, rrect, type Painter, type Pic } from '../ink.ts';
 import { INK, mix, PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE } from '../palette.ts';
 import { CARDS, JOURNEY, type Journey, type RaftId } from './cards.ts';
@@ -27,10 +27,11 @@ export function widthOf(s: string, size: number, font = 'Tabela Display'): numbe
 const fit = (s: string, most: number, w: number, font?: string): number => Math.min(most, (most * w) / widthOf(s, most, font));
 
 /** A bubble whose tail ends at its origin. `lean` -1 = it hangs to the left of the mouth. */
-function bubble(at: PicAtlas<string>, name: string, text: string, o: { size?: number; lean?: number; color?: number; font?: string; up?: number } = {}): void {
-  const { size = 34, lean = 1, color = PAPER, font = TEXT, up = 40 } = o;
-  const w = widthOf(text, size, font) + size * 1.7;
-  const h = size * 2.1;
+function bubble(at: PicAtlas<string>, name: string, text: string, o: { size?: number; lean?: number; color?: number; font?: string; up?: number; /** A smaller line under it. */ sub?: string } = {}): void {
+  const { size = 34, lean = 1, color = PAPER, font = TEXT, up = 40, sub } = o;
+  const small = size * 0.52;
+  const w = Math.max(widthOf(text, size, font), sub ? widthOf(sub, small, TEXT) : 0) + size * 1.7;
+  const h = size * (sub ? 2.9 : 2.1);
   const cx = lean * w * 0.3;
   const cy = -up - h / 2;
   at.add(name, [cx - w / 2 - 16, cy - h / 2 - 16, cx + w / 2 + 18, 8], (p) => {
@@ -44,7 +45,8 @@ function bubble(at: PicAtlas<string>, name: string, text: string, o: { size?: nu
     }
     const [ax, ay, bx, by] = [s.at(-2)!, s.at(-1)!, s[0]!, s[1]!];
     s.push(ax, ay, ax * 0.5 + 4, ay * 0.5, 0, 0, 0, 0, bx * 0.5, by * 0.5, bx, by);
-    p.solid(s, color, size * 0.18, { shade: 0.3 }).text(text, cx, cy + size * 0.34, size, INK, { font });
+    p.solid(s, color, size * 0.18, { shade: 0.3 }).text(text, cx, cy + size * (sub ? 0.08 : 0.34), size, INK, { font });
+    if (sub) p.text(sub, cx, cy + size * 0.8, small, INK, { font: TEXT });
   });
 }
 
@@ -109,7 +111,8 @@ export function propSheet(): Sheet {
     });
     SAID.forEach((s) => bubble(at, `say:${s}`, s, { size: SAY_SIZE }));
     SAID.forEach((s) => bubble(at, `yas:${s}`, s, { size: SAY_SIZE, lean: -1 }));
-    bubble(at, 'voice', MY_STOP, { size: 30, up: 26, color: SUNFLOWER });
+    // On these three syllables everything turns. Whoever has never sat in such a bus has to know what they mean.
+    bubble(at, 'voice', MY_STOP, { size: 66, up: 40, color: SUNFLOWER, sub: END_TALK.voice });
     at.add('skip', [-6, -40, widthOf(END_SKIP, 34, TEXT) + 12, 16], (p) => void p.text(END_SKIP, 0, 0, 34, PAPER, { font: TEXT, align: 'left', outline: 5 }));
     // The sign at the last stop, on its post: it asks what it has asked all along.
     const m = widthOf(MORE, 92) / 2 + 54;
@@ -229,15 +232,38 @@ const DRAW: Readonly<Record<RaftId, (at: PicAtlas<string>, name: string, c: Text
 };
 
 export const TITLE_HALF = 640;
-/** One sheet with all cards; `numbers` are those of the player, ready to print. */
-export function creditSheet(numbers: Journey): { sheet: Sheet; rafts: Raft[]; title: Raft } {
+/**
+ * One sheet with all cards; `numbers` are those of the player, ready to print. It is ordered long before it is needed, and the journey goes on:
+ * `fill` paints the cards with numbers once more, with those of now.
+ */
+export function creditSheet(numbers: Journey): { sheet: Sheet; rafts: Raft[]; title: Raft; fill: (now: Journey) => void } {
   let rafts: Raft[] = [];
+  const cards: ((now: Journey) => void)[] = [];
   const sheet = new Sheet((at) => {
     rafts = CARDS.map(({ id, on }) => {
       const [top, line] = CREDITS[id];
-      const count = JOURNEY.includes(id);
-      const said = id === 'pffts' ? (numbers.best ?? line) : line;
-      return DRAW[on](at, id, { top, line: said, count }, count ? numbers[id as Exclude<keyof Journey, 'best'>] : line);
+      if (!JOURNEY.includes(id)) return DRAW[on](at, id, { top, line, count: false }, line);
+      const paint = (to: Pick<PicAtlas<string>, 'add'>, n: Journey): Raft => {
+        const big = n[id as Exclude<keyof Journey, 'best'>];
+        const said = big === '0' && id in CREDITS_NONE ? CREDITS_NONE[id as keyof typeof CREDITS_NONE] : id === 'pffts' ? (n.best ?? line) : line;
+        return DRAW[on](to as PicAtlas<string>, id, { top, line: said, count: true }, big);
+      };
+      return paint({
+        add: (name, box, draw) => at.add(name, box, (p) => {
+          const place = p.g.getTransform();
+          (draw as (p: Painter) => void)(p);
+          cards.push((now) => paint({
+            add: (_name, [x0, , x1], again) => {
+              p.g.save();
+              p.g.setTransform(place);
+              // The card keeps the size it was ordered with.
+              p.g.scale(Math.min(1, (box[2] - box[0]) / (x1 - x0)), 1);
+              (again as (p: Painter) => void)(p);
+              p.g.restore();
+            },
+          }, now));
+        }),
+      }, numbers);
     });
     at.add('title', [-TITLE_HALF - 20, -290, TITLE_HALF + 20, 30], (p) => {
       const w = TITLE_HALF;
@@ -268,5 +294,9 @@ export function creditSheet(numbers: Journey): { sheet: Sheet; rafts: Raft[]; ti
       p.text(h.name, 0, -36, fit(h.name, 46, 330), INK, { slip: 0.4 }).text(n, 0, 38, fit(n, 78, 330), TOMATO, { shadow: 4, outline: 3 }).text(END_TALK.home, 0, 82, 34, INK, { font: TEXT });
     });
   }, 2048, 0.84);
-  return { sheet, rafts, title: { pic: 'title', half: TITLE_HALF, seats: [[-TITLE_HALF + 80, -256], [TITLE_HALF - 80, -256]], poles: 130, cloth: true } };
+  const fill = (now: Journey): void => {
+    for (const card of cards) card(now);
+    sheet.source.update();
+  };
+  return { sheet, rafts, fill, title: { pic: 'title', half: TITLE_HALF, seats: [[-TITLE_HALF + 80, -256], [TITLE_HALF - 80, -256]], poles: 130, cloth: true } };
 }

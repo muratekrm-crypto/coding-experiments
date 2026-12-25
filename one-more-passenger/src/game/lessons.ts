@@ -1,4 +1,4 @@
-import { ERROR, PROMPT } from '../core/data/text.ts';
+import { ERROR, PROMPT, SHOP } from '../core/data/text.ts';
 import { DOUGH_PROMPT } from '../core/data/text2.ts';
 import type { Game, GameEvent } from '../core/index.ts';
 import { Spring } from '../engine/spring.ts';
@@ -8,12 +8,19 @@ import type { Hand } from './hand.ts';
 import type { Stage } from './stage.ts';
 import { TITLE, Title } from './title.ts';
 
-type Lesson = 'hold' | 'let go' | 'exhale' | 'cord' | 'wall' | 'knead' | 'place';
+type Lesson = 'hold' | 'let go' | 'exhale' | 'cord' | 'knead' | 'place';
+
+/** Whoever has bought so many parts knows how that is done. */
+const BUYER = 3;
+/** Seconds: how long somebody who has bought before may leave the light on; from one word of the mechanic to the next. */
+const PATIENCE = 20;
+const TALKS = 9;
 
 /**
- * The first minutes. Nothing hangs in the picture but the title; every sign comes in at the moment it is of use, and stays. Five
- * short lines of chalk may appear, each only if the player has not found out by themselves. All of it follows from the state of the
- * game: whoever loads a game has learnt this already.
+ * The first minutes. Nothing hangs in the picture but the title; every sign comes in at the moment it is of use, and stays. A few
+ * short lines of chalk may appear, each only if the player has not found out by themselves. The stall explains itself: the mechanic says hello,
+ * and at the first thing that the purse can pay for a small hand shows what to do, until it has been done. All of it follows from the state of
+ * the game: whoever loads a game has learnt this already.
  */
 export class Lessons {
   private title: Title | null = null;
@@ -68,6 +75,8 @@ export class Lessons {
     this.done.clear();
     for (const k in this.age) delete this.age[k];
     for (const k in this.told) delete this.told[k as Lesson];
+    this.said.hello = this.said.now = undefined;
+    this.hud.shelf.guide = -1;
     this.title?.destroy();
     this.title = null;
     if (this.fresh) {
@@ -103,8 +112,8 @@ export class Lessons {
       this.wipe('place');
       if (e.phase === 'pull') this.done.add('cord');
     } else if (e.type === 'bought') {
-      this.done.add('wall');
-      this.wipe('wall');
+      this.hud.shelf.guide = -1;
+      this.age.light = 0;
     } else if (e.type === 'took') this.wipe('hold');
     else if (e.type === 'pfft' && e.mine) this.finish('knead');
     else if (e.type === 'placed') this.finish('place');
@@ -208,7 +217,7 @@ export class Lessons {
 
     const board = bus.phase === 'board';
     const v = stage.app.visible;
-    const foot = v.y + v.height - 34 * hud.scale;
+    const foot = hud.road.foot - 34 * hud.scale;
     const door = stage.crowd.opening('door')!;
     const lip = stage.seeStreet(door.cx - 10, door.cy + door.gap / 2 + 40);
     const guest = stage.crowd.guest ?? hand.guest;
@@ -236,21 +245,49 @@ export class Lessons {
       const { x, y } = hud.cord.grip;
       this.write('cord', PROMPT.pullAway, x - 250 * hud.scale, y + 190 * hud.scale, { x: x - 34 * hud.scale, y: y + 52 * hud.scale }, 0.24);
     }
-    // The wall.
-    const offer = !game.night && Object.keys(game.state.parts).length === 0 && !done.has('wall') && stats.trips > 0 ? game.wall.offers.find((o) => o.affordable) : undefined;
-    const shows = this.since('wall', !!offer && this.springs.shelf.value > 0.9 && !hand.held, dt);
-    if (offer && shows > 1.2 && this.line !== 'exhale') {
-      const tag = hud.shelf.tagOf(offer.part.id);
-      const edge = hud.shelf.rect.x;
-      this.write('wall', PROMPT.buy, edge - 210 * hud.scale, foot, { x: edge - 6, y: tag.y - 10 }, -0.12);
-      if (this.waited > 14) {
-        done.add('wall');
-        this.wipe('wall');
-      }
-    } else if (!offer) this.wipe('wall');
+    this.stall(dt, board);
     this.dough(dt, board);
     this.warn(dt, board, left, foot);
   }
+
+  /** Parts bought so far. */
+  private get bought(): number {
+    let n = 0;
+    for (const k in this.game.state.parts) n += this.game.state.parts[k]!;
+    return n;
+  }
+
+  /** What the money is for. The mechanic introduces the stall, and a small hand goes to the tag that is lit until somebody does the same. */
+  private stall(dt: number, board: boolean): void {
+    const { game, hud } = this;
+    const { shelf } = hud;
+    const { stats } = game.state;
+    const { bought } = this;
+    // What the cloud means, as long as nobody has seen it come true a few times and spent it.
+    hud.dream.tell = !game.night && (stats.trips < 4 || bought < 2);
+    if (game.night || bought >= BUYER) {
+      shelf.guide = -1;
+      return;
+    }
+    const there = board && this.springs.shelf.value > 0.95;
+    if (this.since('stall', there && bought === 0, dt) > 0.5 && !this.said.hello && !this.hand.held) {
+      this.said.hello = 1;
+      if (shelf.lit < 0) return hud.sell(SHOP.hello);
+    }
+    // Only what can be seen counts: the light goes on when the coins have landed.
+    const lit = there ? shelf.lit : -1;
+    if (!there) return;
+    const wait = this.since('light', lit >= 0, dt);
+    const shows = lit >= 0 && wait > (bought === 0 ? 0.7 : PATIENCE);
+    shelf.guide = shows ? lit : -1;
+    if (!shows) return;
+    const n = this.said.now ?? 0;
+    if (n < (bought === 0 ? SHOP.now.length : 1) && wait > (bought === 0 ? 1.1 + n * TALKS : PATIENCE) && !this.hand.held) {
+      this.said.now = n + 1;
+      hud.sell(SHOP.now[bought === 0 ? n : SHOP.now.length - 1]!, lit);
+    }
+  }
+  private readonly said: { hello?: number; now?: number } = {};
 
   /** The two of Act II, in the sky: the belly is full of faces, and the road is not where one has to look. */
   private dough(dt: number, board: boolean): void {
@@ -291,6 +328,6 @@ export class Lessons {
   }
 
   state(): Record<string, unknown> {
-    return { title: this.title !== null, line: this.line, written: this.written, homeless: this.homeless, shown: Object.fromEntries(HUD_PIECES.map((k) => [k, Math.round(this.springs[k].value * 100) / 100])) };
+    return { title: this.title !== null, line: this.line, guide: this.hud.shelf.guide, told: { ...this.said }, written: this.written, homeless: this.homeless, shown: Object.fromEntries(HUD_PIECES.map((k) => [k, Math.round(this.springs[k].value * 100) / 100])) };
   }
 }

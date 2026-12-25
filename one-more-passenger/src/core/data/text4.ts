@@ -77,15 +77,20 @@ export const GESTURES = {
 /** What to do, for whoever has tried for a while and still has not found out. */
 export const RULE_PROMPT: Readonly<Record<RuleId, string>> = {
   slosh: 'Shove with the sway.',
-  carpet: 'Two quick ones.',
-  wave: 'Hold. Ride the wave.',
+  carpet: 'One firm. One quick.',
+  wave: 'Hold on: three rounds.',
   asleep: 'Tap softly. Shh.',
-  band: 'Keep the beat.',
+  band: 'One on each drum.',
   soap: 'Hold until they fill.',
   whistle: 'Stack. Then the whistle.',
-  stamps: 'Stamp on the beat.',
-  jetlag: 'Follow their breath.',
+  stamps: 'Three stamps. Then shove.',
+  jetlag: 'Their breath, not ours.',
   floors: 'Fold it. Then shove.',
+};
+/** The same for whoever plays by key, where it takes another one. */
+export const RULE_KEYS: Readonly<Partial<Record<RuleId, string>>> = {
+  stamps: 'F stamps. Space shoves.',
+  floors: 'F folds. Space shoves.',
 };
 
 /** The apprentices down there: something has jammed, you are on your way, it goes on again; the small bus has burst, and that was good enough; and nobody has come. */
@@ -140,6 +145,8 @@ export const LAST_WORDS: Readonly<Record<Exclude<Stage, 'work'>, readonly string
 /** What is said on the way to the last shove and after it, besides `LAST_WORDS`. Not in the core's log: whoever draws the ending asks for it. */
 export const END_TALK = {
   half: 'I drove this?', mind: 'After you.', polite: ['Mind my knee, please.', 'So this is outside.', 'Mrau.'], flood: 'Oh no.',
+  /** Under the words that end the game (`MY_STOP`): what they mean. */
+  voice: 'Somebody wants to get off!',
   wrong: 'Oh. The next one.', home: 'all home', town: 'The whole town',
 } as const;
 
@@ -173,6 +180,8 @@ export const CREDITS = {
   asked: ['HAD ASKED TO GET OFF', 'one of them'],
   hand: ['AND THE HAND', 'you. Thank you.'],
 } as const satisfies Readonly<Record<string, readonly [string, string]>>;
+/** The second line of a card if the number is 0. */
+export const CREDITS_NONE = { bursts: 'nobody will believe it' } as const satisfies Partial<Record<keyof typeof CREDITS, string>>;
 /** On the card of the pfffts, under their number, once there has been one: how long the longest took. */
 export const END_LONGEST = ['one of them took', 'seconds'] as const;
 /** Beside the ring that fills while one holds. What the sign at the end asks is `CITY_ROAD.million`. */

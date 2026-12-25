@@ -1,8 +1,9 @@
-import { BUTTON, ERROR, MENU, SETTING, TITLE } from '../../core/data/text.ts';
+import { BUTTON, ERROR, HOW, MENU, SETTING, TITLE } from '../../core/data/text.ts';
 
 /** The words on the visor. What the core has, it has; the rest is here. */
 export const W = {
   title: 'PAUSED',
+  how: HOW.title,
   note: MENU.paused === 'Paused' ? MENU.pausedNote : MENU.paused,
   resume: BUTTON.resume.toUpperCase(),
   music: SETTING.music, effects: 'Effects', shake: 'Shake',
@@ -51,4 +52,5 @@ export const HELP = {
   home: 'Back to the last stop. The night waits.',
   over: 'Hold it for two seconds to tear it up.',
   resume: MENU.keys,
+  how: 'Four pictures. No homework.',
 } as const;

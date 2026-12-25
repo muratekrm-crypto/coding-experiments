@@ -36,10 +36,24 @@ export class Feel {
     this.stamps.push({ u, v, rot: ((this.dice % 1000) / 1000 - 0.5) * 0.7, age: 0, ok });
     if (this.stamps.length > 12) this.stamps.shift();
   }
-  /** The clerk does one himself, somewhere. */
+  private rule: RuleGlance = {};
+  private door = 0;
+  /** The fields of the form that nobody has stamped yet, on the part of the house that is still outside: 0..1 of its box. `rule`, `door` = how far in it is. */
+  free(rule: RuleGlance, door: number): { u: number; v: number }[] {
+    const missing = (rule.needs ?? 0) - (rule.stamps ?? 0);
+    if (missing <= 0) return [];
+    const right = Math.max(0.12, 0.94 * (1 - door) - 0.06);
+    const left = Math.max(0.09, right - 0.32);
+    // Where there is little wall left they hang one under the other.
+    const tight = 0.24 * (1 - Math.min(1, (right - left) / 0.32));
+    const fields: { u: number; v: number }[] = [];
+    for (let i = 0, last = (rule.needs ?? 0) - 1; i <= last; i++) fields.push({ u: left + ((right - left) * i) / Math.max(1, last), v: 0.48 + tight * (i - last / 2) });
+    return fields.filter((f) => !this.stamps.some((s) => !s.used && Math.hypot(s.u - f.u, s.v - f.v) < 0.05)).slice(0, missing);
+  }
+  /** The clerk does one himself: in the next field, or somewhere. */
   clerk(): { u: number; v: number } {
     this.dice = (Math.imul(this.dice, 1103515245) + 12345) & 0x7fffffff;
-    const at = { u: 0.3 + 0.5 * ((this.dice % 997) / 997), v: 0.3 + 0.4 * ((this.dice % 613) / 613) };
+    const at = this.free(this.rule, this.door)[0] ?? { u: 0.3 + 0.5 * ((this.dice % 997) / 997), v: 0.3 + 0.4 * ((this.dice % 613) / 613) };
     this.stamp(at.u, at.v, true);
     return at;
   }
@@ -53,6 +67,8 @@ export class Feel {
   /** What goes into the pose of the giant. */
   pose(dt: number, game: Game, city: CityGlance): Partial<GiantPose> {
     const { rule, rules } = city;
+    this.rule = rule;
+    this.door = city.giant?.door ?? 0;
     const { breath, bus } = game;
     const held = bus.hand !== null && (bus.hand.held > 0 || bus.hand.reach <= 0);
     const out: Partial<GiantPose> = { press: held ? 0.25 + 0.75 * game.charge : 0, breath: breath.air };
@@ -65,12 +81,12 @@ export class Feel {
     }
     if (this.stamps[0]?.used === 1) this.stamps.shift();
     this.whistle = Math.max(0, this.whistle - dt / 0.9);
-    for (const id of rules) this.one(id, rule, out, { dt, held, usual, window, game });
+    for (const id of rules) this.one(id, rule, out, { dt, held, usual, window, game, guest: id !== rules[0] });
     if (bus.phase !== 'board') this.light = 0;
     return out;
   }
 
-  private one(id: CityGlance['rules'][number], r: RuleGlance, out: Partial<GiantPose>, o: { dt: number; held: boolean; usual: number; window: number; game: Game }): void {
+  private one(id: CityGlance['rules'][number], r: RuleGlance, out: Partial<GiantPose>, o: { dt: number; held: boolean; usual: number; window: number; game: Game; guest: boolean }): void {
     const { dt, held, usual, game } = o;
     const { phase } = game.breath;
     switch (id) {
@@ -95,19 +111,23 @@ export class Feel {
       case 'wave': {
         const at = r.wave ?? 0;
         const laps = r.laps ?? 0;
-        this.wave = approach(this.wave, held ? Math.min(1, 0.5 + 0.22 * laps) : 0.3, 0.12, dt);
+        // Every round is higher than the one before: the last one throws them out of their seats.
+        this.wave = approach(this.wave, held ? Math.min(1.75, 0.5 + 0.36 * laps) : 0.3, 0.12, dt);
         // Round the ring: it goes away from the door on the far side, where nobody sees it, and comes along the front.
         out.wave = at < 0.28 ? null : { at: (at - 0.28) / 0.72, high: this.wave };
-        this.light = usual * (held ? Math.min(1, 0.2 + 0.32 * laps) : 0.25);
+        this.light = usual * (held ? (laps >= 3 ? 1 : 0.12 + 0.24 * laps) : 0.12);
         break;
       }
       case 'asleep':
         out.awake = (r.awake ?? 0) > 0 ? 1 : 0.46 * clamp01(r.noise ?? 0);
-        this.light = (r.awake ?? 0) > 0 ? 0.25 * usual : usual;
+        // While they still listen another tap would be one too many.
+        this.light = (r.awake ?? 0) > 0 ? 0.25 * usual : r.listens ? 0.15 * usual : usual;
         break;
       case 'band':
         out.band = Math.max(0.12, r.band ?? 0);
         out.beat = phase;
+        // Only the drum counts here, not the little beat after it.
+        if (!o.guest) this.light = phase < 0.86 ? usual : 0;
         break;
       case 'soap':
         out.soap = 1 - (r.dry ?? 0);
@@ -138,7 +158,7 @@ export class Feel {
         // They went in with those who have been shoved.
         for (const s of this.stamps) if (fresh > ready && !s.used) (s.used = 0.01), fresh--;
         out.stamps = this.stamps;
-        this.light = ready > 0 ? usual : 0;
+        this.light = ready >= (r.needs ?? 1) ? usual : 0;
         break;
       case 'jetlag': {
         const theirs = r.phase ?? phase;
@@ -150,7 +170,8 @@ export class Feel {
         this.floors.target = r.floors ?? 0;
         this.floors.step(dt);
         out.folds = Math.max(0, Math.min(9, this.floors.value));
-        this.light = (r.floors ?? 0) > 0 ? 0.7 : 0;
+        // Flat enough to go in. When, is up to the breath, as everywhere.
+        this.light = (r.floors ?? 0) > 0 ? 0.25 + 0.75 * usual : 0;
         break;
       }
     }

@@ -9,6 +9,7 @@ import type { Sound } from '../sound.ts';
 import type { Spot, Stage } from '../stage.ts';
 import type { Feel } from './feel.ts';
 import type { Colossus } from './giant.ts';
+import type { Lead } from './lead.ts';
 import type { Shots } from './shots.ts';
 import { HITS, type Tools } from './tools.ts';
 
@@ -41,6 +42,7 @@ export class Bangs {
     private readonly feel: Feel,
     private readonly shots: Shots,
     private readonly tools: Tools,
+    private readonly lead: Lead,
     private game: Game,
   ) {}
 
@@ -279,9 +281,14 @@ export class Bangs {
       case 'lap':
         // One counts along: every round is worth more than the last.
         rig.sag.kick(50 + 30 * n);
-        stage.shake.add(0.08 * n);
+        stage.shake.add(0.1 * n);
+        view?.shove(0.3 * n);
         {
-          const at = giant.on(0.55, 0.1);
+          // So many would go in if one let go on the next beat.
+          const worth = Math.round(this.game.city?.bite ?? 0);
+          const lips = stage.toScreen(h.x, h.y);
+          if (worth > 0) this.after(0.12, () => fx.fareNumber(lips.x - 200, lips.y - 200, worth, { size: 0.45 + 0.17 * Math.min(4, n), coin: false, hold: 0.9 }));
+          const at = giant.on(0.55, -0.1);
           if (at) fx.stamp(CITY_SHOUT.laps[Math.min(n, CITY_SHOUT.laps.length) - 1]!, at.x, at.y - 70 * hud.scale, { grade: n > 2 ? 3 : 2, size: 0.66 + 0.06 * Math.min(4, n), hold: 0.5, tilt: n % 2 ? -0.05 : 0.05 });
         }
         break;
@@ -307,9 +314,22 @@ export class Bangs {
         fx.drops(h.x, h.y + h.half * 0.6, 12, h.angle, 1, 700, 1.2);
         break;
       case 'crowded':
+        // Two loads fall out again, and one sees that they are many.
+        view?.shove(-0.9);
+        stage.shake.add(0.3);
+        drops(10);
+        fx.dust(h.x, h.y + h.half, Math.PI - 0.5, 1.4);
+        if (people) {
+          const at = stage.toScreen(h.x, h.y);
+          fx.fareNumber(at.x - 230, at.y + 60, -people, { size: 0.6, coin: false, hold: 0.7 });
+        }
+        break;
       case 'unstamped':
-        view?.shove(-0.6);
-        stage.shake.add(0.12);
+        // Nobody gets in without, and it says where they are wanted.
+        this.lead.refuse();
+        view?.shove(-1.3);
+        stage.shake.add(0.3);
+        drops(6);
         break;
       case 'stacks': {
         // They are in the door, but not in yet: so many wait there.
@@ -391,9 +411,15 @@ export class Bangs {
 
   /** The long beat, seen: the lips let go of a cloud. */
   private breathe(): void {
-    const { breath, bus } = this.game;
-    const eighth = Math.floor(breath.phase * 9);
-    if (eighth !== this.beat && eighth === 6 && bus.phase === 'board' && bus.scream === null) this.poof(0.45 + 0.5 * Math.min(1, this.game.live().fill));
+    const { breath, bus, city } = this.game;
+    // Jet-lagged ones have a night of their own, and then it is theirs that counts at the door: bus and giant blow together.
+    const theirs = city?.rules.includes('jetlag') ? city.rule.phase : undefined;
+    const eighth = Math.floor((theirs ?? breath.phase) * 9);
+    if (eighth !== this.beat && eighth === 6 && bus.phase === 'board' && bus.scream === null) {
+      this.poof(0.45 + 0.5 * Math.min(1, this.game.live().fill));
+      const { mouth, state } = this.giant;
+      if (theirs !== undefined && mouth && state === 'stands') for (let i = 0; i < 4; i++) this.stage.fx.dust(...this.stage.laneOf(mouth.x - 20, mouth.y + 10), Math.PI - 0.6 + 0.4 * i, 1.7);
+    }
     this.beat = eighth;
   }
   private beat = 0;

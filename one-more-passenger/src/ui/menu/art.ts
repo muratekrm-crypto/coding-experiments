@@ -23,6 +23,8 @@ export const V = {
   /** And on the other side, once the story has ended: the way into the night. */
   moon: { x: 412, y: 902, w: 306, h: 116 },
   sign: { x: 0, y: 916, w: 470, h: 116 },
+  /** A note under the title: how the game works. */
+  how: { x: 311, y: 90, w: 226, h: 58 },
 } as const;
 /** The paper that comes out for the saves: its middle is the origin. */
 export const SHEET = { w: 960, h: 600 } as const;
@@ -232,6 +234,12 @@ function controls(at: PicAtlas<string>): void {
     p.blot(put(s, 5, 8), mix(INK, TURQUOISE, 0.1)).solid(s, mix(SUNFLOWER, PAPER, 0.4), 7, { shade: 0.45 });
     p.solid(ell(-a + 26, 0, 11), TOMATO, 4.6, { shade: 0, slip: 0 }).blot(ell(-a + 26, 0, 5));
     p.line([-a + 26, 0, -a + 30, -b, -a + 58, -b - 34], 5, { ends: [1, 1] });
+  }, 1.15);
+  const n = V.how;
+  for (const [name, color] of [['how', PAPER], ['howHot', SUNFLOWER]] as const) at.add(name, [-n.w / 2 - 10, -n.h / 2 - 10, n.w / 2 + 14, n.h / 2 + 16], (p) => {
+    const [a, b] = [n.w / 2, n.h / 2];
+    p.blot(put(slab(-a, -b, n.w, n.h, 16), 4, 7), mix(INK, TURQUOISE, 0.1)).solid(slab(-a, -b, n.w, n.h, 16), color, 6, { shade: 0 });
+    p.solid(ell(-a + 27, 0, 16), TOMATO, 4, { shade: 0, slip: 0 }).text('?', -a + 27, 9.5, 27, PAPER);
   }, 1.15);
   const m = V.moon;
   for (const [name, color] of [['moon', NIGHT], ['moonHot', mix(NIGHT, TURQUOISE, 0.3)]] as const) at.add(name, [-m.w / 2 - 12, -m.h / 2 - 40, m.w / 2 + 14, m.h / 2 + 16], (p) => {

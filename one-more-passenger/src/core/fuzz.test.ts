@@ -55,6 +55,8 @@ test('160,000 steps of random commands through four acts: never an impossible st
     const game = home
       ? cityScene({ at: home.id, aboard: peopleIn(home) - 3000 - 1500 * (39 - round), seed: round, money: 1e7 * round, parts: round % 2 ? { crane: 1, 'wrecking-ball': 1, 'air-bag': 1, 'tow-rope': 1 } : { windmill: 1, 'soap-bucket': 1, confetti: 1 } })
       : Game.start(round, WHOLE);
+    // Random hands get little in. So in every third one the apprentices are nearly tired, or nobody would ever see them jam.
+    if (home && round % 3 === 0) game.tamper((s) => void ((s.layers.city as { clean: number }).clean = 4));
     const events = record(game);
     // Ten games in Act I, the last of them near its end; ten that begin Act II with the next trip and see more and more of it; ten in Act III; and ten in the city.
     const late = (round % 20) - 10;

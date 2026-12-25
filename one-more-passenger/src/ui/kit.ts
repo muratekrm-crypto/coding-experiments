@@ -1,4 +1,5 @@
 import type { InkBatch, Pic, Place } from '../render/ink.ts';
+import { INK, PAPER } from '../render/palette.ts';
 import { NUMBER, type UiArt } from './art.ts';
 import type { Prints } from './prints.ts';
 
@@ -69,5 +70,26 @@ export function drawNumber(b: InkBatch, art: UiArt, set: 'n' | 'i', text: string
     const pic = art.pic[set + c];
     if (pic) b.pic(pic, at);
     w += (art.advance.get(c) ?? 0) * k;
+  }
+}
+
+/** The same, over all pictures of the batch and as sharp as any other print: for numbers that somebody has to read. `s` = scale of the thing they stand on. */
+export function printNumber(desk: Desk, set: 'n' | 'i', text: string, x: number, y: number, size: number, s: number, o: { rot?: number; sy?: number; hop?: (i: number) => number; front?: boolean; color?: number } = {}): void {
+  const k = size / NUMBER;
+  const { rot = 0, sy = 1, color = set === 'n' ? PAPER : INK } = o;
+  const zoom = Math.max(0.5, Math.ceil((k / s) * 4) / 4);
+  const at: Place = { x, y, rot, sx: k, sy: k * sy };
+  let w = 0;
+  let i = 0;
+  for (const c of text) {
+    const up = o.hop?.(i++) ?? 0;
+    at.x = x + Math.cos(rot) * w + Math.sin(rot) * up;
+    at.y = y + Math.sin(rot) * w - Math.cos(rot) * up;
+    const a = desk.art.advance.get(c) ?? 0;
+    const pic = set === 'n'
+      ? desk.prints.get(`n${c}:${zoom}:${color}`, [-10, -58, a + 13, 20], (p) => void p.text(c, 0, 0, NUMBER, color, { align: 'left', outline: 6.5, shadow: 4.5 }), zoom)
+      : desk.prints.get(`i${c}:${zoom}:${color}`, [-3, -56, a + 3, 14], (p) => void p.text(c, 0, 0, NUMBER, color, { align: 'left' }), zoom);
+    (o.front ? desk.frontPrint : desk.backPrint).pic(pic, at);
+    w += a * k;
   }
 }

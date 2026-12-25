@@ -43,12 +43,24 @@ export class Prints {
     this.source = new CanvasSource({ resource: canvas, scaleMode: 'linear', autoGenerateMipmaps: true });
   }
 
-  /** Pixels on the glass for each unit. When it changes everything is painted anew. */
-  sharpen(scale: number): void {
+  /**
+   * Pixels on the glass for each unit. When it changes everything is painted anew. `soon`: somebody may be pulling at the window, and a small
+   * change can wait until that is over: `settle` sees to it.
+   */
+  sharpen(scale: number, soon = false): void {
+    this.due = null;
     if (Math.abs(scale - this.scale) < 0.01) return;
+    if (soon && this.done.size > 0 && Math.abs(Math.log(scale / this.scale)) < 0.14) {
+      this.due = { scale, wait: 0.2 };
+      return;
+    }
     this.scale = scale;
     this.wipe();
   }
+  settle(dt: number): void {
+    if (this.due && (this.due.wait -= dt) <= 0) this.sharpen(this.due.scale);
+  }
+  private due: { scale: number; wait: number } | null = null;
 
   /** The picture of this name. `paint` runs only if it is not there yet. `zoom`: it will be shown this much larger. */
   get(key: string, box: PrintBox, paint: (p: Painter) => void, zoom = 1): Pic {

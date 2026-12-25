@@ -469,18 +469,17 @@ export class Debut {
     }
     if (!free) return this.wipe();
     const s = hud.scale;
-    const v = stage.app.visible;
-    const foot = v.y + v.height;
+    const { x0, x1, foot } = hud.road;
     // Beside their feet, or under them; never under the board.
     const about = NOTES[n.kind] ?? '';
     if (n.x === undefined) {
       const feet = stage.seeStreet(n.who.place, 0).x;
-      const most = Math.min(hud.shelf.rect.x, v.x + v.width) - 30 * s - widthOf(about, 28 * s, 'Tabela Display');
-      n.x = Math.max(v.x + 30 * s, Math.min(most, feet + 104 * s));
+      const most = x1 - widthOf(about, 28 * s, 'Tabela Display');
+      n.x = Math.max(x0, Math.min(most, feet + 104 * s));
       n.to = n.x > feet + 60 * s ? { x: feet + 14 * s, y: stage.seeStreet(0, 8).y } : undefined;
     }
     // What does not fit beside the board goes on two lines, broken after a full stop if there is one.
-    const room = Math.min(hud.shelf.rect.x, v.x + v.width) - 26 * s - n.x;
+    const room = x1 - n.x;
     const wide = widthOf(about, 28 * s, 'Tabela Display') > room;
     const stop = wide ? about.indexOf('. ') + 1 || about.lastIndexOf(' ', about.length / 2 + 4) : about.length;
     const [first, rest] = [about.slice(0, stop), about.slice(stop).trim()];

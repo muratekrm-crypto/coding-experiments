@@ -17,6 +17,7 @@ import { Entry } from './entry.ts';
 import { Feel } from './feel.ts';
 import { Colossus, giantOf } from './giant.ts';
 import { Grip } from './grip.ts';
+import { Lead } from './lead.ts';
 import { LastStop } from './last.ts';
 import { Shots } from './shots.ts';
 import { Talk } from './talk.ts';
@@ -53,6 +54,7 @@ export class City {
   readonly ear: CityEar;
   readonly talk: Talk;
   readonly tools: Tools;
+  readonly lead: Lead;
   private readonly ride = new CityRide();
   /** The window is open: 0..1, with a little too much on the way. */
   private pane = 0;
@@ -65,11 +67,14 @@ export class City {
     const { stage, hud, hand, sound, speech, give } = o;
     this.shots = new Shots(stage);
     this.giant = new Colossus(stage, this.shots);
-    this.grip = new Grip(stage, hand, this.giant, give, game);
+    this.grip = new Grip(stage, hand, this.giant, this.feel, give, game);
+    this.lead = new Lead(this.giant, this.feel);
     this.tools = new Tools(stage, hud, this.giant, this.grip);
-    this.bangs = new Bangs(stage, hud, sound, this.giant, this.feel, this.shots, this.tools, game);
+    this.bangs = new Bangs(stage, hud, sound, this.giant, this.feel, this.shots, this.tools, this.lead, game);
+    this.tools.under.addChildAt(this.lead.view, 0);
     this.board = new Board(stage.app, hud, sound, give);
     this.talk = new Talk(stage, hud, speech, this.giant, game);
+    this.grip.known = this.lead.known = () => this.talk.knows;
     this.ear = new CityEar(sound, game, () => ({ giant: this.giant.mouth?.x ?? 500, door: this.shots.fit.door }));
     this.entry = new Entry(stage, hud, sound, speech, this.shots, this.giant, this.board, game);
     this.last = new LastStop({ stage, hud, sound, shots: this.shots, board: this.board, ear: this.ear, give });
@@ -91,6 +96,7 @@ export class City {
     this.ear.reset(game);
     this.talk.reset(game);
     this.tools.reset();
+    this.lead.reset();
     this.pane = this.wish = 0;
     stage.casts.length = 0;
     if (!game.city) {
@@ -146,10 +152,12 @@ export class City {
 
   /** `KeyboardEvent.code`, out in the street. */
   key(code: string): void {
+    this.talk.keys = true;
     if (code === 'Space') this.press(() => this.grip.shove(true));
     else if (code === 'ArrowUp' || code === 'ArrowDown' || code === 'KeyF' || code === 'KeyS') this.press(() => void this.grip.trick());
   }
   down(x: number, y: number): void {
+    this.talk.keys = false;
     this.press(() => this.grip.press(x, y));
   }
   /** Whoever presses wants to go on: camera and giant come at once. */
@@ -174,6 +182,9 @@ export class City {
   shape(m: HudModel): HudModel {
     if (this.nobody && m.mayPullAway) m.invite = 1;
     if (this.on && !this.inside()) m.horn = this.horn;
+    // Only this lot has come out, and most of them turn round at once: the number shows what is lost, not the fright.
+    const { city } = this.game;
+    if (city && city.back > 0 && m.above.length === 0) m.count = Math.max(m.count, this.game.live().people + city.back);
     return m;
   }
 
@@ -292,6 +303,7 @@ export class City {
   finish(dt: number, real: number): void {
     if (!this.on) return;
     this.tools.frame(dt, this.game);
+    this.lead.frame(dt, this.game, this.game.city);
     this.talk.frame(dt, this.o.hand.held);
     if (!this.entry.on) {
       this.board.wanted = !this.inside();

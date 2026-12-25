@@ -157,15 +157,21 @@ export function paperTag(ink: InkBatch, text: string, x: number, y: number, swin
   ink.area(shape(4.2), INK);
   ink.area(shape(0), PAPER);
   ink.disc(x, y, 3.4, INK);
-  let u = 9;
+  brushed(ink, text, (u, v) => p(9 + u * k, v * k), 3.1, INK);
+}
+
+/** Digits with a brush. `at` says where a place of the writing goes: 16 high, v = 0 in the middle. Returns how long it is. */
+export function brushed(ink: InkBatch, text: string, at: (u: number, v: number) => [number, number], w: number, color: number): number {
+  let u = 0;
   for (const ch of text) {
     for (const stroke of STROKES[ch] ?? []) {
       const line: number[] = [];
-      for (let i = 0; i < stroke.length; i += 2) line.push(...p(u + stroke[i]! * k, (stroke[i + 1]! - 8) * k));
-      ink.ribbon(line, 3.1, INK);
+      for (let i = 0; i < stroke.length; i += 2) line.push(...at(u + stroke[i]!, stroke[i + 1]! - 8));
+      ink.ribbon(line, w, color);
     }
-    u += wide(ch) * k;
+    u += wide(ch);
   }
+  return u;
 }
 
 /** How far the body reaches at a world angle. */

@@ -105,7 +105,7 @@ export class OnTheRoad {
     const soft = this.game.belly !== null;
     this.crowd = new Crowd(outer);
     this.stage = new Stage(app, this.crowd, BAND[0]!, new SceneView(app, { seed: 7, setting: outer.city ? dusk : soft ? seaside : noon }), { soft });
-    this.hud = new Hud(app, { pullAway: () => this.pullCord(), buy: (part) => this.give({ type: 'buy', part }) === null, pause: () => this.pause.open(), out: (level) => this.below.want(level), shout: () => this.below.shout(), horn: () => this.city.blow() });
+    this.hud = new Hud(app, { pullAway: () => this.pullCord(), buy: (part) => this.give({ type: 'buy', part }) === null, pause: () => this.pause.open(), lit: () => void this.sound.play('coin', { step: 12, value: 0.6, x: 1100, gain: -5 }), out: (level) => this.below.want(level), shout: () => this.below.shout(), horn: () => this.city.blow() });
     this.sound = new Sound(this.stage, outer, this.settings.now);
     this.speech = new Speech(this.stage, this.hud, outer);
     this.hand = new Hand(this.stage, outer, (c) => this.give(c));
