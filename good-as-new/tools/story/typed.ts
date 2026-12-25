@@ -69,8 +69,8 @@ export function typed(line: string, stage: Stage): string | null {
       // The chain takes both hands.
       if (held) shop.do('let go');
       // Somebody would still have come. In the shop itself the shutter is down now, and the day goes by outside.
-      const { days: { quiet }, clock: { minute } } = game.state;
-      if (!quiet && minute < SIX) shop.bench.send({ type: 'clock.wait', minutes: SIX - minute });
+      const { days: { quiet }, clock: { minute }, jobs } = game.state;
+      if (!quiet && minute < SIX && jobs.every(({ stage: at }) => at === 'done')) shop.bench.send({ type: 'clock.wait', minutes: SIX - minute });
     }
     stage.you({ type: 'you.pulls' });
     stage.pass(4);
