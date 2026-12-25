@@ -11,7 +11,7 @@
  * And in the shop itself: somebody stands before a car with a split hose, looks round, walks to whatever comes to
  * their mind, takes it along and puts it on. Closed and opened again at the end, it is still there.
  *   node tools/play.mjs tools/plays/patch.mjs --page index.html --query 'scene=shop&visit=hose_split&who=hayri&up&do=tube,wire'
- *   (do=gum;card is two visits, one after the other)
+ *   (or do=gum, or do=card, which is nonsense)
  */
 import { begin, legs } from './shop/walker.mjs';
 
@@ -254,7 +254,8 @@ async function inTheShop(play, asked, { goes, takes, at }) {
     log('WRONG', what);
   };
   const { face, follow } = legs({ ...play, expect });
-  let visit = '';
+  const stuffs = (asked.get('do') ?? 'tube,wire').split(',');
+  const visit = stuffs[0];
   const shot = (name) => play.shot(`${visit}-${name}`);
   const until = async (what, is, most = 6) => {
     for (let t = 0; t < most && !is(await state()); t += 0.1) await step(0.1);
@@ -275,7 +276,7 @@ async function inTheShop(play, asked, { goes, takes, at }) {
   });
 
   /** From looking round to letting go of the finished patch. */
-  const patches = async (stuffs) => {
+  const patches = async () => {
     await leansIn('1-hose');
     await play.key('KeyS');
     await until('one stands there again', ({ dock }) => dock === null);
@@ -314,25 +315,15 @@ async function inTheShop(play, asked, { goes, takes, at }) {
     }
   };
 
-  for (const [i, all] of (asked.get('do') ?? 'tube,wire').split(';').entries()) {
-    const stuffs = all.split(',');
-    visit = stuffs[0];
-    if (i > 0) {
-      // Back to the title, and nobody has ever been here.
-      await reload();
-      await page.evaluate(() => localStorage.clear());
-      await reload();
-    }
-    await begin(play);
-    await patches(stuffs);
-    const now = await written();
-    log(visit, 'written down', JSON.stringify(now));
-    expect(now !== null && now[0] === visit && (stuffs[1] === undefined || now[1] === stuffs[1]), `on the hose is ${all}: ${JSON.stringify(now)}`);
-    await page.waitForTimeout(300);
-    await reload();
-    await begin(play, 'Continue');
-    await step(1);
-    await shot('8-still-there');
-  }
+  await begin(play);
+  await patches();
+  const now = await written();
+  log(visit, 'written down', JSON.stringify(now));
+  expect(now !== null && now[0] === visit && (stuffs[1] === undefined || now[1] === stuffs[1]), `on the hose is ${stuffs}: ${JSON.stringify(now)}`);
+  await page.waitForTimeout(300);
+  await reload();
+  await begin(play, 'Continue');
+  await step(1);
+  await shot('8-still-there');
   play.expect(wrong.length === 0, wrong.join('\n'));
 }
