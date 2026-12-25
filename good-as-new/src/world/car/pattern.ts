@@ -89,23 +89,29 @@ export interface Pattern {
 }
 
 /** The models of one car, hung together as they belong, with everything shut. */
-export class Frame {
-  readonly root = new Object3D();
+export interface Frame {
+  readonly root: Object3D;
   /** Everything above the springs. */
-  readonly sprung = new Object3D();
+  readonly sprung: Object3D;
   /** What one still sees from the other end of the street comes first. */
   readonly models: readonly Model[];
   readonly hinges: Hinges;
+}
 
-  constructor({ body, bay, cabin }: CarModels) {
-    this.models = [body, bay, ...(cabin === undefined ? [] : [cabin])].map((mould) => mould.make({ slots: { paint_a: 'cream', paint_b: 'cream' } }));
-    this.root.name = 'car';
-    this.sprung.name = 'sprung';
-    this.root.add(this.sprung);
-    this.sprung.add(...this.models);
-    this.hinges = new Hinges(this.models);
-    hang(this.root);
+export function* frameOf({ body, bay, cabin }: CarModels): Steps<Frame> {
+  const [root, sprung, models] = [new Object3D(), new Object3D(), [] as Model[]];
+  root.name = 'car';
+  sprung.name = 'sprung';
+  root.add(sprung);
+  for (const mould of [body, bay, ...(cabin === undefined ? [] : [cabin])]) {
+    models.push(mould.make({ slots: { paint_a: 'cream', paint_b: 'cream' } }));
+    yield;
   }
+  sprung.add(...models);
+  const hinges = new Hinges(models);
+  hang(root);
+  yield;
+  return { root, sprung, models, hinges };
 }
 
 /** The patterns there are, by the body they belong to. */
@@ -118,7 +124,7 @@ export function* patternOf(spec: CarSpec, { body, bay, cabin }: CarModels): Step
   known.set(body.pack, all);
   const found = all.find((one) => one.spec === spec && one.packs.length === packs.length && one.packs.every((pack, i) => pack === packs[i]));
   if (found !== undefined) return found.pattern;
-  const pattern = yield* draw(spec, new Frame({ body, bay, ...(cabin !== undefined && { cabin }) }));
+  const pattern = yield* draw(spec, yield* frameOf({ body, bay, ...(cabin !== undefined && { cabin }) }));
   all.push({ spec, packs, pattern });
   return pattern;
 }
@@ -131,6 +137,7 @@ function* draw(spec: CarSpec, { root, models }: Frame): Steps<Pattern> {
   const courses = yield* coursesOf(rig, (name) => models.find((model) => model.has(name))?.meshOf(name)?.geometry ?? null);
   const kit: Kit = { spec, rig, courses, tears: new Map(), cases: new Map() };
   const sources = sourcesOf(rig, courses);
+  yield;
   const plans: Plan[] = [];
   for (const [i, model] of models.entries()) {
     const groups = new Map<SceneMaterial, { like: string; drafts: Draft[] }>();
@@ -142,6 +149,7 @@ function* draw(spec: CarSpec, { root, models }: Frame): Steps<Pattern> {
       const group = groups.get(mesh.material) ?? { like: name, drafts: [] };
       groups.set(mesh.material, group);
       group.drafts.push(...yield* draftsOf(kit, model.find(name), mesh, model.mould.levels(node)));
+      yield;
     }
     for (const [material, { like, drafts }] of groups) {
       for (const soft of [false, true]) {

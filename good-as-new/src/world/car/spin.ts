@@ -9,6 +9,7 @@ import type { InterleavedBufferAttribute, Object3D } from 'three';
 import type { Materials, SceneMaterial } from '../render/materials.ts';
 import type { Batch, Outline, Piece, Sheet } from './batch.ts';
 import { clamp, smooth, wander, wrap } from './sums.ts';
+import { placeOf } from './tube.ts';
 
 const TAU = 2 * Math.PI;
 /** Turns a second up to which every one of them is shown, and the share of it to which a smear has to slow down again: a starter turns a fan right in between. */
@@ -195,25 +196,24 @@ function shapeOf(geometry: BufferGeometry, { spans }: Outline, axis: Vector3): S
 
 /** What hangs together, however often its corners are doubled for their normals. */
 function lumpsIn(position: BufferAttribute | InterleavedBufferAttribute, corners: readonly number[], polar: (i: number) => Polar): Lump[] {
-  const above = new Map<string, string>();
-  const key = (i: number) => [position.getX(i), position.getY(i), position.getZ(i)].map((x) => Math.round(x * 2e4)).join();
-  const top = (one: string): string => {
+  const above = new Map<number, number>();
+  const top = (one: number): number => {
     let at = one;
     for (let next = above.get(at); next !== undefined; next = above.get(at)) at = next;
     return at;
   };
-  const keys = corners.map(key);
+  const keys = corners.map((i) => placeOf(position.getX(i), position.getY(i), position.getZ(i), 2e4));
   for (let c = 0; c < keys.length; c += 3) {
     for (const k of [1, 2]) {
-      const [a, b] = [top(keys[c] as string), top(keys[c + k] as string)];
+      const [a, b] = [top(keys[c] as number), top(keys[c + k] as number)];
       if (a !== b) above.set(b, a);
     }
   }
-  const lumps = new Map<string, Lump>();
+  const lumps = new Map<number, Lump>();
   for (let c = 0; c < keys.length; c += 3) {
-    const name = top(keys[c] as string);
-    const lump = lumps.get(name) ?? { corners: [], near: Infinity, far: 0, there: new Set<number>() };
-    lumps.set(name, lump);
+    const one = top(keys[c] as number);
+    const lump = lumps.get(one) ?? { corners: [], near: Infinity, far: 0, there: new Set<number>() };
+    lumps.set(one, lump);
     const three = corners.slice(c, c + 3).map(polar) as [Polar, Polar, Polar];
     lump.corners.push(...corners.slice(c, c + 3));
     three.forEach(({ r, turn: from }, k) => {

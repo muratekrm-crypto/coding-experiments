@@ -15,6 +15,8 @@ import { Machine } from '../../../audio/machine.ts';
 import type { AudioGraph } from '../../../audio/graph.ts';
 import { runFor, signals } from '../../../sim/index.ts';
 import type { CarId, CarRun, Comes, GameEvent, Signals } from '../../../sim/index.ts';
+import { patternOf } from '../../car/pattern.ts';
+import { calmly } from '../../car/steps.ts';
 import { loadCar } from '../../car/view.ts';
 import type { Load } from '../../car/springs.ts';
 import type { CarModels, CarView } from '../../car/view.ts';
@@ -216,7 +218,10 @@ export class Cars {
     const { stage, models, game } = this.#kit;
     const [car, press] = await Promise.all([loadCar(models, 'keklik'), models.load('plates')]);
     this.#models = car;
-    this.#views = new Views(stage, game().content.cars.keklik!, this.#models, press);
+    const spec = game().content.cars.keklik!;
+    // All that cars have in common. After that each of them is made in the blink of an eye.
+    await calmly(patternOf(spec, car));
+    this.#views = new Views(stage, spec, car, press);
   }
 
   /** The tow truck. Until it is there, what it would bring is pushed. */

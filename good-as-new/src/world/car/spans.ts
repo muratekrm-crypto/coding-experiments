@@ -66,7 +66,7 @@ export function* coursesOf(rig: Rig, geometryOf: (name: string) => BufferGeometr
   for (const name of Object.keys(ENDS)) {
     const [node, geometry] = [rig.node(name), geometryOf(name)];
     if (node === null || geometry === null) continue;
-    all.set(name, new Course(name, Tube.of(geometry, new Vector3()), rig.rest(node)));
+    all.set(name, new Course(name, yield* Tube.found(geometry, new Vector3()), rig.rest(node)));
     yield;
   }
   return all;

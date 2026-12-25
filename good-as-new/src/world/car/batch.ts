@@ -15,7 +15,7 @@ import type { QualityName } from '../render/quality.ts';
 import { CASTS } from '../render/shadows.ts';
 import type { SceneMaterial } from '../render/materials.ts';
 import { coarser } from './coarse.ts';
-import { atOnce } from './steps.ts';
+import { atOnce, CORNERS } from './steps.ts';
 import type { Steps } from './steps.ts';
 
 /** How many pixels a simpler copy may be off. The same numbers as in render/model.ts. */
@@ -163,12 +163,14 @@ export interface Eye {
 
 /** Puts parts on a sheet, one after the other. */
 export function* sheetOf(name: string, forms: readonly Form[], soft = false): Steps<Sheet> {
+  yield;
   const total = forms.reduce((sum, { levels }) => levels.reduce((all, { geometry }) => all + geometry.getAttribute('position').count, sum), 0);
   const whole = {
     position: new Float32Array(total * 3), normal: new Int8Array(total * 4), uv: new Float32Array(total * 2), mat: new Uint8Array(total * 4), mask: new Uint8Array(total * 4),
     skinIndex: new Uint16Array(total * 4), skinWeight: new Uint8Array(total * 4),
   };
   const lists: { from: number; index: ArrayLike<number> }[] = [];
+  yield;
   const outlines: Outline[] = [];
   /** Forms that hang on two things have the second one of each behind all the first ones. */
   let second = forms.length;
@@ -206,7 +208,12 @@ export function* sheetOf(name: string, forms: readonly Form[], soft = false): St
   }
   const index = total > 65535 ? new Uint32Array(corner) : new Uint16Array(corner);
   let to = 0;
-  for (const list of lists) for (let k = 0; k < list.index.length; k++) index[to++] = (list.index[k] as number) + list.from;
+  for (const { index: list, from } of lists) {
+    for (let k = 0; k < list.length; k++) {
+      index[to++] = (list[k] as number) + from;
+      if (to % (8 * CORNERS) === 0) yield;
+    }
+  }
   const geometry = new BufferGeometry();
   for (const [key, array] of Object.entries(whole)) geometry.setAttribute(key, new BufferAttribute(array, array.length / total, BYTES_OF_ONE.has(key)));
   geometry.setIndex(new BufferAttribute(index, 1));
@@ -241,12 +248,12 @@ export class Batch {
   readonly #places: Places;
   /** Which level of each part is in `seen` now, -1 for none. */
   readonly #now: Int8Array;
-  readonly #eye: () => Eye | null;
+  #eye: () => Eye | null = () => null;
   #stale = true;
   #quality: QualityName = 'high';
 
   /** `hung`: what each part of the sheet moves with on this car. */
-  constructor(sheet: Sheet, hung: readonly Hung[], material: SceneMaterial, eye: () => Eye | null) {
+  constructor(sheet: Sheet, hung: readonly Hung[], material: SceneMaterial) {
     this.sheet = sheet;
     const { geometry: whole, soft, name } = sheet;
     for (const [key, attribute] of Object.entries(whole.attributes) as [string, BufferAttribute][]) this.geometry.setAttribute(key, attribute);
@@ -254,7 +261,6 @@ export class Batch {
     this.geometry.setIndex(whole.index);
     this.pieces = sheet.outlines.map((outline, i) => ({ ...outline, at: (hung[i] as Hung).at, shown: true, loose: false, whole: false }));
     this.#now = new Int8Array(hung.length).fill(-1);
-    this.#eye = eye;
     this.#places = new Places([...hung.map(({ at }) => at), ...hung.flatMap(({ other }) => other ?? [])]);
     this.seen = new Drawing(name, this.geometry, material, this.#places, () => this.#look());
     this.shade = new Drawing(`${name} shade`, this.geometry, material, this.#places, null);
@@ -264,8 +270,9 @@ export class Batch {
     this.loose.visible = false;
   }
 
-  /** `car` takes what is on it, the scene what is off it. */
-  join(car: Object3D, scene: Scene): void {
+  /** `car` takes what is on it, the scene what is off it, and `eye` says who looks. */
+  join(car: Object3D, scene: Scene, eye: () => Eye | null): void {
+    this.#eye = eye;
     car.add(this.shade, this.seen);
     scene.add(this.loose);
   }

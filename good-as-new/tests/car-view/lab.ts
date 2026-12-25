@@ -7,8 +7,11 @@ import { signals, STEP, stepCar } from '../../src/sim/index.ts';
 import type { Act, CarRun, CarSpec, Game, GameEvent } from '../../src/sim/index.ts';
 import { drive } from '../../src/sim/car/driver.ts';
 import { machine } from '../../tools/sim/lab.ts';
-import { Batch } from '../../src/world/car/batch.ts';
+import type { Batch } from '../../src/world/car/batch.ts';
 import { coarser, only, simplifying } from '../../src/world/car/coarse.ts';
+import { making } from '../../src/world/car/making.ts';
+import { atOnce } from '../../src/world/car/steps.ts';
+import type { Steps } from '../../src/world/car/steps.ts';
 import { CarView } from '../../src/world/car/view.ts';
 import type { CarModels } from '../../src/world/car/view.ts';
 import { Book } from '../../src/world/render/book.ts';
@@ -80,24 +83,20 @@ function withCopies(mould: Mould): Mould {
  * nobody but a test ever asks for.
  */
 export function look(without: readonly string[] = [], rich = false, wears: readonly string[] = [], inside = false): Seen & { batches: readonly Batch[] } {
+  return atOnce(lookInSteps(without, rich, wears, inside));
+}
+
+/** The same, for whoever wants to do something else in between. */
+export function* lookInSteps(without: readonly string[] = [], rich = false, wears: readonly string[] = [], inside = false): Steps<Seen & { batches: readonly Batch[] }> {
   const { stage, scene, of } = table();
   const less = (pack: Pack): Pack => (without.length === 0 ? pack : { ...pack, nodes: pack.nodes.map((node) => (without.includes(node.name) ? { ...node, name: `no ${node.name}` } : node)) });
   const { body: ofBody, bay: ofBay } = rich ? richer : packs;
   const [body, bay] = [of(less(ofBody)), of(less(ofBay))];
   const models: CarModels = { ...(rich ? { body: withCopies(body), bay: withCopies(bay) } : { body, bay }), ...(inside && { cabin: of(less(packs.cabin)) }) };
-  const batches: Batch[] = [];
-  const { join } = Batch.prototype;
-  Batch.prototype.join = function (this: Batch, ...to: Parameters<typeof join>) {
-    batches.push(this);
-    return join.apply(this, to);
-  };
-  try {
-    const view = new CarView(stage, spec, models, { wears });
-    view.open('bonnet', 1, true);
-    return { view, stage, scene, batches };
-  } finally {
-    Batch.prototype.join = join;
-  }
+  const all = yield* making(stage, spec, models, wears);
+  const view = new CarView(stage, spec, models, { wears }, all);
+  view.open('bonnet', 1, true);
+  return { view, stage, scene, batches: all.made.batches };
 }
 
 /** One frame, as the game does it: the machine, the picture, and what three.js does before it draws. */
