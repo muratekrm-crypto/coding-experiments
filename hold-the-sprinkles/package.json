@@ -22,6 +22,7 @@
     "test:content": "vitest run tests/content",
     "balance": "node tools/balance/run.ts",
     "e2e": "playwright test",
+    "smoke:desktop": "node tools/desktop/smoke.ts",
     "check": "node tools/check.ts",
     "verify": "node tools/verify.ts"
   },

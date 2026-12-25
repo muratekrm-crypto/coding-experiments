@@ -23,12 +23,12 @@ The five that matter most:
   pouch's swell and bounce, the counter over each inlet, the wave of colour at a certificate, a finished zone's
   wipe and confetti, and the light that shifts at a milestone. All seven are built and checked now; when they came
   cannot be mended, so the row is marked cut (MS-003, D429, D455).
-- **Three of the four stretch goals are not built yet.** The brief puts them "only after every check in
+- **Two of the four stretch goals are not built yet.** The brief puts them "only after every check in
   "Verification" passes", which was so for the first time with the final verify (2026-12-25), so they come
   after it (D558). Built: the trial shift, which is the release, over after zone 3 with a card, its save the
-  full game's (`npm run build:trial`; D560). Still to come: a smoke test of a desktop wrapper, a photo mode,
-  and a second order ("one everything bagel, hold everything"). `npm run build:demo` is something else, the
-  whole game for a hosted preview page (OOS-020 to OOS-024, CTX-031).
+  full game's (`npm run build:trial`; D560); and a desktop window with a smoke test of it (`tools/desktop/`;
+  D561). Still to come: a photo mode, and a second order ("one everything bagel, hold everything"). `npm run
+  build:demo` is something else, the whole game for a hosted preview page (OOS-020 to OOS-024, CTX-031).
 
 Nothing on the brief's Core and Supporting lists is cut (CTX-025 to CTX-030).
 
@@ -208,6 +208,13 @@ long drip (D553).
   pixels, and on WebKit's title by words and cards that sit a pixel or two off. Not tried: Safari itself;
   sound and a gamepad in either; any browser on a real graphics card; a key let go while Cmd is held on a
   Mac (`docs/JOBS.md`, M7-13).
+- **The desktop window was tried on one kind of machine only**: Linux, drawing in software, under a made-up
+  screen without a window manager. Not tried: Windows, macOS, a real graphics card, a packaged application,
+  and whether full screen fills a real screen (it is granted and given back). Where a card is not good
+  enough for it, Electron gives no WebGL 2, and the page then advises "a current Chrome, Edge, Firefox or
+  Safari", which does not help in a window; started with `-- --ignore-gpu-blocklist` it draws in software.
+  On some Linux systems Electron from npm asks for its `chrome-sandbox` helper to be set up first, and root
+  has to start it with `-- --no-sandbox` (D561).
 - **Slopes.** On ground at 45 degrees the lowest contrasts are 20.8 for a piece, 30.1 for a zone's mean and 10.8
   for cleaned glaze, against margins of 20, 30 and 10; no test holds them there (D282).
 - **Two figures of the brief's field notes were taken as given**, not measured: about 20 microseconds an instance,

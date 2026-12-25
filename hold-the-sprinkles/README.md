@@ -41,6 +41,9 @@ npm run verify    # every verification layer; the gate for a milestone and for d
   release build has none of this. The browser tests run in Playwright 1.63.0's Chromium: where it was built, that
   Chromium came preinstalled (`PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`); elsewhere `npx playwright install
   chromium` fetches it.
+- **On the desktop.** `tools/desktop/` shows the release build in a window of its own (Electron, with its own Chromium; no
+  installer). After `npm run build`: `npm ci --prefix tools/desktop` (once; about 100 MB), then `npm start --prefix
+  tools/desktop` plays it and `npm run smoke:desktop` tests it (not part of check or verify).
 
 Other commands: `npm run test:rules`, `npm run test:content`, `npm run balance` (the balance simulator; `-- --quick`
 for one seed), `npm run demo:saves` (shift files at 30 min, 2 h, Last Call and the last sprinkle, for a slot's
@@ -114,7 +117,8 @@ itself while frames run long. Both can be set by hand.
 - `tools/`: `balance/` (the balance simulator and its model players), `check.ts`, `verify.ts` and `pipeline.ts`
   (the two gates), `budgets.ts` (the brief's budgets, and the table verify ends with), `ledger.ts`,
   `demo-saves.ts`, `runlog.ts` (a shift file's run log as CSV), `flash.ts` and `png.ts` (the flash tests' frame
-  reading), `make-icons.ts`, `matrix-sheets.ts`.
+  reading), `make-icons.ts`, `matrix-sheets.ts`; `desktop/` (the desktop window, with packages of its own, and its
+  smoke test).
 - `tests/`: `rules/` (the simulation), `content/` (the tables, strings, fonts, credits, the offline rules),
   `tools/` (the model players and bands), `game/` (random play), `sound/`, `budgets/`, `e2e/` (the browser tests;
   `playwright.config.ts`), `fixtures/` (saves and settings from earlier versions), `types/`.

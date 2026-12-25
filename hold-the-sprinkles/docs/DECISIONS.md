@@ -9304,3 +9304,35 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Held by* `tests/rules/trial.test.ts`, `tests/content/trialbuild.test.ts` (which makes both builds and
     compares them), `tests/e2e/trial.spec.ts`, the `trial-*` cells of the screenshot matrix, and a static
     step of its own in `npm run check` (12 steps now) and `npm run verify` (15).
+- **D561. The desktop window: Electron with its own Chromium, its packages apart from the game's, and a
+  smoke test that plays in it (S-2, 2026-12-25; OOS-022; follows D558).**
+  - *Why.* The second stretch goal: "a desktop wrapper smoke test (prefer a shell that bundles its own
+    Chromium; shells that use the system web view can drop WebGL onto a slow path on Linux)".
+  - *What.* `tools/desktop/`: `main.mjs` shows the release build (`dist/`) in a window of its own, and
+    `smoke.ts` tries it (`npm run smoke:desktop`). Electron 45.8.2, which brings Chromium 156, is pinned
+    there with a lock file of its own: about 100 MB that the game's `npm ci`, `npm run check` and `npm run
+    verify` never fetch. It is no installer, and nothing of it ships with the game.
+  - *Never to be changed:* the page's address, `hts://game/`, and the profile's name, `hold-the-sprinkles`.
+    The saves hang on both.
+  - *What the page may do.* Only the files listed from `dist/` when the window opens are served; every other
+    request, window and address is refused. The pointer, the whole screen and storage that is never cleared
+    are granted, nothing else. Electron fetches a spelling dictionary from a server of Google's as soon as
+    there is a session; only a checker without a language does not, so it has none.
+  - *Closing.* A page that is closed has no time to save (D562), so the window goes from the screen first:
+    the game saves as it does in a hidden tab, and the window closes three seconds after the page has heard
+    of it, or after 15 at the latest. When a shift cannot be saved the window comes back and asks (Stay /
+    Close, Kal / Kapat), where a browser would ask in words of its own (D534).
+  - *An export* asks where to put the file, by the system's own dialog, for a window has no list of
+    downloads to find it in.
+  - *The smoke test* takes 16 steps, about 100 seconds: an empty profile, WebGL 2, the pointer lock, storage
+    kept for good, eight plucks, a pour that is paid, full screen and back, an export and its import, a
+    second start, a close in the middle of the work with nothing lost, a shift that cannot be saved, and
+    nothing asked of the network. For that last one it reads Chromium's own network log of every opening,
+    and one call made on purpose shows that the log would tell. Six breakages made on purpose, one at a
+    time, each made it fail.
+  - *Not part of check or verify:* it needs a download of its own and a screen (Xvfb here), and it tests a
+    wrapper that the game does not ship.
+  - *Rejected:* a shell on the system's web view, by the brief's own reason; Electron among the game's
+    packages; a fixed wait of two seconds at closing, which a busy machine outlasts; reading the game's
+    database from the wrapper to see whether the save has landed; a signal from the game, which would then
+    have to know of its wrapper.

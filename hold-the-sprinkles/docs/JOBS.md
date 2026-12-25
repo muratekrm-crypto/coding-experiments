@@ -425,7 +425,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   2026-12-23 in the main session, merged* (D474, D475).
 - **S-1** (stretch) A demo build that ends after zone 3 and carries its save into the full game. *Ran
   2026-12-25, merged* (D560).
-- **S-2** (stretch) A desktop wrapper smoke test.
+- **S-2** (stretch) A desktop wrapper smoke test. *Ran 2026-12-25, merged* (D561).
 - **S-3** (stretch) A photo mode.
 
 ## Tier 4: hard
