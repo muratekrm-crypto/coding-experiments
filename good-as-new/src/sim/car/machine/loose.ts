@@ -1,7 +1,7 @@
 /**
  * Whatever hangs, lies about or sits loose in a car, and answers to the road or the engine in its own
  * way: the exhaust on its rubbers, a bottle in the boot, a spanner somebody has forgotten, a sheet of
- * tin on its last screw. None of them is told to make a noise. They have weight and room, and make it
+ * tin on its last screw, and whatever somebody has tied on behind. None of them is told to make a noise. They have weight and room, and make it
  * when they run out of room.
  */
 import { clamp, line } from '../../num.ts';
@@ -98,6 +98,13 @@ const APART = 0.15;
 const RAILS = 0.3;
 /** Metres an hour of ordinary road moves a rag. */
 const CREEPS = 0.006;
+
+/**
+ * Something on a string hits the road so many times in a metre, up to so many times a second: the faster it is
+ * pulled, the further it flies. From so many metres a second on it can't get any louder.
+ */
+const HOPS = { metre: 2.6, second: 9 };
+const ALL_OUT = 3.5;
 
 const shelfOf = (run: CarRun, { where }: Stranger): ShelfSpec | undefined => run.spec.regions[where]!.shelf;
 
@@ -323,9 +330,19 @@ export const loose: System = {
       });
     }
     car.strangers.forEach((one, i) => {
+      const thing = thingOf(run, one);
+      const { trails = 0 } = thing;
+      const pulled = Math.abs(live.speed);
+      // No two strings are the same length.
+      for (let n = 0; n < trails && pulled > 0; n++) {
+        const rate = (1 - 0.07 * n) / (1 / (HOPS.metre * pulled) + 1 / HOPS.second);
+        sound(out, {
+          id: `trails_${i}_${n}`, kind: 'rattle', at: exhaust.tail, sync: 'free', phase: n / trails, rate, hz: rate,
+          loud: line(pulled, 0.3, ALL_OUT), bright: thing.hard, rough: 0.9,
+        });
+      }
       const shelf = shelfOf(run, one);
       if (shelf === undefined) return;
-      const thing = thingOf(run, one);
       sound(out, {
         id: `knock_${i}`, kind: 'clunk', at: shelf.node, sync: 'event', phase: 0, rate: 0, hz: 0,
         loud: one.knock, bright: thing.hard * (1 - 0.5 * shelf.soft), rough: 0.15,

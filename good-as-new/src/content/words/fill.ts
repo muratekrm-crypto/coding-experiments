@@ -7,7 +7,7 @@ import * as english from './english.ts';
 import { fikretSays } from './fikret.ts';
 import { hash } from './hash.ts';
 import { hayriSays } from './hayri.ts';
-import { noise } from './noise.ts';
+import { noise, slowly } from './noise.ts';
 import type { About, Phrases } from './types.ts';
 import { visitOf } from './wit.ts';
 
@@ -56,7 +56,8 @@ function slot(name: string, shape: string, facts: Loose, about: About, who: Pers
     case 'today': return english.weekday(about.day);
     case 'clock': return english.clock(about.minute);
     case 'times': return typeof value === 'number' ? english.times(value) : null;
-    case 'noise': return facts['impression'] === undefined ? null
+    case 'noise': return facts['impression'] == null ? null
+      : shape === 'slow' ? slowly(facts['impression'] as Impression, who)
       // One further with every visit, so that the next one never sounds exactly like the last.
       : noise(facts['impression'] as Impression, who, hash(`mouth ${about.seed} ${who}`) + visitOf(about));
     case 'smell': return value == null ? null : english.smells[value as 'oil'];

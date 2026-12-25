@@ -1,5 +1,5 @@
 /**
- * Twenty throats, and what their owners have made of them. The numbers go into
+ * Twenty-two throats, and what their owners have made of them. The numbers go into
  * `src/audio/voice.ts`; who these people are is in docs/design/people.md.
  */
 
@@ -176,6 +176,18 @@ export const voices = {
     size: 17.2, pitch: 173, breath: 0.22, rough: 0.15, shake: 0, nasal: 0.2, press: 0, vibrato: 0.9, teeth: 1, level: -2.5,
     speed: 0.8, range: 9, reach: 1.15, crisp: 0.9, creak: 0, halts: 0, tune: 'curls', habit: 'note', likes: 'c', cracks: 0.2, seed: 20,
     show: 1, care: 0.8, wind: 5.5,
+  },
+  /** Through a hole in a pane, over two running buses. Quick, and then once more so that you have it too. */
+  bride: {
+    size: 15.6, pitch: 238, breath: 0.12, rough: 0.12, shake: 0, nasal: 0.52, press: 0.55, vibrato: 0, teeth: 1.55, level: -3.5,
+    speed: 1.6, range: 9.5, reach: 1.2, crisp: 1.2, creak: 0.15, halts: 0, tune: 'sells', habit: 'gasp', likes: 'tz', seed: 21,
+    show: 1, care: 1, wind: 4.8,
+  },
+  /** Wet. He gets as far as the verb, and then his throat shuts. */
+  bride_father: {
+    size: 17.4, pitch: 134, breath: 0.42, rough: 0.2, shake: 0.55, nasal: 0.95, press: -0.1, vibrato: 0, teeth: 0.8, level: 1.5,
+    speed: 0.88, range: 6.5, reach: 0.85, crisp: 0.8, creak: 0.6, halts: 0.65, tune: 'curls', habit: 'sniff', likes: 'm', cracks: 0.5, seed: 22,
+    show: 0.3, care: 0.7, wind: 2.4,
   },
 } satisfies Record<string, VoiceTraits>;
 

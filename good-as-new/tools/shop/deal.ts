@@ -21,9 +21,9 @@ const { causes, people, plan, town } = demirkuyu;
 
 /** What somebody would bring a car for. What the years have done to one isn't a fault, and nobody comes about it. */
 export const CAUSES: readonly CauseId[] = Object.keys(causes).filter((cause) => plan!.passing.includes(cause));
-/** Everybody who has a car to bring. Sabri Usta's own stands at the back. */
+/** Everybody who has a car to bring. Sabri Usta's own stands at the back, and who comes to be married has a day of their own. */
 export const DRIVERS: readonly PersonId[] = Object.entries(people)
-  .filter(([id, { driver }]) => driver !== null && id !== 'sabri' && Object.values(town!.cars).some((car) => (car.driver ?? car.owner) === id)).map(([id]) => id);
+  .filter(([id, { driver, marries }]) => driver !== null && marries === undefined && id !== 'sabri' && Object.values(town!.cars).some((car) => (car.driver ?? car.owner) === id)).map(([id]) => id);
 
 export const driverOf = (who: PersonId): DriverId => demirkuyu.people[who]?.driver ?? Object.keys(demirkuyu.drivers)[0]!;
 

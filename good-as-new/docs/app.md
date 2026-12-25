@@ -1,6 +1,6 @@
 # The frame and the set
 
-The frame (`src/app/app.ts`) owns the window, the papers, the saves, the sound and the picture. What is played in it is a **scene** (`src/app/scene.ts`): it owns a game and everything one sees and hears of it. `?scene=shop` opens the shop, nothing opens the first build. The shop is `src/world/scenes/shop.ts`, and beside it in `shop/` lies one file for each thing it owns.
+The frame (`src/app/app.ts`) owns the window, the papers, the saves, the sound and the picture. What is played in it is a **scene** (`src/app/scene.ts`): it owns a game and everything one sees and hears of it. The address by itself opens the shop, `?scene=onebolt` the first build there was. The shop is `src/world/scenes/shop.ts`, and beside it in `shop/` lies one file for each thing it owns.
 
 ## Who owns what
 
@@ -37,23 +37,23 @@ Write `src/world/scenes/shop/<yours>.ts` with a function `(shop) => Part` and ad
 | `keep`, `stand` | at every save; at every beginning and every opened save | – ; what `keep` gave, or `undefined` |
 | `wake`, `stop` | when sound is allowed; for good | – |
 
-- **People**: a part. Marks are in `content/places/shop.ts`, seats are the nodes `sit:*` (`shop.room.small.find('sit:sabri')`), in a car `cars.get(id).seats.driver`. Whoever stands about is a `ground.gate`, whoever can be spoken to is one of the `things`. Take `day.greets` away and call `day.give`.
+- **People**: a part, `shop/people.ts`; who does what is told in `docs/cast.md`. What they say goes to `shop.subtitles`. Marks are in `content/places/shop.ts`, seats are the nodes `sit:*` (`shop.room.small.find('sit:sabri')`), in a car `cars.get(id).seats.driver`. Whoever stands about is a `ground.gate` and one of the `things`, by the name of the person. `shop.alone` is true behind the side door: nobody comes in there, and a car greets you itself.
 - **What flies and drips**: a part with `step`; where it comes from says `cars.bay?.view.at('exhaust', out)`, how much of it `cars.bay?.signals`.
 - **Dirt on a car**: `cars.bay?.view`, in `view`. It has been brought up to date when you get there.
 - **Sounds one sees**: `seen.ts` has two lots of torn paper, one for whoever is in the bay, one for whoever runs within 14 m of you. They change cars and are never made while somebody plays. `shop.sounds` says who wants to see them and how large (`Scene.sounds`, set by the app from the settings).
 - **What the papers of the interface sound like**: `App.ui` tells `src/app/paper-sounds.ts`, which knows nothing of the shop.
 - **Patches**: `cars.bay?.view.part(slot)` is where to put one, `hear` tells when one is made.
-- **Weather**: set `shop.weather`; the light and the sound of the room follow. Drops are a part.
+- **Weather**: set `shop.weather`; the light and the sound of the room follow. Drops are a part. Each day brings its own (`forecast` in `shop/hour.ts`), also the nights that go by behind the shutter.
 - **Baked light**: `Room` makes the `Place` of the shop. That one call is what changes, and its `#shine` says what each lamp gives.
 
 ## What is loaded when
 
 - **Now**, in `Shop.build`: what the title and the first minute can't do without. The strip on the title waits for it, and it is full: 25 MB.
-- **Soon**, a part that returns a promise: fetched as soon as the room stands, beside the title and while the chain is pulled. Nobody waits for it. People belong here, for none is seen before `shop.room.shutter.gap` is a hand's width; the tow truck comes this way too.
+- **Soon**, a part that returns a promise: fetched as soon as the room stands, beside the title and while the chain is pulled. Nobody waits for it; `shop.soon` holds the promises, and only a play waits until all of it is there. People belong here, for none is seen before `shop.room.shutter.gap` is a hand's width; the tow truck comes this way too.
 - **Later**, a part when it first needs it: what only some days have. Nothing so far.
 
 Whatever comes soon or later is drawn once where nobody sees it, as `views.ts` does with a car. Otherwise the graphics card first meets it in the middle of a step, and one feels that.
 
 ## The side door
 
-`?visit=<cause>&seed=<n>&who=<owner>&at=<morning|noon|afternoon|evening>&up` opens the shop with exactly that car in the bay, with `up` its bonnet too; the cause `none` is a car that has nothing. Its saves lie in a drawer of their own. Under `?test=1` (docs/testing.md) `state()`, `text()` and `hit(name)` know every one of the things, and `send` takes `shutter`, `minute`, `weather`, `lamps`, `use`, `to`, `put`, `arrive`, `leave` and any `command` of the rules (`src/app/shop.ts`). The plays are in `tools/plays/shop/`.
+`?visit=<cause>&seed=<n>&who=<owner>&at=<morning|noon|afternoon|evening>&up` opens the shop with exactly that car in the bay, with `up` its bonnet too; the cause `none` is a car that has nothing. Its saves lie in a drawer of their own. Under `?test=1` (docs/testing.md) `state()`, `text()` and `hit(name)` know every one of the things, and `send` takes `shutter`, `minute`, `weather`, `lamps`, `use`, `to`, `put`, `arrive`, `leave` `you` (what only people understand: a nod, a question) and any `command` of the rules (`src/app/shop.ts`). `state().people` says of everybody who, where and what he is doing, `state().story` which scenes run and which are due. The plays are in `tools/plays/shop/`.

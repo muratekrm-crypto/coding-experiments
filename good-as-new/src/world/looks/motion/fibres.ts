@@ -101,9 +101,9 @@ export function fibres(geometry: BufferGeometry, seed = 1, than = { many: 1, lon
   return grown;
 }
 
-/** Lets wool grow on a skinned mesh, in the colours the mesh has. Returns null if there is nothing woollen. */
-export function furred(mesh: SkinnedMesh<BufferGeometry, SceneMaterial>, seed: number): Mesh | null {
-  const grown = fibres(mesh.geometry, seed);
+/** Lets wool grow on a skinned mesh, in the colours the mesh has, `nap` times as long as usual. Returns null if there is nothing woollen. */
+export function furred(mesh: SkinnedMesh<BufferGeometry, SceneMaterial>, seed: number, nap = 1): Mesh | null {
+  const grown = fibres(mesh.geometry, seed, { many: 1, long: nap });
   if (grown === null) return null;
   const hair = new SkinnedMesh(grown, mesh.material);
   hair.bind(mesh.skeleton, mesh.bindMatrix);

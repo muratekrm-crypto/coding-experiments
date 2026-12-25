@@ -27,6 +27,7 @@ import { sticksOut } from './ears.ts';
 import { mono } from './gait.ts';
 import { heard, play } from './machine.ts';
 import type { PlayOptions } from './machine.ts';
+import { percent } from './perform.ts';
 import { spectrogram } from './picture.ts';
 import { BROKEN, KINDS, brokenCar } from './scenes-noises.ts';
 import { rhythm } from './rhythm.ts';
@@ -138,16 +139,9 @@ function cost(): void {
 }
 
 function costOf(causes: readonly string[]): void {
-  const share = (render: () => void): number => {
-    let best = Infinity;
-    for (let round = 0; round < 8; round++) {
-      const before = process.cpuUsage();
-      for (let i = 0; i < (3 * RATE) / 128; i++) render();
-      const { user, system } = process.cpuUsage(before);
-      if (round > 0) best = Math.min(best, (user + system) / 1e4 / 3);
-    }
-    return best;
-  };
+  const share = (render: () => void): number => percent(() => {
+    for (let i = 0; i < RATE / 128; i++) render();
+  });
   const wrecks = causes.map((cause) => brokenCar(cause, 'cold').run);
   const all = wrecks.map(signals);
   const ids = new Set<string>();

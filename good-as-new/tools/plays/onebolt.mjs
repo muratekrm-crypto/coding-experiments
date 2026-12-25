@@ -2,9 +2,9 @@
  * The one-bolt build from the first letter to the second car, with a mouse and a keyboard and nothing
  * else: once too loose, once too tight, and once by ear, while the engine runs. Then the page is
  * closed in the middle of a bolt, and at last the bonnet is shut and the car goes home.
- *   node tools/play.mjs tools/plays/onebolt.mjs [--query strips=1] [--dist dist]
+ *   node tools/play.mjs tools/plays/onebolt.mjs [--query "scene=onebolt&strips=1"] [--dist dist]
  */
-export const options = { page: 'index.html', size: '960x540' };
+export const options = { page: 'index.html', query: 'scene=onebolt', size: '960x540' };
 
 const FRAME = 1 / 60;
 

@@ -4,7 +4,8 @@
  */
 import { h, Paper } from '../desk.ts';
 import type { Desk } from '../desk.ts';
-import { CALENDAR, LEAVES, MONTHS, WEEKDAYS } from '../../content/ui.ts';
+import { LEAVES } from '../../content/leaves.ts';
+import { CALENDAR, MONTHS, WEEKDAYS } from '../../content/ui.ts';
 import { clear, hex, stock } from '../look/colours.ts';
 import { dice } from '../look/dice.ts';
 import { printLine } from '../look/sheet.ts';
@@ -13,7 +14,7 @@ import { leaves } from '../motion.ts';
 import { choosable } from './marks.ts';
 
 export interface Leaf {
-  /** The day of the game, for the saying at the foot. */
+  /** Nights from the first day, which is 1: every leaf has its own saying at the foot. */
   day: number;
   /** 0 is Monday. */
   weekday: number;
@@ -108,9 +109,9 @@ export class WallCalendar {
 
   /**
    * Hangs it up. With `tomorrow` the leaf can be torn off, and the promise says that it was. Without
-   * it, or when somebody turns away, it is only looked at.
+   * it, or when somebody turns away, it is only looked at. `tear` does it for whoever doesn't.
    */
-  show(today: Leaf, tomorrow: Leaf | null = null): { torn: Promise<boolean>; close(): void } {
+  show(today: Leaf, tomorrow: Leaf | null = null): { torn: Promise<boolean>; tear(): void; close(): void } {
     this.#back?.remove();
     this.#today = today;
     const desk = this.#desk;
@@ -140,6 +141,7 @@ export class WallCalendar {
       if (this.#back === back) this.#back = null;
       back.away('here');
     };
+    let tear = (): void => {};
     if (tomorrow !== null) {
       const line = h('p.pencil.pull', null, h('span', null, CALENDAR.tear));
       // On a strip of masking tape that hangs out at the side.
@@ -147,17 +149,21 @@ export class WallCalendar {
       strip.text.append(line);
       strip.set();
       const leaf = this.#leaf;
+      let gone = false;
       const pull = () => {
+        if (gone || back.gone) return;
+        gone = true;
         back.release();
         strip.remove();
         this.#tear(leaf);
         this.#today = tomorrow;
         settle(true);
       };
+      tear = pull;
       choosable(desk, line, CALENDAR.tear, pull, { on: line.firstChild as HTMLElement, seed: 12 });
       back.take({ keys: 'list', takesMouse: true, back: () => close(false) });
     } else settle(false);
-    return { torn, close: () => close(false) };
+    return { torn, tear: () => tear(), close: () => close(false) };
   }
 
   get today(): Leaf | null {
@@ -179,7 +185,7 @@ export class WallCalendar {
   #page({ day, weekday, date, month }: Leaf, front: boolean): Paper {
     const sunday = weekday === 6;
     const colour = hex(sunday ? 'red' : 'ink');
-    const { dish, says } = LEAVES[(day - 1) % LEAVES.length]!;
+    const [dish, says] = LEAVES[(day - 1) % LEAVES.length]!;
     const sheet: SheetSpec = {
       colour: stock('form'), seed: 200 + date, lift: front ? 0.5 : 0.2, rule: colour,
       print(pen, width, _height, unit) {

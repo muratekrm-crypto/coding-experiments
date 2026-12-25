@@ -20,7 +20,7 @@ import { happened, hits, holds, whoIs } from './cond.ts';
 import type { Cast, Now } from './cond.ts';
 import { deaf, hear as listen, touch } from './ear.ts';
 import { expected, factsOf } from './facts.ts';
-import { shut, speak } from './mouth.ts';
+import { belongs, shut, speak } from './mouth.ts';
 import type { ActId, SceneId, SpotId, Thing } from './names.ts';
 import { noticeOf } from './notices.ts';
 import type { Body, Doing, Due, Run, Speech, Story, Turn } from './state.ts';
@@ -155,7 +155,12 @@ export class Director {
   /** Whether anybody still has something to say, or a scene is in the middle of one. For a host without a clock. */
   get busy(): boolean {
     const { mouth, now, runs } = this.story;
-    return mouth.now !== null || mouth.turns.some(({ who }) => who in this.story.bodies) || mouth.free > now || runs.some((run) => this.#acts(run));
+    return mouth.now !== null || mouth.turns.some((turn) => turn.who in this.story.bodies && belongs(turn, this.facts.stage)) || mouth.free > now || runs.some((run) => this.#acts(run));
+  }
+
+  /** Whether they are going to say something now that they haven't begun with yet. */
+  hasMore(who: PersonId): boolean {
+    return this.story.mouth.turns.some((turn) => turn.who === who && belongs(turn, this.facts.stage));
   }
 
   /** Somebody is in the middle of something, and it isn't the cat. */
@@ -280,6 +285,10 @@ export class Director {
     for (const { id, on } of this.#sets.get(event.type) ?? []) {
       if ((Array.isArray(on) ? on : [on]).some((one) => happened(one, event, { owner, comer }))) story.dues.push({ id, at: story.now, owner, comer, job });
     }
+    // What somebody was in the middle of, and will come back to, is over when his car is let go. What comes now is his goodbye.
+    if ((event.type === 'job.handed' || event.type === 'job.left') && owner !== null) {
+      for (const run of [...story.runs]) if (this.#paused(run) && this.#castOf(this.#scene(run.id), run).includes(owner)) this.#ends(run);
+    }
     // Whether it runs round now or only less badly one hears in a moment, and not from this.
     if (event.type === 'cylinder.back') {
       story.round = story.now;
@@ -393,7 +402,7 @@ export class Director {
 
   #gather(): void {
     const { story } = this;
-    const should = expected(this.#state);
+    const should = expected(this.#state, this.#game.content.people);
     const { jobs, days } = this.#state;
     story.comes = story.comes.filter((who) => !(who in story.bodies)
       && story.lately.some(({ type, at, of }) => (type === 'day.arrives' || type === 'echo.thanks') && (of['who'] === who || of['by'] === who) && story.now - at < LINGERS));
@@ -401,7 +410,7 @@ export class Director {
       // They have gone home and left you the key, and now you have called them.
       const called = as === 'owner' && days?.callers.some((one) => one.who === who && one.stays === true) === true;
       if (who in story.bodies || (story.gone.includes(who) && !called) || story.comes.includes(who) || this.#waitedFor(who)) continue;
-      const at: SpotId = as === 'sabri' ? 'stool' : as === 'owner' ? 'roof' : as === 'stool' ? 'chair' : 'door';
+      const at: SpotId = as === 'sabri' ? 'stool' : as === 'owner' ? 'roof' : as === 'back seat' ? as : as === 'stool' ? 'chair' : 'door';
       story.bodies[who] = this.#body(who, at);
       if (!called) continue;
       story.gone = story.gone.filter((one) => one !== who);
@@ -436,7 +445,12 @@ export class Director {
         story.out = story.out.filter((one) => one !== who);
         continue;
       }
-      if (left || PLACES.has(who) || this.#held(who) || should.some((one) => one.who === who) || story.out.includes(who) || this.#waitedFor(who)) continue;
+      if (left || PLACES.has(who) || this.#held(who) || should.some((one) => one.who === who) || story.out.includes(who) || this.#waitedFor(who) || this.#isCast(who)) continue;
+      // Whoever has only gone by out there doesn't have to go.
+      if (body.now.at === 'street') {
+        delete story.bodies[who];
+        continue;
+      }
       // Nobody has staged it, and they have no business here any more.
       this.#does(who, { does: this.#can(actOf(who, who === 'sabri' ? 'goes home' : 'leaves'), who) ?? 'any.goes', at: 'away', with: null, looks: null }, 'scene');
     }
@@ -445,6 +459,11 @@ export class Director {
   /** Something is about to happen with them, as soon as others are done. */
   #waitedFor(who: PersonId): boolean {
     return this.story.dues.some(({ owner, comer, id }) => (comer === who || owner === who) && (this.#scene(id).keeps ?? 0) > 0);
+  }
+
+  /** Has a part by name in something that is about to begin. */
+  #isCast(who: PersonId): boolean {
+    return this.story.dues.some(({ id }) => { const { cast, keeps = 0 } = this.#scene(id); return keeps > 0 && cast.includes(who); });
   }
 
   #body(who: PersonId, at: SpotId): Body {
@@ -655,7 +674,11 @@ export class Director {
     // The street doesn't put itself between two sentences, and it doesn't perform.
     if (scene.rank === 'street' && scene.on === undefined && runs.some((run) => this.#acts(run))) return false;
     const mine = this.#castOf(scene, due);
-    if (RANKS[scene.rank] < RANKS.visit && this.#shakes && mine.includes(this.facts.owner)) return false;
+    if (this.#shakes) {
+      // What is between the two of you may begin, and besides that only what you ask for or what comes in by the gate.
+      const ofItself = [scene.on ?? []].flat().every(({ on }) => on === 'you.looks');
+      if (mine.includes(this.facts.owner) ? RANKS[scene.rank] < RANKS.visit : ofItself && RANKS[scene.rank] < RANKS.start) return false;
+    }
     return !runs.some((run) => {
       const other = this.#scene(run.id);
       // Whoever only waits for you has time for whatever you do instead.
@@ -807,7 +830,7 @@ export class Director {
     if (mouth.now !== null || mouth.turns.length === 0 || story.now < mouth.free || this.hushed) return;
     // Whoever is out for a walk and has something to say about their car puts their head in.
     for (const { who, said } of mouth.turns) if (said !== null && story.out.includes(who) && story.bodies[who]?.now.at === 'away') this.#does(who, { does: this.#can('any.looks in', who) ?? 'any.comes', at: 'gate', with: null, looks: 'you' }, 'scene');
-    const at = mouth.turns.findIndex(({ who }) => who in story.bodies && story.bodies[who]!.now.at !== 'away');
+    const at = mouth.turns.findIndex((turn) => turn.who in story.bodies && story.bodies[turn.who]!.now.at !== 'away' && belongs(turn, this.facts.stage));
     if (at < 0) return;
     const [turn] = mouth.turns.splice(at, 1);
     this.#opens(turn!);

@@ -5,7 +5,7 @@
  *   node tools/play.mjs tools/plays/listen.play.mjs --query only=engine      one shelf
  * With `--dist dist` the finished build is taken.
  */
-export const options = { page: 'listen.html', size: '1280x800', timeout: 90, sound: true };
+export const options = { page: 'listen.html', size: '1280x800', timeout: 90, sound: true, draws: false };
 
 /** dB of the loudest twentieth of a second. Below it nobody would notice that something played. */
 const HEARD = -50;

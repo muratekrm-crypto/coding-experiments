@@ -1,0 +1,154 @@
+/**
+ * From the name of a place to somewhere one can stand. A spot is only where somebody would stand if
+ * nobody else did: you may be in it, a car may have its door open there, and "with you" is wherever
+ * you are. And a spot has a direction, but people stand towards whom they mean.
+ */
+import { Vector3 } from 'three';
+import { SPOTS } from '../../../content/story/places.ts';
+import type { SpotId } from '../../../content/story/places.ts';
+import { ahead, between, yawOf } from '../../people/puppet-moves.ts';
+import type { Seat } from '../../people/puppet-moves.ts';
+import { REACH } from './reach.ts';
+import type { Room } from './room.ts';
+import type { PersonId } from '../../../sim/index.ts';
+
+export interface Stand {
+  readonly at: Vector3;
+  readonly yaw: number;
+  /** He sits here, and `at` is where he stands before he does. */
+  readonly seat: string | null;
+}
+
+/** From the middle of you to the middle of whoever has come to you: near enough for a hand. */
+const WITH_YOU = 0.98;
+/** Nearer than that nobody comes to somebody he only wants to tell something. */
+export const NOSE = 0.8;
+/** Nobody stands closer to you than that by himself. */
+const APART = 0.74;
+/** What is this far round to the side, degrees, one turns to; and then not quite. */
+const ASIDE = 48;
+const NOT_QUITE = 18;
+
+/** Somebody's direction towards whom he means: a shoulder is always a little open. */
+export function towards(from: Vector3, to: Vector3, now: number): number {
+  const yaw = yawOf(to.clone().sub(from).setY(0));
+  const off = between(now, yaw);
+  return Math.abs(off) <= ASIDE ? now : yaw - Math.sign(off) * NOT_QUITE;
+}
+
+/** So far round it one looks for another place, metres. */
+const ROUND = [0.1, 0.2, 0.3, 0.45, 0.6, 0.9, 1.2] as const;
+
+/**
+ * Where a spot is taken, or in the edge of something: the nearest place round it where one fits and is
+ * out of your way. Whoever has something before him would rather take a step back from it than to the side.
+ */
+function beside({ who, me, from }: Wants, at: Vector3, room: Room, back: number | null): Vector3 {
+  const fits = (p: Vector3): boolean => flat(p, room.you) >= APART && room.ways.fits(p.x, p.z) && room.ways.free(me, p);
+  const near = (is: (p: Vector3) => boolean): Vector3 | null => {
+    if (is(at)) return at;
+    let [best, least]: [Vector3 | null, number] = [null, Infinity];
+    for (const far of ROUND) {
+      for (let i = 0; i < 16; i++) {
+        const p = at.clone().add(ahead(i * 22.5, far));
+        const cost = far + (back === null ? 0.15 * flat(p, from) : 0.01 * Math.abs(between(back, i * 22.5)));
+        if (cost < least && is(p)) [best, least] = [p, cost];
+      }
+      if (least < Infinity && far >= least) break;
+    }
+    return best;
+  };
+  // Better in the way of a car than in the wall: whoever stands there can still go aside.
+  return near((p) => fits(p) && !room.crossed(who, p)) ?? near(fits) ?? at;
+}
+
+/** Of so many places beside you the way there is worked out. */
+const TRIED = 5;
+/** Metres that somebody would rather walk than speak to the back of your head. */
+const BEHIND = 1.6;
+
+/** Nobody stands with his back between you and somebody else you are looking at: degrees, how far away, and in metres how much he minds. */
+const [HIDES, SIGHT, MINDS] = [17, 7, 2.2] as const;
+/** And how much, in metres, to stand where a car is about to drive. */
+const CROSSED = 9;
+
+/**
+ * An arm's length from you, where you can see him without turning round, and on the side he comes from.
+ * But nobody walks round the whole pit for that when he sits a step behind you: he comes up behind you, then.
+ */
+function withYou({ who, me, from }: Wants, room: Room): Vector3 {
+  const { you } = room;
+  const yours = yawOf(room.ahead);
+  const others = room.ways.others(me).map((p) => p.clone().sub(you).setY(0)).filter((p) => p.length() > 0.5 && p.length() < SIGHT && Math.abs(between(yours, yawOf(p))) < 60).map(yawOf);
+  const hides = (i: number): boolean => others.some((yaw) => Math.abs(between(yaw, yours + i * 24)) < HIDES);
+  const found: { at: Vector3; cost: number }[] = [];
+  for (let i = -7; i <= 7; i++) {
+    for (const far of [WITH_YOU, WITH_YOU + 0.3]) {
+      const at = you.clone().setY(0).add(ahead(yours + i * 24, far));
+      if (!room.ways.fits(at.x, at.z) || !room.ways.free(me, at)) continue;
+      // Not in front of your nose, and not behind your ear.
+      found.push({ at, cost: Math.abs(Math.abs(i) - 2) * 0.22 + (far > WITH_YOU ? 0.4 : 0) + (Math.abs(i) > 5 ? BEHIND : 0) + (hides(i) ? MINDS : 0) + (room.crossed(who, at) ? CROSSED : 0) });
+    }
+  }
+  found.sort((a, b) => a.cost + flat(a.at, from) - b.cost - flat(b.at, from));
+  let [best, least] = [you.clone().setY(0).add(ahead(yours, WITH_YOU)), Infinity];
+  const tried: Vector3[] = [];
+  for (const { at, cost } of found) {
+    if (cost + flat(at, from) >= least || tried.length === TRIED) break;
+    // Its neighbour is reached the same way.
+    if (tried.some((one) => flat(one, at) < 0.5)) continue;
+    tried.push(at);
+    const all = cost + long(from, room.ways.way(me, from, at, true), at);
+    if (all < least) [best, least] = [at, all];
+  }
+  return best;
+}
+
+/** Metres there, and what is missing in the end counts three times. */
+function long(from: Vector3, points: readonly Vector3[], to: Vector3): number {
+  let [sum, last] = [0, from];
+  for (const point of points) [sum, last] = [sum + flat(last, point), point];
+  return sum + 3 * flat(last, to);
+}
+
+const flat = (a: Vector3, b: Vector3): number => Math.hypot(a.x - b.x, a.z - b.z);
+
+interface Wants {
+  readonly who: PersonId;
+  /** What he is to `ways`. */
+  readonly me: unknown;
+  readonly from: Vector3;
+  /** Whom or what it is about. */
+  readonly to: Vector3 | null;
+  /** He is there already and faces that way, and has no reason to turn. */
+  readonly stays: number | null;
+  /** He may sit where there is a seat. */
+  readonly sits: boolean;
+}
+
+export function standAt(spot: SpotId, wants: Wants, room: Room): Stand {
+  const { who, to, stays, sits } = wants;
+  if (spot === 'you') {
+    const at = withYou(wants, room);
+    return { at, yaw: yawOf(room.you.clone().sub(at).setY(0)), seat: null };
+  }
+  const { at: [x, , z], turn, car } = SPOTS[spot] as { at: readonly [number, number, number]; turn: number; car?: true };
+  const { seat = null, fixed } = REACH[spot] ?? {};
+  const found: Seat | null = sits && seat !== null ? room.seat(seat) : null;
+  if (found !== null) return { at: found.at.clone().setY(0).add(ahead(found.yaw, 0.42)), yaw: found.yaw, seat };
+  const at = new Vector3(x, 0, z);
+  let yaw = turn;
+  const wheels = car === true ? room.car(who) : null;
+  if (wheels !== null && !wheels.rolls) {
+    // Beside the car is beside the car, wherever that stands. While it rolls it is where it is going to.
+    at.applyMatrix4(wheels.at).setY(0);
+    yaw += yawOf(new Vector3(0, 0, -1).transformDirection(wheels.at));
+  }
+  // Before a chair and not in it.
+  const before = seat !== null && !sits ? room.seat(seat) : null;
+  if (before !== null) at.copy(before.at).setY(0).add(ahead(before.yaw, 0.46));
+  const free = beside(wants, at, room, fixed === true ? yaw + 180 : null);
+  // You stand where he meant to stand and say something to you. He won't do that into your collar.
+  if (fixed !== true && to !== null && to.distanceTo(room.you) < 0.01 && flat(free, room.you) < NOSE) return standAt('you', wants, room);
+  return { at: free, yaw: to === null || fixed === true ? stays ?? yaw : towards(free, to, yaw), seat: null };
+}

@@ -57,8 +57,12 @@ class Person:
 
     # --- putting on ------------------------------------------------------------------------------------------------
 
-    def add(self, name: str, shape: Shape, lods=LODS, touch=1.0, **props):
-        node = self.pack.add(self.name + name, _sound(shape), skin=self.bones, lods=lods, touch=touch, allow=('floating',), **props)
+    def add(self, name: str, shape: Shape, lods=LODS, touch=1.0, sheets=False, least=42, threads=0.08, **props):
+        """`sheets`: of cloth, petals, paper. What is open may bend inwards, and is no bubble in the clay for that.
+        `least`: triangles that are left of it down the street. What has less than `threads` of its biggest piece is
+        gone there."""
+        node = self.pack.add(self.name + name, shape if sheets else _sound(shape), skin=self.bones, lods=lods, touch=touch, allow=('floating',), **props)
+        node.least, node.threads = least, threads
         self.nodes.append(node)
         return node
 
@@ -128,11 +132,11 @@ def _plain(node):
     at = same.reshape(-1)[shape.corners]
     piece = _islands(int(same.max()) + 1, at, at[shape._next_corner()])[at[shape.starts]]
     area = np.bincount(piece, np.linalg.norm(shape.face_vectors(), axis=1))
-    keep = (area >= area.max() * 0.08)[piece]
+    keep = (area >= area.max() * getattr(node, 'threads', 0.08))[piece]
     if keep.all():
         return node
     small = copy(node)
-    small.shape, points = _sound(pick(shape, keep)), np.unique(shape.corners[keep[faces]])
+    small.shape, points = pick(shape, keep), np.unique(shape.corners[keep[faces]])
     if shape.weights is not None:
         small.shape.bones, small.shape.weights = list(shape.bones), shape.weights[points]
     row = np.full(len(shape.v), -1)
@@ -151,7 +155,7 @@ def _sound(shape: Shape) -> Shape:
         return shape
     bones, weights = shape.bones, shape.weights
     out = pick(shape, good)
-    out.bones, out.weights = list(bones), weights[used]
+    out.bones, out.weights = list(bones), None if weights is None else weights[used]
     return out
 
 
@@ -200,7 +204,9 @@ def finish(pack: Pack, people: list[Person], company=None) -> None:
     def beside(node):
         if company is not None:
             return company(node)
-        person = next(p for p in people if node in p.nodes)
+        person = next((p for p in people if node in p.nodes), None)
+        if person is None:                                        # it hangs from a hand, and nobody is near it
+            return []
         return [n for n in person.nodes if (n not in mouths or n is person.mouths[0]) and not getattr(n, 'sometimes', False)]
 
     def bake() -> None:
@@ -220,15 +226,15 @@ def finish(pack: Pack, people: list[Person], company=None) -> None:
         near, far = copy(node), copy(node)
         near.shares, far.shares = node.shares[:-1], node.shares[-1:]
         plain = _plain(far) if len(node.shares) > 1 else far
-        plain.shares = tuple(_enough(plain.shape, share) for share in plain.shares)
+        plain.shares = tuple(_enough(plain.shape, share, getattr(node, 'least', 42)) for share in plain.shares)
         out = [(b, _off(node.baked, b)) for b, _ in simplified(near) + simplified(plain)]
         return out if plain is far else [*out[:-1], (out[-1][0], max(out[-1][1], THREADS_GONE))]
     pack._simplified = with_a_plain_one
 
 
-def _enough(shape: Shape, share: float) -> float:
+def _enough(shape: Shape, share: float, least: int) -> float:
     """A brow is so small that its share would be nothing at all."""
-    share = max(share, min(1.0, 42 / shape.tris))
+    share = max(share, min(1.0, least / shape.tris))
     while share < 1 and share * shape.tris < 200 and simplify(shape, share).tris < 12:
         share = min(1.0, share * 1.4)
     return share

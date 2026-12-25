@@ -133,9 +133,9 @@ test('tape they know about that gets them past the day is worth more than a new 
 
 test('whoever comes by once needs it for something, too, and those whose name says so for that', () => {
   const game = createGame(demirkuyu, 1);
-  for (const id of ['the bride', 'Celal', 'Nuri', 'Ziya', 'Ferit', 'Orhan', 'Bahri', 'Nimet']) game.dispatch({ type: 'people.meet', id });
+  for (const id of ['Müzeyyen', 'Celal', 'Nuri', 'Ziya', 'Ferit', 'Orhan', 'Bahri', 'Nimet']) game.dispatch({ type: 'people.meet', id });
   const need = (id: string) => needOf(game.state.people[id]!.character!, 1).what;
-  assert.deepEqual([need('the bride'), need('Celal')], ['wedding', 'sale']);
+  assert.deepEqual([need('Müzeyyen'), need('Celal')], ['wedding', 'sale']);
   assert.ok(new Set(['Nuri', 'Ziya', 'Ferit', 'Orhan', 'Bahri', 'Nimet'].map(need)).size > 1);
 });
 
@@ -556,6 +556,14 @@ scene('somebody who has every reason to brings you something, once', () => {
 
 for (const [name, play] of Object.entries(DOOR_SCENES)) scene(name, play);
 
+scene('whoever is shown what lay in their car says whether it is theirs', () => ['hayri', 'you'].map((whose) => {
+  const one = new Scene('hayri', null);
+  one.do({ type: 'tool.lay', car: one.car, by: whose, what: 'bottle', where: 'boot' });
+  one.do({ type: 'job.ask', job: one.job.id, ask: 'whose', thing: 'bottle' });
+  assert.equal(one.said().at(-1)!.line, whose === 'hayri' ? 'answer.mine' : 'answer.not_mine');
+  return one;
+}));
+
 // ——— What the words can count on ———
 
 test('every line is said by somebody, with its facts and no others', () => {
@@ -576,7 +584,8 @@ test('every line is said by somebody, with its facts and no others', () => {
   kept.push(...yard.heard('line.said'));
   for (const { line, facts } of kept) assert.deepEqual(Object.keys(facts).sort(), [...LINES[line]].sort(), line);
   const said = new Set(kept.map(({ line }) => line));
-  assert.deepEqual(Object.keys(LINES).filter((line) => !said.has(line as LineId)), []);
+  // Its words were there before its rule, which comes with task 1.26 and empties this list.
+  assert.deepEqual(Object.keys(LINES).filter((line) => !said.has(line as LineId)), ['shake.back']);
 });
 
 test('docs/people-logic.md has every line with its facts, and no others', () => {

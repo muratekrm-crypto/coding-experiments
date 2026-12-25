@@ -70,7 +70,7 @@ export default async ({ click, drag, key, step, state, expect, shot }) => {
 
 **Pointer lock** is refused unless you say `--lock grant`, which uses full Chromium. Try both.
 
-**Sound:** pages have no sound card unless a play says `sound: true` (or you `--sound`): nobody listens, and an engine's sound costs as much of the processor as the whole game beside it. Everything goes on as if it sounded, only the clock of the sound stands still. What a sound is like is asked of `tools/audio/`, and what one hears of the rules' `noises`.
+**Sound:** pages have no sound card unless a play says `sound: true` (or you `--sound`): nobody listens, and an engine's sound costs as much of the processor as the whole game beside it. Everything goes on as if it sounded, only the clock of the sound stands still. A play with no picture in it says `draws: false` and needs no place among those who draw. What a sound is like is asked of `tools/audio/`, and what one hears of the rules' `noises`.
 
 **Speed:** `play` draws only the frames that are photographed. In all the others a `Stage` moves its things, its clock and its eye, and draws nothing, shadows and reflections neither; the next picture catches up with them. `gan('look')` draws one frame to have something to count. If something of yours grows over the frames that are drawn and looks wrong, compare with `--draw-all`.
 

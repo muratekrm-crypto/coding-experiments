@@ -39,6 +39,8 @@ const PEOPLE: Readonly<Record<VoiceId, readonly [name: string, ...lines: string[
   nevzat: ['Nevzat', "I didn't ask what's wrong. I asked what it costs to be quiet.", 'Six buses. Think about it.', 'Is it moving or not?'],
   salih: ['Salih', 'Bad.', 'Bad since Thursday.', 'Fish?'],
   zeki: ['Zeki', "She must arrive. Leaving is the band's problem.", 'I know you know me.', 'Did you hear the last note?'],
+  bride: ['The bride', "It does it when I drive. When I drive it. As soon as I stop, it stops. It stops.", 'I have thirty minutes. Thirty.', 'Can you hear me? Can you hear me?'],
+  bride_father: ['Her father', "I was going to… I'd have driven her… the clutch is heavy.", 'Nothing. Something in my eye.', 'Is that the water pump?'],
 };
 const everybody = Object.keys(PEOPLE) as VoiceId[];
 

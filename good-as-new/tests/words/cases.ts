@@ -14,23 +14,28 @@ export const ABOUT: About = {
   seed: 1,
   names: Object.fromEntries(Object.entries(people).map(([id, { name }]) => [id, name])),
   day: 9, minute: 14 * 60 + 10, weather: 'sun', car: 'Keklik', siftah: false, back: false, last: null, visit: 3, drove: true, since: 6,
-  around: { car: true, theirs: true, degrees: 22, waits: false, towed: false, tea: false, gone: [], dear: [], said: [], untrue: [], amends: false },
+  around: { car: true, theirs: true, degrees: 22, waits: false, towed: false, tea: false, gone: [], dear: [], said: [], untrue: [], amends: false, feast: false },
 };
 /** What else there is to know. The lines have to be enough in all of it. */
 export const ABOUTS: readonly About[] = [
   ABOUT,
   { ...ABOUT, weather: 'rain', siftah: true, back: true, last: { say: 'new', tea: true, settled: false }, around: { ...ABOUT.around, degrees: 11 } },
-  { ...ABOUT, weather: 'rain', last: { say: 'holds', tea: false, settled: true } },
+  { ...ABOUT, weather: 'rain', last: { say: 'holds', tea: false, settled: true }, around: { ...ABOUT.around, tea: true } },
   // On the hook since yesterday, at thirty degrees.
   { ...ABOUT, drove: false, since: 1, around: { ...ABOUT.around, degrees: 30 } },
 ];
+
+/** Somebody stands there in a white dress. */
+export const FEAST: About = { ...ABOUT, weather: 'rain', around: { ...ABOUT.around, degrees: 11, feast: true } };
+/** And weeks later, in a jumper. */
+export const SINCE: About = { ...ABOUT, back: true, last: { say: 'new', tea: false, settled: false, feast: true } };
 
 const PARTS = ['belt', 'pads', 'alternator', 'water_pump', 'lead'];
 const GAPS = ['danger', 'patch', 'unchanged', 'used', 'broken', 'needless', 'waved off', 'invented', 'loose', 'tool'];
 /** What is wrong with one part, and with nothing else. */
 const PLACED = ['danger', 'patch', 'unchanged', 'used', 'broken', 'needless'];
 const SIGNS = ['noise', 'start', 'steam', 'thirst', 'smell', 'limp', 'flat', 'lamp', 'died'];
-const WHENS = ['always', 'start', 'cold', 'warm', 'lights', 'revs', 'hill', 'road', 'standing', 'rain', 'bends', 'bumps', 'stopping', 'speed', 'lifting', 'sometimes', null];
+const WHENS = ['always', 'start', 'cold', 'warm', 'lights', 'revs', 'hill', 'road', 'standing', 'rain', 'bends', 'bumps', 'stopping', 'speed', 'lifting', 'rolling', 'sometimes', null];
 const LOUD = [0.2, 0.5, 1].map((loud) => ({ kind: 'squeal', rhythm: 'even', rate: 4, loud, sure: 0.9 }));
 
 const VALUES: Record<string, readonly unknown[]> = {
@@ -58,12 +63,13 @@ const OTHERS: { readonly [L in LineId]?: Record<string, readonly unknown[]> } = 
   'answer.did': { part: ['belt', 'pads', null] },
   'answer.unnoticed': { ask: ['when', 'who', 'smell'] },
   'answer.needs': { what: ['daily', 'wedding', 'trip', 'sale'] },
+  'answer.mine': { thing: ['bottle', 'melon', 'marble', 'tin_can', 'tins'], was: [true, false] }, 'answer.not_mine': { thing: ['bottle', 'spanner', 'rag', 'tins'], was: [true, false] },
   'deal.done_already': { part: ['belt', 'pads'] },
-  'comeback.not_done': { action: ['adjust', 'clean', 'mend'] },
+  'comeback.not_done': { action: ['adjust', 'clean', 'mend'] }, 'comeback.part_not_changed': { action: ['replace'] },
   'claim.believes': { part: PARTS }, 'telling.wants': { action: ['replace', 'adjust', 'clean', 'mend'], from: ['bayram'] },
   'proof.convinces': { what: ['part', 'strip', 'rag', 'rod', 'box'] }, 'proof.shrugs': { what: ['part', 'strip', 'rag', 'rod', 'box'] },
   'proof.backfires': { what: ['box'] },
-  'claim.relieved': { price: [0, 10] },
+  'claim.relieved': { price: [0, 10], shown: [false, true] },
   'hand.takes': { price: [0, 175] },
   'hand.pays': { price: [0, 40, 175], with: [null, 'fish', 'labour', 'the roll'] },
   'amends.accepts': { how: ['fix', 'money', 'sorry'] }, 'amends.surprised': { how: ['fix', 'money', 'sorry'] }, 'amends.refuses': { how: ['deny', 'charge'] },
@@ -153,9 +159,6 @@ export function before(line: LineId, facts: Record<string, unknown>): Before[] {
 export const said = (who: PersonId, line: LineId, facts: Record<string, unknown>): Said =>
   ({ type: 'line.said', who, line, facts, job: null }) as unknown as Said;
 
-/** New rules, of which nobody has written what it sounds like in a voice of their own. Until then everybody says it like anybody. */
-const UNWRITTEN: readonly LineId[] = ['deal.done_already', 'comeback.not_done', 'answer.now', 'answer.about'];
-
 /** Whether the rules can ever let this person say this in their own words, going by who they are. */
 /** What Sabri says about his own car. The rest of that visit is still anybody's. */
 const TURNA: readonly LineId[] = ['hand.new', 'leave.whole', 'hand.takes', 'own.hears', 'amends.keeps', 'thanks.says'];
@@ -164,7 +167,7 @@ export function can(who: PersonId, line: LineId, facts: Record<string, unknown>)
   const { from, winks, cousin, expert, boss, lonely, witness, honest, manner, cars, nose, poker, talks, gift, hurry, pays, wants, drama, shares, needs = ['daily'] }: Character = people[who]!;
   // Few have words of their own for these, and everybody else uses everybody's.
   const few = !['hayri', 'fikret'].includes(who) && ((line === 'thanks.says' && facts['ails'] === true) || (line === 'own.hears' && facts['what'] === 'failed') || (line === 'hand.takes' && facts['found'] === false) || facts['less'] === true);
-  if (few || UNWRITTEN.includes(line) || (line === 'answer.no' && facts['ask'] === 'what')) return false;
+  if (few) return false;
   if (who === 'sabri' && TURNA.includes(line)) return true;
   if (from === 'street') return line === 'gossip.tells' ? facts['whom'] !== who && facts['to'] === 'melek' : who === 'seref' && (line === 'shake.middle' || line === 'street.seref');
   // Nobody brings news of themselves.

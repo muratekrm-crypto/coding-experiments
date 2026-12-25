@@ -130,6 +130,33 @@ const fikret: readonly Habit[] = [
   { who: 'fikret', does: 'fikret.shifts', at: ['post', 'gate'], rest: 60, looks: 'hands', pull: 0.6 },
 ];
 
+/** In the dress. She can't sit down in it, and she can't lean on anything in here. */
+const white: Cond = { all: [{ is: 'feast' }, { is: 'near' }] };
+const inWhite: Cond = { all: [quiet, white] };
+const bride: readonly Habit[] = [
+  { who: 'bride', does: 'bride.lifts', if: { all: [white, { any: [dropped, { lately: 'part.off', within: 14 }, { lately: 'fluid.drained', within: 14 }] }] }, looks: 'floor', rest: 60, pull: 9 },
+  { who: 'bride', does: 'bride.accuses', at: ['your side'], if: { all: [white, runs, { is: 'behind', of: 'tins' }] }, looks: 'car', rest: 9000, pull: 6 },
+  { who: 'bride', does: 'bride.rustles', if: { all: [inWhite, { is: 'silent', of: { min: 3 } }] }, looks: 'nothing', rest: 9000, pull: 3 },
+  { who: 'bride', does: 'bride.holds', at: ['roof', 'your side'], if: inWhite, looks: 'floor', rest: 9000, pull: 2 },
+  { who: 'bride', does: 'bride.clock', if: inWhite, looks: 'nothing', rest: 240, pull: 1.6 },
+  { who: 'bride', does: 'bride.window', at: ['passenger', 'roof'], if: { all: [inWhite, { is: 'silent', of: { min: 6 } }] }, looks: 'car', rest: 9000, pull: 2 },
+  { who: 'bride', does: 'bride.stork', at: ['roof', 'gate'], if: inWhite, looks: 'nothing', rest: 9000 },
+  { who: 'bride', does: 'bride.chair', at: ['chair', 'step'], if: inWhite, looks: 'chair', rest: 9000 },
+  { who: 'bride', does: 'bride.counts', if: inWhite, looks: 'hands', rest: 9000, pull: 1.5 },
+  { who: 'bride', does: 'bride.card', at: ['your side'], if: inWhite, looks: 'car', rest: 9000 },
+  { who: 'bride', does: 'bride.today', at: ['calendar'], if: inWhite, looks: 'calendar', rest: 9000 },
+  { who: 'bride', does: 'bride.prices', at: ['calendar'], if: inWhite, looks: 'nothing', rest: 9000 },
+  { who: 'bride', does: 'bride.veil', if: inWhite, looks: 'nothing', rest: 9000 },
+];
+/** He has come along, and he stays in there. */
+const father: readonly Habit[] = [
+  { who: 'father', does: 'father.cries', at: ['back seat'], with: 'handkerchief', looks: 'nothing', rest: 90, pull: 1.2 },
+  { who: 'father', does: 'father.clutch', at: ['back seat'], if: { any: [runs, { is: 'silent', of: { min: 8 } }] }, looks: 'nothing', rest: 9000, pull: 1.5 },
+  { who: 'father', does: 'father.pane', at: ['back seat'], if: quiet, looks: 'you', rest: 9000 },
+  { who: 'father', does: 'father.ashtray', at: ['back seat'], if: { all: [quiet, { is: 'silent', of: { min: 6 } }] }, looks: 'hands', rest: 9000 },
+  { who: 'father', does: 'father.key', at: ['back seat'], with: 'key', if: quiet, looks: 'hands', rest: 9000 },
+];
+
 /** For people who come once, and for all who have none of their own. */
 const anybody: readonly Habit[] = [
   { who: 'anybody', does: 'any.floor', if: dropped, looks: 'floor', rest: 40, pull: 9 },
@@ -154,4 +181,7 @@ const anybody: readonly Habit[] = [
   { who: 'anybody', does: 'any.stands', at: ['roof', 'gate', 'step'], looks: 'hands', rest: 45, pull: 0.6 },
 ];
 
-export const habits: readonly Habit[] = [...sabri, ...hayri, ...fikret, ...anybody];
+/** Weeks later she is somebody with a car, like anybody else. */
+const inJumper: readonly Habit[] = anybody.map((one) => ({ ...one, who: 'bride', if: { all: [{ is: 'feast', of: false }, ...(one.if === undefined ? [] : [one.if])] } }));
+
+export const habits: readonly Habit[] = [...sabri, ...hayri, ...fikret, ...bride, ...father, ...anybody, ...inJumper];

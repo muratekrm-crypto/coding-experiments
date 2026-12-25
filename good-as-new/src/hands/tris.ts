@@ -184,19 +184,19 @@ export class Tris implements Metal, Ground {
     return this.meets(from, way, most)?.far ?? null;
   }
 
-  /** `part` counts them as they were given. */
-  meets(from: Vector3, way: Vector3, most: number): { readonly far: number; readonly craft: number; readonly part: number } | null {
-    const hit = this.#through(from, way, most, false);
+  /** `part` counts them as they were given. `on` says for each of them, with a 1, that it is there: without it all are. */
+  meets(from: Vector3, way: Vector3, most: number, on: Uint8Array | null = null): { readonly far: number; readonly craft: number; readonly part: number } | null {
+    const hit = this.#through(from, way, most, false, on);
     return hit < 0 ? null : { far: this.#far, craft: this.#crafts[hit]!, part: this.#parts[hit]! };
   }
 
-  crosses(a: Vector3, b: Vector3): boolean {
+  crosses(a: Vector3, b: Vector3, on: Uint8Array | null = null): boolean {
     line.copy(b).sub(a);
     const far = line.length();
-    return far >= 1e-6 && this.#through(a, line.divideScalar(far), far, true) >= 0;
+    return far >= 1e-6 && this.#through(a, line.divideScalar(far), far, true, on) >= 0;
   }
 
-  tops({ matrix, columns, rows, between: [least, most], high }: Net): void {
+  tops({ matrix, columns, rows, between: [least, most], high }: Net, on: Uint8Array | null = null): void {
     if (this.#crafts.length === 0) return;
     // Only the cells the net lies over.
     const back = matrix.clone().invert();
@@ -215,7 +215,7 @@ export class Tris implements Metal, Ground {
       const at = (a * h + b) * d + c;
       for (let n = this.#first[at]!; n < this.#first[at + 1]!; n++) {
         const i = this.#inside[n]!;
-        if (this.#asked[i] === this.#ray) continue;
+        if (this.#asked[i] === this.#ray || (on !== null && on[this.#parts[i]!] === 0)) continue;
         this.#asked[i] = this.#ray;
         for (let k = 0, o = i * 9; k < 9; k += 3, o += 3) {
           const x = t[o]!;
@@ -260,64 +260,124 @@ export class Tris implements Metal, Ground {
   /** How far away the triangle is that was met last. */
   #far = 0;
 
-  /** The first triangle on the way, or any one of them, or -1. From cell to cell, as the way goes through them. */
-  #through(from: Vector3, way: Vector3, most: number, any: boolean): number {
+  /**
+   * The first triangle on the way, or any one of them, or -1. From cell to cell, as the way goes through them.
+   * Written out for each of the three directions: a hand that looks for its place asks this ten thousand times.
+   */
+  #through(from: Vector3, way: Vector3, most: number, any: boolean, on: Uint8Array | null): number {
     if (this.#crafts.length === 0) return -1;
-    const [w, h, d] = this.#size;
-    ray[0] = from.x; ray[1] = from.y; ray[2] = from.z;
-    ray[3] = way.x; ray[4] = way.y; ray[5] = way.z;
+    const { x, y, z } = from;
+    const { x: dx, y: dy, z: dz } = way;
+    const [low, size, wide] = [this.#low, this.#size, this.#cell];
+    const lowX = low[0];
+    const lowY = low[1];
+    const lowZ = low[2];
+    const w = size[0];
+    const h = size[1];
+    const d = size[2];
     let enters = 0;
     let leaves = most;
-    for (let k = 0; k < 3; k++) {
-      const at = ray[k]!;
-      const along = ray[k + 3]!;
-      const low = this.#low[k]!;
-      const high = low + this.#size[k]! * this.#cell;
-      if (along < 1e-12 && along > -1e-12) {
-        if (at < low || at > high) return -1;
-        continue;
+    // Along each of them it goes through all of the box, or it never does.
+    const restsX = dx < 1e-12 && dx > -1e-12;
+    if (restsX) {
+      if (x < lowX || x > lowX + w * wide) return -1;
+    } else {
+      const one = (lowX - x) / dx;
+      const other = (lowX + w * wide - x) / dx;
+      if (one < other) {
+        if (one > enters) enters = one;
+        if (other < leaves) leaves = other;
+      } else {
+        if (other > enters) enters = other;
+        if (one < leaves) leaves = one;
       }
-      const one = (low - at) / along;
-      const other = (high - at) / along;
-      const [near, far] = one < other ? [one, other] : [other, one];
-      if (near > enters) enters = near;
-      if (far < leaves) leaves = far;
       if (enters > leaves) return -1;
     }
-    this.#ray++;
-    for (let k = 0; k < 3; k++) {
-      const at = ray[k]!;
-      const along = ray[k + 3]!;
-      const inside = at + along * enters - this.#low[k]!;
-      cell[k] = Math.min(this.#size[k]! - 1, Math.max(0, Math.floor(inside / this.#cell)));
-      step[k] = along > 0 ? 1 : -1;
-      wide[k] = Math.abs(along) < 1e-12 ? Infinity : this.#cell / Math.abs(along);
-      next[k] = Math.abs(along) < 1e-12 ? Infinity : ((cell[k]! + (along > 0 ? 1 : 0)) * this.#cell + this.#low[k]! - at) / along;
-    }
-    let [best, found] = [most, -1];
-    for (;;) {
-      const at = (cell[0]! * h + cell[1]!) * d + cell[2]!;
-      for (let n = this.#first[at]!; n < this.#first[at + 1]!; n++) {
-        const i = this.#inside[n]!;
-        if (this.#asked[i] === this.#ray) continue;
-        this.#asked[i] = this.#ray;
-        const hit = this.#hit(i, from, way);
-        if (hit < 0 || hit > best) continue;
-        [best, found] = [hit, i];
-        if (any) return i;
+    const restsY = dy < 1e-12 && dy > -1e-12;
+    if (restsY) {
+      if (y < lowY || y > lowY + h * wide) return -1;
+    } else {
+      const one = (lowY - y) / dy;
+      const other = (lowY + h * wide - y) / dy;
+      if (one < other) {
+        if (one > enters) enters = one;
+        if (other < leaves) leaves = other;
+      } else {
+        if (other > enters) enters = other;
+        if (one < leaves) leaves = one;
       }
-      const k = next[0]! < next[1]! ? (next[0]! < next[2]! ? 0 : 2) : next[1]! < next[2]! ? 1 : 2;
-      if (next[k]! > leaves || (found >= 0 && next[k]! > best)) break;
-      cell[k]! += step[k]!;
-      if (cell[k]! < 0 || cell[k]! >= (k === 0 ? w : k === 1 ? h : d)) break;
-      next[k]! += wide[k]!;
+      if (enters > leaves) return -1;
+    }
+    const restsZ = dz < 1e-12 && dz > -1e-12;
+    if (restsZ) {
+      if (z < lowZ || z > lowZ + d * wide) return -1;
+    } else {
+      const one = (lowZ - z) / dz;
+      const other = (lowZ + d * wide - z) / dz;
+      if (one < other) {
+        if (one > enters) enters = one;
+        if (other < leaves) leaves = other;
+      } else {
+        if (other > enters) enters = other;
+        if (one < leaves) leaves = one;
+      }
+      if (enters > leaves) return -1;
+    }
+    let a = Math.min(w - 1, Math.max(0, Math.floor((x + dx * enters - lowX) / wide)));
+    let b = Math.min(h - 1, Math.max(0, Math.floor((y + dy * enters - lowY) / wide)));
+    let c = Math.min(d - 1, Math.max(0, Math.floor((z + dz * enters - lowZ) / wide)));
+    const stepX = dx > 0 ? 1 : -1;
+    const stepY = dy > 0 ? 1 : -1;
+    const stepZ = dz > 0 ? 1 : -1;
+    // How far along the way the next cell begins on each side, and how much further each one after it.
+    let nextX = restsX ? Infinity : ((a + (dx > 0 ? 1 : 0)) * wide + lowX - x) / dx;
+    let nextY = restsY ? Infinity : ((b + (dy > 0 ? 1 : 0)) * wide + lowY - y) / dy;
+    let nextZ = restsZ ? Infinity : ((c + (dz > 0 ? 1 : 0)) * wide + lowZ - z) / dz;
+    const moreX = restsX ? Infinity : wide / Math.abs(dx);
+    const moreY = restsY ? Infinity : wide / Math.abs(dy);
+    const moreZ = restsZ ? Infinity : wide / Math.abs(dz);
+    const [first, inside, asked, parts] = [this.#first, this.#inside, this.#asked, this.#parts];
+    const asks = ++this.#ray;
+    let best = most;
+    let found = -1;
+    for (;;) {
+      const at = (a * h + b) * d + c;
+      const end = first[at + 1]!;
+      for (let n = first[at]!; n < end; n++) {
+        const i = inside[n]!;
+        if (asked[i] === asks) continue;
+        asked[i] = asks;
+        if (on !== null && on[parts[i]!] === 0) continue;
+        const hit = this.#hit(i, x, y, z, dx, dy, dz);
+        if (hit < 0 || hit > best) continue;
+        if (any) return i;
+        best = hit;
+        found = i;
+      }
+      // Whichever comes first. Between two that come together the later one of the three goes first, as ever.
+      if (nextX < nextY && nextX < nextZ) {
+        if (nextX > leaves || (found >= 0 && nextX > best)) break;
+        a += stepX;
+        if (a < 0 || a >= w) break;
+        nextX += moreX;
+      } else if (nextY < nextZ && !(nextX < nextY)) {
+        if (nextY > leaves || (found >= 0 && nextY > best)) break;
+        b += stepY;
+        if (b < 0 || b >= h) break;
+        nextY += moreY;
+      } else {
+        if (nextZ > leaves || (found >= 0 && nextZ > best)) break;
+        c += stepZ;
+        if (c < 0 || c >= d) break;
+        nextZ += moreZ;
+      }
     }
     this.#far = best;
     return found;
   }
 
   /** How far away it is, or less than nothing. */
-  #hit(i: number, { x: ox, y: oy, z: oz }: Vector3, { x: dx, y: dy, z: dz }: Vector3): number {
+  #hit(i: number, ox: number, oy: number, oz: number, dx: number, dy: number, dz: number): number {
     const t = this.#corners;
     const o = i * 9;
     const ax = t[o]!;
@@ -350,6 +410,4 @@ export class Tris implements Metal, Ground {
 }
 
 const line = new Vector3();
-const ray = new Float64Array(6);
 const seen = new Float64Array(9);
-const [cell, step, wide, next] = [new Int32Array(3), new Int32Array(3), new Float64Array(3), new Float64Array(3)];

@@ -63,7 +63,7 @@ const LONG = 4;
 /** So warm that nobody would say "even in this weather" any more. */
 const COOL = 15;
 const GRANTS: Readonly<Record<(typeof GRANTED)[number], (about: About) => boolean>> = {
-  drove: ({ drove }) => drove, long: ({ since }) => since >= LONG, cool: ({ around }) => around.degrees <= COOL, sunny: ({ weather }) => weather === 'sun',
+  drove: ({ drove }) => drove, long: ({ since }) => since >= LONG, cool: ({ around }) => around.degrees <= COOL, sunny: ({ weather }) => weather === 'sun', tray: ({ around }) => around.tea,
 };
 const isGranted = ({ tags }: Way, about: About): boolean => GRANTED.every((tag) => !tags.includes(tag) || GRANTS[tag](about));
 
@@ -81,8 +81,8 @@ export function fitting(lines: Lines, facts: Loose, about: About, who: PersonId)
     if (facts[key] === value) all = all.filter((way) => way.if[key] === value);
   }
   // Whoever has come back, won't move, gives in or begins with it only says what is written for that. And the first money of the day always falls.
-  // What goes out at the kerb hasn't left anybody on the road.
-  for (const [key, value] of [['back', true], ['kerb', true], ['story', 'unfound'], ['moved', false], ['gap', true], ['far', true], ['event', true], ['first', true], ['lamp', 'last'], ['siftah', true], ['taught', false]] as const) {
+  // What goes out at the kerb hasn't left anybody on the road, and nobody gets married twice.
+  for (const [key, value] of [['feast', true], ['back', true], ['kerb', true], ['story', 'unfound'], ['moved', false], ['gap', true], ['far', true], ['event', true], ['first', true], ['lamp', 'last'], ['siftah', true], ['taught', false]] as const) {
     const special = facts[key] === value ? all.filter((way) => way.if[key] === value) : [];
     if (special.length > 0) all = special;
   }

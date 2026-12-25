@@ -163,6 +163,5 @@ test('engine and belt cost little', () => {
   const engine = cost('engine', { rpm: 5000, load: 1 }, RATE);
   const belt = cost('squeal', { rpm: 1500, slip: 0.8 }, RATE);
   console.log(`engine ${engine.toFixed(1)} %, belt ${belt.toFixed(1)} % of one core`);
-  // The budget is 6 on a quiet machine. The rest is room for whatever else is running here.
-  assert.ok(engine + belt < 9);
+  assert.ok(engine + belt < 6);
 });

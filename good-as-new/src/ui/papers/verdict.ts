@@ -67,6 +67,10 @@ export interface Card<Id extends string> {
    * goes to and fro by itself.
    */
   hold(on: boolean): void;
+  /** What is ticked on it so far, and the price beside it. Null: nothing. */
+  readonly filled: Claimed<Id> | null;
+  /** The same once more, on a new card. After `part`. */
+  fill(what: Claimed<Id>): void;
   /** Null: the card was put away. */
   done: Promise<Claimed<Id> | null>;
   close(): void;
@@ -120,7 +124,8 @@ export function verdict<Id extends string>(desk: Desk, { job, actions, usual, li
   let written = '';
   const price = new PriceTag(desk, whole.text, () => tell());
 
-  const ready = () => chosen !== null && (!chosen.part || part !== null);
+  /** Nobody promises a new one of what nobody sells. */
+  const ready = () => chosen !== null && (!chosen.part || (part !== null && (chosen.buys !== true || cost !== null)));
   const tell = () => {
     const claim = chosen !== null && !chosen.part ? '—' : part ?? '';
     if (claim !== written) {
@@ -198,12 +203,13 @@ export function verdict<Id extends string>(desk: Desk, { job, actions, usual, li
     whole.away(side);
     settle(result);
   };
+  const filled = (): Claimed<Id> => ({ action: chosen!.id, price: chosen!.priced ? price.price : null, ...(chosen!.buys === true && { grade }) });
   /** Stamped across the holes, so that both halves can be known to belong together. Then torn. */
   const finish = () => {
     if (over || !ready()) return;
     over = true;
     whole.release();
-    const result: Claimed<Id> = { action: chosen!.id, price: chosen!.priced ? price.price : null, ...(chosen!.buys === true && { grade }) };
+    const result = filled();
     desk.sound('stamp.down', stub.element, 0.8);
     desk.motion.run(stub, 'stamp', 70, drops, (t) => {
       for (const { style } of halves) Object.assign(style, { visibility: 'visible', scale: String(1.5 - 0.5 * t), opacity: String(t) });
@@ -239,6 +245,14 @@ export function verdict<Id extends string>(desk: Desk, { job, actions, usual, li
       tell();
     },
     hold: (on) => { if (!over) taker(on); },
+    get filled() { return chosen === null ? null : filled(); },
+    fill(what) {
+      const at = actions.findIndex(({ id }) => id === what.action);
+      if (at < 0) return;
+      choose(actions[at]!, lines[at]!.querySelector('.box'), what.grade);
+      if (what.price !== null) price.set(what.price);
+      tell();
+    },
     close: () => { if (!over) { over = true; end(null); } },
   };
 }

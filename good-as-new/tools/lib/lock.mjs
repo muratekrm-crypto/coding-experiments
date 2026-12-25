@@ -65,21 +65,22 @@ function living(dir) {
   return tickets;
 }
 
+/** A ticket, whose it is, what for, and since when. Written aside and renamed, so nobody ever reads half a one. */
+function write(dir, name, what) {
+  const draft = join(dir, `${name}.draft`);
+  writeFileSync(draft, JSON.stringify({ pid: process.pid, start: startOf(process.pid), what, where: process.cwd(), since: Date.now() }));
+  renameSync(draft, join(dir, name));
+  return name;
+}
+
 /**
  * Draws the next ticket. A ticket counts once it is the highest there is: whoever comes later draws
  * a higher one, so nobody can push in front of a process that already renders. Whoever may go first
  * takes the number of the last one that renders and a letter behind it: after those two, before the rest.
  */
 function draw(dir, what, first, slots) {
-  const owner = JSON.stringify({ pid: process.pid, start: startOf(process.pid), what, where: process.cwd(), since: Date.now() });
   const mark = `${process.pid}-${randomBytes(4).toString('hex')}.ticket`;
-  const put = (name) => {
-    // Written aside and renamed, so nobody ever reads half a ticket.
-    const draft = join(dir, `${name}.draft`);
-    writeFileSync(draft, owner);
-    renameSync(draft, join(dir, name));
-    return name;
-  };
+  const put = (name) => write(dir, name, what);
   const inside = first ? living(dir)[slots - 1] : undefined;
   if (inside !== undefined) return put(`${inside.name.slice(0, 9)}z-${mark}`);
   for (;;) {
@@ -158,6 +159,8 @@ export async function takeSlot(what, dir = PLACE, slots = SLOTS, { first = proce
     }
     await sleep(POLL_MS);
   }
+  // Whoever waits wants to know for how long somebody has been at work, and not for how long they have waited.
+  write(dir, mine, what);
   if (said > 0 && said < Infinity) console.error(`Got a render slot after ${Math.round((Date.now() - began) / 1000)} s`);
   return release;
 }

@@ -73,8 +73,8 @@ test('no words for an old part and a new one where nobody had promised one', () 
     const all = lines(line, ({ action, what }) => action !== 'replace' && action !== null && (line.startsWith('comeback.') || what === 'unchanged' || what === 'needless'));
     assert.ok(all.length > 0);
     assert.deepEqual(all.filter((say) => /\b(old|new) (one|belt|pads|alternator|water pump|plug lead)|for a new|never got/.test(say)
-      // What comes out of their own car today they do want to see.
-      && !say.includes('want to see the old one')), []);
+      // What comes out of their own car today they do want to see, and a cobweb may be as old as it likes.
+      && !/want to see the old one|cobweb/.test(say)), []);
   }
 });
 

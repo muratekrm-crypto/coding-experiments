@@ -51,6 +51,8 @@ const FITS: Record<CauseId, { who?: PersonId; fits(week: Week): boolean }> = {
   lead_cracked: { fits: (week) => every([week[3]!, week[4]!], ({ sign }) => sign !== null) && late(week[4]!) <= late(week[1]!) && every(week, ({ water }) => water === 0) },
   // It has to get hot before it lets go, and in the cold that takes longer.
   hose_split: { fits: (week) => every(week, (one) => late(one) >= 1 && one.water >= 1) && week[0]!.sign !== null && late(week[2]!) >= late(week[0]!) },
+  // Nobody hears a hose begin to go. They only fill up more than they used to.
+  hose_begun: { fits: (week) => every(week, ({ sign, water }) => sign === null && water > 0.5) },
   // It takes a hill. Whoever only goes to the baker's never knows.
   cap_weak: { who: 'bayram', fits: (week) => week.some(({ sign, water, began }) => sign?.what === 'steam' ? late({ began } as Week[number]) > 1 : water > 0) },
   // Metal grows when it is hot, and closes the gap.
@@ -60,6 +62,8 @@ const FITS: Record<CauseId, { who?: PersonId; fits(week: Week): boolean }> = {
   vacuum_leak: { fits: (week) => every(week, (one) => steady('hiss')([one]) || (one.sign?.what === 'limp' && one.sign.when.includes('standing'))) },
   hanger_broken: { fits: onTheRoad('clunk', 'bumps') },
   boot_roller: { fits: onTheRoad('clunk', 'bends') },
+  // From the moment the wheels go round, whatever the sky does.
+  tins_tied: { fits: (week) => every(week, (one) => sounds('rattle')(one) && late(one) <= 1 && one.gone === null) },
   loose_tin: { fits: onTheRoad('rattle', 'speed') },
   tool_left: { fits: onTheRoad('clunk', 'stopping') },
   tappet_loose: { fits: steady('tick') },
