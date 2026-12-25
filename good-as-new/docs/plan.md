@@ -132,6 +132,7 @@
 | 1.13 | 3 | Baked light for the shop | 1.02, 1.03 | todo |
 | 1.14 | 3 | Forecourt, view across the street, tow truck | 1.01 | doing |
 | 1.15 | 4 | Car view: simulation to meshes | 1.07, 1.04 | done |
+| 1.15c | 4 | A car comes in without a stutter: what belongs to the model is made once, the rest in small steps | 1.05, 1.16 | todo |
 | 1.16 | 4 | Verbs on the real car: the ground, bolts, parts, cloth, belt | 1.08, 1.15 | doing |
 | 1.16b | 4 | Verbs on the real car: touch, listen, spray, pour, tune, start | 1.16 (ground), 1.07 | doing |
 | 1.17 | 3 | Wiping, wetness, dirt | 1.15 | todo |
@@ -185,6 +186,8 @@
 **1.13** *Owns:* `assets-src/light/shop.py`, `public/assets/light/`. *Check:* morning, noon, rain, evening; no leaks or blotches.
 **1.14** Street front, two facades opposite, arch in the distance, sky. *Owns:* `assets-src/street/front.py`. *Check:* view through the shutter at three times of day.
 **1.15** Parts on and off, bolts, belts that run, shaking, hoses, needles, lamps, damage, leaks. *Owns:* `src/world/car/`. *Check:* every sign of the ten causes visible; state restored after loading.
+
+**1.15c** Making the view of a car costs seconds and 70 MB today; the second Keklik should cost next to nothing. *Owns:* `src/world/car/`, the keeping of `src/hands/tris.ts`. *Check:* ratios of time and memory, the same pictures as before, a rusty car beside a clean one, a car driving in while somebody looks round.
 **1.16** Look, touch, listen, turn, pull/fit, spray, pour, tune, start and rev. Automatic spanner, blocked parts knock, cloth and tray, sweep after two. *Owns:* `src/hands/verbs/`, `src/hands/tools.ts`. *Check:* scripted input takes the whole engine front apart and back together; every action answers in the next frame.
 **1.16b** What a hand feels, a rod hears, a bottle pours and a screw tunes, for all sixteen causes. *Owns:* `src/hands/verbs/{touch,listen,spray,pour,tune,start,hurt}.ts`. *Check:* a fresh agent tells each cause from its double by the pictures alone, then by the sounds alone, 8 of 10.
 **1.17** *Owns:* `src/world/car/grime.ts`. *Check:* wipe, run, first wet place visible; survives saving.
