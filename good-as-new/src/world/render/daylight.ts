@@ -82,11 +82,12 @@ export const DAYLIGHT = {
   /** Week 3. White fog where the street was, and a stove. */
   fog: {
     inside: { door: glow('#d4dee6', 3.0), bounce: glow('#e6e6e2', 0.6), tubes: glow('#e4f0ea', 0.25), fire: glow('#ff8a46', 0.8) },
-    outside: { door: glow('#cdd6de', 0.85), bounce: glow('#d6d6d2', 0.3), tubes: glow('#ffc070', 0.2), fire: glow('#ffb060', 0.05) },
+    // It is hardly brighter out there than in the room, or whoever stands in the bay sees a white sheet in the door.
+    outside: { door: glow('#cdd6de', 0.40), bounce: glow('#d6d6d2', 0.14), tubes: glow('#ffc070', 0.12), fire: glow('#ffb060', 0.03) },
     sun: { ...glow('#fff2e0', 0), towards: 158, height: 14 },
-    sky: { top: glow('#c4ccd4', 0.95), rim: glow('#dde0e2', 1.0), ground: glow('#a9aaa8', 0.7), clouds: 0.3, haze: 0 },
-    air: { ...glow('#d8dde2', 0.95), density: 0.07 },
-    exposure: { inside: 2.1, outside: 0.95 }, wet: 0.35, grade: GRADES.cold,
+    sky: { top: glow('#c4ccd4', 0.45), rim: glow('#dde0e2', 0.47), ground: glow('#a9aaa8', 0.33), clouds: 0.3, haze: 0 },
+    air: { ...glow('#d8dde2', 0.43), density: 0.06 },
+    exposure: { inside: 2.1, outside: 2.0 }, wet: 0.35, grade: GRADES.cold,
   },
   /** Week 4. The ground is the lamp: cold light from below, and every window warm. */
   snow: {
