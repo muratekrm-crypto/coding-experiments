@@ -21,13 +21,14 @@ Options, which win over those in the script
   --full               full Chromium without granting pointer lock
   --sound              with a sound card, for whoever measures what comes out of it. As dear as the whole game
   --draw-all           draws every frame, not only those on pictures. Many times slower
+  --blind              takes no pictures, only says where they would be, and so waits for nobody
   --out <folder>       for pictures, default shots/<name of the script>
   --timeout <seconds>  for loading, default 60
 
 All helpers are listed in docs/testing.md.`;
 
 await main(USAGE, async () => {
-  const { values, positionals } = readArgs({ out: { type: 'string' }, 'draw-all': { type: 'boolean' } });
+  const { values, positionals } = readArgs({ out: { type: 'string' }, 'draw-all': { type: 'boolean' }, blind: { type: 'boolean' } });
   if (positionals.length !== 1) throw new UsageError('One script, please');
   const file = resolve(positionals[0]);
   if (!existsSync(file)) throw new UsageError(`There is no script ${file}`);
@@ -36,12 +37,14 @@ await main(USAGE, async () => {
   const options = {
     ...pageOptions(values, script.options),
     drawAll: values['draw-all'] ?? script.options?.drawAll ?? false,
+    blind: values.blind ?? script.options?.blind ?? false,
   };
+  if (options.blind && options.drawAll) throw new UsageError('Blind, and every frame drawn? One of them, please');
   const out = values.out ?? join('shots', basename(file).replace(/(\.play)?\.m?js$/, ''));
   mkdirSync(out, { recursive: true });
 
   // Without a picture in it a page needs no place among those who draw.
-  const session = await openPage(options, 'play', script.options?.draws === false ? async () => () => {} : undefined);
+  const session = await openPage(options, 'play', script.options?.draws === false || options.blind ? async () => () => {} : undefined);
   const player = makePlayer(session, { out, options });
   const began = Date.now();
   try {

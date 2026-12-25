@@ -56,6 +56,9 @@ export function makePlayer(session, { out, options }) {
     }
   }
 
+  /** Where a picture would have been taken. */
+  const passes = (name) => console.log(`no picture of ${name}, ${played.toFixed(1)} s into the game`);
+
   const helpers = {
     page,
     options,
@@ -156,6 +159,7 @@ export function makePlayer(session, { out, options }) {
     },
 
     async shot(name) {
+      if (options.blind) return passes(name);
       const file = join(out, `${name}.png`);
       await session.picture(file);
       console.log(file);
@@ -163,6 +167,11 @@ export function makePlayer(session, { out, options }) {
 
     /** `n` pictures with `dt` seconds between them, and all of them on `<name>.png`. */
     async strip(name, n, dt = 1 / 12) {
+      if (options.blind) {
+        passes(name);
+        for (let i = 1; i < n; i++) await frame(framesIn(dt), dt / framesIn(dt));
+        return;
+      }
       const { contactSheet } = await import('./sheet.mjs');
       const pictures = [];
       for (let i = 0; i < n; i++) {

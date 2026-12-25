@@ -371,6 +371,10 @@ describe('with a browser', { skip: process.env.GAN_E2E === '1' ? false : 'set GA
     assert.ok(one.state);
     assert.equal(one.state, two.state);
     assert.ok(one.picture.equals(two.picture));
+    const { code, out, err } = await run('tools/play.mjs', 'bench/harness.play.mjs', '--blind', '--out', join(scratch, 'blind'));
+    assert.equal(code, 0, err);
+    assert.equal(/final state (.*)/.exec(out)?.[1], one.state, 'and so it does if nobody looks');
+    assert.deepEqual(readdirSync(join(scratch, 'blind')), []);
   });
 
   for (const lock of ['grant', 'refuse']) {
