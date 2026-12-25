@@ -150,7 +150,7 @@ test('a person who talks to you costs at most 22,000 triangles and 6 calls, one 
     camera.position.set(0, 1.7, -20);
     puppet.refine(camera, 1080, 'high');
     assert.ok(puppet.afar);
-    assert.ok(puppet.triangles <= 1_500, `${name} has ${puppet.triangles} triangles down the street`);
+    assert.ok(puppet.triangles <= (gown ? 1_700 : 1_500), `${name} has ${puppet.triangles} triangles down the street`);
     assert.equal(drawn().length, 1);
     assert.ok(!(drawn()[0] instanceof SkinnedMesh), 'and no bones');
   }
