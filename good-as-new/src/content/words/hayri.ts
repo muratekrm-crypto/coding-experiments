@@ -1233,7 +1233,7 @@ export const hayri: Stock = {
       "I'm told nobody has been at {part.the}. | Perhaps you forgot. #beats",
       'I looked at {part.the}, with the handbook. It is as it was.',
       'You did say you would see to {part.the}? I may have misheard.',
-      'There is a cobweb on {part.the}. | It is quite an old one. #undercut #beats',
+      'There is a cobweb on {part.the}. | The spider seemed quite at home. #undercut #beats',
     ] },
     { if: { action: 'clean' }, mood: 'sad', say: ['I wiped {part.the}, only to see. | The handkerchief is soaking. #undercut #beats'] },
     { if: { action: 'adjust' }, mood: 'sad', say: ['You had set {part.the}. | The dust still lies across it. #undercut #beats'] },
