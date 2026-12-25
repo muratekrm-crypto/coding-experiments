@@ -410,12 +410,17 @@ export class Puppet extends Object3D {
     };
   }
 
+  /** Twelve pictures a second are enough for him, but not for the car he sits in: between two of them it takes him along as he is. */
+  carried(): void {
+    const { root, yaw } = this.moves;
+    this.position.copy(root);
+    this.quaternion.setFromAxisAngle(UP, (yaw * Math.PI) / 180);
+  }
+
   #compose(poses: number): void {
-    const { moves } = this;
     this.#clock += poses;
     const forget = this.#goes(poses);
-    this.position.copy(moves.root);
-    this.quaternion.setFromAxisAngle(UP, (moves.yaw * Math.PI) / 180);
+    this.carried();
     toLocal.copy(this.quaternion).invert();
     if (this.#afar) {
       this.#far?.show(this.#asFar());
