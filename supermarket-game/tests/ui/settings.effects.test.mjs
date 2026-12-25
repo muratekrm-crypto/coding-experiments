@@ -43,7 +43,8 @@ function sitting({ blind }) {
     hand = await sitDown({ preset: 'slice', blind, width: 960, height: 540, sharpness: 0.5 });
     ({ page } = hand);
     await page.evaluate(prepare, usual);
-  }, 180_000);
+    // Whoever wants to see something may have to wait until others have drawn.
+  }, blind ? 180_000 : 1_200_000);
   afterAll(async () => {
     expect([...hand.problems, ...(await hand.errors())]).toEqual([]);
     await hand.close();

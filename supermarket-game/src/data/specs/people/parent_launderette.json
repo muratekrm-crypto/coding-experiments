@@ -22,7 +22,7 @@
     { "part": "shoe", "inks": ["tomato", "milk", "milk"], "with": { "laces": 0, "high": 0.06 } }
   ],
   "items": [
-    { "part": "shoulderbag", "inks": ["teal", "teal", "brass"], "with": { "over": 0.026, "wide": 0.18, "high": 0.24, "y": 0.74 } },
+    { "part": "shoulderbag", "inks": ["teal", "teal", "brass"], "with": { "over": 0.026, "wide": 0.18, "high": 0.24, "side": -1, "y": 0.74 } },
     { "part": "spectacles", "inks": ["butter"], "worn": false, "with": { "kind": "wing" } }
   ],
   "vary": [

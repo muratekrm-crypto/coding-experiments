@@ -7,7 +7,7 @@ Everybody in Ternsea is made here: bodies and heads are modelled as soft volumes
     python art/people/show.py line /tmp/line.png all          pictures, see below
     npx vitest run tests/art/people*                 feet that slide, hands that miss, broken weights, cloth that flies
 
-`python` is one with `art/requirements.txt` (`$SC_PYTHON`). Finished parts are kept in `art/.cache` (or `$SC_CACHE`) by what they are made from, so a second build takes seconds.
+`python` is one with `art/requirements.txt` (`$SC_PYTHON`). Finished parts are kept by what they are made from in the `.git` folder (`small-change-people`, or `$SC_CACHE`), one place for all checkouts, so a second build takes seconds, wherever the first one was.
 
 ## A new person
 

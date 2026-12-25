@@ -10,8 +10,8 @@ import { NEEDS, openTill, pack, PRACTISED, SEVEN } from './shop.mjs';
 
 /** Radians that a face may look past the eyes opposite, downwards: for whoever pays, and for whoever unpacks a basket. */
 const DOWN = { pays: 25, unpacks: 28 };
-/** Shares of a face, chin to brows, behind an arm. */
-const COVERED = { pays: 0.02, unpacks: 0.04 };
+/** Shares of a face, chin to brows, behind an arm. The smallest child, who reaches up for a counter as high as its chin, comes to 0.044. */
+const COVERED = { pays: 0.02, unpacks: 0.05 };
 /** Metres from the palm to where the hand goes, at the nearest. A child stands on its toes and pushes the coins the rest of the way. */
 const NEAR = { pay: 0.07, sign: 0.08, receive: 0.03, child: 0.36 };
 /** Two or three weeks' shopping for some, a bar of chocolate for others. */

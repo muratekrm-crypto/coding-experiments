@@ -4,13 +4,26 @@ import hashlib
 import inspect
 import os
 import pickle
+import subprocess
 import types
 
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FOLDER = os.environ.get('SC_CACHE') or os.path.join(HERE, '..', '.cache', 'people')
+ROOT = os.path.dirname(os.path.dirname(HERE))
 _known = {}
+
+
+def _folder():
+    """One for all checkouts of the repository, for somebody new takes a minute and all of them half an hour."""
+    try:
+        git = subprocess.run(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], cwd=HERE, capture_output=True, text=True, check=True).stdout.strip()
+        return os.path.join(git, 'small-change-people')
+    except (OSError, subprocess.CalledProcessError):
+        return os.path.join(ROOT, 'art', '.cache', 'people')
+
+
+FOLDER = os.environ.get('SC_CACHE') or _folder()
 
 
 def _ours(o):
@@ -87,7 +100,9 @@ def _digest(o, seen):
         return ''
     if isinstance(o, np.ndarray):
         return hashlib.sha256(o.tobytes()).hexdigest()
-    if isinstance(o, (int, float, str, bool, type(None))):
+    if isinstance(o, str):
+        return repr(o.replace(ROOT, ''))        # where a checkout lies makes no difference
+    if isinstance(o, (int, float, bool, type(None))):
         return repr(o)
     if isinstance(o, (tuple, list)):
         return '[' + ','.join(_digest(x, seen) for x in o) + ']'
