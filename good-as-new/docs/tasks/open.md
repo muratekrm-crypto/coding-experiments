@@ -7,7 +7,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | `Signals` has no turns of the propshaft, so noises with `sync: 'prop'` run free of the wheels | in the brief of 3.03 |
 | What each node of a car is made of (`PIECES` in `src/audio/machine.ts`) should come from `CarSpec` as soon as there is a second model | 3.03b |
 | `assets-src/cars/keklik/skin.py` belongs in `assets-src/lib/` before a second car is built | second car |
-| Wet ground hardly looks wet: ripples, darker stone, long reflections | 1.18 |
 | Snow takes the treble out of the street, not yet out of the echo and your own hands | winter milestone |
 | Snow lies on the road (1.18), but the plane tree beside the shop still stands in full green, and roofs, canopy and cars have none | 5.03 |
 | A cloudburst with everything on costs 7 % of a core for the street alone (limit was 6) | when frame time is looked at |
@@ -28,7 +27,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | `assets-src/lib/pack.py` makes copies by share and counts borders of colour as errors. Two better ways exist, `building_copies.py` and `cars/keklik/coarse.py`: one of them belongs into `lib/`, with an error in millimetres | 1.07 or the first after it |
 | White specks along brows, eyelids and knuckles of somebody across the room: with the new brows and moustaches they are left only where the lens is focused on something nearer (the bonnet in the one-bolt build), not at noon or in the evening | 1.13 |
 | The morning sun burns out whatever is light: a cream boot becomes a lamp, Zeyno's chin glows | 1.13 |
-| The same critic: water falls as white pellets instead of a stream | 1.18 |
 | The same critic: the red hose and the rim of a wheel show their corners close up. (The knit is finer on Sabri, Hayri and Fikret, `finer` in `assets-src/people/near.py`; the crowd's jumpers still have the coarse one) | 1.07, 1.12 |
 | On `low` the one-bolt build draws 396,000 to 489,000 triangles, 350,000 are allowed (`node tools/budget.mjs onebolt --quality low`; it counted nothing at all until 0.18, whatever it said before) | 1.13, 1.30 |
 | The second strict critic (24 December): every car has the same rust spots. A second car of the same model has to have had another life. (Number, rag, dish and bottle have been their own since 0.18.) | 1.17 (dirt and rust by seed) |
@@ -89,3 +87,5 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | Everybody's head went through the glass of the open car door, and somebody whose game was loaded could walk his way twice: mended by 1.11b in `clips/car.ts`, `clips/places.ts` and `act.ts`. Whoever makes the next car has to measure `car.beside`, `car.pillar` and all `rear.*` places for it | 3.04 (the Fındık), 4.03 |
 | One's own breath in the cold (1.18, `others` in `src/world/scenes/shop/gives.ts`): in a still of the second Monday it is a white ball of cotton at the chain, and the lead had to look into the code to learn what it was. It moves with every breath, so it may be clear when one plays. If not: thinner, larger, from the lower edge of the picture upwards | 1.30 (does a stranger say "it's cold"?) |
 | The pack `tools` is asked for twice (`src/world/scenes/shop/hands.ts`: once by the old `loadModel`, once by `shop.models`), and before one can press *New game* 28 MB have been asked for, people and radio included. The title needs a tenth of that | 1.30, with the old `src/hands/model.ts` |
+| `tests/cast/gaps.test.ts` (1.30c) takes seven minutes of a busy machine, `verbs/feel` and `verbs/arms` four each: whoever next changes one of them makes it cheaper, or half of it goes behind `--all` | 1.30c, 1.17 |
+| Somebody from the crowd has a wreath of white hair that looks like a knitted bandage from behind | 1.11b looks which head it is |
