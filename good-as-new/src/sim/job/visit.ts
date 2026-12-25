@@ -43,6 +43,8 @@ export function open(game: Here, { car, who: id = game.state.cars[car]?.owner ??
     claim: null, doubt: 0, shown: [], shake: null, price: null,
     said: null, paid: 0, truth: [], rest: null, outcome: 'running', sorry: false, promised: 0,
   };
+  const comes = how ?? due?.how ?? 'wheels';
+  if (comes !== 'wheels') job.how = comes;
   state.jobs.push(job);
   state.desk.due = state.desk.due.filter((one) => one !== due);
   game.emit({ type: 'job.opened', job: job.id, car, who: id, back: job.back, minutes: TUNE.minutes.open });

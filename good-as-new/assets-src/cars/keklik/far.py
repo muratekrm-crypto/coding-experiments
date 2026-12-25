@@ -142,7 +142,7 @@ def face() -> Shape:
     p, n, side = FRONT.line([bright.face_outline(0.0, 15)], closed=True, step=0.7, angle=22)
     frame = tape([(-0.0135, -0.012), (0.0, 0.0125), (0.010, -0.002)], p, n, side, closed=True).material(*CHROME)
     badge = FRONT.drape(join(spun([(0.0600, -0.010), (0.0600, 0.008), (0.048, 0.010)], 10).material(*CHROME),
-                             lathe([(0.049, 0.009), (0, 0.010)], 0, 10, wobble=0).material('enamel', 'tomato', 0.3),
+                             lathe([(0.049, 0.009), (0, 0.010)], 0, 10, wobble=0).material('enamel', 'sour_cherry', 0.3),
                              leaf([(-0.034, 0.018), (-0.020, 0.030), (-0.008, 0.014), (0.036, -0.002), (0.004, -0.022), (-0.024, -0.010)], 0.0125).material('enamel', 'cream')), 0.0, lamps.LAMP[1] + 0.004)
     heads = []
     for side_ in (-1, 1):

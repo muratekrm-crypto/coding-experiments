@@ -4,8 +4,10 @@
  * player looks out of the window for an hour.
  */
 import type { PersonId } from '../people/types.ts';
+import { needOf } from '../people/needs.ts';
 import { characterOf, regard, trust } from '../people/opinion.ts';
-import { leftOf, today } from './calendar.ts';
+import type { Need } from '../people/types.ts';
+import { gapAfter, leftOf, today } from './calendar.ts';
 import { dueOf, garageOf, goAcross } from './garage.ts';
 import { DAYS } from './tune.ts';
 import type { Caller, Gone, Here } from './types.ts';
@@ -73,11 +75,11 @@ export function look(game: Here): void {
 function arrive(game: Here, caller: Caller, early: number): void {
   if (early > 0) game.send({ type: 'clock.wait', minutes: early });
   if (!hasReason(game, caller)) return void (caller.stage = 'gone');
-  const { id: visit, who, car, why, how, from } = caller;
+  const { id: visit, who, car, why, how, from, late } = caller;
   caller.at = now(game);
   caller.until = caller.at + patience(game, caller);
   caller.stage = 'door';
-  game.emit({ type: 'day.arrives', visit, who, car, why, how, from });
+  game.emit({ type: 'day.arrives', visit, who, car, why, how, from, ...(late && { late }) });
 }
 
 /** Something you forgot has come off on the way home. It is only now that they know. */
@@ -100,6 +102,9 @@ export function greet(game: Here, { visit }: { visit: number }): void {
       ...(why === 'sent' || why === 'rent' ? { agreed: { slot: errand.slot, action: 'replace', grade: 'original', price: why === 'sent' ? errand.price : 0 } } : {}),
     });
     caller.job = game.state.jobs.at(-1)!.id;
+    const garage = garageOf(game, car);
+    if (garage.bill !== undefined) game.emit({ type: 'line.said', who, line: 'arrive.across', facts: garage.bill, job: caller.job });
+    delete garage.bill;
   }
   caller.stage = 'in';
 }
@@ -118,14 +123,43 @@ export function rest(game: Here): void {
   if (minutes > 0) game.send({ type: 'clock.wait', minutes });
 }
 
+/** What they need the car for before you open again, on a Thursday that is two nights. Null: nothing they couldn't put off. */
+function needs({ state, content }: Here, who: PersonId): Need | null {
+  const { what, until } = needOf(characterOf(state, content, who), state.clock.day);
+  return until !== null && until <= (gapAfter(content.plan, state.days.number) || Infinity) ? what : null;
+}
+
+/** Whether tomorrow will do. Once: nobody is put off twice. */
+const canWait = (game: Here, { who, put }: Caller): boolean => !put && needs(game, who) === null
+  && regardOf(game, who) - DAYS.later.hurry * characterOf(game.state, game.content, who).hurry >= DAYS.later.from;
+
+const isTomorrow = ({ state: { days }, content: { plan } }: Here): boolean => leftOf(plan, days.number) > 0;
+
 export function later(game: Here, { visit }: { visit: number }): void {
   const caller = waiting(game, visit);
-  const { state, content } = game;
-  const { hurry } = characterOf(state, content, caller.who);
-  const willing = !caller.put && leftOf(content.plan, state.days.number) > 0
-    && regardOf(game, caller.who) - DAYS.later.hurry * hurry >= DAYS.later.from;
-  if (willing) putOff(game, caller, 'tomorrow');
+  if (isTomorrow(game) && canWait(game, caller)) putOff(game, caller, 'tomorrow');
   else leave(game, caller, 'no');
+}
+
+/**
+ * The same question once their car is over the pit. What lies in pieces can't go anywhere, whatever they think of it.
+ * Whoever says no and hasn't agreed to anything yet takes the key, as they would at the gate. Whoever has shaken your
+ * hand on it waits until you close.
+ */
+export function overnight(game: Here, { visit }: { visit: number }): void {
+  const caller = callerOf(game, visit);
+  const job = jobOf(game, caller);
+  if (caller.stage !== 'in' || job === undefined || (job.stage !== 'talk' && job.stage !== 'work')) throw new Error(`${caller.who}'s car isn't in your hands`);
+  if (caller.stays !== undefined) throw new Error(`${caller.who} has answered that`);
+  const { who, car } = caller;
+  const apart = Object.values(game.state.cars[car]!.parts).some(({ fitted }) => !fitted);
+  const stays = isTomorrow(game) && (apart || canWait(game, caller));
+  caller.stays = stays;
+  game.emit({ type: 'line.said', who, line: 'claim.overnight', facts: { stays, apart, need: stays ? null : needs(game, who) }, job: job.id });
+  game.emit({ type: 'day.overnight', visit, who, car, stays });
+  // They walk home. Whoever would never have left you alone with it has said so.
+  if (stays) Object.assign(job, { near: [], stayed: false });
+  else if (job.stage === 'talk' && !apart) game.send({ type: 'job.off', job: job.id });
 }
 
 /** Away, and not to you. */
@@ -149,7 +183,7 @@ export function putOff(game: Here, caller: Caller, why: Extract<Gone, 'tomorrow'
   if (!hasReason(game, caller)) return;
   if (leftOf(plan, days.number) > 0 && (town.cars[car] !== undefined || why === 'tomorrow')) {
     if (about === 'rent') days.rent.oil++;
-    else days.tomorrow.push({ who, car, why: about, plan: visit, from });
+    else days.tomorrow.push({ who, car, why: about, plan: visit, from, ...(why === 'tomorrow' ? {} : { late: true as const }) });
   } else if (dueOf(game, car) === undefined) goAcross(game, car, 'full');
 }
 
@@ -180,6 +214,8 @@ export function hearHanded(game: Here, id: number): void {
   const { days, jobs } = game.state;
   const caller = days.callers.find((one) => one.job === id);
   if (caller === undefined) return;
+  // It is as it was, and they know it. Somebody else has a look at it.
+  if (jobOf(game, caller)!.unfound) return hearLeft(game, id);
   const garage = garageOf(game, caller.car);
   Object.assign(garage, { ill: null, stands: false, here: false });
   hasHadIt(game, caller);

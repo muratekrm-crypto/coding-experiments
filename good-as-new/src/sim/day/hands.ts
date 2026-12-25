@@ -156,6 +156,7 @@ export function putRight(game: Here, car: CarId, by: Who, promised: readonly Slo
   const hands: Hands = { run, act: (...acts) => { for (const act of acts) game.send({ ...act, car, by }); } };
   game.send({ type: 'clock.aside', on: true });
   hands.act({ type: 'car.controls', set: { key: 'off' } });
+  stop(run);
   const parts: SlotId[] = [];
   for (const slot of Object.keys(run.car.parts)) {
     const anew = promised.includes(slot);

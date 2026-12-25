@@ -33,8 +33,8 @@ interface Needle {
   speed: number;
 }
 
-/** What only whoever sits at the wheel can say. The simulation knows nothing of it. */
-export type Said = 'brake' | 'turn_l' | 'turn_r' | 'taxi';
+/** What only whoever sits at the wheel can say, or plays the wireless. The simulation knows nothing of it. */
+export type Said = 'brake' | 'turn_l' | 'turn_r' | 'taxi' | 'radio' | 'cabin';
 /**
  * Nodes that light up: how bright they get, and by which lamp of the signals or by whose word. A name
  * may go on with the side it is on: `glow:head_l`, `glow:turn_rl`.
@@ -46,6 +46,7 @@ const LIT = {
   turn_l: { by: ['turn_l'], power: 5 }, turn_r: { by: ['turn_r'], power: 5 },
   /** The green one on the board, for both sides. */
   turn: { by: ['turn_l', 'turn_r'], power: 4 },
+  radio: { by: ['radio'], power: 0.7 }, clocks: { by: ['head'], power: 1.4 }, cabin: { by: ['cabin'], power: 3 },
 } as const satisfies Readonly<Record<string, { by: readonly (keyof Signals['lamps'] | Said)[]; power: number }>>;
 type Light = keyof typeof LIT;
 
@@ -66,7 +67,7 @@ interface Lamp {
 export class Gauges {
   readonly #needles: Needle[] = [];
   readonly #lamps: Lamp[] = [];
-  readonly #said: Record<Said, number> = { brake: 0, turn_l: 0, turn_r: 0, taxi: 0 };
+  readonly #said: Record<Said, number> = { brake: 0, turn_l: 0, turn_r: 0, taxi: 0, radio: 0, cabin: 0 };
   /** Needles and warning lamps that the models don't have. */
   readonly missing: string[] = ['glow:charge', 'glow:oil', 'glow:hand'];
 
@@ -106,7 +107,7 @@ export class Gauges {
     return true;
   }
 
-  /** The foot on the brake, an indicator that is on just now, the sign on the roof: 0 dark, 1 bright. */
+  /** The foot on the brake, an indicator that is on just now, the sign on the roof, the wireless: 0 dark, 1 bright. */
   say(what: Said, much: number): void {
     this.#said[what] = much;
   }

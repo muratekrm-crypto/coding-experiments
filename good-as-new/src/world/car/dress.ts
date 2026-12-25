@@ -12,6 +12,7 @@ import { Coat, plain, spot } from './coat.ts';
 import type { Look, Spot } from './coat.ts';
 import { faceOf, facesOf } from './faces.ts';
 import type { Kind } from './faces.ts';
+import { indoors } from './fittings.ts';
 import type { Rig } from './rig.ts';
 import type { Spans } from './spans.ts';
 import { tearsAt } from './marks.ts';
@@ -107,7 +108,7 @@ export class Dress {
       this.#worn.push({
         piece, coat, slot: node === part?.home.node || piece.name.endsWith('_stain') ? part?.id ?? null : null,
         faced: facesOf((part?.home.node.children ?? []).map(({ name }) => faceOf(name))),
-        region: REGIONS[piece.name] ?? part?.spec.region ?? null, near: coat.reaches(piece), key: NaN,
+        region: REGIONS[piece.name] ?? (indoors(node) ? 'cabin' : part?.spec.region) ?? null, near: coat.reaches(piece), key: NaN,
         // Only the end that has been in the fire is black.
         below: part?.spec.kind === 'plug' ? -0.001 : Infinity,
         close: !SCALED.has(part?.id ?? piece.name.slice(piece.name.indexOf(':') + 1)), // a split is called after the hose it is in

@@ -1,10 +1,13 @@
 /** Weeks nobody has written: who comes, what they are told, and what becomes of it is thrown with dice. */
-import type { SceneId } from '../../src/content/words/index.ts';
-import type { Amends, Ask, CauseId, PersonId, Proof, Sentence, Visit } from '../../src/sim/index.ts';
+import { choices, words } from '../../src/content/words/index.ts';
+import { STREET } from '../../src/content/words/pick.ts';
+import type { SceneId, Told } from '../../src/content/words/index.ts';
+import type { Amends, Ask, CauseId, LineId, PersonId, Proof, Sentence, Visit } from '../../src/sim/index.ts';
 import { stream } from '../../src/sim/rng.ts';
 import { reader } from '../people/haggle.ts';
 import type { Player } from '../people/haggle.ts';
 import { FAULTS } from '../people/shop.ts';
+import { ABOUT, said } from './cases.ts';
 import { autumn, Play, WET } from './play.ts';
 import type { Heard } from './play.ts';
 
@@ -131,6 +134,31 @@ export function twice(script: readonly Heard[]): Map<string, number> {
         last.set(one, at);
       }
     }
+  }
+  return all;
+}
+
+/** What everybody says who is only here once, with facts that suit everybody. */
+const ONCE_HERE: readonly (readonly [LineId, Record<string, unknown>])[] = [
+  ['arrive.first', {}], ['claim.believes', { part: 'belt', action: 'replace' }], ['shake.deal', { price: 60, opened: 80, whose: 'yours' }],
+  ['hand.takes', { say: 'new', price: 60, found: true, minds: false }], ['hand.pays', { price: 60, agreed: 60, with: null, less: false }],
+];
+
+/** Three strangers a day for four weeks: what one of them says that another has said in the days before, although there was something else to say. */
+export function borrowed(seed: number): string[] {
+  const told: Told = {};
+  const last = new Map<string, number>();
+  const all: string[] = [];
+  for (let day = 1; day <= 24; day++) for (const n of [1, 2, 3]) for (const [line, facts] of ONCE_HERE) {
+    const who = `stranger ${3 * day + n}`;
+    const about = { ...ABOUT, seed, day, visit: 3 * day + n };
+    const event = said(who, line, facts);
+    // What has a part or a price in it doesn't come twice in a row either, and that goes first.
+    const could = choices(event, about).all.filter(({ say }) => !say.includes('{')).map(({ bubbles }) => bubbles.join(' '));
+    const isNew = (one: string): boolean => day - (last.get(`${line} ${one}`) ?? -Infinity) > STREET;
+    const one = words(event, about, told).bubbles.join(' ');
+    if (!isNew(one) && could.some(isNew)) all.push(`${line}: ${one}`);
+    last.set(`${line} ${one}`, day);
   }
   return all;
 }

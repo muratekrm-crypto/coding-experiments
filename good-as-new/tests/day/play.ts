@@ -28,6 +28,8 @@ export interface Habit {
   slips: number;
   /** How often it is done properly and said truly after all. Nobody is a crook every morning. */
   decent: number;
+  /** Starts the engine to show it off, and lets them drive away in it. */
+  shows?: boolean;
   /** What is done about a comeback. */
   deal(want: Want, old: Visit, tin: number): Amends;
   /** Says "that was me": to whoever sits there again before they find out, and in the evening to one of those who were sent away. */
@@ -194,7 +196,29 @@ function talk(life: Life, job: Visit): void {
   haggle(life, job);
 }
 
-const say = (own: Shop, job: Visit, what: 'new' | 'holds' | 'free'): void => giveBack(own, job.id, what);
+function say(life: Life, job: Visit, what: 'new' | 'holds' | 'free'): void {
+  const { own, habit } = life;
+  if (habit.shows === true) runIt(own, job.car);
+  giveBack(own, job.id, what);
+  // They won't have it yet, and nobody works on an engine that turns.
+  if (habit.shows === true && stateOf(life).cars[job.car]!.live.running) own.do({ type: 'car.controls', car: job.car, by: 'you', set: { key: 'off' } });
+  if (habit.shows === true) coast(own, job.car);
+}
+
+/** Until everything has come to rest. */
+function coast(own: Shop, car: CarId): void {
+  own.do({ type: 'car.wake', car, awake: true });
+  for (let tries = 0; tries < 20 && own.game.state.cars[car]!.live.running; tries++) own.game.tick(1);
+  own.do({ type: 'car.wake', car, awake: false });
+}
+
+/** Somebody has turned the key, and nobody turns it back. */
+export function runIt(own: Shop, car: CarId): void {
+  own.do({ type: 'car.wake', car, awake: true });
+  own.do({ type: 'car.wish', car, by: 'you', wish: 'start' });
+  for (let tries = 0; tries < 30 && !own.game.state.cars[car]!.live.running; tries++) own.game.tick(1);
+  own.do({ type: 'car.wake', car, awake: false });
+}
 
 /** What was agreed on is what goes in. */
 function fromTheShelf(hands: Game, claim: Visit['claim']): Game {
@@ -246,12 +270,12 @@ function serve(life: Life, job: Visit): void {
   if (roll.chance(habit.slips)) forget(life, car, claim?.slot ?? all[0]?.slot ?? null);
 
   start(life, car);
-  say(own, job, holds && habit.truth ? 'holds' : 'new');
+  say(life, job, holds && habit.truth ? 'holds' : 'new');
   if (done()) return;
   // They can still hear it. Then it has to be the real thing, and all of it.
   for (let tries = 0; tries < 4 && lookOver(hands).length > 0; tries++) mend(lookOver(hands), true);
-  say(own, job, 'new');
-  if (!done()) say(own, job, 'free');
+  say(life, job, 'new');
+  if (!done()) say(life, job, 'free');
 }
 
 /** You start it together. If it has died of thirst that takes a while. */

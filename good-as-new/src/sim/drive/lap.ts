@@ -24,6 +24,11 @@ const LISTENS = 4;
 /** Steps between two looks at the dials and out over the bonnet. */
 const GLANCES = 240;
 const A_SECOND = 1 / (LISTENS * DT);
+/**
+ * Seconds, all the way round, after which one has heard something that goes on. What only rings at one speed is
+ * gone again in a moment at every place, and whoever drove has heard it all the same, where it was there longest.
+ */
+const HEARD = 0.2;
 /** Seconds after which somebody gives up on a car that doesn't get round. */
 const PATIENCE = 260;
 /** m/s² sideways from which one would say that one is in a bend. */
@@ -145,12 +150,20 @@ export function lap(from: CarRun, only: PlaceId | null = null, on = false): Lap 
     for (const [name, band] of bands) band[all.has(name) ? 'there' : 'gone'].push(now);
   }
 
+  const all = new Map<string, { looks: number; most: number }>();
+  for (const here of traces.values()) {
+    for (const [name, { looks: much }] of here) {
+      const so = all.get(name) ?? { looks: 0, most: 0 };
+      all.set(name, { looks: so.looks + much, most: Math.max(so.most, much) });
+    }
+  }
   const places: Record<PlaceId, OnTheWay[]> = {};
   for (const [place, here] of traces) {
     places[place] = [...here].flatMap(([name, { heard, looks: much, loud, peak, times }]) => {
       const once = heard.beat === 'once';
       const share = much / looks.get(place)!;
-      if (!once && share < 0.05) return [];
+      const { looks: together, most } = all.get(name)!;
+      if (!once && share < 0.05 && (much < most || together < HEARD * A_SECOND)) return [];
       const band = bands.get(name)!;
       const turns = heard.beat !== 'steady' && heard.beat !== 'rapid';
       return [{

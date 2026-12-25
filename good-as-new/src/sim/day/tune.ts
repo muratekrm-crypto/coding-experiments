@@ -52,6 +52,8 @@ export const DAYS = {
   past: 0.22,
   /** On the last evening the street puts its money together for somebody whose word is worth this. */
   envelope: 0.5,
+  /** What has to stay in the tin before an old debt is taken out of it: a belt, and tomorrow's bread. */
+  misses: 60,
   /** Minutes a crate of bolts takes. */
   bolts: 240,
 } as const;

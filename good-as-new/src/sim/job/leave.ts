@@ -9,7 +9,7 @@ import type { Sign } from '../people/notice.ts';
 import { failed, reveal } from './back.ts';
 import { alike, beside, comesFrom, compare, ear, isTold, listens, minds } from './ears.ts';
 import { pieces } from './harm.ts';
-import { carOf, driverOf, isShop, kindOf, said, who } from './inside.ts';
+import { carOf, driverOf, drivesOff, isShop, kindOf, said, who } from './inside.ts';
 import type { Here } from './inside.ts';
 import { truthOf } from './truth.ts';
 import { DOOR } from './tune.ts';
@@ -106,6 +106,7 @@ function goes(game: Here, job: Job, home?: () => void): void {
   delete job.going;
   Object.assign(job, { stage: 'done', outcome: 'left', near: [] });
   home?.();
+  drivesOff(game, job);
   game.emit({ type: 'job.left', job: job.id, who: job.who });
 }
 

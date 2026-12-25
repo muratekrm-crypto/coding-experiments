@@ -4,6 +4,7 @@
  * knows what is wrong with the car. All of it comes out of its signals and out of what happened on
  * the road.
  */
+import { pullsOver } from '../car/age.ts';
 import type { Trouble } from '../car/age.ts';
 import { chokeFor } from '../car/driver.ts';
 import { strength } from '../car/machine/crank.ts';
@@ -13,7 +14,7 @@ import { crank, hold, live } from '../car/observe/trials.ts';
 import type { Beat, Heard } from '../car/observe/types.ts';
 import { fork } from '../car/run.ts';
 import type { CarRun } from '../car/run.ts';
-import type { NoiseKind } from '../car/signals.ts';
+import type { NoiseKind, Signals } from '../car/signals.ts';
 import type { Driver } from '../car/types.ts';
 import { glide } from '../drive/glide.ts';
 import type { Shaken } from '../drive/glide.ts';
@@ -78,6 +79,15 @@ interface Moment {
   lamp: number;
 }
 
+/** What somebody has been through by the time they are at work. */
+interface Morning {
+  key: Sign['key'] | null;
+  moments: Moment[];
+  loop: Round | null;
+  /** How often it went out while it stood there with somebody in it. */
+  out: number;
+}
+
 /** Below this nobody would take a car to a mechanic for it. */
 const FAINT = 0.1;
 /** The needle's half way mark, more or less. */
@@ -88,11 +98,27 @@ const RHYTHMS: Record<Beat, Rhythm> = {
   drifts: 'drifts', steady: 'steady', once: 'once',
 };
 
+/**
+ * Minutes from home after which nobody imagines boiling any more. Whoever drives all day and has had that
+ * knows it from the day on which it did it (`troubles`), and not from any morning.
+ */
+const HOUR = 60;
+
 /** From this share of its strength on somebody who drives it every day finds it tired. */
 const TIRED = 0.8;
 
+/**
+ * What the starter says belongs to the key, and to nothing else. Somebody who has to turn it again hears a
+ * whine that they made themselves, and nobody will ever find that in the car.
+ */
+const STARTER: readonly string[] = ['starter', 'magnet'];
+function without(out: Signals): Signals {
+  out.noises = out.noises.filter(({ id }) => !STARTER.includes(id));
+  return out;
+}
+
 function look(run: CarRun, at: Moment['at'], minute: number): Moment {
-  const out = signals(run);
+  const out = without(signals(run));
   // Several things may tick. The loudest is the one people tap their foot to.
   const rates = new Map([...out.noises].sort((a, b) => a.loud - b.loud).map(({ kind, hz }) => [kind, hz]));
   return {
@@ -114,39 +140,64 @@ interface Round {
 
 const round = (run: CarRun, revs: number): Round => ({ shaken: glide(run, revs), strong: strength(run), pop: letsGo(fork(run)) });
 
-/** One morning: the key, a minute at the kerb, and the way to work. The `loop` takes longer to work out than all the rest. */
-function morning(run: CarRun, driver: Driver, loops = true): { key: Sign['key'] | null; moments: Moment[]; loop: Round | null } {
+/** Turns the key and stays with it, as long as somebody does who has to be somewhere. */
+function start(run: CarRun): void {
+  Object.assign(run.live.wheel, { wish: 'start', time: 0, tries: 0, foot: 0 });
+  live(run, 28, () => run.live.wheel.wish !== 'start');
+}
+
+/**
+ * One morning: the key, a minute at the kerb, and the way to work, or as far as somebody would go on. The
+ * `loop` takes longer to work out than all the rest.
+ */
+function morning(run: CarRun, driver: Driver, loops = true): Morning {
   const copy = fork(run);
   stop(copy);
   rest(copy, 9 * 3600);
   const { starts, seconds, clicks, rpm, dims } = crank(copy);
   const key = clicks > 0 ? 'clicks' : rpm < 25 ? 'nothing' : !starts || seconds > 3.5 ? 'long' : rpm < 160 && dims > 0.5 ? 'slow' : null;
   const { live: now } = copy;
-  Object.assign(now.wheel, { wish: 'start', time: 0, tries: 0, foot: 0 });
-  live(copy, 28, () => now.wheel.wish !== 'start');
+  start(copy);
   let loop: Round | null = null;
-  if (!now.running) return { key: key ?? 'long', moments: [], loop };
+  let out = 0;
+  if (!now.running) return { key: key ?? 'long', moments: [], loop, out };
   const moments: Moment[] = [];
-  const see = (at: Moment['at'], minute = 0) => moments.push(look(copy, at, minute));
+  const see = (at: Moment['at'], minute = 0): void => {
+    if (!now.boiling || minute < HOUR) moments.push(look(copy, at, minute));
+  };
+  /** So many seconds at the kerb. If it goes out meanwhile they turn the key again. */
+  const stands = (seconds: number): void => {
+    live(copy, seconds, () => !now.running);
+    if (now.running) return;
+    out++;
+    start(copy);
+  };
   see('caught');
-  live(copy, 2.5);
+  stands(2.5);
   see('idle');
   now.controls.lights = true;
-  live(copy, 1);
+  stands(1);
   see('lights');
   now.controls.lights = false;
+  if (!now.running) return { key, moments, loop, out };
   hold(copy, 3000, 1);
   see('revs');
   now.controls.handbrake = false;
   now.wheel.wish = 'drive';
   now.controls.choke = chokeFor(copy.car.heat.engine);
   let minute = 0;
+  const enough = pullsOver(driver);
   for (const leg of driver.trips[0]!.legs) {
     // A long leg is looked at more and more seldom: what hasn't come by then comes slowly.
     for (let left = leg.minutes; left > 0.01;) {
       const stretch = Math.min(left, minute < 6 ? 1 : minute < 20 ? 4 : 15);
       for (let gone = 0; gone < stretch - 0.01; gone++) {
-        if (!cruise(copy, 60 * Math.min(1, stretch - gone), leg.speed / 3.6, leg.slope, driver.revs).runs) return { key, moments, loop };
+        const dt = 60 * Math.min(1, stretch - gone);
+        if (!cruise(copy, dt, leg.speed / 3.6, leg.slope, driver.revs).runs) return { key, moments, loop, out };
+        // Nobody drives on until something breaks, only to be able to say afterwards what that was like.
+        if (!enough(copy, dt)) continue;
+        see(leg.road, minute + gone);
+        return { key, moments, loop, out };
       }
       left -= stretch;
       minute += stretch;
@@ -156,7 +207,7 @@ function morning(run: CarRun, driver: Driver, loops = true): { key: Sign['key'] 
   }
   cruise(copy, 20, 0, 0, 0);
   see('stand', minute);
-  return { key, moments, loop: loops ? loop ?? round(copy, driver.revs) : null };
+  return { key, moments, loop: loops ? loop ?? round(copy, driver.revs) : null, out };
 }
 
 /** Lets it turn, and takes the foot off. */
@@ -340,12 +391,13 @@ function muchOf({ what, noise, smell }: Sign): (one: Moment) => number {
   }
 }
 
-function signsOf({ key, moments, loop }: ReturnType<typeof morning>, troubles: readonly Trouble[]): Sign[] {
+function signsOf({ key, moments, loop, out }: Morning, troubles: readonly Trouble[]): Sign[] {
   const there = [...noises(moments), ...others(moments), ...fromTheRoad(troubles)];
   const round = loop === null ? [] : fromTheLoop(loop, there.some(({ what }) => what === 'limp'));
   // What the loop has an answer for isn't asked of the way to work: there it is only sometimes there.
   const known = new Set(round.map(({ noise }) => `${noise?.kind}/${noise?.beat}`));
   const signs = [...there.filter(({ noise }) => noise === undefined || !known.has(`${noise.kind}/${noise.beat}`)), ...round];
+  if (out > 0) signs.push({ what: 'died', strength: 0.85, share: 1, when: ['standing'], minutes: null, times: out });
   if (key !== null) signs.push({ what: 'start', strength: 0.9, share: 1, when: ['start'], minutes: null, key });
   // The same thing seen in the shop and remembered from the road is one thing.
   const one = new Map<string, Sign>();

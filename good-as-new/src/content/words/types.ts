@@ -26,6 +26,36 @@ export interface About {
   back: boolean;
   /** Your last words to them when they drove off, whether there had been tea, and whether you have made it good since. */
   last: { say: Sentence; tea: boolean; settled: boolean } | null;
+  /** Their car has come here today, and not on the hook, and nobody has pushed it. */
+  drove: boolean;
+  /** For so many days it has been like that. */
+  since: number;
+  around: Around;
+}
+
+/** What one sees in the shop, and what has happened in it today. A scene that takes any of it for granted asks for it. */
+export interface Around {
+  /** A customer's car stands in here, over the pit or beside it. */
+  car: boolean;
+  /** Theirs does, whoever it is about. */
+  theirs: boolean;
+  degrees: number;
+  /** Somebody stands at the gate, or sits there. */
+  waits: boolean;
+  /** Somebody comes on the hook today. */
+  towed: boolean;
+  /** The tea house has been over. */
+  tea: boolean;
+  /** Who has been here today, and has left again. */
+  gone: readonly PersonId[];
+  /** Who has paid more for it today than it is worth. */
+  dear: readonly PersonId[];
+  /** Your last words of today, to whoever they were. */
+  said: readonly Sentence[];
+  /** You have said "Good as new" today, and what was in there all the same. */
+  untrue: readonly Gap[];
+  /** Something old has been made good today. */
+  amends: boolean;
 }
 
 /**
@@ -108,7 +138,12 @@ export const TURNS = ['undercut', 'tail', 'remark', 'custom'] as const;
  * a shorter one that quietly turns it: Sabri Usta has only so many of those in him, and the others fewer.
  * `custom` says why the first money of the day goes on the floor.
  */
-export const TAGS = [...MOTIFS, ...TURNS, 'joke', 'once', 'best', 'runner', 'beats'] as const;
+/**
+ * What a sentence takes for granted besides what it is about, and only then is it said. `drove`: they have come
+ * in this car today, by themselves. `long`: it has been like that for some days. `cool`, `sunny`: outside.
+ */
+export const GRANTED = ['drove', 'long', 'cool', 'sunny'] as const;
+export const TAGS = [...MOTIFS, ...TURNS, ...GRANTED, 'joke', 'once', 'best', 'runner', 'beats'] as const;
 export type Tag = (typeof TAGS)[number];
 
 /**

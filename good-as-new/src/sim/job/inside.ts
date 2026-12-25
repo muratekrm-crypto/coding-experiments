@@ -3,6 +3,7 @@ import { runOf } from '../car/module.ts';
 import type { CarCommand, CarsState } from '../car/module.ts';
 import type { CarRun } from '../car/run.ts';
 import type { CarContent, CarId, Driver, Grade, KindId, SlotId, Stranger } from '../car/types.ts';
+import { park } from '../drive/trip.ts';
 import type { ClockState } from '../clock.ts';
 import type { Inside } from '../game.ts';
 import type { Action, Facts, How, LineId, Said, Sentence } from '../people/lines.ts';
@@ -143,6 +144,12 @@ export const isShop = (game: Here, job: Pick<Job, 'who'>) => (by: string): boole
 /** The machine of a car that is still about. */
 export function carOf(game: Here, { car }: Pick<Job, 'car'>): CarRun | null {
   return game.state.cars[car] === undefined ? null : runOf(game as unknown as Parameters<typeof runOf>[0], car);
+}
+
+/** Out of the door and home. What they do there with the key nobody in here sees, and everybody knows. */
+export function drivesOff(game: Here, job: Pick<Job, 'car'>): void {
+  const run = carOf(game, job);
+  if (run !== null) park(run);
 }
 
 /** Whoever finds something that isn't theirs in their car takes it out. */

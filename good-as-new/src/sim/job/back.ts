@@ -114,9 +114,10 @@ const TOGETHER: Partial<Record<Trouble['what']['type'], { signs: readonly SignKi
 /** Whether it is your business. */
 function mine(game: Here, job: Job, { what }: Trouble): SlotId | null | undefined {
   if (what.type === 'patch.failed') return job.patched[what.slot] === undefined ? undefined : what.slot;
-  // Without a deal you have promised nothing, and only answer for what you have done to it.
+  // Without a deal you have promised nothing, and only answer for what you have done to it. Nor if you have said that you don't know.
+  const promised = job.said !== null && job.unfound !== true;
   const slots = new Set([
-    ...Object.keys(job.patched), ...(job.said === null ? [] : linesOf(job)).flatMap(({ slot }) => slot ?? []),
+    ...Object.keys(job.patched), ...(promised ? linesOf(job) : []).flatMap(({ slot }) => slot ?? []),
     ...job.truth.flatMap(({ what: gap, slot }) => (slot !== null && (gap === 'broken' || gap === 'loose') ? [slot] : [])),
   ]);
   if ('slot' in what && slots.has(what.slot)) return what.slot;
@@ -125,7 +126,7 @@ function mine(game: Here, job: Job, { what }: Trouble): SlotId | null | undefine
   const run = carOf(game, job)!;
   const touched = [...slots].find((slot) => about.kinds.includes(kindOf(run, slot)!));
   if (touched !== undefined) return touched;
-  return job.said !== null && job.signs[0] !== undefined && about.signs.includes(job.signs[0].what) ? job.claim?.slot ?? null : undefined;
+  return promised && job.signs[0] !== undefined && about.signs.includes(job.signs[0].what) ? job.claim?.slot ?? null : undefined;
 }
 
 /** What the road has done to a car, and whose fault its owner thinks it is. */

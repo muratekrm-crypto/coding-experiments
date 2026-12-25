@@ -48,8 +48,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | The same critic: the street is blank beige boxes | 1.14 |
 | The same critic: the forearm bends oddly at the lower bolt | the lead, when 1.16 has been through the grips |
 | The tiles of the old corner stood up to 9 mm clear of the plaster, and the sky shone through as a thin bright line, also in the paint of the car. `bead()` in `src/world/corner/set.ts` closes it. Look for the same in the new building, with a white sky behind it | 1.13 |
-| At noon the light by the door burns out a chin, a glass of tea, a white notebook | 1.13 |
-| All three people of 1.11 hardly touch the floor: no shade of contact under their shoes | 1.13 |
 | Taking hold of small bolts, one uses the whole hand; two fingers would do | 1.16 |
 | Things go back to the front panel on their own, without a hand | 1.16 |
 | The chalk street behind the shutter (`src/ui/screens/farewell.ts`, `src/world/scenes/onebolt/leaving.ts`) was made for one bolt. It can stay as the way out for every car whose noise can be heard from the street | 1.30, 1.31 |

@@ -33,8 +33,8 @@ export const seref: Stock = {
       "{from} asked me whether I'd noticed anything. I carry tea, I said.",
     ] },
     { if: { story: ['lie', 'danger'], what: 'patch', material: 'known' }, mood: 'quiet', say: ["Last night they had {material} on the table."] },
-    { if: { story: 'lie', what: 'needless' }, mood: 'quiet', say: ["They're saying there was nothing wrong with the old {part}."] },
-    { if: { story: 'lie', what: 'unchanged' }, mood: 'quiet', say: ["They all know it's still the old {part} in {whom}'s car."] },
+    { if: { story: 'lie', what: 'needless', action: 'replace' }, mood: 'quiet', say: ["They're saying there was nothing wrong with the old {part}."] },
+    { if: { story: 'lie', what: 'unchanged', action: 'replace' }, mood: 'quiet', say: ["They all know it's still the old {part} in {whom}'s car."] },
     { if: { story: ['lie', 'danger', 'denied'], thanked: true }, mood: 'quiet', say: ["{whom} had thanked you. That's the part they keep telling."] },
     { if: { story: 'danger' }, mood: 'quiet', say: [
       "They're saying you saw it. I didn't stay to hear the rest.",
@@ -91,6 +91,15 @@ export const seref: Stock = {
     { if: { story: ['held', 'praise'], whom: null }, mood: 'warm', say: ["They say you do it in the dark. I've seen you with two lamps. #joke"] },
     { if: { story: 'free', whom: null }, mood: 'warm', say: ["By last night you had paid THEM. #joke"] },
     { if: { story: 'amends', whom: null }, mood: 'warm', say: ["Now you went to their house with it, on foot, and knocked."] },
+    { if: { story: 'lie', what: 'needless', action: ['adjust', 'clean', 'mend'] }, mood: 'quiet', say: ["They're saying there was nothing wrong with {part.the}."] },
+    { if: { story: 'lie', what: 'unchanged', action: ['adjust', 'clean', 'mend'] }, mood: 'quiet', say: ["They all know nobody has touched {part.the} in {whom}'s car."] },
+    { if: { story: 'lie', what: 'used', grade: 'copy' }, mood: 'quiet', say: ["They're saying {whom}'s new {part} is only a copy."] },
+    { if: { story: 'unfound' }, say: [
+      "You couldn't find it, and you said so. They're still talking about that.",
+      "They say you gave one back and said you don't know.",
+      "{from} asked what it was, then. Nobody knew.",
+      "'I don't know,' you said. In this street that is news.",
+    ] },
   ],
   'tea.takes': [
     'I bring it all day. Nobody ever asked me to drink one.',
@@ -153,5 +162,6 @@ export const sabri: Stock = {
       'I THINK THIS ONE HAS EARS.',
       "THAT WAS GOOD. DON'T TELL THEM I SAID SO. #joke",
     ] },
+    { if: { story: 'unfound' }, mood: 'quiet', say: ["They said they don't know.", "I knew. | Nobody asked me. #beats", 'It still makes that noise.'] },
   ],
 };

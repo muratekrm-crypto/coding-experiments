@@ -1,9 +1,10 @@
 /** What is being said about you, and how it gets to you: with the first tea, or from somebody at the door. */
+import { lineFor } from '../job/bill.ts';
 import type { Gap, Job } from '../job/types.ts';
 import type { Facts } from './lines.ts';
 import { characterOf } from './opinion.ts';
 import type { Told } from './talk.ts';
-import { forgetFor, jobOf, leftOf, note, said } from './tally.ts';
+import { drives, forgetFor, jobOf, leftOf, note, said } from './tally.ts';
 import type { Here } from './tally.ts';
 import { TUNE } from './tune.ts';
 import type { Echo, Hearsay, PersonId, Story, StoryKind } from './types.ts';
@@ -12,6 +13,9 @@ import type { Echo, Hearsay, PersonId, Story, StoryKind } from './types.ts';
 
 const GOOD: readonly StoryKind[] = ['held', 'free', 'amends', 'praise'];
 export const isGood = ({ kind }: Pick<Story, 'kind'>): boolean => GOOD.includes(kind);
+
+/** That it runs like new, about a car that doesn't: nobody says that today. */
+const isBelied = (game: Here, { kind, job }: Pick<Story, 'kind' | 'job'>): boolean => (kind === 'praise' || kind === 'held') && !drives(game, jobOf(game, job).car);
 
 /** Whether the owner has told them, or somebody the owner told, how content they are. */
 export const knowsOf = ({ state }: Here, id: PersonId, job: number): boolean => (state.people[id]?.heard ?? []).some(({ story, from }) =>
@@ -37,8 +41,9 @@ function hearsay(game: Here, { kind, job: id, whom, settled: _, thanked }: Story
   const slot = found?.slot ?? null;
   const kindOf = slot === null || slot === claim?.slot ? claim?.part ?? null : (before.bad[slot] ?? removed[slot])?.kind ?? null;
   return {
-    story: kind, from, whom: names ? whom : null, part: knows ? kindOf : null, price: names && kind !== 'free' ? (kind === 'insult' ? claim!.price : paid) : null,
+    story: kind, from, whom: names ? whom : null, part: knows ? kindOf : null, price: names && kind !== 'free' && kind !== 'unfound' ? (kind === 'insult' ? claim!.price : paid) : null,
     what: knows ? found?.what ?? null : null, material: knows && found?.what === 'patch' && slot !== null ? patched[slot] ?? null : null,
+    action: knows ? lineFor(job, slot)?.action ?? claim?.action ?? null : null, grade: knows ? found?.grade ?? null : null,
     denied: kind === 'denied', thanked: thanked === true,
   };
 }
@@ -82,7 +87,7 @@ export function overTea(game: Here): void {
   state.echo.tea = later.map((one) => ({ ...one, waited: true }));
   if (tea === undefined || state.people['seref'] === undefined) return;
   const story = asItIs(game, tea.story);
-  if (isGood(story) && (leftOf(game, story.job) === undefined || talked(1) || !game.rng('echo').chance(TUNE.echo.tea))) return;
+  if (isGood(story) && (leftOf(game, story.job) === undefined || isBelied(game, story) || talked(1) || !game.rng('echo').chance(TUNE.echo.tea))) return;
   tell(game, 'seref', 'street.seref', story, tea.from, tea.detail, story.job);
 }
 
@@ -100,10 +105,11 @@ function tell(game: Here, by: PersonId, line: 'street.seref' | 'arrive.heard', s
 
 type Heard = { story: Story; has: Hearsay };
 
-export function news({ state }: Here, who: PersonId): Heard[] {
+export function news(game: Here, who: PersonId): Heard[] {
+  const { state } = game;
   return (state.people[who]?.heard ?? []).flatMap((has) => {
     const story = state.talk.stories.find(({ id }) => id === has.story);
-    return story === undefined || has.from === null || has.said || story.whom === who || (story.yours ?? 0) >= TUNE.echo.mouths ? [] : [{ story, has }];
+    return story === undefined || has.from === null || has.said || story.whom === who || isBelied(game, story) || (story.yours ?? 0) >= TUNE.echo.mouths ? [] : [{ story, has }];
   });
 }
 

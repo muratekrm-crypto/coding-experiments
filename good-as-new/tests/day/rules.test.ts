@@ -253,6 +253,46 @@ test('rent: a week’s time, and then you do something for it', () => {
   assert.ok(yard.callers.some(({ why }) => why === 'rent'), 'an oil change instead of rent');
 });
 
+test('whoever has the rent and doesn’t put it down finds it gone in the morning', () => {
+  const quiet = (yard: Yard): void => { yard.do({ type: 'day.begin' }); yard.do({ type: 'day.end' }); };
+  const taken = (yard: Yard) => yard.heard('rent.taken').map(({ amount }) => amount);
+  const tin = (yard: Yard, left: number): void => yard.do({ type: 'money.move', amount: left - yard.state.money, what: 'job' });
+
+  const rich = new Yard(week({ rent: 130 }, {}, {}), { tin: 417 });
+  quiet(rich);
+  assert.deepEqual([rich.state.money, rich.heard('rent.owed').length, taken(rich)], [417, 0, []], 'nobody says a word');
+  rich.reopen();
+  quiet(rich);
+  assert.deepEqual([rich.state.money, taken(rich), rich.days.rent.owed], [287, [130], []]);
+  quiet(rich);
+  assert.deepEqual([rich.state.money, taken(rich)], [287, [130]], 'once, and not a lira more');
+
+  const [saturday, monday] = week({ rent: 130 }, {});
+  const away = new Yard([saturday!, { ...monday!, on: 15 }], { tin: 130 });
+  quiet(away);
+  while (away.days.stage === 'gap') away.do({ type: 'day.pass' });
+  assert.equal(away.state.money, 130);
+  away.do({ type: 'day.begin' });
+  assert.deepEqual([away.state.money, taken(away)], [0, [130]], 'after the weeks as well');
+
+  for (const [has, takes, owes] of [[131, 130, 1], [319, 130, 1], [320, 260, 0], [500, 260, 0]] as const) {
+    const late = new Yard(week({ rent: 130 }, { rent: 130 }, {}), { tin: 0 });
+    quiet(late);
+    assert.equal(late.days.rent.owed.length, 1, 'whoever hasn’t got it is given time');
+    late.do({ type: 'day.begin' });
+    tin(late, has);
+    late.do({ type: 'day.end' });
+    late.do({ type: 'day.begin' });
+    assert.deepEqual([late.state.money, taken(late), late.days.rent.owed.length], [has - takes, [takes], owes], `${has} in the tin`);
+  }
+
+  const spent = new Yard(week({ rent: 130 }, {}), { tin: 200 });
+  quiet(spent);
+  tin(spent, 40);
+  spent.do({ type: 'day.begin' });
+  assert.deepEqual([spent.state.money, taken(spent), spent.days.rent.owed], [40, [], [130]], 'a Sunday has cost it');
+});
+
 test('weeks go by one day at a time, and nothing else can be done meanwhile', () => {
   const [monday, next] = week([visit('hayri', 'cream')], []);
   const yard = new Yard([monday!, { ...next!, on: 15 }]).day();

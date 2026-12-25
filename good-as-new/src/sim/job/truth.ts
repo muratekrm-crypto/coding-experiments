@@ -85,21 +85,52 @@ function against(run: CarRun, job: Job, prices: Prices, shop: Shop): Raw[] {
   return found;
 }
 
+/**
+ * What somebody means who points at a part, besides the part itself: whatever sets it, and whatever sits in it or
+ * on it. A belt is set by moving the alternator, and whoever sets a tappet has seen to what is under that cover.
+ */
+function partsOf({ spec }: CarRun, slot: SlotId): SlotId[] {
+  const { belt, electric, engine, exhaust, cooling } = spec;
+  const also: readonly (readonly [SlotId, readonly SlotId[]])[] = [
+    [belt.slot, [belt.arm]],
+    [electric.battery, electric.clamps],
+    [engine.timing, [engine.points]],
+    [engine.carb, [engine.choke, engine.throttle, engine.vacuum]],
+    [exhaust.manifold, [exhaust.gasket]],
+    [exhaust.silencer, exhaust.hangers.map((one) => one.slot)],
+    [cooling.radiator, [cooling.cap]],
+    ...engine.cylinders.map(({ plug, lead }) => [plug, [lead]] as const),
+  ];
+  return [slot, ...also.flatMap(([on, those]) => (on === slot ? those : [])), ...Object.keys(spec.slots).filter((one) => spec.slots[one]!.under.includes(slot))];
+}
+
+const SETS = /^(part\.adjust|bolt\.turn)$/;
+const CLEANS = /^part\.clean$/;
+const MENDS = /^(part\.(clean|adjust)|bolt\.turn|patch\.put)$/;
+
+/**
+ * Which of the parts somebody means have been seen to, the way you had said. Only "a new one" is about this
+ * one part and no other: whoever pays for a new plug and gets a new lead has no new plug.
+ */
+function seenTo(run: CarRun, slot: SlotId, action: Claim['action'], work: readonly LogLine[]): SlotId[] {
+  const anew = (on: SlotId) => work.some((line) => line.act === 'part.fit' && line.on === on);
+  if (action === 'replace') return anew(slot) ? [slot] : [];
+  const hands = action === 'clean' ? CLEANS : action === 'adjust' ? SETS : MENDS;
+  return partsOf(run, slot).filter((one) => anew(one) || work.some(({ act, on }) => hands.test(act)
+    && (act === 'patch.put' ? on === one && run.car.parts[one]!.patch !== null : on === one || (run.plan.bolts.get(one) ?? []).includes(on!))));
+}
+
 /** One line of the bill: done or not, needed or not, and as new as you said or not. */
 function undone(run: CarRun, job: Job, { action, grade: promised }: Claim, slot: SlotId, work: readonly LogLine[], patches: readonly SlotId[]): Raw[] {
-  const did = (act: string, on: string) => work.some((line) => line.act === act && line.on === on);
-  const fitted = did('part.fit', slot);
-  const done = {
-    replace: fitted, clean: fitted || did('part.clean', slot),
-    adjust: fitted || did('part.adjust', slot) || (run.plan.bolts.get(slot) ?? []).some((id) => did('bolt.turn', id)),
-    mend: patches.length > 0 || fitted || work.some(({ act }) => /^(part\.(clean|adjust)|bolt\.turn|fluid\.stir)$/.test(act)),
-    nothing: true, later: true,
-  }[action];
+  const seen = seenTo(run, slot, action, work);
+  // "I'll mend it for now" is about the car, wherever the tape has gone in the end.
+  const done = seen.length > 0 || action === 'nothing' || action === 'later'
+    || (action === 'mend' && (patches.length > 0 || work.some(({ act }) => /^(part\.(clean|adjust)|bolt\.turn|fluid\.stir)$/.test(act))));
   const { grade } = run.car.parts[slot]!;
   const found: Raw[] = [];
   if (!done && !patches.includes(slot)) found.push({ what: 'unchanged', slot });
-  else if (job.before.bad[slot] === undefined) found.push({ what: 'needless', slot });
-  if (action === 'replace' && fitted && GOOD.indexOf(grade) < GOOD.indexOf(promised)) found.push({ what: 'used', slot, grade });
+  else if ([slot, ...seen].every((one) => job.before.bad[one] === undefined)) found.push({ what: 'needless', slot });
+  if (action === 'replace' && done && GOOD.indexOf(grade) < GOOD.indexOf(promised)) found.push({ what: 'used', slot, grade });
   return found;
 }
 
@@ -122,13 +153,13 @@ export const open = ({ truth, who }: Pick<Job, 'truth' | 'who'>): Finding[] => t
 /** What you have promised to put right and haven't: they have come about it once, and this time they check. */
 export function owing(run: CarRun, old: Job, now: Job, shop: Shop): Finding[] {
   const work = workOn(run, now, shop);
-  const did = (act: string, slot: SlotId | null) => work.some((line) => line.act === act && line.on === slot);
   return open(old).filter((finding) => {
     const { what, slot } = finding;
     if (slot === null) return false;
-    if (what === 'used') return !did('part.fit', slot);
-    if (what !== 'unchanged') return stillSo(run, old, finding);
-    return !did('part.fit', slot) && !(lineFor(old, slot)?.action !== 'replace' && (did('part.clean', slot) || did('part.adjust', slot)));
+    if (what !== 'used' && what !== 'unchanged') return stillSo(run, old, finding);
+    // Whoever had paid for a brush is content with a spanner.
+    const action = what === 'used' || lineFor(old, slot)?.action === 'replace' ? 'replace' : 'mend';
+    return seenTo(run, slot, action, work).length === 0;
   });
 }
 

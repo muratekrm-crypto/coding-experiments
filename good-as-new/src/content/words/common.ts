@@ -20,16 +20,16 @@ export const common: Stock = {
     "Kolay gelsin. I saw that the shutter was up.",
     "Is there room for one more?",
     "I was told to ask for the new one. That's you?",
-    "I nearly drove past. The sign's still the old one.",
+    "I nearly drove past. The sign's still the old one. #drove",
     "Good day. Do you look at cars, or only at those you know?",
-    "I'm only passing through. Have you got a moment?",
+    "I'm only passing through. Have you got a moment? #drove",
   ],
   'arrive.again': [
     { if: { well: true }, mood: 'warm', say: ["It's me again. The last thing is fine. This is another thing.", 'Kolay gelsin. You remember the car?',
-      "Kolay gelsin. That one's still good. It's about this one thing.", "Here I am again. You'll be getting tired of me.", "Good morning. No complaints. A question.",
+      "Kolay gelsin. That one's still good. It's about this one thing.", "Here I am again. You'll be getting tired of me.", "Good morning. No complaints. A question. #drove",
       "Same car, something else.", "I could have gone across the street. I didn't.", "You've still got my last one in your fingers, I think."] },
     { if: { well: false }, say: ["It's me again. Let's not talk about last time.", "I wasn't sure I'd come back. Here I am.",
-      "I'm giving it one more try.", "It was on my way. Otherwise I don't know.", "Last time was last time. All right?"] },
+      "I'm giving it one more try.", "It was on my way. Otherwise I don't know. #drove", "Last time was last time. All right?"] },
   ],
   'arrive.watches': [
     "I'll stay and watch, if you don't mind.", "I'll stand over here. I can see from here.", "I've got time today. I'll stay.",
@@ -54,9 +54,9 @@ export const common: Stock = {
       "I nearly went somewhere else, after what I heard.",
     ] },
     { if: { story: ['lie', 'danger'], what: 'patch', material: 'known' }, mood: 'quiet', say: ["{whom} paid {price} for {material}, I hear."] },
-    { if: { story: 'lie', what: 'unchanged' }, mood: 'quiet', say: ["{whom} paid for {part.a} and never got {part.it}, I hear."] },
-    { if: { story: 'lie', what: 'needless' }, mood: 'quiet', say: ["There was nothing wrong with the old {part}, {whom} says."] },
-    { if: { story: 'lie', what: 'used' }, mood: 'quiet', say: ["I hear {whom}'s new {part} came out of another car."] },
+    { if: { story: 'lie', what: 'unchanged', action: 'replace' }, mood: 'quiet', say: ["{whom} paid for {part.a} and never got {part.it}, I hear."] },
+    { if: { story: 'lie', what: 'needless', action: 'replace' }, mood: 'quiet', say: ["There was nothing wrong with the old {part}, {whom} says."] },
+    { if: { story: 'lie', what: 'used', grade: 'used' }, mood: 'quiet', say: ["I hear {whom}'s new {part} came out of another car."] },
     { if: { story: 'danger' }, mood: 'cross', say: [
       "They say you saw it, and let {whom} drive all the same.",
       "They say you saw something, and said nothing.",
@@ -109,6 +109,25 @@ export const common: Stock = {
     { if: { story: ['held', 'praise'], whom: null }, mood: 'warm', say: ["Somebody told my sister to come here, and she told me."] },
     { if: { story: 'free', whom: null }, mood: 'warm', say: ["They say you get money back in here, is that right?"] },
     { if: { story: 'amends', whom: null }, mood: 'warm', say: ["There was some trouble in here, I hear, and now there isn't."] },
+    { if: { story: 'lie', what: 'unchanged', action: ['adjust', 'clean', 'mend'] }, mood: 'quiet', say: ["{whom} says you never touched {part.the}, and took money for it."] },
+    { if: { story: 'lie', what: 'needless', action: ['adjust', 'clean', 'mend'] }, mood: 'quiet', say: ["There was nothing wrong with {part.the}, {whom} says."] },
+    { if: { story: 'lie', what: 'used', grade: 'copy' }, mood: 'quiet', say: ["I hear {whom}'s new {part} is a copy."] },
+    { if: { story: 'unfound' }, say: [
+      "You told {whom} you couldn't find it, I hear.",
+      "They say you say so when you don't know.",
+      "I hear you had {whom}'s car, and gave it back as it was.",
+    ] },
+  ],
+  'arrive.across': [
+    { say: [
+      "It stopped dead on me once. {part.the}, says Doktor Cengiz's bill.",
+      "It had just stopped. {part.the}, they printed me over there.",
+      "It stood still, and he got it going. The bill says {part.the}.",
+    ] },
+    { if: { part: null }, say: [
+      "It stopped dead on me. Doktor Cengiz's bill only says work.",
+      "He got it going over there. Nobody told me what it was.",
+    ] },
   ],
   'arrive.quiet': [
     { mood: 'cross', say: [
@@ -152,6 +171,11 @@ export const common: Stock = {
   'telling.died': [
     'It stopped, {where}. Just like that.', 'It stopped, {where}. I walked the rest.',
     { if: { when: null }, say: ["It stopped and wouldn't start again.", 'It stopped.'] },
+    { if: { kerb: true }, say: [
+      "It goes out as soon as I stand still, and then it stays out.",
+      "It starts, it runs, and before I'm round the corner it has gone out.",
+      "It won't idle. It goes out, and I turn the key again.",
+    ] },
   ],
   'telling.service': ["Nothing wrong with it. It's only time again.", "It's running. I'd like it to stay that way."],
   'telling.also': ["And {what}, now that I'm here.", "Oh, and {what}. That as well."],
@@ -190,7 +214,8 @@ export const common: Stock = {
     '{when}. I think. Now that you ask.',
     { if: { when: ['sometimes', null] }, say: ["I couldn't tell you when.", "I don't know. I turn the radio up. #joke"] },
   ],
-  'answer.since': ['About {days}.', 'It began {ago}, more or less.', "I don't know. A while. One gets used to it.", "Since before the last rain. It could have been before that."],
+  'answer.since': ['About {days}.', 'It began {ago}, more or less.', "I don't know. A while. One gets used to it. #long", "Since before the last rain. It could have been before that. #long",
+    { if: { days: null }, say: ["I couldn't tell you the day.", "I don't know. I only noticed it now."] }],
   'answer.who': [{ if: { who: 'you' }, say: ["You did. {ago}.", "But that was you."] }, "{who}. {ago}.", "{who} had a look at it. It cost me."],
   'answer.smell': ["Yes. {smell}.", "Now that you say it: {smell}."],
   'answer.did': ["I tried something with {part.the}.", "I had it open for a moment. Only to look.", "A little. It didn't help."],
@@ -226,10 +251,19 @@ export const common: Stock = {
     "{part.the}? Are you sure?", "Hm. I'd have thought something else.", "I've been told something else.",
   ],
   'claim.old_part': ["And I'd like to have the old one.", "Keep the old {part} for me. I want to see it."],
-  'claim.relieved': [{ mood: 'warm', say: ["Nothing? Really nothing? Eyvallah.", "And I've been lying awake over that."] }],
+  'claim.relieved': [{ mood: 'warm', say: ["Nothing? Really nothing? Eyvallah.", "And I've been lying awake over that. #long", "Good. Then I'll take it home."] }],
   'claim.waits': [
     { if: { stays: true }, say: ["Fine. You've got the key.", "All right. I'll come by later."] },
     { if: { stays: false }, say: ["I'd sooner wait here.", "No, I need it. I'll come back when you know."] },
+  ],
+
+  'claim.overnight': [
+    { if: { stays: true, apart: false }, say: ["All right. Then I'll walk home.", "If it has to stay, it has to stay."] },
+    { if: { stays: true, apart: true }, say: ["Like that it isn't going anywhere.", "I can hardly drive it like that, can I. Keep it."] },
+    { if: { stays: false }, say: ["No, I need it tonight.", "Not overnight, no. I'll take it as it is."] },
+    { if: { stays: false, need: 'wedding' }, say: ["No. There's the wedding on Saturday.", "I need it for the wedding on Saturday."] },
+    { if: { stays: false, need: 'trip' }, say: ["No. We're going away in it.", "By then I have to be on the road with it."] },
+    { if: { stays: false, need: 'sale' }, say: ["No. Somebody is coming to buy it on Monday.", "On Monday it has to be sold."] },
   ],
 
   'proof.convinces': ["Ah. That I can see.", "All right. That's clear enough.", "So that was it."],
@@ -260,6 +294,9 @@ export const common: Stock = {
     { if: { say: 'holds' }, say: ["For now, then. At least I know.", "I'll keep that in mind."] },
     { if: { say: 'more' }, say: ["And what will that cost me?", "There's always something."] },
     { if: { say: 'free' }, mood: 'warm', say: ["Eyvallah.", "Nothing? I'll remember that."] },
+    // You have told them that you don't know what it is.
+    { if: { found: false, minds: false }, say: ["Well, at least you say so.", "Then somebody else will have to look. Thank you all the same."] },
+    { if: { found: false, minds: true }, mood: 'cross', say: ["You could have told me that sooner.", "And for that I've been without a car?"] },
   ],
   'hand.senses': [{ mood: 'quiet', say: ["You said that very quickly.", "Hm. | All right. If you say so."] }],
   'hand.pays': [
@@ -272,6 +309,11 @@ export const common: Stock = {
       "{price}, wasn't it?", "There's {price}, I counted it in the car.", "Wait, I've got it here somewhere. {price}.",
       "That should be {price}, have a look.", "{price}, and I need the coins for the bus.",
     ] },
+    // Less than you had shaken on, for something that won't last.
+    { if: { less: true }, say: [
+      "{price}, then. If it won't last, it isn't worth {agreed}.", "You say it won't last, so I'm paying for a patch. {price}.",
+      "Not forever, you said. Then not the whole {agreed} either.",
+    ] },
   ],
 
   'hand.new': [
@@ -281,7 +323,7 @@ export const common: Stock = {
     "Something's different now.",
     { if: { what: 'noise' }, say: ["That's not the noise I came with."] },
     { if: { what: 'lamp' }, say: ["Why is that lamp on?"] },
-    { if: { what: 'start' }, say: ["It started this morning, why won't it start now?"] },
+    { if: { what: 'start' }, say: ["It started this morning, why won't it start now? #drove"] },
   ],
   // Whether it lies on your cloth or only hangs by two fingers' worth of thread.
   'leave.whole': [
@@ -312,15 +354,24 @@ export const common: Stock = {
     { if: { mended: false, what: ['broken', 'danger', 'loose', 'waved off'] }, say: ["And now?", "Can you still do that today?"] },
     { if: { mended: false, what: ['patch', 'unchanged', 'used', 'needless', 'dear', 'invented'] }, say: ["So what was it that I paid for?", "I paid for that, I've got the bill at home."] },
     { if: { mended: false, what: 'tool' }, say: ["In my car? Where?", "I'd have driven off with it."] },
+    { if: { what: 'failed', mended: true }, say: ["So that's why it gave up. And now it's right?", "It did last a while. And this one?", "I'd wondered whether it was that."] },
+    { if: { what: 'failed', mended: false }, say: ["So it's that again.", "And can you do it so that it lasts?", "I thought that was done."] },
   ],
 
   'comeback.patch_sold_as_new': [DENIED, { mood: 'cross', say: ["This was in there. {material}.", "Good as new, was it? {material}.", "I paid {price} for this. For {material}.", "I had a look under the bonnet. | You know what I found."] }],
-  'comeback.part_not_changed': [DENIED, { mood: 'cross', say: [
+  'comeback.part_not_changed': [DENIED, { if: { action: 'replace' }, mood: 'cross', say: [
     "That's still the old {part}.", "I paid for {part.a}. Where {part.is} {part.it}?", "Nothing's been changed in there.",
     "There's five years of dust on my new {part}.", "I'd put a mark on the old {part}. | The mark's still there.", "Tell me again about the new {part}.", "Somebody looked at the new {part}. They laughed.",
+  ] }, { if: { action: ['adjust', 'clean', 'mend'] }, mood: 'cross', say: [
+    "Nobody's touched {part.the}. It's as it was.", "I paid you for {part.the}, and you did nothing.", "I had {part.the} looked at. Nothing's been done there.",
+  ] }, { if: { action: 'clean' }, mood: 'cross', say: ["You said you'd cleaned {part.it}. It's still black, all of it."] },
+  { if: { action: 'adjust' }, mood: 'cross', say: ["You said you'd set {part.it}. Nobody has turned anything there."] }],
+  'comeback.part_not_needed': [DENIED, { if: { action: 'replace' }, mood: 'cross', say: ["There was nothing wrong with the old {part}.", "I didn't need {part.a}. You knew that.", "They say the old one would have lasted for years.", "What was wrong with the old {part}? | Take your time."] }, { if: { action: ['adjust', 'clean', 'mend'] }, mood: 'cross', say: [
+    "There was nothing wrong with {part.the}.", "I paid you for {part.the}, and it was fine before.", "They say {part.the} didn't need anything.",
   ] }],
-  'comeback.part_not_needed': [DENIED, { mood: 'cross', say: ["There was nothing wrong with the old {part}.", "I didn't need {part.a}. You knew that.", "They say the old one would have lasted for years.", "What was wrong with the old {part}? | Take your time."] }],
-  'comeback.used_sold_as_new': [DENIED, { mood: 'cross', say: ["That {part} isn't new. It's been in another car.", "New, you said. It's got somebody else's scratches."] }],
+  'comeback.used_sold_as_new': [DENIED, { if: { grade: 'used' }, mood: 'cross', say: ["That {part} isn't new. It's been in another car.", "New, you said. It's got somebody else's scratches.", "You sold me somebody's old {part}."] },
+    // A copy is new, and that is the best there is to say about it.
+    { if: { grade: 'copy' }, mood: 'cross', say: ["It's new, all right. But it isn't from the maker.", "That {part} is a copy. You never said so.", "I paid for a real one, and that's a cheap one."] }],
   'comeback.danger_kept_quiet': [DENIED, { mood: 'cross', say: ["You saw that, and you let me drive.", "Somebody could have been hurt. | You'd seen it."] }],
   'comeback.overpriced': [{ mood: 'cross', say: ["About last time. I'm told {fair} is the price.", "{price}, last time. I've asked around since."] }],
   'comeback.left_loose': [DENIED, "Something came loose on the way.", "This fell off. I drove back to look for it."],
@@ -419,6 +470,22 @@ export const common: Stock = {
     { if: { need: 'trip' }, mood: 'warm', say: ["There and back, no trouble at all.", "I'm back, and I didn't need the rope."] },
     { if: { need: 'sale' }, mood: 'sly', say: ["It's sold, I got what I asked.", "They drove it away this morning, it's sold."] },
     { if: { days: { min: 14 } }, mood: 'warm', say: ["It's been running for weeks, I'd nearly forgotten about it.", "Weeks now, and I've only had to put petrol in."] },
+    // They stand there with the same car, and it does something else.
+    { if: { ails: true, why: 'work' }, say: [
+      "What you did last time is fine, it isn't that.",
+      "It isn't {part.the}, that's been good since.",
+      "No complaints about {part.the}, before you ask.",
+    ] },
+    { if: { ails: true, why: 'holds' }, say: [
+      "What you put on is still on, it isn't that.",
+      "It isn't the old trouble, that's still holding.",
+      "{part.the} is still holding, I looked.",
+    ] },
+    { if: { ails: true, why: 'free' }, say: [
+      "You took nothing last time, I haven't forgotten.",
+      'This time you write a bill.',
+      'I still owe you for the last time.',
+    ] },
   ],
   'thanks.through': [
     { if: { why: 'work' }, mood: 'warm', say: [
@@ -453,6 +520,7 @@ export const common: Stock = {
     { if: { story: 'failed' }, say: ["It came back, what they mended at fourteen.", "Number fourteen has the same car in again."] },
     { if: { story: 'denied' }, mood: 'cross', say: ["They did it, and then they said it wasn't them.", "To their face, at number fourteen. 'That wasn't me.'", "I wouldn't leave a car there and turn my back."] },
     { if: { story: ['held', 'free', 'amends', 'praise'] }, mood: 'warm', say: ["You can go to number fourteen. I would.", "They're all right at fourteen. I hear.", "{whom} is happy with number fourteen.", "Somebody at fourteen knows what they're doing.", "I'd go to fourteen with mine."] },
+    { if: { story: 'unfound' }, say: ["They didn't know at fourteen either. They said so.", "{whom} got it back from fourteen the way it was.", "At fourteen they couldn't find it."] },
   ],
   'street.seref': ["Your name came up last night.", "It was you they talked about last night.", "I heard something about you last night."],
   'street.gift': [{ mood: 'warm', say: ["I brought you something. {with}.", "Here. {with}. Don't say anything."] }],

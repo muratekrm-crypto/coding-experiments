@@ -75,7 +75,7 @@ export const DOOR_SCENES: Record<string, () => Scene[]> = {
     tear(one, NEXT);
     one.hand('new');
     one.do({ type: 'job.own', job: one.job.id, slot: NEXT });
-    assert.deepEqual(one.find('own.hears'), { part: 'lead', what: 'broken', mended: false });
+    assert.deepEqual(one.find('own.hears'), { part: 'lead', what: 'broken', mended: false, here: true, action: null, grade: null });
     one.hand('new');
     assert.equal(one.find('amends.waits')!.part, 'lead', 'he pays for something that is still broken');
     one.fit(NEXT);

@@ -109,6 +109,23 @@ After turning one: `npm run check`, then read `node tools/sim/fairness.ts` (caus
 - Reading a log or a diary: what a machine says to warn somebody (`engine.baked`, `engine.laboured`, `fluid.runs`, `cylinder.back`) is an event, but no `Trouble`. Nobody tells it as a story afterwards.
 - Old saves get what is new in `LiveState` in `runFor` and `cool`, and go on where they were. The format hasn't changed otherwise.
 
+### What only the road brings out, and who hears it
+
+Seconds it can be heard on one time round the loop (115 seconds, warm engine, ten cars of each; thirty with loose tin):
+
+| | At the wheel | Outside, at the side it is on | From underneath |
+|---|---|---|---|
+| `hanger_broken` | 0.2 to 0.5: single blows, over the grating and at the lights | 0.2 to 0.5, at the back | 0.4 to 1.0 |
+| `boot_roller`, a marble | 0.2, in bends | 2 | 0.5 |
+| `boot_roller`, a bottle or a melon | 0.7 to 1.1 | 3 to 4 | 1.3 to 1.8 |
+| `tool_left` | 0.3 to 0.6 | 1.1 to 2.0 | 1.1 to 1.5 |
+| `loose_tin`, heat shield | 19 to 34 | 26 to 41 | 24 to 40 |
+| `loose_tin`, plate at the back | 4 to 19 | 8 to 30 | 5 to 24 |
+| `loose_tin`, wheel trim | 2.5 to 6 | 5 to 9 | 5 to 9 |
+| `loose_tin`, plate at the front | 0.6 to 1.7 | 4 to 13 | 3 to 10 |
+
+The plate at the front only rings while the engine passes one speed, a moment at every place. `lap` used to drop whatever was there for less than a twentieth of a place, so its owner had heard it and whoever drove hadn't: the witness was right. What has been heard for a fifth of a second all the way round is now told where it was there longest.
+
 **Not modelled yet:** brakes, steering, wheels, dampers and joints wear and come off, but nothing follows from it on the road; both front wheels meet the same bump; nobody else is on the loop. **Speed:** a live car takes 0.1 % of real time, on the road with everything it gives off 0.15 %, a day of the taxi 4 ms, a test that drives 25 to 60 ms, any other no more than 25.
 
 ## 5. Nothing dies behind your back

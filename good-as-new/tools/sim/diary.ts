@@ -105,6 +105,7 @@ export class Diary {
       case 'job.held': return this.holds(event, game);
       case 'rent.due': return void this.morning.push(event.owed > 0 ? `Rent day, and you still owe Sabri Usta ${event.owed}.` : 'Rent day.');
       case 'rent.paid': return void this.evening.push(`${event.amount} for the rent, on the table under the glass.`);
+      case 'rent.taken': return void this.morning.push(`A receipt under the glass, in Sabri Usta’s handwriting: ${event.amount}.`);
       case 'rent.owed': return void this.evening.push(event.owed > event.amount ? 'You can’t pay the rent, again. There are bolts to be sorted, says Sabri Usta.' : 'You can’t pay the rent. “Next time,” says Sabri Usta.');
       case 'rent.worked': return void this.evening.push('You sort bolts until your eyes close, and the rent is forgotten.');
       case 'money.moved': return event.what === 'tool' ? void this.evening.push('You buy a tool.') : undefined;

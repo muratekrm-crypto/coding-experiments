@@ -11,7 +11,8 @@
  *   node tools/words.ts all hayri       everything one voice has (hayri, fikret, sabri, seref, anybody)
  *   node tools/words.ts count           how much of it is plain, and how much ends on a wink
  *   node tools/words.ts budget [seeds]  how many winks a visit has, over that many weeks
- *   node tools/words.ts thin [seeds]    what somebody says twice within six visits, over that many weeks: there is too little of it
+ *   node tools/words.ts thin [seeds]    what somebody says twice within six visits, over that many weeks: there is too little of it;
+ *                                       and what a stranger says that another has said within three days, although there was something else
  *   node tools/words.ts noises          every noise, the way each of them does it
  *
  * A `*` in front of a line is a wink. Blind, nobody sees it.
@@ -24,7 +25,7 @@ import { LINES } from '../src/sim/index.ts';
 import type { LineId, NoiseKind, PersonId, Visit } from '../src/sim/index.ts';
 import { stream } from '../src/sim/rng.ts';
 import { at, FAULTS } from '../tests/people/shop.ts';
-import { twice, visitsIn, weeks, winks } from '../tests/words/chance.ts';
+import { borrowed, twice, visitsIn, weeks, winks } from '../tests/words/chance.ts';
 import { autumn, Play, WET } from '../tests/words/play.ts';
 import type { Autumn, Heard } from '../tests/words/play.ts';
 
@@ -269,9 +270,12 @@ function visits(which: readonly string[], blind: boolean, own = autumn()): void 
 function thin(seeds: number): void {
   const all = new Map<string, number>();
   for (let seed = 1; seed <= seeds; seed++) for (const [say, n] of twice(weeks(seed, 8))) all.set(say, (all.get(say) ?? 0) + n);
+  const street = new Map<string, number>();
+  for (let seed = 1; seed <= seeds; seed++) for (const say of borrowed(seed)) street.set(say, (street.get(say) ?? 0) + 1);
+  for (const [say, n] of [...street].sort(([, a], [, b]) => b - a)) console.log(`${String(n).padStart(5)}  strangers: ${say}`);
   const list = [...all].sort(([, a], [, b]) => b - a);
   for (const [say, n] of list) console.log(`${String(n).padStart(5)}  ${say}`);
-  console.log(`${list.length} sentences, ${list.reduce((sum, [, n]) => sum + n, 0)} times, in ${seeds} games`);
+  console.log(`${list.length} sentences, ${list.reduce((sum, [, n]) => sum + n, 0)} times, in ${seeds} games; strangers borrow ${street.size}`);
 }
 
 function budget(seeds: number): void {

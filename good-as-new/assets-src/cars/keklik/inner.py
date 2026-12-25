@@ -8,6 +8,7 @@ import numpy as np
 
 from cars.keklik import bright, form
 from cars.keklik.form import BELT, BONNET, BOOT, HOUSE, REAR_AXLE
+from cars.keklik.sewn import loft
 from cars.keklik.skin import Chart, Skin, outline, pillow, rows, spun, strip, swept
 from lib import *
 from lib.lean import bar, brick
@@ -99,8 +100,17 @@ def door_shell(way, back: bool) -> Shape:
     ends = []
     for k, way_ in ((0, 1), (-1, -1)):
         at = p[k] - side[k] * 0.030
-        low_ = PAN.lift([[at[2], at[1] - 0.004], [at[2], high]])[0]
-        ends.append(_sheet([at - [0.012, 0.004, 0], low_[0], low_[1], [edge[k, 0], high + 0.003, at[2]], [at[0] - 0.012, high + 0.003, at[2]]], at - [0, 0, way_]))
+        low_ = PAN.lift([[at[2], min(at[1] - 0.004, high - 0.010)], [at[2], high]])[0]
+        # Up behind the foot of the window frame, or one looks past it when one sits inside.
+        up = HOUSE.under(THIN).lift([[at[2], high + 0.0225]])[0][0]
+        beyond = lambda x, more: max(x, low_[1][0] + more)
+        ends.append(_sheet([at - [0.012, 0.004, 0], low_[0], low_[1], [beyond(edge[k, 0] - 0.012, 0.001), high + 0.003, at[2]], [beyond(up[0] - 0.020, 0.002), *up[1:]],
+                            [beyond(up[0], 0.004), *up[1:]], [at[0] - 0.012, high + 0.003, at[2]]], at - [0, 0, way_]))
+        # And round the corner to where pan and ledge begin.
+        begin = (z0, z1)[k] + 0.002 * way_
+        inner_, over = low_[1], np.array([beyond(edge[k, 0], 0.003), high + 0.003, at[2]])
+        for one, two, seen in ((low_[0], inner_, [-1, 0, 0]), (inner_, over, [0, 1, 0])):
+            ends.append(_sheet([one, two, [*two[:2], begin], [*one[:2], begin]], one + seen))
     slot = strip([(-0.006, 0.001), (0.004, 0.001), (0.004, 0.009), (-0.006, 0.009)], edge + [-0.008, 0, 0], np.repeat([[0, 1.0, 0]], 5, 0), np.repeat([[1.0, 0, 0]], 5, 0))
     return join(join(wall, pan, ledge.project(seed=2), *ends).material(*PAINT), join(dark).material('paint', 'soot', -0.8).wear(dirt=1.4), slot.material('rubber', 'rubber'), *_drains(way))
 
@@ -215,6 +225,11 @@ def posts(ways, over, middle: float) -> Shape:
     rubber = [tube_on(*level(way, 0.014), -0.0270, -0.0735, 0.0052) for way in ways]
     p, n, side = level(np.concatenate([[[middle, 0.325]], front[-1:]]), 0.014)
     parts.append(swept([(-0.036, -0.086), (0.036, -0.086), (0.036, -0.078), (0.008, -0.078), (0.008, -0.031, 0.003), (-0.008, -0.031, 0.003), (-0.008, -0.078), (-0.036, -0.078)], p, n, side))
+    # The lower half is a T of folded tin and ends at the waist. A cap of tin closes it, and a block
+    # behind it the way out between the two doors.
+    wide, slim, top = 0.0365, 0.0262, 0.9142
+    lid = [(0.6665, -wide), (0.6665, wide), (0.6910, wide), (0.6910, slim), (0.7345, slim), (0.7345, -slim), (0.6910, -slim), (0.6910, -wide)]
+    parts.append(loft([[(x + k, y, middle + z * s_) for x, z in lid] for y, s_, k in ((0.8900, 1.0, 0), (top - 0.0018, 1.0, 0), (top, 0.955, 0.0012))], angle=30))
     p, n, side = HOUSE.line([over], step=0.34, angle=24)
     if side[len(side) // 2] @ [0, 1, 0] < 0:
         side = -side

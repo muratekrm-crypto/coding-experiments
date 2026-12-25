@@ -61,7 +61,12 @@ function hear(game: Here, event: JobEvent): void {
     case 'job.left': return feel(at, 'left');
     case 'job.sensed': return feel(at, 'sensed');
     case 'job.handed': {
-      const { owed, claim, rest } = state.jobs.find(({ id }) => id === event.job)!;
+      const { owed, claim, rest, unfound } = state.jobs.find(({ id }) => id === event.job)!;
+      if (unfound === true) {
+        feel(at, 'unfound');
+        begin(state, 'unfound', event.who, about(event.job, event.who));
+        return;
+      }
       // The truth, and it cost them nothing: they came with a hand on their purse.
       if (!owed && (event.say === 'free' || (claim!.action === 'nothing' && event.paid <= 10 && rest === null))) {
         feel(at, 'free');

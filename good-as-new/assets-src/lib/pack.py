@@ -7,7 +7,7 @@ import numpy as np
 
 from . import checks, style
 from .finish import Baked, bake_points, blockers, openness, shade, stained, wear
-from .ops import simplify, tree
+from .ops import resample, simplify, tree
 from .packfile import VERSION, Writer
 from .shape import Shape, aiming, direction, rotation, vec
 from .skeleton import Skeleton
@@ -59,7 +59,7 @@ class Pack:
         parent          a node or its name; the child then moves with it
         skin            a Skeleton that bends it
         draw            'set', or 'glass', 'liquid', 'decal'
-        lods            shares of triangles for simplified copies, such as (0.4, 0.12)
+        lods            shares of triangles for simplified copies, such as (0.4, 0.12), or the copies themselves
         touch           how much neighbours shade it, 0..1; less for parts that come off
         casts           whether it shades others: not if it is only there now and then
         over            a node whose skin this is once more, to be stained: it takes its shade and wear from there
@@ -229,7 +229,7 @@ class Pack:
             shape.point[key] = np.bincount(node.baked.point, node.baked.mask[:, i], len(shape.v)) / rows
         out = []
         for share in node.shares:
-            small = simplify(shape, share)
+            small = resample(share.copy(), shape) if isinstance(share, Shape) else simplify(shape, share)
             if shape.weights is not None:
                 small.weights /= np.maximum(small.weights.sum(1, keepdims=True), 1e-9)
             b = bake_points(small)
