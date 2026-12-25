@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M1 "It makes a sound". M0 closed on 24 December (0.19) |
-| **Doing** | In worktrees: 1.11b the bride, her father and shut eyes that look shut, 1.29f the bride's visit in rules, words and acts, 1.30c the cast: people who do what the director says. On the main branch since 25 December: the set (1.30b) with shop, street, light, a car that comes and goes and your legs; and in it your hands on the whole engine, what they feel, what an ear hears, sounds cut out of paper, tea, and the trade in parts as rules (1.16, 1.16b, 1.19, 2.16). **The way to the slice comes before everything else:** 1.16c (the key: without it nobody can wake an engine) and 1.30c, then 1.30; 1.15c, 1.17, 1.18, 1.20, 1.26, 1.13, 1.33, 1.34 and the bride beside it. The processor is the narrow place, not the render slots |
+| **Doing** | In worktrees: 1.11b the bride, her father and shut eyes that look shut, 1.16c the key, 1.29f the bride's visit in rules, words and acts, 1.30c the cast: people who do what the director says. On the main branch since 25 December: the set (1.30b) with shop, street, light, a car that comes and goes and your legs; and in it your hands on the whole engine, what they feel, what an ear hears, sounds cut out of paper, tea, and the trade in parts as rules (1.16, 1.16b, 1.19, 2.16). **The way to the slice comes before everything else:** 1.16c (without the key nobody can wake an engine) and 1.30c, then 1.30; 1.15c, 1.17, 1.18, 1.20, 1.26, 1.13, 1.33, 1.34 and the bride beside it. The processor is the narrow place, not the render slots |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
 | **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December, 23:59 UTC, the one-bolt build of commit `be11b44f`: M0 as it was closed, now with the finished engine of 1.07 under the bonnet, and the listening room as `listen.html` inside it ("Only listen" on the title). How it is put there: [`publishing.md`](publishing.md) |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -135,7 +135,7 @@
 | 1.15c | 4 | A car comes in without a stutter: what belongs to the model is made once, the rest in small steps | 1.05, 1.16 | todo |
 | 1.16 | 4 | Verbs on the real car: the ground, bolts, parts, cloth, belt | 1.08, 1.15 | done |
 | 1.16b | 4 | Verbs on the real car: touch, listen, spray, pour, tune, start | 1.16 (ground), 1.07 | done |
-| 1.16c | 3 | The key: a hand at the driver's window; what stands on the wings, once more | 1.16, 1.16b | todo |
+| 1.16c | 3 | The key: a hand at the driver's window; what stands on the wings, once more | 1.16, 1.16b | doing |
 | 1.17 | 3 | Wiping, wetness, dirt | 1.15 | todo |
 | 1.18 | 3 | Steam, smoke, sparks, drips, dust, rain | 1.01 | todo |
 | 1.19 | 3 | Paper sounds, Scribbler, tea | 0.04 | done |
