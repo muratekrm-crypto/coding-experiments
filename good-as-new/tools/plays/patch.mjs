@@ -11,7 +11,7 @@
  * And in the shop itself: somebody stands before a car with a split hose, looks round, walks to whatever comes to
  * their mind, takes it along and puts it on. Closed and opened again at the end, it is still there.
  *   node tools/play.mjs tools/plays/patch.mjs --page index.html --query 'scene=shop&visit=hose_split&who=hayri&up&do=tube,wire'
- *   (or do=gum, or do=card)
+ *   (do=gum;card is two visits, one after the other)
  */
 import { begin, legs } from './shop/walker.mjs';
 
@@ -242,12 +242,21 @@ const DOES = {
 };
 
 async function inTheShop(play, asked, { goes, takes, at }) {
-  const { page, state, step, click, shot, expect, log, reload, press, release } = play;
-  const { face, follow } = legs(play);
-  const stuffs = (asked.get('do') ?? 'tube,wire').split(',');
+  const { page, state, step, click, log, reload, press, release } = play;
+  // Half an hour in the queue is long: whatever goes wrong is told at the end, and the rest is looked at all the same.
+  const wrong = [];
+  const expect = (ok, what) => {
+    if (ok) return;
+    wrong.push(what);
+    log('WRONG', what);
+  };
+  const { face, follow } = legs({ ...play, expect });
+  let visit = '';
+  const shot = (name) => play.shot(`${visit}-${name}`);
   const until = async (what, is, most = 6) => {
     for (let t = 0; t < most && !is(await state()); t += 0.1) await step(0.1);
-    expect(is(await state()), `${what}: ${JSON.stringify(await state())}`);
+    const now = await state();
+    expect(is(now), `${what}: ${JSON.stringify(now)}`);
   };
   const leansIn = async (name) => {
     await click('engine');
@@ -255,58 +264,66 @@ async function inTheShop(play, asked, { goes, takes, at }) {
     await step(1);
     await shot(name);
   };
-  /** What the game has written down about the hose. */
+  /** What the game has written down about the hose: what it is, what ties it, and how well it is done. */
   const written = () => page.evaluate(() => {
     window.dispatchEvent(new Event('pagehide'));
     const all = Object.keys(localStorage).map((key) => localStorage.getItem(key)).join('').replaceAll('\\', '');
-    return /"material":"(\w+)","place":"tube","tie":(?:null|"(\w+)"),"care":([\d.]+)/.exec(all)?.slice(1) ?? null;
+    return /"material":"(\w+)","place":"tube","tie":(?:null|\{"material":"(\w+)"[^}]*\}),"care":([\d.]+)/.exec(all)?.slice(1) ?? null;
   });
 
-  await begin(play);
-  await leansIn('1-hose');
-  await play.key('KeyS');
-  await until('one stands there again', ({ dock }) => dock === null);
-
-  // Somebody stands at the car and looks round.
-  for (const [i, turn] of [-1.2, -1.9, -2.6, 0.6, 1.5].entries()) {
-    await face(turn, -0.12);
-    await shot(`2-looks-round-${i + 1}`);
-  }
-  for (const stuff of stuffs) {
-    await follow(FETCHES[stuff]);
-    const { at: { x, z } } = await state();
-    const [there, down] = LOOKS[stuff];
-    await face(Math.atan2(x - there[0], z - there[1]), down);
-    await goes(`take_${stuff}`);
-    await until(`${stuff} can be reached`, ({ under }) => under === `take_${stuff}`, 0.5);
-    await shot(`3-${stuff}-lies-there`);
-    await press('left');
-    await release('left');
-    for (let i = 1; i <= 3; i++) {
-      await step(0.22);
-      await shot(`3-${stuff}-taken-${i}`);
+  /** From looking round to letting go of the finished patch. */
+  const patches = async (stuffs) => {
+    await leansIn('1-hose');
+    await play.key('KeyS');
+    await until('one stands there again', ({ dock }) => dock === null);
+    for (const [i, turn] of [-1.2, -1.9, -2.6, 0.6, 1.5].entries()) {
+      await face(turn, -0.12);
+      await shot(`2-looks-round-${i + 1}`);
     }
-    await step(0.8);
-    await follow([...FETCHES[stuff]].reverse());
-    await follow([[0.1, -3.1]]);
-    await face(Math.PI, -0.35);
+    for (const stuff of stuffs) {
+      await follow(FETCHES[stuff]);
+      const { at: { x, z } } = await state();
+      const [there, down] = LOOKS[stuff];
+      await face(Math.atan2(x - there[0], z - there[1]), down);
+      await goes(`take_${stuff}`);
+      await until(`${stuff} can be reached`, ({ under }) => under === `take_${stuff}`, 0.5);
+      await shot(`3-${stuff}-lies-there`);
+      await press('left');
+      await release('left');
+      for (let i = 1; i <= 3; i++) {
+        await step(0.22);
+        await shot(`3-${stuff}-taken-${i}`);
+      }
+      await step(0.8);
+      await follow([...[...FETCHES[stuff]].reverse(), [0.1, -3.1]]);
+      await face(Math.PI, -0.35);
+    }
+    await leansIn('4-on-the-cloth');
+    for (const stuff of stuffs) {
+      await takes(stuff);
+      await shot(`5-${stuff}-in-hand`);
+      await step(stuff === 'gum' ? 3 : 0);
+      const hands = at(HOSE, `${visit}-6-${stuff}`);
+      await DOES[stuff](hands);
+      await hands.lets(4);
+      await shot(`7-${stuff}-done`);
+    }
+  };
+
+  for (const [i, all] of (asked.get('do') ?? 'tube,wire').split(';').entries()) {
+    const stuffs = all.split(',');
+    visit = stuffs[0];
+    if (i > 0) await reload();
+    await begin(play);
+    await patches(stuffs);
+    const now = await written();
+    log(visit, 'written down', JSON.stringify(now));
+    expect(now !== null && now[0] === visit && (stuffs[1] === undefined || now[1] === stuffs[1]), `on the hose is ${all}: ${JSON.stringify(now)}`);
+    await page.waitForTimeout(300);
+    await reload();
+    await begin(play, 'Continue');
+    await step(1);
+    await shot('8-still-there');
   }
-  await leansIn('4-on-the-cloth');
-  for (const stuff of stuffs) {
-    await takes(stuff);
-    await shot(`5-${stuff}-in-hand`);
-    await step(stuff === 'gum' ? 3 : 0);
-    const hands = at(HOSE, `6-${stuff}`);
-    await DOES[stuff](hands);
-    await hands.lets(4);
-    await shot(`7-${stuff}-done`);
-  }
-  const now = await written();
-  log('written down', JSON.stringify(now));
-  expect(now !== null && now[0] === stuffs[0], `it is on the hose, and ${stuffs[0]}: ${JSON.stringify(now)}`);
-  await page.waitForTimeout(300);
-  await reload();
-  await begin(play, 'Continue');
-  await step(1);
-  await shot('8-still-there');
+  play.expect(wrong.length === 0, wrong.join('\n'));
 }
