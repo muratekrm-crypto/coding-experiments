@@ -176,6 +176,7 @@ export function createCheckout(): Module {
       step(ctx, dt);
       const isBusy = serving.till !== null && serving.till.visits.length > 0;
       if (isBusy !== isAtWork) ctx.player.things.only(isBusy ? isWork : null);
+      ctx.player.seat(serving.till !== null);
       isAtWork = isBusy;
       if (!serving.till) walked = null;
       else if (!WAYS.some((way) => ctx.player.isDown(way))) walked = 0;

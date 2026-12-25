@@ -12,8 +12,12 @@ const PER_ROLLED = 0.0024;
 /** How far one can look up and down. */
 export const HIGHEST = 1.45;
 
-/** Parts of the way from the middle to the edge within which nothing turns: across and up. */
+/**
+ * Parts of the way from the middle to the edge within which nothing turns: across and up. Whoever sits at their work has
+ * all of it in the picture, some of it near the edge.
+ */
 const CALM = { x: 0.62, y: 0.66 };
+const CALM_SEATED = { x: 0.9, y: 0.9 };
 /** Radians per second at the very edge. */
 const FASTEST = { yaw: 1.9, pitch: 1 };
 /** The view gets going softly and stops sooner; per second. */
@@ -62,8 +66,8 @@ export interface FreeLook {
   roll(right: number, down: number): void;
   /** Nothing turns until the cursor is moved again: after a page, a click that woke the game, a change of the way to look. */
   settle(): void;
-  /** `keys` is −1 for left, 1 for right. `isDragging` holds the edges still. */
-  frame(view: View, dt: number, taste: Taste, keys: number, isDragging: boolean): void;
+  /** `keys` is −1 for left, 1 for right. `isHeld`: the edges do not turn anything now. `isSeated`: only the outermost part of them does. */
+  frame(view: View, dt: number, taste: Taste, keys: number, isHeld: boolean, isSeated?: boolean): void;
 }
 
 export function createFreeLook(): FreeLook {
@@ -98,7 +102,7 @@ export function createFreeLook(): FreeLook {
       [isAwake, speed.yaw, speed.pitch, keySpeed] = [false, 0, 0, 0];
       [rolled.right, rolled.down, dragged.right, dragged.down] = [0, 0, 0, 0];
     },
-    frame(view, dt, taste, keys, isDragging) {
+    frame(view, dt, taste, keys, isHeld, isSeated = false) {
       // What the hand does directly is there in the same picture.
       turn(view, dragged.right * PER_DRAGGED, dragged.down * PER_DRAGGED, taste);
       [dragged.right, dragged.down] = [0, 0];
@@ -109,13 +113,14 @@ export function createFreeLook(): FreeLook {
       rolled.right *= 1 - now;
       rolled.down *= 1 - now;
 
-      let share = isAwake && !isDragging ? 1 : 0;
+      let share = isAwake && !isHeld ? 1 : 0;
       if (gone !== null) {
         gone += dt;
         share *= Math.min(1, Math.max(0, (LEAVES + FADES - gone) / FADES));
       }
-      approach(speed, 'yaw', share * beyond(x, CALM.x) * FASTEST.yaw, dt);
-      approach(speed, 'pitch', share * beyond(y, CALM.y) * FASTEST.pitch, dt);
+      const calm = isSeated ? CALM_SEATED : CALM;
+      approach(speed, 'yaw', share * beyond(x, calm.x) * FASTEST.yaw, dt);
+      approach(speed, 'pitch', share * beyond(y, calm.y) * FASTEST.pitch, dt);
       turn(view, speed.yaw * dt, speed.pitch * dt, { ...taste, isInverted: false });
       keySpeed += (keys * KEYS - keySpeed) * (1 - Math.exp(-(keys === 0 ? 18 : 12) * dt));
       if (keys === 0 && Math.abs(keySpeed) < 0.01) keySpeed = 0;

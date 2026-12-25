@@ -97,6 +97,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
   /** A turn of the head that somebody asked for: how much of it, and how far it is. */
   let turning: { heading: number; pitch: number; seconds: number; passed: number; moved: number } | null = null;
   let stillFor = 0;
+  let isSeated = false;
   const lean = { x: 0, y: 0, z: 0 };
   let devices: Devices = noDevices({} as Ctx, () => undefined, () => undefined);
   let acts: Acts;
@@ -193,10 +194,16 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     const keys = (input.isDown('turn_right') ? 1 : 0) - (input.isDown('turn_left') ? 1 : 0);
     stillFor = isLooking || keys !== 0 ? 0 : stillFor + dt;
     turnHead(dt, isLooking ? Math.abs(moved.right) + Math.abs(moved.down) : keys === 0 ? 0 : Infinity);
-    // Nothing slides away from under a hand that is at work near the edge.
-    free.frame(view, dt, taste, keys, drag.isDragging || acts.isBusy('take') || acts.isBusy('take_back'));
+    // Nothing slides away from under a hand that is at work near the edge, or about to be.
+    const isAtWork = isSeated && !lens?.isUp;
+    free.frame(view, dt, taste, keys, drag.isDragging || acts.isBusy('take') || acts.isBusy('take_back') || (isAtWork && waitsForClick()), isAtWork);
     const flip = ctx.settings.get('invertWheel') ? -1 : 1;
     return { changes: forHands, steps: rolled.steps * flip + notches };
+  }
+
+  function waitsForClick(): boolean {
+    const target = aim.now?.target;
+    return target !== undefined && verbs.chooseFor(ctx, target, 'take')?.why === null;
   }
 
   function turnHead(dt: number, moved: number): void {
@@ -455,6 +462,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     get isAtSign() { return door.isTurning; },
     get stillFor() { return stillFor; },
     lean: ({ x, y, z }) => void Object.assign(lean, { x, y, z }),
+    seat: (is) => void (isSeated = is),
   };
 
   /** Where a carton stands. null: it does not. */

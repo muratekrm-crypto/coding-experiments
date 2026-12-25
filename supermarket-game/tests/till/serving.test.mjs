@@ -211,6 +211,32 @@ describeOnce('serving', NEEDS, () => {
     expect(shop.visit.given.filter((piece) => piece === 10).length).toBeGreaterThan(3);
   });
 
+  it.each([[750, 800], [1024, 600], [1280, 720]])('nothing slides away from under a free cursor that rests on it, in a window of %i × %i', async (width, height) => {
+    const shop = await openTill({ size: { width, height } });
+    shop.mode = 'free';
+    shop.visitor(SEVEN.slice(0, 6), { way: 'round' });
+    shop.until('all of it on the belt', () => shop.till.belt.length === 6);
+    shop.run(0.8);
+    const rests = (what, find) => {
+      shop.pointAt(find());
+      const [{ heading, pitch }, target] = [{ ...shop.player.pose }, shop.player.aim?.target];
+      shop.run(2);
+      expect(shop.player.aim?.target, what).toEqual(target);
+      expect(Math.abs(shop.player.pose.heading - heading) + Math.abs(shop.player.pose.pitch - pitch), what).toBeLessThan(0.002);
+      return target;
+    };
+    for (const { unit: { product } } of shop.till.belt) expect(rests(product, () => [...shop.units].find((one) => one.product === product && one.kind === 'till').at)?.kind).toBe('ware');
+    for (let i = 0; i < 6; i++) shop.press('MouseLeft', 0.3);
+    shop.until('money', () => shop.stage() === 'cash');
+    shop.run(1);
+    for (const piece of PIECES) expect(rests(`ƒ${piece / 100}`, () => shop.moneyAt(piece))).toMatchObject({ kind: 'money', piece });
+    // At the very edge one looks around all the same.
+    const { heading } = shop.player.pose;
+    shop.cursor(width - 1, height / 2);
+    shop.run(1);
+    expect(heading - shop.player.pose.heading).toBeGreaterThan(0.5);
+  });
+
   it('works with a free cursor and nothing else, although the open hand is in front of the drawer', async () => {
     const shop = await openTill();
     shop.mode = 'free';
