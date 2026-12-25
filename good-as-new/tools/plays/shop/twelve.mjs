@@ -9,7 +9,7 @@ export const options = { page: 'index.html', query: 'scene=shop', size: '1920x10
 /** What has to happen first, how long that takes, and from where one looks. Without a `cam` it is what the player sees. */
 const DAY = [
   // Half past seven, and gold.
-  { name: '01-somebody-comes', sends: [{ shutter: 0.96, to: { x: 1.7, z: 3.2, yaw: 180 } }], comes: 21, cam: { p: [2.9, 1.5, 7.6], t: [-0.6, 0.8, 7.4], fov: 60 } },
+  { name: '01-somebody-comes', sends: [{ shutter: 0.96, to: { x: 1.7, z: 3.2, yaw: 180 } }], comes: 29, cam: { p: [2.9, 1.5, 7.6], t: [-0.6, 0.8, 7.4], fov: 60 } },
   { name: '02-stands', stands: 'cream', wait: 5, cam: { p: [1.9, 1.6, -2.6], t: [-0.4, 0.9, 0.6], fov: 55 } },
   { name: '03-bonnet', sends: [{ to: { x: -0.3, z: -3.05, yaw: 175, pitch: -20 } }, { use: 'bonnet' }], wait: 0.85 },
   { name: '04-engine', wait: 3 },
