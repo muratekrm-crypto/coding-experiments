@@ -2,6 +2,24 @@
 
 Every milestone ends with somebody who has never seen the game, neither code nor plan, and reviews it like a strict buyer (`briefs/critic.md`). Here stands what they said, word for word where it matters, and what became of it. The newest review is on top.
 
+## Milestone 1, a first day in the panel (lead)
+
+25 December 2026, build `31b3d1f2`, 750×800 with a free cursor, as the game opens in a chat; mouse and keyboard only (`tools/play.mjs`). From the title to the second morning: four cartons unpacked, ten customers, cash and card, day sheet, order, bed, the first carton of the next day. Nothing broke and nobody was stuck. What was in the way, and its cure:
+
+| Found | Now |
+|---|---|
+| With a cursor each thing on the belt wanted a click of its own | one stroke over them takes them all |
+| The keys of the till could only be pressed on the keyboard | they can be clicked |
+| At the counter a cursor left at the edge spun the shop round | up to 110 degrees to either side, and no farther |
+| The view went on turning after a drag that ended near an edge | the edges wait until the cursor means something again |
+| Nobody said what to do with the first card | "Space: Take the card", three times |
+| Flat cardboard hung black before the opera glasses | it goes under the elbow |
+| Borrowed eyes looked out of their own hood, nose or scarf | the head is left out, and the eyes go round it |
+| "Nothing stands here" lay over the goods beside a bare board | on the bare board itself |
+| The label of the cardboard peeked out from behind the day sheet | it goes away while a page is open |
+
+What carried it: the tins that land in rows, the hand full of coins, "Breakfast tea? My glasses say no.", the list on the day sheet that says *too low* eight times, the lamp upstairs that goes out over the empty street.
+
 ## Milestone 1, the first critic (B19)
 
 24 and 25 December 2026, build `143ec963` (the slice after B18, before B23 to B29). Three days of the first shop, a free day without pointer lock, a busy one of week two until 15:50; 344 pictures and film strips.
