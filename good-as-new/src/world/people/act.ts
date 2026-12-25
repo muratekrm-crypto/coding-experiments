@@ -270,9 +270,22 @@ export class Person implements Stage {
     return this.#runs.some(({ rank, over, name }) => rank === 'does' && !over && name !== 'talks');
   }
 
+  /** He stands on his own feet, and no hand of his is on anything: he can take a step without letting go of what he is at. */
+  get loose(): boolean {
+    return this.still && !this.puppet.moves.sits && SIDES.every((side) => {
+      const { to, share } = this.palms[side];
+      return this.#pins[side] === null && (to === null || share < 0.05 || !('on' in to));
+    });
+  }
+
   /** Asks him to come to an end with it. Clips that hold on end at once, others finish what they are at. */
   ends(): void {
     for (const run of this.#runs) if (run.rank === 'does' && run.name !== 'talks') run.actor.on = false;
+  }
+
+  /** All of a sudden: whatever he was at stays undone. What he says he goes on saying. */
+  leaves_it(): void {
+    for (const run of this.#runs) if (run.rank === 'does' && run.name !== 'talks') this.#end(run);
   }
 
   /** Everything he was asked to do ends, and he stands there. */
@@ -297,12 +310,12 @@ export class Person implements Stage {
   }
 
   /** Goes there along these points and stands as `yaw` says. Ways round things: `walk.ts`. */
-  walk(points: readonly Vector3[], yaw: number | null = null): void {
+  walk(points: readonly Vector3[], yaw: number | null = null, backs = false): void {
     this.#way = { points: points.map(({ x, y, z }) => [x, y, z]), yaw };
     for (const side of SIDES) this.plant(side, null, 0, this.#clock, 5, 0.03, 0);
     // Whoever has been called back doesn't go there first.
     this.puppet.moves.forget();
-    this.puppet.walk(points, yaw);
+    this.puppet.walk(points, yaw, backs);
   }
 
   turn(yaw: number): void {

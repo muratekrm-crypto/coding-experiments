@@ -151,6 +151,9 @@ const stands: Clip = clip(ALL, function* (a) {
 
 /** Share of the time that a step takes otherwise. */
 const BRISK = 0.64;
+/** And when you are right behind him. */
+const HURRIES = 0.5;
+const TURNS = 50;
 /** And so many poses it takes at the least, or an angry man has nothing left by which to be quicker. */
 const QUICK = 5;
 
@@ -181,6 +184,19 @@ const lets_pass: Clip = clip(['body', 'eyes'], function* (a, { at, how: who = 'y
   a.hit({ head: [-14, 0, 2], neck: [-6, 0, 0] }, { long: 1.6 });
   a.bend({ waist: [0, 0, 0], chest: [0, 0, 0], shoulders: [0, 0, 0], neck: [0, 0, 0], head: [0, 0, 0] }, { over: 7 });
   yield* a.hold(16);
+});
+
+/** You come, and he is in your way. No nod and no words: he goes, and whatever his hands are at goes along. */
+const gives_way: Clip = clip(['feet'], function* (a, { at }) {
+  const { root, yaw } = a.puppet.moves;
+  const spot = at === undefined ? root.clone().add(ahead(yaw, -0.6)) : a.where(at).setY(0);
+  a.glance('you', 12);
+  a.pace(HURRIES);
+  const points = a.stage.around.ways?.way(a.stage, root.clone(), spot, true, true) ?? [spot];
+  // There is no time to turn round: he backs off, or goes sideways, with his face to you.
+  const way = yawOf(points[0]!.clone().sub(root).setY(0));
+  a.stage.walk(points, yaw, Math.abs(between(yaw, way)) > TURNS);
+  yield* a.still();
 });
 
 const turns: Clip = clip(['body', 'eyes'], function* (a, { at = 'you' }) {
@@ -806,5 +822,5 @@ const in_rain: Clip = clip(ALL, function* (a) {
 export const besides = (a: Actor, far: number, left: number): Vector3 => ahead(a.puppet.moves.yaw, far).add(flat(a.puppet.moves.yaw, -left, 0)).add(a.puppet.moves.root);
 
 export const BASICS = {
-  stands, goes, lets_pass, turns, sits, gets_up, leans, steps_back, looks_into, crouches, points, takes, puts, hands_over, receives, drinks, pays, wipes, pushes, in_rain,
+  stands, goes, lets_pass, gives_way, turns, sits, gets_up, leans, steps_back, looks_into, crouches, points, takes, puts, hands_over, receives, drinks, pays, wipes, pushes, in_rain,
 } as const satisfies Readonly<Record<string, Clip>>;

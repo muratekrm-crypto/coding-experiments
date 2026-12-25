@@ -370,8 +370,8 @@ export class Puppet extends Object3D {
     this.#compose(0);
   }
 
-  walk(points: readonly Vector3[], yaw: number | null = null): void {
-    this.moves.walk(points, yaw);
+  walk(points: readonly Vector3[], yaw: number | null = null, backs = false): void {
+    this.moves.walk(points, yaw, backs);
   }
 
   turn(yaw: number): void {

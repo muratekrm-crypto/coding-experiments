@@ -43,7 +43,8 @@ const ROUND = [0.1, 0.2, 0.3, 0.45, 0.6, 0.9, 1.2] as const;
  * Where a spot is taken, or in the edge of something: the nearest place round it where one fits and is
  * out of your way. Whoever has something before him would rather take a step back from it than to the side.
  */
-function beside({ who, me, from }: Wants, at: Vector3, room: Room, back: number | null): Vector3 {
+function beside(wants: Wants, at: Vector3, room: Room, back: number | null): Vector3 {
+  const { who, me, from } = wants;
   const fits = (p: Vector3): boolean => flat(p, room.you) >= APART && room.ways.fits(p.x, p.z) && room.ways.free(me, p);
   const near = (is: (p: Vector3) => boolean): Vector3 | null => {
     if (is(at)) return at;
@@ -58,8 +59,9 @@ function beside({ who, me, from }: Wants, at: Vector3, room: Room, back: number 
     }
     return best;
   };
+  const shuts = shutter(wants, room);
   // Better in the way of a car than in the wall: whoever stands there can still go aside.
-  return near((p) => fits(p) && !room.crossed(who, p)) ?? near(fits) ?? at;
+  return near((p) => fits(p) && !room.crossed(who, p) && !shuts(p)) ?? near((p) => fits(p) && !room.crossed(who, p)) ?? near(fits) ?? at;
 }
 
 /** Of so many places beside you the way there is worked out. */
@@ -69,19 +71,59 @@ const BEHIND = 1.6;
 
 /** Nobody stands with his back between you and somebody else you are looking at: degrees, how far away, and in metres how much he minds. */
 const [HIDES, SIGHT, MINDS] = [17, 7, 2.2] as const;
-/** And how much, in metres, to stand where a car is about to drive. */
-const CROSSED = 9;
+/** And how much, in metres, to stand where a car is about to drive, or where you can't get past him. */
+const [CROSSED, SHUTS] = [9, 6] as const;
+
+/** Out of the gate, and to the back of the shop. */
+const OUT = [SPOTS.gate, SPOTS.spanners].map(({ at: [x, , z] }) => new Vector3(x, 0, z));
+/** Metres that you walk round somebody without calling it a detour, and so near your way one has to look closely. */
+const [DETOUR, NEARLY] = [0.6, 0.7] as const;
+/** Whoever is farther away than that isn't with you, and whoever has only so far to go is there already. */
+const [HERE, STOOD] = [2.6, 0.4] as const;
+
+/**
+ * Whether somebody who stood there would shut you in: where you lean over an engine there is a car on one side and a
+ * bench on the other, and you may want to get up at any moment. If you have come to him and not he to you, he stays
+ * where he is: when you walk he goes out of your way.
+ */
+function shutter({ me, from }: Wants, room: Room): (at: Vector3) => boolean {
+  const { you, ways } = room;
+  let ways_out: { readonly to: Vector3; readonly long: number; readonly points: readonly Vector3[] }[] | null = null;
+  const others = ways.others(me).filter((p) => flat(p, you) > 0.01 && flat(p, you) < HERE * 2);
+  return (at) => {
+    if (you.y < 0.6 || flat(at, you) > HERE || flat(at, from) < STOOD) return false;
+    ways_out ??= OUT.flatMap((to) => {
+      const way = ways.yours(you, to, others);
+      return way === null ? [] : [{ to, ...way }];
+    });
+    return ways_out.some(({ to, long: far, points }) => near(points, at) < NEARLY && ways.yours(you, to, [...others, at], far + DETOUR) === null);
+  };
+}
+
+/** Metres from a place to a way. */
+function near(points: readonly Vector3[], at: Vector3): number {
+  let least = Infinity;
+  for (let i = 1; i < points.length; i++) {
+    const [a, b] = [points[i - 1]!, points[i]!];
+    const [x, z] = [b.x - a.x, b.z - a.z];
+    const t = Math.min(1, Math.max(0, ((at.x - a.x) * x + (at.z - a.z) * z) / Math.max(1e-6, x * x + z * z)));
+    least = Math.min(least, Math.hypot(a.x + x * t - at.x, a.z + z * t - at.z));
+  }
+  return least;
+}
 
 /**
  * An arm's length from you, where you can see him without turning round, and on the side he comes from.
  * But nobody walks round the whole pit for that when he sits a step behind you: he comes up behind you, then.
  */
-function withYou({ who, me, from }: Wants, room: Room): Vector3 {
+function withYou(wants: Wants, room: Room): Vector3 {
+  const { who, me, from } = wants;
   const { you } = room;
   const yours = yawOf(room.ahead);
   const others = room.ways.others(me).map((p) => p.clone().sub(you).setY(0)).filter((p) => p.length() > 0.5 && p.length() < SIGHT && Math.abs(between(yours, yawOf(p))) < 60).map(yawOf);
   const hides = (i: number): boolean => others.some((yaw) => Math.abs(between(yaw, yours + i * 24)) < HIDES);
   const found: { at: Vector3; cost: number }[] = [];
+  const shuts = shutter(wants, room);
   for (let i = -7; i <= 7; i++) {
     for (const far of [WITH_YOU, WITH_YOU + 0.3]) {
       const at = you.clone().setY(0).add(ahead(yours + i * 24, far));
@@ -93,10 +135,12 @@ function withYou({ who, me, from }: Wants, room: Room): Vector3 {
   found.sort((a, b) => a.cost + flat(a.at, from) - b.cost - flat(b.at, from));
   let [best, least] = [you.clone().setY(0).add(ahead(yours, WITH_YOU)), Infinity];
   const tried: Vector3[] = [];
-  for (const { at, cost } of found) {
-    if (cost + flat(at, from) >= least || tried.length === TRIED) break;
+  for (const { at, cost: own } of found) {
+    if (own + flat(at, from) >= least || tried.length === TRIED) break;
     // Its neighbour is reached the same way.
     if (tried.some((one) => flat(one, at) < 0.5)) continue;
+    const cost = own + (shuts(at) ? SHUTS : 0);
+    if (cost + flat(at, from) >= least) continue;
     tried.push(at);
     const all = cost + long(from, room.ways.way(me, from, at, true), at);
     if (all < least) [best, least] = [at, all];

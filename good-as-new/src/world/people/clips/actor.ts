@@ -36,8 +36,9 @@ import type { How } from './track.ts';
 /** Poses that go by. */
 export type Script = Generator<number, void, void>;
 /** Clips that need the same layer make way for each other. */
-export type Layer = 'body' | 'hands' | 'face' | 'eyes';
-export const LAYERS: readonly Layer[] = ['body', 'hands', 'face', 'eyes'];
+/** `feet` is for a step to the side while everything else goes on. */
+export type Layer = 'body' | 'hands' | 'face' | 'eyes' | 'feet';
+export const LAYERS: readonly Layer[] = ['body', 'hands', 'face', 'eyes', 'feet'];
 
 /** A place by its name, by a mark of the shop, or in metres. It can be saved. */
 export type At = string | readonly [number, number, number];
@@ -152,7 +153,8 @@ export interface Stage {
   mouth(part: Actor, shape: Mouth | null): void;
   /** Where something is that has a name; himself included. */
   find(name: string): Vector3;
-  walk(points: readonly Vector3[], yaw?: number | null): void;
+  /** `backs`: without turning round, however far it is. */
+  walk(points: readonly Vector3[], yaw?: number | null, backs?: boolean): void;
   /** Stops after the step that has begun. */
   stop(): void;
   /** Takes slower steps because of somebody in front of him: 1 is his own pace. */
@@ -539,6 +541,8 @@ export class Actor {
     };
     yield* this.#waits_for_gap();
     if (yield* this.#elbows(place)) past = PASSES;
+    // Somebody has told him something else while he was letting the others by.
+    if (!this.on) return;
     goes(false);
     yield 1;
     // Whoever is still in the way after that many tries stays there, and so does he.

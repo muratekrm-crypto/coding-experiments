@@ -26,6 +26,8 @@ const TIGHT = 0.29;
 const EASY = 0.46;
 /** From the middle of him to the middle of somebody else. */
 const APART = 0.56;
+/** Half of the lane that you want for yourself, and that with half of somebody who stands beside it. */
+const [LANE, BESIDE_IT] = [0.3, 0.5] as const;
 /** Shoulder past shoulder, with a hand on somebody's back. */
 const PAST = 0.42;
 /** So near somebody is that he can't be overlooked. */
@@ -48,6 +50,8 @@ interface Others {
   readonly apart: number;
   /** Where you are, if you are one of them. */
   readonly you?: Vector3 | null;
+  /** It is you who goes there: only how far it is counts, and there has to be room for you. */
+  readonly lane?: true;
 }
 
 const at = (i: number): number => i * CELL;
@@ -116,6 +120,8 @@ export class Ways implements Paths {
   readonly #people = new Map<unknown, { where: () => Vector3 | null; still: () => boolean }>();
   /** What a step into a cell costs, for as long as nothing is moved. */
   readonly #costs = new Map<number, number>();
+  /** Whether there is room for you. */
+  readonly #lane = new Map<number, boolean>();
   #floor: Floor;
 
   constructor(plan: FloorPlan) {
@@ -129,7 +135,13 @@ export class Ways implements Paths {
       if (!this.#blocks.delete(name)) return;
     } else this.#blocks.set(name, solid);
     this.#costs.clear();
+    this.#lane.clear();
     this.#floor = new Floor({ ...this.#plan, solids: [...this.#plan.solids, ...this.#blocks.values()] });
+  }
+
+  /** Everything that is in the way just now, without people. */
+  get solids(): readonly Solid[] {
+    return this.#floor.plan.solids;
   }
 
   /** Somebody who stands or walks about here, and where; `null` while he is away. A `Person` knows himself whether he stands. */
@@ -183,6 +195,15 @@ export class Ways implements Paths {
     }
     if (points.length === 0) points.push(from.clone().setY(0));
     return this.#careful(from, points);
+  }
+
+  /** The way that you have from here to there, round whoever stands at one of these places. Null if there is none, or only one longer than `most`. */
+  yours(from: Vector3, to: Vector3, round: readonly Vector3[], most = Infinity): { readonly long: number; readonly points: readonly Vector3[] } | null {
+    const others: Others = { at: round, apart: BESIDE_IT, lane: true };
+    const { cells, whole } = this.#search(this.#nearest(from, others), this.#nearest(to, others), others, most / CELL);
+    if (!whole) return null;
+    const points = this.#pulled(cells, others).map(([x, z]) => new Vector3(x, 0, z));
+    return { long: points.reduce((sum, p, i) => sum + (i === 0 ? 0 : flatly(p, points[i - 1]!)), 0), points };
   }
 
   stood(): Vector3 | null {
@@ -355,6 +376,11 @@ export class Ways implements Paths {
 
   #cost(i: number, j: number, others: Others): number {
     const k = key(i, j);
+    if (others.lane === true) {
+      let room = this.#lane.get(k);
+      if (room === undefined) this.#lane.set(k, room = this.fits(at(i), at(j), LANE));
+      return room && others.at.every((p) => Math.hypot(p.x - at(i), p.z - at(j)) >= others.apart) ? 1 : Infinity;
+    }
     let cost = this.#costs.get(k);
     if (cost === undefined) {
       cost = !this.fits(at(i), at(j)) ? Infinity : this.fits(at(i), at(j), EASY) ? 1 : 2.4;
@@ -390,7 +416,7 @@ export class Ways implements Paths {
     return best ?? [i, j];
   }
 
-  #search([i0, j0]: readonly [number, number], [i1, j1]: readonly [number, number], others: Others): { cells: [number, number][]; whole: boolean } {
+  #search([i0, j0]: readonly [number, number], [i1, j1]: readonly [number, number], others: Others, most = Infinity): { cells: [number, number][]; whole: boolean } {
     const guess = (i: number, j: number): number => {
       const [a, b] = [Math.abs(i - i1), Math.abs(j - j1)];
       return Math.max(a, b) + 0.414 * Math.min(a, b);
@@ -419,6 +445,7 @@ export class Ways implements Paths {
         // Nobody squeezes through between two corners.
         if (step === Infinity || (a !== 0 && b !== 0 && (this.#cost(here.i + a, here.j, others) === Infinity || this.#cost(here.i, here.j + b, others) === Infinity))) continue;
         const cost = here.cost + step * (a !== 0 && b !== 0 ? 1.414 : 1);
+        if (cost + guess(i, j) > most) continue;
         const to = key(i, j);
         const old = known.get(to);
         if (old !== undefined && old.cost <= cost) continue;
