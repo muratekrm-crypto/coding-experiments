@@ -30,6 +30,11 @@ export class Pair {
   /** Away at once, as for another game. */
   hide(): void {
     this.elsewhere.stop();
+    this.leave();
+  }
+
+  /** Away from the engine at once: it is another one. What they do elsewhere they go on with. */
+  leave(): void {
     this.#presence.hide();
     this.#show();
   }

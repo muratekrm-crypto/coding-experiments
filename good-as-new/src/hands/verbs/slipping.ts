@@ -170,6 +170,10 @@ export class Slipping implements Verb {
       && HANDLE.every((far) => tris.cast(low.clone().addScaledVector(along, far).addScaledVector(UP, ROOM), DOWN, ROOM - 0.004) === null);
   }
 
+  leaves(): void {
+    this.recall();
+  }
+
   recall(): void {
     this.#falling.length = 0;
     this.#lying.clear();

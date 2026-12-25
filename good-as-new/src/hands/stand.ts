@@ -29,11 +29,14 @@ export const DEEP = new Vector3();
 const UP = new Vector3(0, 1, 0);
 const told = new Set<() => void>();
 
-/** Does it now, and again whenever somebody stands somewhere else. For sums that are too long for every frame. */
+/** Does it now, and again whenever somebody stands somewhere else, for good. For sums that are too long for every frame. */
 export function whereverIStand(sum: () => void): void {
   told.add(sum);
   sum();
 }
+
+/** How many there are. Hands that go from car to car bring theirs along, so it never grows. */
+export const sums = (): number => told.size;
 
 const same = (a: Eye, b: Eye): boolean => a.fov === b.fov && (['at', 'to'] as const).every((end) => a[end].every((v, i) => Math.abs(v - b[end][i]!) < 1e-6));
 

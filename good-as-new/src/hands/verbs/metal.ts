@@ -50,21 +50,24 @@ function piecesOf(mould: Mould): Piece[] {
     { geometry: mould.geometry(node.mesh), matrix: places[i]!, slot: above(nodes, i, 'slot:'), bolt: above(nodes, i, 'bolt:') !== null }]));
 }
 
+/** Where everything was measured. */
+const NOWHERE = new Matrix4();
 const heaps = new Once<Tris>();
 const trisOf = (parts: readonly Piece[]): Tris => heaps.get(parts, null, () => new Tris(parts));
 
 export class Layers implements Metal, Ground {
-  readonly #body: Tris;
+  #body: Tris | null = null;
   readonly #parts = new Map<SlotId, Tris>();
   readonly #on: Tris[] = [];
   /** Counts how often something has come off or gone back, for whoever keeps sums about what is in the way. */
   changes = 0;
   /** From the shop into the space of the car. */
-  readonly #inside: Matrix4 | null;
-  readonly #root: Matrix4;
+  #inside: Matrix4 | null = null;
+  readonly #root = new Matrix4();
 
-  /** `root`: where the car stands. */
-  constructor({ body, bay }: CarModels, root: Matrix4) {
+  /** From now on it is this car, whole, which stands at `root`. */
+  take({ body, bay }: CarModels, root: Matrix4): this {
+    this.clear();
     const pieces = [body, bay].flatMap(piecesOf).filter(({ bolt }) => !bolt);
     const own = new Map<SlotId | null, Piece[]>();
     for (const piece of pieces) own.set(piece.slot, [...(own.get(piece.slot) ?? []), piece]);
@@ -73,13 +76,23 @@ export class Layers implements Metal, Ground {
       const heap = trisOf(parts);
       if (heap.count > 0) this.#parts.set(slot, heap);
     }
-    this.#inside = root.equals(new Matrix4()) ? null : root.clone().invert();
-    this.#root = root.clone();
+    this.#root.copy(root);
+    this.#inside = root.equals(NOWHERE) ? null : root.clone().invert();
     this.has(() => true);
+    return this;
+  }
+
+  /** There is no car, and nothing is in anybody's way. */
+  clear(): void {
+    this.#body = null;
+    this.#parts.clear();
+    this.#on.length = 0;
+    this.changes++;
   }
 
   /** Says which parts are on. */
   has(on: (slot: SlotId) => boolean): void {
+    if (this.#body === null) return;
     const now = [this.#body, ...[...this.#parts].filter(([slot]) => on(slot)).map(([, heap]) => heap)];
     if (now.length === this.#on.length && now.every((heap, i) => heap === this.#on[i])) return;
     this.#on.splice(0, Infinity, ...now);
@@ -109,7 +122,7 @@ export class Layers implements Metal, Ground {
   /** The part that is met first, or null for the body and for nothing at all. */
   whose(from: Vector3, way: Vector3, most: number): SlotId | null {
     const [at, along] = this.#inside === null ? [from, way] : [from.clone().applyMatrix4(this.#inside), way.clone().transformDirection(this.#inside)];
-    let [far, whose] = [this.#body.cast(at, along, most) ?? most, null as SlotId | null];
+    let [far, whose] = [this.#body?.cast(at, along, most) ?? most, null as SlotId | null];
     for (const [slot, heap] of this.#parts) {
       if (!this.#on.includes(heap)) continue;
       const hit = heap.cast(at, along, far);

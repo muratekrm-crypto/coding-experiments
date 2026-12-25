@@ -26,7 +26,8 @@ import type { Solid, Taking, Way } from './hold.ts';
 import { Moving } from './moving.ts';
 import type { Down, Hands } from './moving.ts';
 import type { Stops } from './rules.ts';
-import { Shapes } from './shapes.ts';
+import { shapesFor } from './shapes.ts';
+import type { Shapes } from './shapes.ts';
 import { Thing, handOn } from './thing.ts';
 import type { Doing, Under, Verb } from './verb.ts';
 import type { Verbs } from './verbs.ts';
@@ -84,7 +85,6 @@ export class Parts implements Verb, Hands {
   readonly work: Verbs['work'];
   readonly layout = new Layout();
   readonly #verbs: Verbs;
-  readonly shapes: Shapes;
   readonly #things = new Map<SlotId, Thing | null>();
   readonly #stuffs = new Map<SlotId, Stuff>();
   readonly #footprints = new Map<SlotId, Footprint>();
@@ -97,19 +97,23 @@ export class Parts implements Verb, Hands {
   /** New ones out of a box, and old ones that have had their day. */
   readonly copies: Copies;
   #told = false;
-  readonly #root: Matrix4;
+  /** Where the car stands. */
+  readonly #root = new Matrix4();
 
   constructor(verbs: Verbs) {
     this.#verbs = verbs;
     this.work = verbs.work;
-    this.#root = verbs.view.root.matrixWorld.clone();
-    this.shapes = new Shapes(verbs.models, verbs.rules.spec);
-    this.copies = new Copies(verbs.view, verbs.rules, verbs.scene, (slot) => this.thing(slot));
+    this.copies = new Copies(verbs, (slot) => this.thing(slot));
     verbs.lying = (ray, most) => this.#lyingAt(ray, most);
     verbs.belongs = (ray, on, far) => this.#gapAt(ray, on, far);
   }
 
   // ---- What there is ------------------------------------------------------------------------------
+
+  /** What the parts of such a car are like as things one holds. */
+  get shapes(): Shapes {
+    return shapesFor(this.#verbs.models, this.#verbs.rules.spec);
+  }
 
   thing(slot: SlotId): Thing | null {
     let thing = this.#things.get(slot);
@@ -716,13 +720,26 @@ export class Parts implements Verb, Hands {
     for (const thing of this.#things.values()) thing?.nudge();
   }
 
-  recall(): void {
-    const { rules } = this.#verbs;
+  /** Whatever of it still lies about goes back into the car, which shows by itself what it has and what it hasn't. The next one has things of its own. */
+  leaves(): void {
+    this.#forget();
+    for (const thing of this.#things.values()) if (thing !== null && thing.object !== null) thing.put();
+    for (const known of [this.#things, this.#stuffs, this.#footprints]) known.clear();
+    this.#own = null;
+  }
+
+  #forget(): void {
     this.#moving = this.#known = this.#chain = null;
     this.#told = false;
-    rules.ready.clear();
+    this.#verbs.rules.ready.clear();
     this.copies.clear();
     this.layout.clear();
+  }
+
+  recall(): void {
+    const { rules, view } = this.#verbs;
+    this.#root.copy(view.root.matrixWorld);
+    this.#forget();
     for (const thing of this.#things.values()) {
       if (thing === null) continue;
       Object.assign(thing.rocked, { held: false });

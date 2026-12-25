@@ -127,8 +127,8 @@ interface Laying {
   readonly shape: BufferGeometry;
 }
 
-export interface CarBenchOptions {
-  readonly stage: Stage;
+/** One car, as it stands there. */
+export interface CarOf {
   readonly view: CarView;
   readonly models: CarModels;
   readonly spec: CarSpec;
@@ -137,53 +137,83 @@ export interface CarBenchOptions {
 }
 
 export class CarBench implements Bench {
-  readonly bolts: readonly BoltPart[];
-  readonly spots: ReadonlyMap<BoltId, CarSpot>;
+  /** Those of the car that is there just now, and none if there is none. */
+  bolts: readonly BoltPart[] = [];
+  readonly #spots = new Map<BoltId, CarSpot>();
   readonly mounts: Readonly<Record<Mount, Mounted>>;
-  readonly tris: Layers;
+  readonly tris = new Layers();
   readonly dish: Mesh;
   readonly cloth: Mesh;
   /** What goes round while an engine runs, by the name of its node. */
   readonly turning = new Map<string, Object3D>();
   /** Metres somebody leans over to see a point, or null if that is no use. Asked when a hand looks for a way to it. */
   leans: (at: Vector3) => Vector3 | null = () => null;
-  readonly view: CarView;
-  readonly #fitted: (slot: SlotId) => boolean;
+  readonly #material: Mesh['material'];
+  #view: CarView | null = null;
+  #fitted: (slot: SlotId) => boolean = () => true;
   /** What of the car the mounts move. */
-  readonly #moved: readonly (readonly [Mounted, Object3D])[];
+  #moved: readonly (readonly [Mounted, Object3D])[] = [];
   /** Bolts the hands have, and the objects of the car that follow them. */
   readonly #taken = new Map<Bolt, Object3D>();
-  readonly #root: Matrix4;
-  readonly #laid: ReadonlyMap<string, Laying>;
+  readonly #root = new Matrix4();
+  /** How dish and cloth lie on each kind of car, by the name of the stand. Seen from the car, so it is the same wherever that is. */
+  readonly #layings = new WeakMap<CarModels, ReadonlyMap<string, Laying>>();
+  #laid: ReadonlyMap<string, Laying> = new Map();
 
-  constructor({ stage, view, models, spec, fitted }: CarBenchOptions) {
-    [this.view, this.#fitted] = [view, fitted];
-    view.root.updateWorldMatrix(true, true);
-    this.#root = view.root.matrixWorld.clone();
-    this.tris = new Layers(models, this.#root);
+  constructor(stage: Stage) {
     this.mounts = { engine: new Mounted('engine'), radiator: new Mounted('radiator'), body: new Mounted('body') };
-    const engine = view.root.getObjectByName('engine');
-    this.#moved = [[this.mounts.engine, engine], [this.mounts.radiator, view.part('radiator')]].filter((pair): pair is [Mounted, Object3D] => pair[1] instanceof Object3D);
-
-    const own = stage.materials.set();
-    this.spots = new Map();
-    this.bolts = [models.bay, models.body].flatMap((mould) => this.#boltsOf(mould, spec, own));
-    for (const { spot } of this.bolts) (this.spots as Map<BoltId, CarSpot>).set(spot.id, spot as CarSpot);
-
-    this.dish = new Mesh(dishShape(), own);
+    this.#material = stage.materials.set();
+    this.dish = new Mesh(dishShape(), this.#material);
     this.dish.name = 'dish';
-    this.cloth = new Mesh<BufferGeometry>(undefined, own);
+    this.cloth = new Mesh<BufferGeometry>(undefined, this.#material);
     this.cloth.name = 'cloth';
-    for (const each of [this.dish, this.cloth]) stage.join(each);
-    this.#laid = new Map(STANDS.map((stand) => [stand.id, this.#layFor(stand)]));
-    this.lay(STANDS[0]!);
+    for (const each of [this.dish, this.cloth]) {
+      each.visible = false;
+      stage.join(each);
+    }
     whereverIStand(() => {
       this.#search = null;
-      for (const spot of this.spots.values()) spot.forget();
+      for (const spot of this.#spots.values()) spot.forget();
     });
   }
 
-  #boltsOf(mould: Mould, spec: CarSpec, material: Mesh['material']): BoltPart[] {
+  get spots(): ReadonlyMap<BoltId, CarSpot> {
+    return this.#spots;
+  }
+
+  /** From now on it is this car, where it stands now. Whoever leans in there does so at its front (`standAt`). */
+  take({ view, models, spec, fitted }: CarOf): void {
+    [this.#view, this.#fitted] = [view, fitted];
+    view.root.updateWorldMatrix(true, true);
+    this.#root.copy(view.root.matrixWorld);
+    this.know(models);
+    this.#laid = this.#layings.get(models)!;
+    this.tris.take(models, this.#root);
+    const engine = view.root.getObjectByName('engine');
+    this.#moved = [[this.mounts.engine, engine], [this.mounts.radiator, view.part('radiator')]].filter((pair): pair is [Mounted, Object3D] => pair[1] instanceof Object3D);
+    this.bolts = [models.bay, models.body].flatMap((mould) => this.#boltsOf(view, mould, spec));
+    for (const { spot } of this.bolts) this.#spots.set(spot.id, spot as CarSpot);
+    for (const each of [this.dish, this.cloth]) each.visible = true;
+  }
+
+  /** The car goes. Everything the hands have had of it is in its place again, and nothing in here knows it any more. Dish and cloth lay on it, so nobody sees them until the next one is there. */
+  leave(): void {
+    this.hold([]);
+    for (const slot of [...this.#fresh.keys()]) this.forget(slot);
+    for (const { hole } of this.bolts) hole.removeFromParent();
+    this.bolts = [];
+    this.#spots.clear();
+    this.#own.clear();
+    this.#moved = [];
+    this.#search = null;
+    for (const mount of Object.values(this.mounts)) mount.still();
+    this.tris.clear();
+    this.#view = null;
+    for (const each of [this.dish, this.cloth]) each.visible = false;
+  }
+
+  #boltsOf(view: CarView, mould: Mould, spec: CarSpec): BoltPart[] {
+    const material = this.#material;
     const { nodes } = mould.pack;
     const places = placesOf(mould);
     return nodes.flatMap((node, i): BoltPart[] => {
@@ -191,7 +221,7 @@ export class CarBench implements Bench {
       const id = node.name.slice('bolt:'.length);
       const bolt = spec.bolts[id];
       const slot = above(nodes, i, 'slot:');
-      const part = slot === null ? null : this.view.part(slot);
+      const part = slot === null ? null : view.part(slot);
       if (bolt === undefined || slot === null || part === null) return [];
       const { head, size } = bolt;
       // One without a shape of its own is a part that is screwed in itself.
@@ -229,23 +259,28 @@ export class CarBench implements Bench {
   /** Parts that are their own bolts: which they are, and where they are as seen from their thread. */
   readonly #own = new Map<BoltId, { readonly slot: SlotId; readonly inside: Matrix4 }>();
 
-  /** Where dish and cloth lie for whoever stands there. The cloth takes a while to fall over whatever is under it, so all of them are asked for while the car comes in. */
-  #layFor({ dish: [x, z], cloth: { at: [a, b], turn } }: Stand): Laying {
-    const down = (along: number, deep: number) => new Vector3(along, 0, deep).applyMatrix4(this.#root).setY(0);
-    const dish = down(x, z);
-    dish.y = highest(this.tris, dish.x, dish.z, DISH_RADIUS) + 0.0018;
-    const facing = new Quaternion().setFromRotationMatrix(this.#root);
-    const spin = 2 * Math.atan2(facing.y, facing.w) + (turn * Math.PI) / 180;
-    const cloth = down(a, b);
-    return { dish, cloth, spin, shape: clothOver(this.tris, cloth, spin, CLOTH, TOWEL) };
+  /**
+   * Finds out where dish and cloth lie on such cars, for every stand. The cloth takes a while to fall over whatever
+   * is under it, so that is done once for all cars of a kind: best before the first of them is there.
+   */
+  know(models: CarModels): void {
+    if (this.#layings.has(models)) return;
+    const whole = new Layers().take(models, new Matrix4());
+    const all = new Map(STANDS.map(({ id, dish: [x, z], cloth: { at: [a, b], turn } }): [string, Laying] => {
+      const dish = new Vector3(x, highest(whole, x, z, DISH_RADIUS) + 0.0018, z);
+      const [cloth, spin] = [new Vector3(a, 0, b), (turn * Math.PI) / 180];
+      return [id, { dish, cloth, spin, shape: clothOver(whole, cloth, spin, CLOTH, TOWEL) }];
+    }));
+    this.#layings.set(models, all);
   }
 
   /** Dish and cloth go where whoever stands there puts them, with all that is in them. */
   lay(stand: Stand): void {
     const { dish, cloth, spin, shape } = this.#laid.get(stand.id)!;
-    this.dish.position.copy(dish);
-    this.cloth.position.copy(cloth);
-    this.cloth.rotation.y = spin;
+    const facing = new Quaternion().setFromRotationMatrix(this.#root);
+    this.dish.position.copy(dish).applyMatrix4(this.#root);
+    this.cloth.position.copy(cloth).applyMatrix4(this.#root);
+    this.cloth.rotation.y = 2 * Math.atan2(facing.y, facing.w) + spin;
     this.cloth.geometry = shape;
     for (const each of [this.dish, this.cloth]) each.updateMatrixWorld();
   }
@@ -274,9 +309,11 @@ export class CarBench implements Bench {
    * back where they belong. Called once a frame, after the hands have moved.
    */
   hold(bolts: readonly Bolt[]): void {
+    const view = this.#view;
+    if (view === null) return;
     for (const [bolt, object] of this.#taken) {
       if (bolts.includes(bolt)) continue;
-      this.view.put(this.#name(bolt), object);
+      view.put(this.#name(bolt), object);
       this.#taken.delete(bolt);
       const fresh = this.#fresh.get(this.#name(bolt));
       if (fresh !== undefined) fresh.look.visible = false;
@@ -285,7 +322,7 @@ export class CarBench implements Bench {
       // A clip is loosened where it sits.
       if (bolt.part.keeps !== undefined) continue;
       let object = this.#taken.get(bolt);
-      if (object === undefined || object.parent === null) this.#taken.set(bolt, (object = this.view.take(this.#name(bolt))));
+      if (object === undefined || object.parent === null) this.#taken.set(bolt, (object = view.take(this.#name(bolt))));
       const { position, quaternion } = bolt.part.object;
       const own = this.#own.get(bolt.spot.id);
       if (own === undefined) {

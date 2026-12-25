@@ -54,7 +54,12 @@ export interface Verb {
   show?(): void;
   /** Dish and cloth have gone to another side of the car. */
   moved?(): void;
-  /** Another game, or the same one from a save: look at the car again, and hold nothing. */
+  /**
+   * The car goes, or the hands go to another one. `verbs.view` and `verbs.rules` still speak of the old one: give
+   * back what you have taken out of it, and forget whatever you know of it. Everybody has put things down before.
+   */
+  leaves?(): void;
+  /** Another car, another game, or the same one from a save: look at the car as if you had never seen it, and hold nothing. */
   recall?(): void;
   /** Q, or something else comes first: let go of what you hold, where it makes sense. `true` if there was anything. */
   putDown?(): boolean;

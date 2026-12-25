@@ -37,6 +37,11 @@ export class Peeking {
     });
   }
 
+  /** Around another car there is other room. */
+  forget(): void {
+    this.#room.clear();
+  }
+
   /** From 0 to 3, how well one sees a point from there. */
   sees(eye: Vector3, at: Vector3): number {
     const aside = at.clone().sub(eye).cross(new Vector3(0, 1, 0)).setLength(BESIDE);

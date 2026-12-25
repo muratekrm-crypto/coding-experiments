@@ -22,13 +22,12 @@ const keyOf = (slot: SlotId, grade: Grade | null): string => `${grade === null ?
 
 export class Copies {
   readonly #all = new Map<string, Copy>();
-  readonly #view: CarView;
-  readonly #rules: CarRules;
-  readonly #scene: Object3D;
+  /** The car they belong to, which changes. */
+  readonly #of: { readonly view: CarView; readonly rules: CarRules; readonly scene: Object3D };
   readonly #part: (slot: SlotId) => Thing | null;
 
-  constructor(view: CarView, rules: CarRules, scene: Object3D, part: (slot: SlotId) => Thing | null) {
-    [this.#view, this.#rules, this.#scene, this.#part] = [view, rules, scene, part];
+  constructor(of: { readonly view: CarView; readonly rules: CarRules; readonly scene: Object3D }, part: (slot: SlotId) => Thing | null) {
+    [this.#of, this.#part] = [of, part];
   }
 
   get(key: string): Copy | null {
@@ -59,10 +58,10 @@ export class Copies {
 
   /** What such a one looks like, for whoever shows it. `looks` null: as the one on the car does. */
   look(slot: SlotId, looks: Looks | null): Mesh {
-    const { car } = this.#rules;
-    if (looks !== null) this.#view.sync({ ...car, parts: { ...car.parts, [slot]: { ...car.parts[slot]!, ...looks } } });
-    const mesh = this.#view.twin(slot);
-    if (looks !== null) this.#view.sync(car);
+    const { view, rules: { car } } = this.#of;
+    if (looks !== null) view.sync({ ...car, parts: { ...car.parts, [slot]: { ...car.parts[slot]!, ...looks } } });
+    const mesh = view.twin(slot);
+    if (looks !== null) view.sync(car);
     return mesh;
   }
 
@@ -72,8 +71,9 @@ export class Copies {
     const object = this.look(slot, looks);
     const key = keyOf(slot, grade);
     this.drop(key);
-    this.#scene.add(object);
-    const copy = Object.assign(new Thing(part.shape, this.#view, this.#scene.matrixWorld, part.soft, { key, object }), { grade });
+    const { view, scene } = this.#of;
+    scene.add(object);
+    const copy = Object.assign(new Thing(part.shape, view, scene.matrixWorld, part.soft, { key, object }), { grade });
     this.#all.set(key, copy);
     return copy;
   }

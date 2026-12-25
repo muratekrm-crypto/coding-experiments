@@ -54,6 +54,11 @@ export class Ways {
     this.#listenTurn();
   }
 
+  /** Somebody has pressed on a bolt and not let go. */
+  get holding(): boolean {
+    return this.#holding;
+  }
+
   /** The bolt a ray means, if any. */
   under(ray: Ray, near: number | null = null, like: Bolt | null = null): Bolt | null {
     const crowd = near === null ? this.crowded(ray) : null;

@@ -12,6 +12,6 @@ export function equip(verbs: Verbs): Parts {
   verbs.add(new Swapping(verbs));
   verbs.add(new Knock(verbs.work, () => parts.laid));
   verbs.add(parts);
-  verbs.add(new Levering(verbs, parts.shapes));
+  verbs.add(new Levering(verbs, parts));
   return parts;
 }

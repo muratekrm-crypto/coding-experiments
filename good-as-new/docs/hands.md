@@ -200,15 +200,37 @@ class Tap implements Verb {
 }
 ```
 
+- **What a verb gets, and when.** `frame(dt)` once a picture, after the player has moved and before the bolts are looked for. `step(dt)` 60 times a second, before the hands move. `show()`, without a `dt`, right after the car has moved by itself (`view.update`): only what is put onto the car there is seen.
+- Of `packs`, `hands` are the arms, `things` is `hand_first` with its spanner, and `tools` is `tools`, the roll of the shop: driver and bar come out of it. What your verb needs besides is loaded by whoever makes the verb.
 - `Under` says what is there: `slot` (the part, null for body, dish and cloth), `at`, `out` (away from the surface), `stuff` (for the sound), `far`, `lies` (it's off the car), `gap` (a part that lies on the cloth and belongs just there). It is the nearest thing an eye sees, and what has come off is in nobody's way (`metal.ts`). An empty place counts as long as one sees it: not behind something else, and what lies more than 4 cm behind the place is meant instead of it. Where two things are missing in one place, the one that sits deeper comes first, the rotor before its cap.
 - **Feeling comes before doing.** A verb with `feels = true` only asks how something is (a palm on it, a thumb, two fingers at a pulley). It gets a press first, and as soon as somebody pulls further than 4.5 cm it is told `cancel`, and the same press goes on with the verb that takes the part off: nobody has to choose a mode. One that needs a long way itself, such as turning a pulley, says so with `stays(report)`. Where something lies or is missing it's the other way round.
 - What `grab` gives back is one entry for each gesture the press may still become, with the `spec` that gesture takes (docs/controls.md). The one that can only be itself wins, `click` is what's left. **Say what you take, do it at once**: a press without an answer in the same frame is a bug, and `tests/verbs/ground.test.ts` presses everywhere to find it.
 - **The hand itself is a `Job`** (`job.ts`): `step(dt, into)` says where wrist and fingers want to be, `leave()` lets go. `work.start(job)` ends whatever it did before. `Touch`, `Part` and `Wiping` are jobs. `side` says which hand. What the other one does meanwhile the same job says in `other(dt, into)`: the finger on the belt while the bar pulls (`lever.ts`). `work.then(job)` is what the hand does of its own accord afterwards, and there is room for one.
 - `hover` is where the hand waits (a `Hint`). **It must be the same whether something is wrong there or not**, and it must be there wherever `grab` takes a press: a hand that only comes where it helps tells where the fault is.
 - **A thing in the hand** (a spray can, a driver, the jug) is a verb with `tool: 'spray'`. `hands.take('spray')` puts it in the hand, `null` or Q (`putDown`) puts it away. As long as it's there, all presses belong to the verbs with this `tool`, bolts too.
-- Rules are changed by `rules` alone: `act(command)` gives `null` when it was done or `{ why, stops }` when something is in the way; `stops(slot)` asks without trying. Nothing is stored in a verb that a save would miss: `recall()` is called after every load, and has to be able to begin from the car alone.
+- Rules are changed by `rules` alone: `act(command)` gives `null` when it was done or `{ why, stops }` when something is in the way; `stops(slot)` asks without trying. Nothing is stored in a verb that a save would miss: `recall()` is called after every load and for every other car, and has to be able to begin from the car alone. So read `verbs.view`, `verbs.models`, `rules.spec` and the place of the car there or when you need them, never in the constructor: there may be no car yet. `leaves()` is called before the car goes: give back what you took out of it, and forget it.
 - What moves on the car while a hand has it is taken with `view.take(name)` and given back with `view.put(name)`; for pushing something that stays where it is there is `view.rock`. Do it in `show()`, which comes right after the car has moved by itself. `moved()` says that dish and cloth lie on another side now.
 - `point(name)` gives scripts a place of your own. All others have names already: every bolt (`alt_arm`, `alt_arm+0.15`), every slot (`battery`, where one sees it), `dish`, `cloth`.
+
+### Another car
+
+One pair of hands does for the whole game. Make it once, and tell it which car is in the bay:
+
+```ts
+const hands = new Verbs({ …, view: null, rules: new CarRules(game, '', hear) });   // nobody is there yet
+hands.on(view, 'aylin');             // once the car stands: any CarView, any place, any CarState
+player.docks = hands.docks;          // they stand where this car stands
+hands.on(null);                      // before it rolls out, and before `car.leave`
+```
+
+- **What somebody was in the middle of they put down first**, as Q does: a part in the hand has come off, a bolt that was on its way out is out, the bar has let go. That still goes to the old car, so both have to be in the books when `on` is called. If a save has been opened (`rules.game` is another one), nothing goes anywhere.
+- **Nothing of it is known of the next one**: what was found by feeling, how far a head leaned, which spanner lay ready, what lay on the cloth. The old car has everything back that belongs in it, and may be shown to the next owner. What the hands have learnt (`work.kinds`), the dirt on them and what they do elsewhere (`hands.elsewhere`) go on.
+- **On `null` nothing answers** and nothing is drawn, dish and cloth neither: they lay on the car. `hands.bench.dish` and `hands.bench.cloth` are two meshes like any other. Show them, or put them on the trolley, as you like; the next car has them where they belong. The trolley is yours: `hands.surface('trolley')` is the middle of its top, and stays where it was.
+- Whoever leans in at the old place when another car comes to it has the hands back at once. If it stands more than 25 cm away, they have to leave (`player.leave()`) and lean in there.
+- Cars of another kind are `hands.on(view, id, models)`.
+- **It costs** 5 ms, and about 15 on a machine that has three times as much to do as it can. What takes long, the cloth that falls over the wings, is done once for a kind of car, when the hands are made: up to half a second. For another kind do it while it loads, with `hands.bench.know(models)`. How a hand gets a spanner on each bolt is found out as before, 2 ms a frame while somebody walks up to it.
+
+`tests/verbs/cars.test.ts` has twenty cars in two bodies, and somebody in the middle of something each time one goes.
 
 **Tests:** `tests/verbs/lab.ts` is the whole thing without a browser, in the same order as above: `const l = await lab({ game: arrived('belt_slack'), at: 'bay_left' })`, then `l.go('alternator')`, `l.browser.down()`, `l.step(0.5)`, `l.sounds`, `l.events`, `l.reload()`.
 

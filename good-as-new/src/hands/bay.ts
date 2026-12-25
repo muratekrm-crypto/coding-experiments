@@ -164,6 +164,13 @@ export class Mounted implements Giving {
     this.#swing.forEach((swing, i) => { swing.velocity += push.getComponent(i); });
   }
 
+  /** As if nobody had ever touched it. */
+  still(): void {
+    for (const swing of this.#swing) swing.value = swing.velocity = 0;
+    this.object.position.copy(this.#rest);
+    this.object.quaternion.identity();
+  }
+
   get moved(): number {
     return this.#swing.reduce((sum, { value }) => sum + Math.abs(value), 0);
   }

@@ -23,7 +23,7 @@ import { BAR, ringOf } from '../spanner.ts';
 import { AHEAD, RIGHT, STAND, whereverIStand } from '../stand.ts';
 import { finish, gripFor } from './grip.ts';
 import type { Found, Search } from './grip.ts';
-import type { Shapes } from './shapes.ts';
+import type { Parts } from './pull.ts';
 import type { Doing, Under, Verb } from './verb.ts';
 import type { Verbs } from './verbs.ts';
 
@@ -52,26 +52,28 @@ interface Room {
 export class Levering implements Verb {
   readonly id = 'lever';
   readonly verbs: Verbs;
-  readonly arm: string;
-  readonly #shapes: Shapes;
-  readonly #pulleys: readonly [Object3D | null, Object3D | null];
-  readonly #belt: Mesh | null;
+  readonly #parts: Pick<Parts, 'shapes'>;
+  /** What of this car it is about: the pulleys of pump and alternator, and what goes over them. */
+  #pulleys: readonly [Object3D | null, Object3D | null] = [null, null];
+  #belt: Mesh | null = null;
   #job: Pulling | null = null;
   #room: { readonly changes: number; readonly search: Search<Room | null>; found: Room | null | undefined } | null = null;
   /** How firmly its nuts held when somebody last looked, and turns it stands while it falls. */
   #grips = '';
   #falls: number | null = null;
+  #game: Game | null = null;
 
-  constructor(verbs: Verbs, shapes: Shapes) {
-    [this.verbs, this.#shapes] = [verbs, shapes];
-    const { view, rules: { spec } } = verbs;
-    this.arm = spec.belt.arm;
-    this.#pulleys = [view.root.getObjectByName('pump_pulley') ?? null, view.root.getObjectByName('alternator_pulley') ?? null];
-    this.#belt = (view.part(spec.belt.slot)?.getObjectByName('belt') as Mesh | undefined) ?? null;
+  constructor(verbs: Verbs, parts: Pick<Parts, 'shapes'>) {
+    [this.verbs, this.#parts] = [verbs, parts];
     whereverIStand(() => { this.#room = null; });
   }
 
   // ---- What there is ------------------------------------------------------------------------------
+
+  /** What makes the belt tight. */
+  get arm(): string {
+    return this.verbs.rules.spec.belt.arm;
+  }
 
   get adjust(): number {
     return this.verbs.rules.part(this.arm).adjust;
@@ -152,7 +154,7 @@ export class Levering implements Verb {
   /** Where a bar goes behind it, so that neither bar nor fist nor arm is in the metal. */
   *#look(): Search<Room | null> {
     const { tris } = this.verbs.bench;
-    const shape = this.#shapes.of(this.arm);
+    const shape = this.#parts.shapes.of(this.arm);
     if (shape === null) return null;
     const matrix = this.matrix().clone();
     const inside = matrix.clone().invert();
@@ -241,13 +243,23 @@ export class Levering implements Verb {
 
   step(dt: number): void {
     const { rules } = this.verbs;
-    const { belt, slots } = rules.spec;
-    const holds = (slots[belt.arm]!.frees ?? []).map((id) => rules.grip(id));
-    const now = holds.map((grip) => grip.toFixed(2)).join();
+    const { belt } = rules.spec;
+    const now = this.#holds.map((grip) => grip.toFixed(2)).join();
     // Somebody has turned its nuts just now. Did that let it go?
     if (this.#grips !== '' && now !== this.#grips && rules.car.live.hand !== belt.arm) this.#falls = this.adjust;
     this.#grips = now;
-    this.#fall(dt, holds);
+    this.#fall(dt);
+  }
+
+  /** How firmly each of its nuts holds. */
+  get #holds(): readonly number[] {
+    const { rules } = this.verbs;
+    return (rules.spec.slots[this.arm]!.frees ?? []).map((id) => rules.grip(id));
+  }
+
+  /** Turns at which friction in them has it. */
+  get #least(): number {
+    return BELT.most * this.verbs.rules.stays(this.#holds);
   }
 
   /** The bar is out: friction has it, or it falls back. */
@@ -255,10 +267,10 @@ export class Levering implements Verb {
     this.#falls = this.adjust;
   }
 
-  #fall(dt: number, holds: readonly number[]): void {
+  #fall(dt: number): void {
     if (this.#falls === null) return;
     const { verbs: { rules, work }, arm } = this;
-    const least = BELT.most * rules.stays(holds);
+    const least = this.#least;
     if (!rules.part(arm).fitted || this.adjust <= least + 1e-3) {
       this.#falls = null;
       return;
@@ -270,8 +282,18 @@ export class Levering implements Verb {
     work.note('falls', arm);
   }
 
-  recall(): void {
+  leaves(): void {
     const { rules } = this.verbs;
+    // What nothing holds any more doesn't stay up only because nobody looks.
+    if (this.#falls !== null && rules.game === this.#game) rules.lean(this.arm, Math.min(this.adjust, this.#least), false);
+    [this.#pulleys, this.#belt, this.#job, this.#falls, this.#room] = [[null, null], null, null, null, null];
+  }
+
+  recall(): void {
+    const { rules, view } = this.verbs;
+    this.#game = rules.game;
+    this.#pulleys = [view.root.getObjectByName('pump_pulley') ?? null, view.root.getObjectByName('alternator_pulley') ?? null];
+    this.#belt = (view.part(rules.spec.belt.slot)?.getObjectByName('belt') as Mesh | undefined) ?? null;
     this.#job = null;
     this.#falls = null;
     this.#grips = '';

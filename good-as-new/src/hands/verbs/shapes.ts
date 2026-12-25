@@ -90,6 +90,15 @@ function liesOf(points: readonly Vector3[], home: Matrix4): Shape['lies'] {
 }
 const UP = new Vector3(0, 1, 0);
 
+const all = new WeakMap<CarModels, Shapes>();
+
+/** The parts of one kind of car. Every car of that kind has the same ones. */
+export function shapesFor(models: CarModels, spec: CarSpec): Shapes {
+  let shapes = all.get(models);
+  if (shapes === undefined) all.set(models, (shapes = new Shapes(models, spec)));
+  return shapes;
+}
+
 /** Every part these models have, worked out when it is asked for the first time. */
 export class Shapes {
   readonly #moulds: readonly { readonly mould: Mould; readonly places: readonly Matrix4[] }[];

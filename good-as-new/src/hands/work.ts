@@ -124,7 +124,8 @@ export interface Note {
 
 export class Work {
   readonly bay: Bench;
-  readonly bolts: readonly Bolt[];
+  /** Every bolt the car has that is there just now. */
+  bolts: readonly Bolt[] = [];
   readonly dish = new Dish();
   readonly foley: Foley;
   /** Everything one could see begin, with its time. For tests, which hold it against the sounds. */
@@ -190,7 +191,7 @@ export class Work {
     this.#flecks = flecks;
     this.foley = foley;
     this.#machine = machine;
-    this.bolts = bay.bolts.map((part) => new Bolt(part));
+    this.take();
     for (const each of Object.values(this.limbs)) {
       this.#rest(each, this.#goal);
       each.put(this.#goal);
@@ -239,14 +240,32 @@ export class Work {
     return (1 - SAVES * this.skill) * (1 - HURRY.each * Math.min(HURRY.most, this.#orders.length));
   }
 
-  /** Forgets what was going on and finds every bolt as the rules have it. */
-  recall(): void {
+  /** Another car is on the bench, or none. What these hands have learnt by now they know there, too. */
+  take(): void {
+    this.bolts = this.bay.bolts.map((part) => new Bolt(part));
+    this.#rolls.clear();
+    this.hint = null;
+  }
+
+  /** The car goes, and takes its bolts along. What one was about to do by itself it has done. */
+  settle(): void {
+    for (const { spot: { id }, where, seats } of this.bolts) if (where === 'rising' || where === 'entering') this.#machine.turn(id, where === 'rising' ? 0 : seats);
+  }
+
+  /** Forgets what was going on. Nobody is told anything any more. */
+  forget(): void {
     this.#leaveJob();
     this.#task = null;
     this.#orders.length = 0;
     this.#aim = this.#gone = null;
     this.#pull.set(0, 0, 0);
     this.#load = 0;
+    this.dish.things.clear();
+  }
+
+  /** Forgets what was going on and finds every bolt as the rules have it. `pockets` is false for hands that have something to do elsewhere. */
+  recall(pockets = true): void {
+    this.forget();
     let lying = 0;
     for (const bolt of this.bolts) {
       const { turn, stripped, missing = false } = this.#machine.bolt(bolt.spot.id);
@@ -255,7 +274,7 @@ export class Work {
     }
     // What lies in the dish has come to rest long ago.
     for (let t = 0; t < 1.2; t += 1 / 60) this.dish.step(1 / 60);
-    this.pocket();
+    if (pockets) this.pocket();
   }
 
   /** Lets go of everything there was to do. */

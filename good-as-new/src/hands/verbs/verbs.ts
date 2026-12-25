@@ -8,7 +8,7 @@ import type { Object3D } from 'three';
 import type { Foley } from '../../audio/foley.ts';
 import type { GestureHandler } from '../../input/gestures/gestures.ts';
 import type { GestureKind, Press, PullReport } from '../../input/gestures/types.ts';
-import type { BoltId, SlotId } from '../../sim/index.ts';
+import type { BoltId, CarId, Game, SlotId } from '../../sim/index.ts';
 import type { Dock } from '../../world/camera/docks.ts';
 import type { Player } from '../../world/camera/player.ts';
 import type { CarModels, CarView } from '../../world/car/view.ts';
@@ -40,7 +40,8 @@ import type { Doing, Under, Verb } from './verb.ts';
 
 export interface VerbsOptions {
   readonly stage: Stage;
-  readonly view: CarView;
+  /** The car they are on first, or null if there is none yet. Then `on` says when there is. */
+  readonly view: CarView | null;
   readonly models: CarModels;
   /** `hands`, `hand_first`, which has the spanner, and `tools`, the roll of the shop. */
   readonly packs: { readonly hands: Model; readonly things: Model; readonly tools: Model };
@@ -60,6 +61,8 @@ const FAR = 1.42;
 const PULLS = 0.045;
 /** Milliseconds a frame may spend on looking for grips nobody has asked for yet. */
 const LOOKS = 2;
+/** Metres from a place to lean in at within which it is the same one, whoever has made it. */
+const SAME = 0.25;
 /** From this share of the way on nobody sees any more where dish and cloth were. */
 const MOVES = 0.5;
 const NOWHERE = new Vector3();
@@ -77,13 +80,13 @@ export class Verbs {
   readonly work: Work;
   readonly ways: Ways;
   readonly rules: CarRules;
-  readonly view: CarView;
-  readonly models: CarModels;
+  /** What all cars of the kind are made of that is there just now. */
+  models: CarModels;
   /** Where things are that have come off. */
   readonly scene: Object3D;
   readonly player: Player;
-  /** The places to lean in, for whoever makes the room. */
-  readonly docks: readonly Dock[];
+  /** The places to lean in, for whoever makes the room: others for every car that stands somewhere else, and none without a car. */
+  docks: readonly Dock[] = [];
   /** The head that leans over for what hides. */
   readonly craning: Craning;
   readonly #peeking: Peeking;
@@ -92,7 +95,10 @@ export class Verbs {
   readonly #found = new Set<BoltId>();
   #changes = -1;
   readonly #pair: Pair;
-  readonly #root: Matrix4;
+  #view: CarView | null = null;
+  readonly #root = new Matrix4();
+  /** The game they have looked at the car in. */
+  #game: Game | null = null;
   /** The newest first. */
   readonly #verbs: Verb[] = [];
   #stand: Stand = STANDS[0]!;
@@ -106,15 +112,14 @@ export class Verbs {
   #under: Under | null = null;
 
   constructor({ stage, view, models, packs, player, foley, rules }: VerbsOptions) {
-    [this.view, this.models, this.scene, this.player, this.rules] = [view, models, stage.scene, player, rules];
-    view.root.updateWorldMatrix(true, false);
-    this.#root = view.root.matrixWorld.clone();
-    standAt(eyeAt(this.#stand.eye, this.#root));
-    this.docks = STANDS.map((stand) => dockOf(stand, this.#root));
-    this.bench = new CarBench({ stage, view, models, spec: rules.spec, fitted: (slot) => rules.part(slot)?.fitted ?? true });
+    [this.models, this.scene, this.player, this.rules] = [models, stage.scene, player, rules];
+    this.bench = new CarBench(stage);
+    this.bench.know(models);
     rules.is = (id) => this.bench.ownOf(id);
     const [metal, spanner] = [stage.materials.set(), packs.things.geometry('spanner')];
-    const sizes = new Set([13, BAR, ...this.bench.bolts.map(({ spot: { id } }) => toolFor(rules.spec.bolts[id]!)).map((tool) => (tool > LONG && tool < DRIVER ? tool - LONG : tool))]);
+    // For the bolts of every car there is, not only of this one.
+    const bolts = Object.values(rules.game.content.cars).flatMap((spec) => Object.values(spec.bolts));
+    const sizes = new Set([13, BAR, ...bolts.map(toolFor).map((tool) => (tool > LONG && tool < DRIVER ? tool - LONG : tool))]);
     const limb = (side: Side, caught: (size: number) => void) => {
       return new Limb(side, new LivingHand(packs.hands, side === 'left' ? 'l' : 'r', stage.materials.set()), toolsFor(sizes, { spanner, tools: packs.tools, material: metal, book: stage.book }), stage, this.bench.tris, foley, caught);
     };
@@ -146,7 +151,76 @@ export class Verbs {
     };
     // What holds the same part comes off with it. Whatever else lies on the way is none of its business.
     this.ways.alike = ({ spot: first }, { spot: other }) => first.kind === other.kind && rules.spec.bolts[first.id]!.holds.some((slot) => rules.spec.bolts[other.id]!.holds.includes(slot));
-    this.recall();
+    if (view === null) this.#pair.hide();
+    else this.on(view, rules.id);
+  }
+
+  // ---- Which car ----------------------------------------------------------------------------------
+
+  /**
+   * The same hands on another car, or on none: what somebody was in the middle of they put down first, as Q
+   * does, and from then on nothing of the last car is left. It may stand somewhere else, be in the body of the
+   * last one, or of another kind: then say what that is made of. To be called while both cars are in the books.
+   */
+  on(view: null): void;
+  on(view: CarView, id: CarId, models?: CarModels): void;
+  on(view: CarView | null, id = this.rules.id, models = this.models): void {
+    this.#leave();
+    if (view === null) return;
+    const { rules } = this;
+    [this.#view, this.models, rules.id] = [view, models, id];
+    view.root.updateWorldMatrix(true, false);
+    this.#root.copy(view.root.matrixWorld);
+    this.docks = STANDS.map((stand) => dockOf(stand, this.#root));
+    // Everything about a car is said as one sees it from its front.
+    standAt(eyeAt(STANDS[0]!.eye, this.#root));
+    this.bench.take({ view, models, spec: rules.spec, fitted: (slot) => rules.part(slot)?.fitted ?? true });
+    this.work.take();
+    const wanted = this.#wanted;
+    this.#stand = this.#laid = wanted ?? STANDS[0]!;
+    standAt(eyeAt(this.#stand.eye, this.#root));
+    this.bench.lay(this.#laid);
+    this.#look();
+    this.work.here = wanted !== null;
+  }
+
+  /** Where somebody leans in at this car, or is about to. Whoever still stands where the last one was isn't at this one, if that was somewhere else. */
+  get #wanted(): Stand | null {
+    const { dock } = this.player.rig;
+    const i = this.docks.findIndex(({ id, at }) => id === dock?.id && new Vector3(...at).distanceTo(new Vector3(...dock.at)) < SAME);
+    return STANDS[i] ?? null;
+  }
+
+  /** The car they are on. */
+  get view(): CarView {
+    if (this.#view === null) throw new Error('There is no car');
+    return this.#view;
+  }
+
+  #leave(): void {
+    if (this.#view === null) return;
+    const { rules, work, player: { gestures } } = this;
+    const ours = gestures.busy && (this.#doing !== null || this.ways.holding);
+    // Whoever has opened a save has put nothing down: there everything is as it was then.
+    if (rules.game === this.#game) {
+      if (ours) gestures.cancel();
+      this.putDown();
+      work.settle();
+    }
+    work.forget();
+    [this.#press, this.#doing, this.#then, this.#under, this.#tool] = [null, null, null, null, null];
+    if (ours) gestures.cancel();
+    this.craning.stop();
+    for (const verb of this.#verbs) verb.leaves?.();
+    this.bench.leave();
+    work.take();
+    this.#pair.leave();
+    work.here = false;
+    this.#found.clear();
+    this.#leans.clear();
+    this.#peeking.forget();
+    this.docks = [];
+    this.#view = null;
   }
 
   /** For what one does without leaning over the engine. */
@@ -159,7 +233,7 @@ export class Verbs {
   /** From now on this can be done, too. Of two that want the same press the newer one gets it. */
   add(verb: Verb): void {
     this.#verbs.unshift(verb);
-    verb.recall?.();
+    if (this.#view !== null) verb.recall?.();
   }
 
   verb(id: string): Verb | null {
@@ -347,6 +421,7 @@ export class Verbs {
    * `dish`, `cloth`; whatever a verb has a name for; or a part, where one sees it.
    */
   point(name: string): Vector3 | null {
+    if (this.#view === null) return null;
     if (name === 'dish') return this.bench.dish.position.clone();
     if (name === 'cloth') return this.bench.cloth.position.clone().setY(this.bench.dish.position.y);
     for (const verb of this.#verbs) {
@@ -397,22 +472,30 @@ export class Verbs {
 
   /** Reads everything anew: another game has begun or an old one was opened. */
   recall(): void {
+    this.elsewhere.stop();
+    if (this.#view !== null) this.#look();
+  }
+
+  /** The car as it is, and hands that hold nothing of it. */
+  #look(): void {
+    this.#game = this.rules.game;
     this.craning.stop();
     this.#found.clear();
     this.bench.read();
-    this.work.recall();
+    this.work.recall(!this.elsewhere.out);
     for (const verb of this.#verbs) verb.recall?.();
     this.#tool = null;
-    this.#pair.hide();
+    this.#pair.leave();
     this.bench.hold([]);
   }
 
   /** Right after `player.frame`, so the hand answers in the frame of the input. */
   frame(dt: number): void {
     const { rig } = this.player;
-    const wanted = STANDS.find(({ id }) => id === rig.dock?.id);
+    if (this.#view === null) return this.#pair.frame(dt, false);
+    const wanted = this.#wanted;
     // Somebody who goes round the car takes hands, dish and cloth along, once nobody sees them any more.
-    if (wanted !== undefined && wanted !== this.#stand && !this.#pair.shown) {
+    if (wanted !== null && wanted !== this.#stand && !this.#pair.shown) {
       this.#stand = wanted;
       this.craning.stop();
       standAt(eyeAt(wanted.eye, this.#root));
@@ -422,7 +505,7 @@ export class Verbs {
       this.bench.lay((this.#laid = this.#stand));
       for (const verb of this.#verbs) verb.moved?.();
     }
-    this.#pair.frame(dt, wanted !== undefined && wanted === this.#stand);
+    this.#pair.frame(dt, wanted !== null && wanted === this.#stand);
     if (this.player.input.pressed('putdown') && this.work.here) this.putDown();
     this.#hover();
     this.ways.frame(dt);
@@ -447,6 +530,10 @@ export class Verbs {
 
   /** 60 times a second. */
   step(dt: number): void {
+    if (this.#view === null) {
+      this.work.step(dt);
+      return this.#pair.step(dt);
+    }
     this.bench.read();
     for (const verb of this.#verbs) verb.step?.(dt);
     this.work.step(dt);
@@ -456,11 +543,11 @@ export class Verbs {
     this.craning.step(dt, this.player.rig.settings.cuts);
     this.#pair.step(dt);
     this.bench.hold(this.work.bolts.filter(({ ours }) => ours));
-    if (!this.work.busy) this.bench.prepare(LOOKS, this.#wanted);
+    if (!this.work.busy) this.bench.prepare(LOOKS, this.#next);
   }
 
   /** Bolts somebody may want next from where they stand. */
-  readonly #wanted = ({ spot: { id } }: { spot: { id: string } }): boolean => {
+  readonly #next = ({ spot: { id } }: { spot: { id: string } }): boolean => {
     const { slot } = this.rules.spec.bolts[id]!;
     if (!this.#there(id) || this.rules.covered(slot)) return false;
     return this.view.at(id, new Vector3()).distanceTo(new Vector3(...STAND.at)) < FAR;
@@ -468,6 +555,7 @@ export class Verbs {
 
   /** Right after `view.update`: what the hands do to the car on top of what it does by itself. */
   show(): void {
+    if (this.#view === null) return;
     this.bench.show();
     for (const verb of this.#verbs) verb.show?.();
   }

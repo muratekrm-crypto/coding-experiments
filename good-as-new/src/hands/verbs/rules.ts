@@ -27,7 +27,8 @@ const WHO = 'you';
 export class CarRules implements Machine {
   /** Another game may take its place, with the same car in it. */
   game: Game;
-  readonly id: CarId;
+  /** Which car that is. `verbs.on` says so when it is another one. */
+  id: CarId;
   readonly #heard: (event: GameEvent) => void;
 
   /**

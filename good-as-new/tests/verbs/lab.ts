@@ -26,7 +26,9 @@ const packs = { body: await read('keklik_body'), bay: await read('keklik_bay'), 
 
 /** The same shapes for every lab of a test. */
 const { stage: { book, materials }, of } = table();
-const models = { body: of(packs.body), bay: of(packs.bay) };
+/** What all cars of a kind are made of. Asked for twice, these are two kinds that happen to look the same. */
+export const kind = () => ({ body: of(packs.body), bay: of(packs.bay) });
+const models = kind();
 
 export const FRAME = 1 / 60;
 const CAR = 'car';
@@ -80,7 +82,7 @@ export async function lab({ game = arrived(), at = 'bay_front', done = 0, own = 
 function build(game: Game) {
   const own = table();
   const [stage, scene] = [{ ...own.stage, book, materials } as unknown as Stage, own.scene];
-  const view = new CarView(stage, spec, models);
+  let view = new CarView(stage, spec, models);
   view.open('bonnet', 1, true);
   const events: GameEvent[] = [];
   const rules: CarRules = new CarRules(game, CAR, (event) => {
@@ -172,12 +174,32 @@ function build(game: Game) {
   const lab = {
     shows: 1,
     get game() { return rules.game; },
-    rules, view, models, stage, scene, verbs, parts, player, browser, camera, sounds, events, each, begin, frame, step, moveTo, seen, go, until,
+    get view() { return view; },
+    rules, models, stage, scene, verbs, parts, player, browser, camera, sounds, events, each, begin, frame, step, moveTo, seen, go, until,
     work: verbs.work, bench: verbs.bench,
     bolt: (id: string) => verbs.work.bolts.find(({ spot }) => spot.id === id)!,
     fitted: (slot: SlotId) => rules.part(slot).fitted,
     turn: (id: string) => rules.bolt(id).turn,
     get time() { return time; },
+    /** Another car is in the bay, or none, and the hands hear of it. */
+    change(next: CarView | null, id = CAR, of = models): void {
+      if (next === null) verbs.on(null);
+      else {
+        view = next;
+        view.sync(rules.game.state.cars[id]!);
+        verbs.on(view, id, of);
+        run = runFor(rules.car, cars);
+      }
+      player.docks = verbs.docks;
+    },
+    /** Shows none of it any more, as nobody does who looks at an empty bay. */
+    empty(): void {
+      time += FRAME;
+      player.frame(FRAME);
+      verbs.frame(FRAME);
+      verbs.step(FRAME);
+      verbs.show();
+    },
     /** Saves, and goes on in what was saved. */
     reload(): void {
       const json = rules.game.save();
