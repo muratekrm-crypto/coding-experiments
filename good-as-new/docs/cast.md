@@ -38,6 +38,14 @@ Whoever is here before a shutter goes up has been here all along. Everybody else
 
 `npm test -- tests/cast` plays without a picture. `lives` has three tempers live the slice and measures every pose of everybody: feet that slide or sink, somebody in a wall, a bench, a car, in you or in somebody else, somebody who appears, vanishes or never arrives, a sentence nobody gets to say. `acts` has every act done in every place a scene, a habit or a talk asks for it. `save` stops in the middle of twenty moments.
 
+## What you can ask of them
+
+`cast` is the part of that name: `shop.part('cast')`, there as soon as `shop.soon` is.
+
+- **You speak to somebody.** `cast.does({ type: 'you.asks', who })` for a look and a nod; a click on a person does the same. For a question of the rules dispatch it: the line of `job.asked` goes to the mouth of whoever has it by itself, and he looks at you before the first word. *Not there yet:* he doesn't stop when you walk off, he finishes his sentence. The place for it is `#concerns` in `src/story/director.ts`, at `you.leaves`; what is said is `story.mouth.now`, what still comes is `story.mouth.turns`.
+- **Somebody sits at the wheel.** `cast.asks(car, 'start' | 'stop')`. False means that nobody sits there, and then the key is yours. He does it at once; no movement goes with it yet.
+- **Somebody holds something out to you.** A step whose `until` is `{ any: [{ on: 'you.takes', is: { what } }, { on: 'you.refuses' }, { after: 40 }] }`, as in `the lid` in `scenes/visit.ts`; say it with `cast.does({ type: 'you.takes', what })` or `cast.does({ type: 'you.refuses' })`. He keeps his hand out as long as the step goes on. The hand that shakes a hand is 1.26's.
+
 ## When you write a scene
 
 - The seconds of an act are the least it takes. Where a movement goes round and round (`fiddles`, a hat brim) they say how often.

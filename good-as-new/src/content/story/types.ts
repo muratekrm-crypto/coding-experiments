@@ -26,6 +26,8 @@ export type YouEvent =
   /** Closer than one stands to people. */
   | { type: 'you.crowds'; who: PersonId }
   | { type: 'you.takes'; what: Thing }
+  /** Somebody holds something out to you, or a hand, and you don't take it. */
+  | { type: 'you.refuses'; what?: Thing }
   | { type: 'you.drinks' }
   | { type: 'you.looks'; at: PersonId | SpotId | Thing }
   | { type: 'you.asks'; who: PersonId }
