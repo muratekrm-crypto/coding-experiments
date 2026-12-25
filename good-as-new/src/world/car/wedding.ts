@@ -20,7 +20,7 @@ interface Props {
   /** A bone, and the node of the car it goes along with. */
   readonly on: Readonly<Record<string, string>>;
   readonly knots: number;
-  readonly tins: readonly { readonly name: string; readonly at: readonly [number, number, number]; readonly long: number; readonly r: number; readonly tall: number }[];
+  readonly tins: readonly { readonly name: string; readonly at: readonly [number, number, number]; readonly long: number; readonly r: number; readonly tall: number; readonly yaw: number }[];
 }
 
 export type TinState = 'tied' | 'cut' | 'gone';
@@ -36,6 +36,8 @@ interface Tin {
   readonly r: number;
   readonly tall: number;
   readonly long: number;
+  /** The side of it that comes to lie on top, as it was modelled. */
+  readonly face: Vector3;
   /** Where its string is tied, on the car as it was modelled. */
   readonly tied: Vector3;
   /** From the loop on the bumper down to the tin, which hangs on the last one. */
@@ -60,6 +62,9 @@ const GRAVITY = 9.81;
 /** Tin on asphalt: how much of a fall it gives back, and how hard the road holds it. */
 const BOUNCE = 0.34;
 const ROUGH = 0.55;
+/** The share of its way back onto its flat side that a tin goes in a second. */
+const RIGHTS = 7;
+const UP = new Vector3(0, 1, 0);
 /** Further than this in one frame, and somebody has put the car somewhere else. */
 const FAR = 1.5;
 /** Slower than this, metres in a second, for half a second: it lies. */
@@ -104,10 +109,10 @@ export class Wedding {
     this.#followers = Object.entries(on).map(([bone, name]) => ({ bone: this.model.find(`bone:${bone}`), rest: rests.get(`bone:${bone}`) as Matrix4, ...nodeOf(name) }));
     this.#bumper = nodeOf(on.bumper as string);
     const point = (): Point => ({ at: new Vector3(), was: new Vector3() });
-    this.#tins = tins.map(({ name, at, long, r, tall }, i) => {
+    this.#tins = tins.map(({ name, at, long, r, tall, yaw }, i) => {
       const names = this.model.mould.pack.nodes.map((node) => node.name).filter((node) => node.startsWith(`bone:tie_${i}_`) || node === `bone:tin_${i}`);
       return {
-        name, r, tall, long, tied: new Vector3(...at), string: names.slice(1).map(point), foot: point(),
+        name, r, tall, long, face: new Vector3(0, 0, 1).applyAxisAngle(UP, (yaw * Math.PI) / 180), tied: new Vector3(...at), string: names.slice(1).map(point), foot: point(),
         bones: names.map((node) => this.model.find(node)), rests: names.map((node) => rests.get(node) as Matrix4), turn: new Quaternion(),
         state: 'tied', dragged: 0, next: 0.1, quiet: 1,
       };
@@ -210,7 +215,7 @@ export class Wedding {
       const top = from[i] as Vector3;
       const loose = state === 'tied' ? 0 : Math.max(0, top.y - ground - 0.02);
       string.forEach(({ at, was }, k) => was.copy(at.copy(top).setY(top.y - loose * 0.9 - (long * k) / (string.length - 1))));
-      foot.was.copy(foot.at.copy(last({ string }).at).add(v1.set(0.01 * (i - 2), -tall, 0.02)));
+      foot.was.copy(foot.at.copy(last({ string }).at).add(v1.set(0.012 * (i - 2), -tall, 0.07)));
       turn.identity();
     });
     this.#lies = true;
@@ -296,6 +301,9 @@ export class Wedding {
     v2.set(0, 1, 0).cross(v1);
     const goes = v3.copy(foot.at).sub(foot.was).dot(v2);
     tin.turn.premultiply(q1.setFromAxisAngle(v1, goes / tin.r));
+    // But not for long: a lid that is bent back stops it, or a flat side, and it rocks back onto that. So its label is on top.
+    const [face, above] = [v4.copy(tin.face).applyQuaternion(tin.turn), v5.crossVectors(v1, v2)];
+    tin.turn.premultiply(q1.setFromAxisAngle(v1, Math.atan2(face.dot(v2), face.dot(above)) * RIGHTS * STEP));
   }
 
   /** Tins against tins: three balls in each of them are enough for that. */

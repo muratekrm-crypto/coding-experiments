@@ -9,7 +9,7 @@ import numpy as np
 
 from cars.keklik.form import SCUTTLE, _deck, deck, nose
 from hands.sculpt import CM, yarn
-from lib import Pack, Shape, join, lathe, text
+from lib import Pack, Shape, join, lathe, text, wrap
 from lib.curves import spline
 from lib.shape import unit
 from lib.skeleton import Skeleton
@@ -211,11 +211,12 @@ def paste() -> Shape:
         if (face.face_normals() * face.face_centres() * [1, 0, 1]).sum() < 0:
             face._turn_inside_out()
         parts.append(both(face.smooth(40).material('paper', colour)))
-    fruit = lathe([(0.021, 0), (0.015, 0.0016), (0, 0.0022)], 0, 9, steps=1, wobble=0.0008).material('paper', 'red')
+    # Behind the car, and that way up: whoever bends down for it can read it, whether it hangs there or lies on its back.
+    parts.append(wrap(text('TOMATOES', 0.0185, style='flat', font='plate', fine=0.5), r * 1.03).move(0, -0.0455, 0).material('paper', 'cream'))
+    fruit = lathe([(0.0155, 0), (0.011, 0.0016), (0, 0.0022)], 0, 9, steps=1, wobble=0.0008).material('paper', 'red')
     if fruit.face_normals()[:, 1].mean() < 0:
         fruit._turn_inside_out()
-    a = 1.75
-    parts.append(fruit.aim((np.cos(a), 0, np.sin(a))).move(np.cos(a) * r * 1.035, -0.060, np.sin(a) * r * 1.035))
+    parts.append(fruit.aim('z').move(0, -0.0735, r * 1.025))
     return join(parts)
 
 
@@ -254,10 +255,10 @@ def beans() -> Shape:
     return join(made, _lid(_round(r, 12), -h, -64, (-0.8, 0.5)))
 
 
-# How it hangs: where on the bumper (x), how long its string is, metres, and the tin with its half width and length.
+# How it hangs: where on the bumper (x), how long its string is, metres, and the tin with half of what it is thick when it lies, and its length.
 BUMPER_FOOT = (0.396, 2.012)                                       # y and z of the lower edge of the bumper
 TINS = (('paste', paste, -0.430, 0.600, 0.050, 0.118), ('tuna', tuna, -0.205, 0.235, 0.050, 0.036), ('beans', beans, 0.030, 0.760, 0.041, 0.112),
-        ('oil', oil, 0.215, 0.430, 0.040, 0.150), ('sardines', sardines, 0.450, 0.520, 0.050, 0.034))
+        ('oil', oil, 0.215, 0.430, 0.034, 0.150), ('sardines', sardines, 0.450, 0.520, 0.050, 0.034))
 KNOTS = 4
 COLOURS = ('wool_cream', 'tomato', 'wool_cream', 'blue_pale', 'wool_cream')
 
@@ -282,10 +283,11 @@ def tins(bones: Skeleton) -> tuple[list[Shape], list[dict]]:
         cord = yarn(line, 0.40, (1, 1), 4, rows + 1).material('rope', colour)
         s = np.clip((y0 - cord.v[:, 1]) / long, 0, 1) * KNOTS
         parts.append(hold(cord, **{one: np.clip(1 - np.abs(s - k), 0, 1) for k, one in enumerate(names)}))
+        yaw = 37 * i
         knot = lathe([(0, -0.004), (0.006, -0.004), (0.0085, 0), (0.0072, 0.006), (0, 0.010)], 0, 6, steps=1, wobble=0.0006).smooth(180).material('rope', colour)
-        tin = join(make(), knot).turn(y=37 * i).move(*down(long)).wear(0.7, 0.9)
+        tin = join(make(), knot).turn(y=yaw).move(*down(long)).wear(0.7, 0.9)
         parts.append(hold(tin, **{f'tin_{i}': 1.0}))
-        told.append(dict(name=name, at=[round(float(a), 4) for a in top], long=long, r=r, tall=tall))
+        told.append(dict(name=name, at=[round(float(a), 4) for a in top], long=long, r=r, tall=tall, yaw=yaw))
     return parts, told
 
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Vector3 } from 'three';
+import type { Matrix4 } from 'three';
 import { Wedding } from '../../src/world/car/wedding.ts';
 import { mouldOf } from '../puppet/people.ts';
 
@@ -124,4 +125,21 @@ test('the ribbon opens with the bonnet, and a bow goes with its door', () => {
   assert.ok(place('bonnet').y > ribbon.y + 0.3);
   assert.ok(place('door_l').distanceTo(bow) > 0.4);
   assert.ok(place('door_r').distanceTo(other) < 1e-6);
+});
+
+test('wherever the car has stopped, the tomatoes lie with their label up, to be read by whoever bends down behind it', () => {
+  const { wedding, rolls } = comes();
+  const rest = (sewn.places()[sewn.pack.nodes.findIndex(({ name }) => name === 'bone:tin_0')] as Matrix4).clone().invert();
+  let read = 0;
+  for (let stop = 0; stop < 8; stop++) {
+    const speed = 1 + (stop * 0.37) % 3;
+    rolls(1 + (stop * 0.61) % 2, speed);
+    for (let slower = speed; slower > 0; slower -= 0.1) rolls(1 / 30, slower);
+    rolls(1.5, 0);
+    const turned = wedding.model.find('bone:tin_0').matrixWorld.clone().multiply(rest);
+    const [label, top] = [new Vector3(0, 0, 1).transformDirection(turned), new Vector3(0, 1, 0).transformDirection(turned)];
+    assert.ok(label.y > 0.85, `stop ${stop}: the label looks ${label.toArray().map((x) => x.toFixed(2)).join(' ')}`);
+    if (top.z < -0.5) read++;
+  }
+  assert.ok(read >= 6, `it can be read after ${read} of 8 stops`);
 });
