@@ -22,9 +22,33 @@ const scream: Cond = { is: 'scream' };
 const steam: Cond = { any: [{ is: 'steam' }, { lately: 'engine.boiled', within: 60 }] };
 /** With an engine in it that runs, or that nobody has any reason to doubt. */
 const drives: Cond = { not: { any: [{ is: 'towed', of: 'comer' }, { is: 'pushed', of: 'comer' }] } };
+/** You are where hands, sleeves and whispers get to, and not out in the street. */
+const inHere: Cond = { not: { is: 'you', of: 'out' } };
 const free = (spot: 'chair'): Cond => ({ not: { is: 'taken', of: spot } });
 
 export const WHEN: Readonly<Partial<Record<ActId, Cond>>> = {
+  'sabri.stands': inHere,
+  'sabri.sits': inHere,
+  'sabri.booms': inHere,
+  'sabri.whispers': inHere,
+  'sabri.knocks': inHere,
+  'sabri.dust': inHere,
+  'sabri.crowded': inHere,
+  'sabri.follows': inHere,
+  'sabri.lends': inHere,
+  'sabri.breathes': inHere,
+  'sabri.pours': inHere,
+  'sabri.broom': inHere,
+  'sabri.round your feet': inHere,
+  'sabri.watch': inHere,
+  'sabri.no fever': inHere,
+  'sabri.shrugs': inHere,
+  'sabri.sorry': inHere,
+  'sabri.gives spanner': inHere,
+  'sabri.gives rag': inHere,
+  'sabri.gives tea': inHere,
+  'sabri.pulls down': inHere,
+  'sabri.takes you in': { is: 'you', of: 'out' },
   'sabri.lips': theirs,
   'sabri.owner': theirs,
   'sabri.tape': { lately: 'patch.put', within: 40, where: { material: 'tape' } },
@@ -34,8 +58,8 @@ export const WHEN: Readonly<Partial<Record<ActId, Cond>>> = {
   'sabri.washer': { is: 'engine' },
   'sabri.page shakes': { is: 'engine' },
   'sabri.spoon': { is: 'engine' },
-  'sabri.chews': today('sabri.lunch'),
-  'sabri.his glass': today('sabri.tea on wing'),
+  'sabri.chews': { all: [inHere, today('sabri.lunch')] },
+  'sabri.his glass': { all: [inHere, today('sabri.tea on wing')] },
   // There is one of yours if somebody has poured you one, and if you haven't drunk it.
   'sabri.other glass': { all: [{ any: [today('seref.puts'), today('sabri.pours'), today('sabri.gives tea')] }, { not: { lately: 'you.drinks', within: 110 } }] },
   'shop.glass empty': today('sabri.other glass'),
@@ -58,7 +82,10 @@ export const WHEN: Readonly<Partial<Record<ActId, Cond>>> = {
   'hayri.sits car': own,
   'hayri.glass back': today('hayri.empty glass'),
   'hayri.drinks it': today('hayri.offers'),
-  'hayri.wipes again': today('hayri.offers'),
+  'hayri.wipes again': { all: [inHere, today('hayri.offers')] },
+  'hayri.leans in': inHere,
+  'hayri.holds lamp': inHere,
+  'hayri.gives hand': inHere,
   'hayri.takes book': today('hayri.lays book'),
   'hayri.takes seed': here('fikret'),
   'hayri.keeps shell': today('hayri.takes seed'),
@@ -68,6 +95,8 @@ export const WHEN: Readonly<Partial<Record<ActId, Cond>>> = {
   'hayri.drives home': drives,
 
   'fikret.with it': scream,
+  'fikret.leans in': inHere,
+  'fikret.crowded': inHere,
   'fikret.chain': car,
   'fikret.mirror': own,
   'fikret.pats': own,
@@ -91,6 +120,7 @@ export const WHEN: Readonly<Partial<Record<ActId, Cond>>> = {
   'any.tarp': here('sabri'),
   'any.asks sabri': here('sabri'),
   'any.stays outside': rain,
+  'any.waits for you': inHere,
   'any.window': own,
   'any.pit': car,
   'any.gets in': drives,

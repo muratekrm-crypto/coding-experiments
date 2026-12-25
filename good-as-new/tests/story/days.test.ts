@@ -10,6 +10,7 @@ import type { Temper } from '../../tools/story/players.ts';
 import { Stage } from '../../tools/story/stage.ts';
 import { day, OPENS } from './cars.ts';
 import { unasked } from './mentions.ts';
+import { Watch } from './watch.ts';
 
 const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Every sentence of the director's, whoever it is about. */
@@ -34,20 +35,37 @@ function twice(text: string): string[] {
 const acts = (stage: Stage, who?: string): { does: ActId; day: number; at: number }[] =>
   stage.log.flatMap(({ beat, day: on, at }) => (beat.type === 'act' && (who === undefined || beat.who === who) ? [{ does: beat.does, day: on, at }] : []));
 
-const lives = Object.entries(TEMPERS as Record<string, Temper>).flatMap(([name, temper]) => [1, 2].map((seed) => ({ name: `${name}, seed ${seed}`, ...plays(temper, seed) })));
+/** What he eats out of a jar, a pot or a newspaper while the hours go by. */
+const EATS = new Set<ActId>(['sabri.beans', 'sabri.simit', 'sabri.melon', 'sabri.bread', 'sabri.soup', 'sabri.egg']);
+
+/** What he did by himself from the moment the light got flat, evening by evening. */
+function evenings(stage: Stage): ActId[][] {
+  const falls = stage.log.filter(({ beat }) => beat.type === 'act' && (beat.does === 'shop.evening' || beat.does === 'shop.evening, no sun'));
+  return falls.map(({ at: from, day: on }) => acts(stage, 'sabri').filter(({ does, day: today, at }) => today === on && at >= from && ACTS[does].pose !== true).map(({ does }) => does));
+}
+
+/** Two days each, watched from the corner. A game is a big thing to keep: only what is asked about stays. */
+const SEEDS = Number(process.env['GAN_SEEDS'] ?? 2);
+const lives = Object.entries(TEMPERS as Record<string, Temper>).flatMap(([name, temper]) => Array.from({ length: SEEDS }, (_, i) => {
+  const watch = new Watch();
+  const { stage, text, ended } = plays(temper, i + 1, undefined, watch.on(new Stage(i + 1)));
+  return {
+    name: `${name}, seed ${i + 1}`, ended, wrong: [...watch.wrong], twice: twice(text), evenings: evenings(stage),
+    eats: acts(stage, 'sabri').flatMap(({ does }) => (EATS.has(does) ? [does] : [])),
+  };
+}));
 
 describe('two days', () => {
+  it('get to the second shutter, and whoever has sat in the corner has nothing to say about them', () => {
+    for (const { name, ended, wrong } of lives) assert.deepEqual([name, ended, wrong], [name, true, []]);
+  });
+
   it('have no sentence in them that has been told already', () => {
-    for (const { name, text } of lives) assert.deepEqual(twice(text), [], name);
+    for (const { name, twice: again } of lives) assert.deepEqual(again, [], name);
   });
 
   it('don\'t end the same way', () => {
-    for (const { name, stage } of lives) {
-      const evenings = new Map<number, ActId[]>();
-      const from = stage.log.flatMap(({ beat, at }) => (beat.type === 'act' && /^shop\.(evening|evening, no sun)$/.test(beat.does) ? [at] : []));
-      assert.equal(from.length, 2, name);
-      for (const { does, day: on, at } of acts(stage, 'sabri')) if (at >= from[evenings.size === 2 || on === stage.director.story.day ? 1 : 0]! && ACTS[does].pose !== true) evenings.set(on, [...evenings.get(on) ?? [], does]);
-      const [one = [], other = []] = [...evenings.values()];
+    for (const { name, evenings: [one = [], other = []] } of lives) {
       assert.ok(one.length > 1 && other.length > 1, `${name}: nobody goes home`);
       assert.notEqual(one.at(-1), other.at(-1), `${name}: he goes as he went yesterday`);
       const same = one.filter((does) => other.includes(does));
@@ -55,9 +73,8 @@ describe('two days', () => {
     }
   });
 
-  it('have hours in between, and something to see in each of them that says how late it is', () => {
-    for (const { name, stage } of lives) {
-      const eats = acts(stage, 'sabri').filter(({ does }) => /^sabri\.(simit|beans|melon|bread|soup|egg)$/.test(does)).map(({ does }) => does);
+  it('have hours in between, and he never eats the same thing in them', () => {
+    for (const { name, eats } of lives) {
       assert.ok(eats.length >= 2, `${name}: he has eaten ${eats.length} times`);
       assert.equal(new Set(eats).size, eats.length, name);
     }
@@ -115,6 +132,23 @@ describe('you', () => {
     assert.match(stage.status(), /you are at the front/);
     stage.do('go out');
     assert.doesNotMatch(stage.do('come back in'), /in the street/);
+  });
+
+  it('get nothing put into your hand across the street', () => {
+    const stage = morning();
+    const watch = new Watch();
+    watch.on(stage);
+    // Out you go while the light gets flat, and there you stay.
+    const sees = stage.onBeat;
+    stage.onBeat = () => {
+      sees();
+      if (!stage.outside && acts(stage).some(({ does }) => /^shop\.evening/.test(does)) && stage.game.state.days!.stage === 'open') stage.you({ type: 'you.leaves' });
+    };
+    for (let i = 0; i < 40 && acts(stage, 'sabri').every(({ does }) => does !== 'sabri.goes home'); i++) stage.do(stage.shop.bench.hasCar ? 'send them home' : 'wait');
+    const his = acts(stage, 'sabri').map(({ does }) => does);
+    assert.ok(his.indexOf('sabri.calls you in') >= 0 && his.indexOf('sabri.calls you in') < his.indexOf('sabri.gives rod'), his.slice(-8).join(', '));
+    assert.ok(!his.includes('sabri.gives chain'));
+    assert.deepEqual([...watch.wrong], []);
   });
 
   it('can knock in the dark, and are heard out there', () => {

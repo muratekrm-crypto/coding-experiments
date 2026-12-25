@@ -299,6 +299,8 @@ export class Director {
         this.#turnsTo(event.job);
         break;
       case 'you.pulls':
+        // It hangs in here.
+        if (you.at === 'out') you.at = 'door';
         you.pulls += 1;
         break;
       case 'day.closed':
@@ -306,6 +308,7 @@ export class Director {
         story.dues = [];
         story.mouth.turns = [];
         story.gone = [];
+        if (you.at === 'out') you.at = 'door';
         you.pulls = 0;
         for (const who of Object.keys(story.bodies)) if (!PLACES.has(who) && !this.#held(who)) delete story.bodies[who];
         break;
@@ -514,7 +517,8 @@ export class Director {
     if (does === null) return;
     if (comes === true) story.gone = story.gone.filter((one) => one !== who);
     const what = { does, at: doing.at ?? body?.now.at ?? 'street', with: doing.with ?? null, looks: this.#eyes(doing, run) };
-    this.#does(who, what, 'scene');
+    // Not even stand there: then they do it without anybody being told.
+    this.#does(who, what, goesOn || this.#can(does, who, run) !== null ? 'scene' : 'rest');
     const { at, until } = story.bodies[who]!.now;
     if (!aside) run.does[who] = { ...what, at, until: run.time + until - story.now };
     const line = this.#line(who, doing.says);
@@ -720,12 +724,12 @@ export class Director {
     return this.#step({ ...run, step: name });
   }
 
-  /** Whoever was called away for a moment goes back to what the step had asked of them. */
+  /** Whoever was called away for a moment goes back to what the step had asked of them, unless they have gone out meanwhile. */
   #holdOn(run: Run): void {
     const { story } = this;
     for (const [who, what] of Object.entries(run.does)) {
       const body = story.bodies[who];
-      if (body === undefined || body.now.does === what.does || story.now < body.now.until || story.mouth.now?.who === who) continue;
+      if (body === undefined || body.now.does === what.does || story.now < body.now.until || story.mouth.now?.who === who || body.now.at === 'away' || this.#going(body)) continue;
       const { does, at, with: thing, looks } = what;
       story.bodies[who] = { ...body, own: 'scene', now: { does, at, with: thing, looks, since: story.now, until: story.now } };
     }

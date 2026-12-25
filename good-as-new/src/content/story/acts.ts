@@ -204,8 +204,11 @@ const SABRI = {
   'sabri.round your feet': row('sabri.quiet.5', 'broom', 10),
   'sabri.short leg': row('sabri.quiet.6', 'crouches', 8, 'funny'),
   'sabri.gives chain': act('hands_over', 6, '{who} puts the chain into your hand, as one gives somebody the lead of a dog, and goes for his jacket.'),
+  'sabri.hangs chain': act('puts', 6, '{who} hangs the chain over its hook, where you will find it, and goes for his jacket.'),
+  'sabri.calls you in': act('signs rap', 4, '{who} stands in the gate, raps twice on the post, and waits until you come in from the street.', 'loud'),
   'sabri.at the chain': act('stands', 6, '{who} stands by the chain with his jacket on, and looks at you, and then up.'),
   'sabri.pulls down': act('shutter', 6, 'Behind you somebody pulls the chain. {who} had got as far as the corner.', 'loud', 'funny', 'comes'),
+  'sabri.takes you in': act('touches_you', 7, 'Somebody takes you by the sleeve. {who} had got as far as the corner. He walks you in under the shutter, and pulls the chain.', 'loud', 'funny', 'comes'),
   'sabri.goes home': act('goes', 6, '{who} takes his jacket off the nail, looks once round the shop as if he were counting, and goes.', 'leaves'),
   'sabri.goes without looking': act('goes', 6, '{who} has his jacket on already. This time he does not look round the shop. He looks at the pocket you have put the key in, and goes.', 'leaves'),
   'sabri.lamp': act('fiddles', 8, '{who} switches off the lamp over the pit, looks at the dark, and switches it on again.'),
@@ -477,7 +480,7 @@ const OTHERS = {
   // Şeref, and why he is here
   'seref.brings': act('tray', 8, 'In the gate stands somebody all legs, in a white apron. A round tray hangs from his hand on three chains, with five glasses on it. He turns sideways past the car, and not a drop goes over.', 'comes'),
   'seref.comes': act('tray', 6, ['{who} comes in with the tray, sideways, as if there were always a car in the way.', 'Three chains, one tray: {who}. It swings, and the tea does not.'], 'comes'),
-  'seref.puts': act('tray', 6, '{who} stands one glass beside the old man, one beside you, picks up two empty ones that nobody has seen, and clicks something in his apron pocket.'),
+  'seref.puts': act('tray', 6, '{who} stands one glass beside the old man, one at your place, picks up two empty ones that nobody has seen, and clicks something in his apron pocket.'),
   'seref.glass': act('tray', 4, '{who} puts a glass down where a hand will find it.', 'comes'),
   /** The second time on one day. */
   'seref.only a hand': act('tray', 5, ['A hand comes round the gatepost and puts a glass down on the bench. The rest of {who} is out in the street.', 'There is a glass on the bench. Of {who} one sees a heel, and the end of a tray.'], 'comes', 'leaves'),

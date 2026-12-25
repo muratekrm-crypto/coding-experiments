@@ -45,6 +45,10 @@ The conditions and facts, with a line on each, are in `types.ts`; places in `pla
 - `scenes/hours.ts`: when the clock on the wall goes on by an hour or more at once (`on: 'hours'`), one sees the street, the light on the floor, and what the old man eats and out of what.
 - `talks.ts`: small talk (a row of the stock, and when there is a reason for it), and what the body does with a line of the rules.
 
+## Somebody new
+
+They get a file of scenes, eight habits and a dozen acts of their own; coming, haggling, waiting and leaving they can do from the first day, because `any.…` does it for them. Two places are easy to miss. When the pit is empty, *the last car has gone* (`scenes/evening.ts`) lets the rest of the day go by at once, to half past five: whatever is meant to come between that and the shutter is a scene of rank `start` on its own event, takes Sabri Usta out of his evening, and gives him back afterwards. And the car under the tarpaulin has one moment on each evening and no more. If yours ends there, let his farewell (step *the tarpaulin*) ask whether it has been played.
+
 ## Six rules
 
 1. **You are in charge.** They can walk out, do the last thing first, or stand there for ten minutes. Read each step and ask what it does then.

@@ -36,6 +36,12 @@ const MENTIONS: Readonly<Record<string, Mention>> = {
   taxi: { words: /\btaxi( sign)?\b|\b(his|\{who\}'s) car\b/i, asks: fact('owner', 'near'), there: ({ owner }, _stage, who) => owner === who, but: ['fikret.walks home', 'fikret.walks off', 'gap.taxi'] },
   'the car in the pit': { words: /\bthe car in here\b|\bunder the car\b|\bpast the car\b|\b(wing mirror|headlamp|number plate|rear window|passenger door)\b/i, asks: fact('stage', 'near', 'owner'), there: ({ stage }) => stage !== 'none' },
   'somebody waiting': { words: /\bnobody is working on\b/i, asks: fact('waiting'), there: ({ waiting }) => waiting.length > 0 },
+  'you, in here': {
+    words: /\byour (hands?|sleeve|chest|ears?|forehead|mouth|spanner go|feet)\b|\bleans over to you\b|\bmoves you\b|\buntil you look up\b|\bcomes up close\b|\bwhere you are looking\b|\bholds out a spanner\b/i,
+    asks: fact('you'), there: ({ you }) => you !== 'out',
+    // In the evening he calls you in first, and in the dark there is no way out.
+    but: ['sabri.gives chain', 'sabri.gives key', 'sabri.gives rod', 'sabri.takes rod', 'sabri.sets rod', 'shop.card', 'sabri.shows chain'],
+  },
   'a glass of yours': { words: /\btea you left\b|\bYour tea is\b/i, asks: played, there: (_facts, { director: { story } }) => ['seref.puts', 'sabri.pours', 'sabri.gives tea'].some((one) => (story.often[one] ?? 0) > 0) },
 };
 

@@ -79,6 +79,7 @@ export const rain: readonly Scene[] = [
   },
   {
     id: 'no tea', about: 'he has something to say first', rank: 'visit', cast: ['fikret'], needs: ['fikret'], again: 'never', on: { on: 'job.tea' }, if: { all: [{ role: 'owner', of: 'fikret' }, { is: 'back' }] },
+    instead: ['tea.takes'],
     steps: [{ name: 'no', does: [{ who: 'fikret', does: 'fikret.quiet', looks: 'you', says: 'fikret.tow.3' }] }],
   },
   {
