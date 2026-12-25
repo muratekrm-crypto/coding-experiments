@@ -348,8 +348,8 @@ export const visit: readonly Scene[] = [
         { who: 'owner', does: 'any.comes back', at: 'your side', looks: 'you', if: { not: { here: 'owner' } } },
         { who: 'sabri', does: 'sabri.back from Vahit', at: 'his wing', if: { all: [{ not: { here: 'sabri' } }, today('backgammon'), { not: today('the last car has gone') }] } },
       ] },
-      // Everybody listens to the same thing, and each of them hears something else.
-      { name: 'listen', quiet: true, does: [{ who: 'owner', does: 'any.listens', at: 'your side', looks: 'engine' }, { who: 'sabri', does: 'sabri.stands', at: 'his wing', looks: 'owner' }], until: { any: [{ on: 'engine.died' }, { after: 3.5 }] } },
+      // Everybody listens to the same thing, and each of them hears something else. Until there is money in your hand the owner looks at you, and at nothing else.
+      { name: 'listen', quiet: true, does: [{ who: 'owner', does: 'any.listens', looks: 'you' }, { who: 'sabri', does: 'sabri.stands', at: 'his wing', looks: 'owner' }], until: { any: [{ on: 'engine.died' }, { after: 3.5 }] } },
       { name: 'say it', does: [{ who: 'owner', does: 'hayri.takes book', with: 'notebook', if: { all: [{ role: 'owner', of: 'hayri' }, { played: 'hayri.lays book' }, { not: { played: 'hayri.takes book' } }] } }], until: { any: [{ on: 'job.left' }, { still: 1.5 }] } },
       { name: 'two raps', does: [
         { who: 'sabri', does: 'sabri.goodbye', at: 'his wing', looks: 'car' },

@@ -13,7 +13,7 @@ export const options = { page: 'index.html', query: 'scene=shop&quality=low', si
 
 export default async (play) => {
   const { state, step, key, shot, expect } = play;
-  const { until, talksTo, lies, opens, closes, picks, toTheChain, lifts, leansIn, shuts, tightens, toTheNose, follow, face, agrees, claims, comes, givesBack, pullsOff, putsOn } = hands(play);
+  const { until, talksTo, lies, reads, opens, closes, picks, toTheChain, lifts, leansIn, shuts, tightens, toTheNose, follow, face, agrees, claims, comes, givesBack, pullsOff, putsOn } = hands(play);
 
   await chapters(play, {
     /** The shutter goes up, and he pushes it in. */
@@ -82,6 +82,8 @@ export default async (play) => {
     /** One leaf by hand. The others go by themselves while one looks at them. */
     night: async () => {
       await until('the calendar is there', lies('leaves'), 12);
+      // The one that lay there while the shutter came down may be falling just now.
+      for (let i = 0; i < 20 && !await reads('Tear off the day'); i++) await step(0.1);
       await step(0.6);
       await shot('14-leaf');
       const { clock: { day } } = await state();

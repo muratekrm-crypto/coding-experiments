@@ -18,6 +18,7 @@ import type { Claimed } from '../../../../ui/papers/verdict.ts';
 import type { Cast } from '../../cast.ts';
 import type { Shop } from '../../shop.ts';
 import type { Part } from '../parts.ts';
+import { Book } from './book.ts';
 import { Evening } from './evening.ts';
 import type { KeptEvening } from './evening.ts';
 import { actionsFor, costOf, goodbyesFor, headOf, linesOf, nameOf, priceOf, questionsFor } from './papers.ts';
@@ -29,7 +30,7 @@ import { Talk } from './talk.ts';
 
 /** What lies there, as a save knows it. */
 interface Kept {
-  readonly is: 'asks' | 'card' | 'bill' | 'says' | 'amends' | 'hand' | 'old' | 'tin' | 'leaves';
+  readonly is: 'asks' | 'card' | 'bill' | 'says' | 'amends' | 'hand' | 'old' | 'notes' | 'tin' | 'leaves';
   /** Whose visit it is about. Nobody's: the tin, the calendar. */
   readonly job: number | null;
   /** What you had pointed at. */
@@ -100,6 +101,7 @@ export class Visiting implements Part {
   readonly talk: Talk;
   readonly pointing: Pointing;
   readonly evening: Evening;
+  readonly #book: Book;
   readonly #glance: Glance;
   readonly #hours: Hours;
   readonly #shop: Shop;
@@ -127,6 +129,10 @@ export class Visiting implements Part {
     this.talk = new Talk(() => shop.game);
     this.pointing = new Pointing(shop, () => this.card());
     this.evening = new Evening(shop, papers, (is, { answer, close }, then = () => {}) => this.#lays({ kept: { is, job: null }, close }, answer, then));
+    this.#book = new Book(shop, papers, () => {
+      this.#cast!.does({ type: 'you.takes', what: 'notebook' });
+      this.#notes(this.#here!);
+    });
     this.#glance = new Glance(shop.player, shop.stage.camera);
     this.#hours = new Hours(() => shop.game);
     this.pointing.meant = (slot) => this.#means(slot);
@@ -305,6 +311,11 @@ export class Visiting implements Part {
         if (this.#said !== null) this.#said.left = HOLDS_OUT;
       }
     });
+  }
+
+  #notes(visit: Visit): void {
+    const book = this.#book.open(visit);
+    if (book !== null) this.#lays({ kept: { is: 'notes', job: visit.id }, close: book.close }, book.back.then(() => null), () => {});
   }
 
   #amends(visit: Visit): void {
@@ -495,6 +506,7 @@ export class Visiting implements Part {
     this.#finger.asks -= dt;
     this.#glance.step(dt, visit === null ? null : this.#faceOf(visit.who)());
     this.#hours.step(dt);
+    this.#book.step(visit);
     if (this.#again !== null) this.#comesBack(this.#again);
     this.#holdsOut(dt);
     this.#thanked(dt);
@@ -591,12 +603,14 @@ export class Visiting implements Part {
       case 'amends': return this.#amends(visit);
       case 'hand': return this.shakes(visit);
       case 'old': return this.#old(visit);
+      case 'notes': return this.#notes(visit);
     }
   }
 
   stop(): void {
     this.#away();
     this.evening.stop();
+    this.#book.stop();
     this.pointing.stop();
   }
 }

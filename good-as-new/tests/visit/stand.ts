@@ -91,6 +91,10 @@ export class Desk {
       const { promise, close } = this.#lay('bill', options);
       return { done: promise, close, own() {} };
     },
+    theirs: (options: object) => {
+      const { promise, close } = this.#lay('theirs', options);
+      return { back: promise, close };
+    },
     old: (options: object) => {
       const { promise, close } = this.#lay('old', options);
       return { given: promise, close };
@@ -120,10 +124,10 @@ export function stand(game: () => Game, desk = new Desk()) {
   let car: string | null = null;
   /** What people still have to say, one after the other. */
   const turns: { who: PersonId }[] = [];
-  /** Who speaks, where the head of whoever has come is, and what they have been told by you. */
+  /** Who speaks, where the head of whoever has come is, where they have put their notebook, and what they have been told by you. */
   const cast = {
-    speaker: null as PersonId | null, head: null as Vector3 | null, told: [] as YouEvent[],
-    troupe: { face: () => cast.head?.clone() ?? null }, does(event: YouEvent) { cast.told.push(event); }, asks: () => false, director: { story: { mouth: { turns } } },
+    speaker: null as PersonId | null, head: null as Vector3 | null, book: null as Vector3 | null, told: [] as YouEvent[],
+    troupe: { face: () => cast.head?.clone() ?? null, all: { get: () => ({ person: { things: { where: () => (cast.book === null ? 'worn' : 'left'), at: () => cast.book } } }) } }, does(event: YouEvent) { cast.told.push(event); }, asks: () => false, director: { story: { mouth: { turns } } },
   };
   const brought: { slot: SlotId; grade: Grade }[] = [];
   const verbs = { tool: null as string | null, work: { here: false }, add() {}, take(tool: string | null) { verbs.tool = tool; } };

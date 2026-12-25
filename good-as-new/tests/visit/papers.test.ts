@@ -1,7 +1,7 @@
 /** One paper at a time, and whatever lies there when the page is closed lies there again: the same one, with what you had pointed at. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Vector3 } from 'three';
+import { Ray, Vector3 } from 'three';
 import { slice } from '../../src/content/days.ts';
 import { demirkuyu } from '../../src/content/people/index.ts';
 import { createGame, loadGame } from '../../src/sim/index.ts';
@@ -172,6 +172,26 @@ test('whoever has a number in the air comes out from behind his door', () => {
   visit.slaps();
   life.waits(8);
   assert.equal(desk.top?.name, 'say', 'for a sentence his face is enough');
+});
+
+test('his notebook on the wing', () => {
+  const life = arrives();
+  const { cast, shop } = life.here;
+  const book = shop.things.get('notebook')!;
+  life.waits(0.2);
+  assert.equal(book.ready!(), false, 'it is in his pocket');
+  cast.book = new Vector3(-0.7, 0.95, -1.1);
+  life.waits(0.2);
+  assert.ok(book.ready!() && book.box.containsPoint(cast.book), 'there it lies');
+  book.use(new Ray());
+  assert.deepEqual(cast.told.at(-1), { type: 'you.takes', what: 'notebook' }, 'and he sees that you take it');
+  const { lines } = life.here.desk.top!.options as { lines: string[] };
+  assert.ok(lines.length >= 7, 'a week of mornings');
+  const after = same(life, 'theirs');
+  assert.deepEqual((after.here.desk.top!.options as { lines: string[] }).lines, lines);
+  after.here.desk.top!.answers(null);
+  after.waits(0.2);
+  assert.equal(after.here.desk.lies.length, 0, 'you have put it back');
 });
 
 test('a box with four sentences', () => {
