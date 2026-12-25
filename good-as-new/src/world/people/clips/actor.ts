@@ -19,7 +19,7 @@
 import type { Vector3 } from 'three';
 import type { Expression, Feeling } from '../face.ts';
 import type { Mouth } from '../puppet-mesh.ts';
-import { ahead, between, yawOf } from '../puppet-moves.ts';
+import { ahead, between, Path, yawOf } from '../puppet-moves.ts';
 import type { Seat } from '../puppet-moves.ts';
 import { POSES } from '../puppet-poses.ts';
 import type { Pose, PoseName } from '../puppet-poses.ts';
@@ -51,6 +51,18 @@ export interface Args {
   readonly how?: string;
   readonly much?: number;
 }
+/** Metres more than that nobody goes round somebody who only has to step aside. */
+const LONG_WAY = 2.2;
+/** Poses that it takes to get past somebody who has made room. */
+const PASSES = 36;
+/** Metres between two people. Nearer than that, one walks through the other. */
+const SHOULDERS = 0.42;
+/** Metres on the floor. */
+const apart = (a: Vector3, b: Vector3): number => Math.hypot(a.x - b.x, a.z - b.z);
+/** Poses that he thinks ahead, and metres at which two ways count as one. */
+const AHEAD = 18;
+const CROSSES = 0.5;
+
 export interface Clip {
   readonly layers: readonly Layer[];
   readonly script: (a: Actor, args: Args) => Script;
@@ -82,11 +94,19 @@ export interface Met {
 }
 /** Ways for somebody (`who` is the `Person` himself): `Ways` in `walk.ts`. */
 export interface Paths {
-  way(who: unknown, from: Vector3, to: Vector3, round?: boolean): readonly Vector3[];
+  way(who: unknown, from: Vector3, to: Vector3, round?: boolean, past?: boolean): readonly Vector3[];
   free(who: unknown, place: Vector3): boolean;
-  ahead(who: unknown, from: Vector3, yaw: number): Met | null;
+  ahead(who: unknown, from: Vector3, yaw: number, past?: boolean): Met | null;
+  walks_by(who: unknown, from: Vector3): number;
+  into(who: unknown, points: readonly Vector3[]): Met | null;
+  walking(who: unknown): readonly { readonly who: unknown; readonly at: Vector3; readonly first: boolean }[];
   nook(who: unknown, from: Vector3, comes: Vector3): Vector3 | null;
   aside(who: unknown, from: Vector3): Vector3 | null;
+  asks(who: unknown, other: unknown, line: readonly Vector3[]): void;
+  makes_room(who: unknown, from: Vector3): { readonly at: Vector3; readonly for: unknown } | null;
+  fits(x: number, z: number): boolean;
+  /** Where you stand; null while you walk about, or are under a car. */
+  stood(): Vector3 | null;
 }
 
 export interface Around {
@@ -491,19 +511,49 @@ export class Actor {
       return;
     }
     let taken = false;
+    // Until this pose they have made room for him.
+    let past = 0;
+    let you: Vector3 | null = null;
+    let line: readonly Vector3[] = [];
+    // Whoever the next step would lead into. Not through anybody, whatever it costs: whoever plays the scene has him do it from here in the end.
+    let held = false;
+    const into = (): Met | null => ways.into(stage, [moves.root.clone().setY(0), ...line]);
     const goes = (round: boolean): Vector3 => {
+      you = ways.stood()?.clone() ?? null;
       taken = !ways.free(stage, place);
-      const points = ways.way(stage, moves.root.clone(), place, round);
-      stage.walk(points, yaw);
+      const points = ways.way(stage, moves.root.clone(), place, round, past > 0);
+      line = points;
+      held = into() !== null;
+      if (held) stage.stop();
+      else stage.walk(points, yaw);
       return points.at(-1) as Vector3;
     };
+    yield* this.#waits_for_gap();
+    if (yield* this.#elbows(place)) past = PASSES;
     goes(false);
     yield 1;
     // Whoever is still in the way after that many tries stays there, and so does he.
     let tries = 0;
-    while (this.on && !this.puppet.still) {
-      const met = moves.drive > 0.15 ? ways.ahead(stage, moves.root, moves.yaw) : null;
-      const near = met !== null && met.room < (met.stands ? 0.5 : met.first ? 1.1 : 0.75);
+    const crossing = this.#crossing();
+    while (this.on && (held || !this.puppet.still)) {
+      past--;
+      const wall = into();
+      if (wall !== null && !held) {
+        held = true;
+        stage.stop();
+      } else if (wall === null && held) goes(false);
+      const way = crossing();
+      if (way !== null && tries < 3) {
+        tries++;
+        yield* this.#lets_cross(way);
+        if (this.on) goes(false);
+        yield 1;
+        continue;
+      }
+      const met = wall ?? (moves.drive > 0.15 ? ways.ahead(stage, moves.root, moves.yaw, past > 0) : null);
+      // Whoever goes to somebody has them in front of him all the way, and they aren't in it.
+      const left = Math.hypot(place.x - moves.root.x, place.z - moves.root.z);
+      const near = met !== null && (wall !== null || (met.room < (met.stands ? 0.5 : met.first ? 1.1 : 0.75) && left > met.room + 0.12));
       // Nobody walks up to somebody's back at full speed.
       stage.yields(met === null || met.room > 1.3 ? 1 : 1.2 + 0.45 * (1 - Math.max(0, met.room) / 1.3));
       if (near && tries < 5) {
@@ -511,10 +561,23 @@ export class Actor {
         stage.stop();
         this.glance(() => met.at().setY(1.45), 14);
         yield* this.until(() => this.puppet.still, 14);
-        if (!met.stands) yield* met.first ? this.#lets(met) : this.#goes_first(met);
+        if (!met.stands) {
+          yield* met.first ? this.#lets(met, place) : this.#goes_first(met, place);
+          past = PASSES;
+        } else if (this.#detour(place) > LONG_WAY) {
+          yield* this.#asks(met, place, tries);
+          if (met.who !== 'you') past = PASSES;
+        }
         stage.yields(1);
         if (this.on && goes(true).distanceTo(moves.root) < 0.2) yield* this.hold(this.between(10, 24));
+      } else if (wall !== null) {
+        if (wall.who !== 'you') ways.asks(stage, wall.who, this.#line(place));
+        yield* this.hold(8);
+        if (this.on) goes(true);
       }
+      // You have come to stand somewhere else meanwhile. That one sees from afar, and not when one bumps into you.
+      const stood = ways.stood();
+      if (stood !== null && (you === null || (you as Vector3).distanceTo(stood) > 0.4)) goes(false);
       // Somebody stood where he wants to go, and has left.
       if (taken && ways.free(stage, place)) goes(false);
       yield 1;
@@ -522,14 +585,130 @@ export class Actor {
     stage.yields(1);
   }
 
+  /** Metres by which the way round everybody is longer than the one through them. What is missing at the end of it counts as well. */
+  /** Looks ahead as far as one does in a room full of people: whose way he would cross in a moment, if that one goes first. */
+  #crossing(): () => unknown {
+    const { stage, puppet: { moves: { root } } } = this;
+    const last = new Map<unknown, Vector3>();
+    const from = root.clone();
+    return () => {
+      const mine = root.clone().sub(from).setY(0);
+      from.copy(root);
+      let found: unknown = null;
+      for (const { who, at, first } of stage.around.ways!.walking(stage)) {
+        const was = last.get(who);
+        last.set(who, at);
+        if (was === undefined || !first || mine.length() < 0.02) continue;
+        const [far, nearer] = [at.clone().sub(root).setY(0), at.clone().sub(was).sub(mine)];
+        const poses = -far.dot(nearer) / Math.max(1e-6, nearer.lengthSq());
+        if (poses > 0 && poses < AHEAD && far.length() < 3 && far.addScaledVector(nearer, poses).length() < CROSSES) found = who;
+      }
+      return found;
+    };
+  }
+
+  /** Stands and watches the other one go by. */
+  *#lets_cross(who: unknown): Script {
+    const { stage, puppet: { moves: { root } } } = this;
+    const at = (): Vector3 | undefined => stage.around.ways!.walking(stage).find((one) => one.who === who)?.at;
+    stage.stop();
+    this.glance(() => (at() ?? root.clone()).setY(1.45), 12);
+    let far = Infinity;
+    yield* this.until(() => {
+      const now = at()?.distanceTo(root) ?? Infinity;
+      const goes = now > far + 0.01 || now === Infinity;
+      far = now;
+      return goes;
+    }, 30);
+  }
+
+  /** Nobody steps out in front of somebody who is coming this way. Two seconds, and then he has to look out himself. */
+  *#waits_for_gap(): Script {
+    const { stage, puppet: { moves: { root } } } = this;
+    let far = Infinity;
+    yield* this.until(() => {
+      const now = stage.around.ways!.walks_by(stage, root);
+      const comes = now < Infinity && (far === Infinity || now < far - 0.01);
+      far = now;
+      return !comes;
+    }, 24);
+  }
+
+  /** Somebody stands right before him. He asks first, and doesn't set out into their arms. */
+  *#elbows(place: Vector3): Generator<number, boolean, void> {
+    const { stage, puppet: { moves: { root } } } = this;
+    const ways = stage.around.ways!;
+    const line = new Path([root.clone().setY(0), ...ways.way(stage, root.clone(), place)]);
+    if (line.length < 0.4) return false;
+    const yaw = yawOf(line.at(0.4).sub(root).setY(0));
+    const met = ways.ahead(stage, root, yaw);
+    if (met === null || met.who === 'you' || met.room > 0.12) return false;
+    // Side by side isn't in the way.
+    const at = met.at().setY(0);
+    if (![0.2, 0.4, 0.6, 0.8].some((far) => line.at(Math.min(far, line.length)).distanceTo(at) < SHOULDERS)) return false;
+    ways.asks(stage, met.who, this.#line(place));
+    this.glance(() => met.at().setY(1.45), 14);
+    yield* this.until(() => {
+      const now = ways.ahead(stage, root, yaw);
+      return now === null || now.who !== met.who || now.room > 0.3;
+    }, 36);
+    return true;
+  }
+
+  #detour(place: Vector3): number {
+    const { stage, puppet: { moves: { root } } } = this;
+    const long = (points: readonly Vector3[]): number => {
+      let [sum, last] = [0, root];
+      for (const point of points) [sum, last] = [sum + last.distanceTo(point), point];
+      return sum + 4 * last.distanceTo(place);
+    };
+    const { ways } = stage.around;
+    return ways === undefined ? 0 : long(ways.way(stage, root.clone(), place, true)) - long(ways.way(stage, root.clone(), place));
+  }
+
+  /** "May I?" With the eyebrows, and a hand that says where to. Whoever stands there makes room, and you do if you like. */
+  *#asks(met: Met, place: Vector3, tries: number): Script {
+    const { stage, puppet: { moves } } = this;
+    const { ways } = stage.around;
+    const you = met.who === 'you';
+    this.glance(() => met.at().setY(1.5), 30);
+    this.mien({ brows: [0.9, 0.9], lids: [0.2, 0.2] }, { over: 3 });
+    this.hit({ head: [-7, 0, 5] }, { long: 1.5, at: 2 });
+    if (!you) ways?.asks(stage, met.who, this.#line(place));
+    const side = this.free(this.right) ? this.right : this.left;
+    if (tries > 1 && this.free(side)) this.hand(side, { from: 'waist', at: [20, 10, 26], fingers: [0.5, 0, 0.8], palm: [0, 1, 0.2], elbow: [0.9, -0.8, -0.2], grip: 'open' }, { over: 5, at: 2 });
+    const { yaw } = moves;
+    yield 6;
+    // Whoever plays has all the time in the world, and he hasn't.
+    yield* this.until(() => {
+      const now = ways?.ahead(stage, moves.root, yaw) ?? null;
+      return now === null || now.who !== met.who || now.room > 0.9;
+    }, you ? 30 : 54);
+    this.mien({ brows: [0, 0], lids: [0, 0] }, { over: 5 });
+    if (tries > 1) this.hand(side, null, { over: 7 });
+  }
+
+  /** From where he is to where he wants to go, as if nobody were there. */
+  #line(place: Vector3): Vector3[] {
+    const { stage, puppet: { moves: { root } } } = this;
+    return [root.clone(), ...stage.around.ways?.way(stage, root.clone(), place) ?? [place]];
+  }
+
   /** Somebody comes the other way. He makes room, looks at him, and waits until he has passed. */
-  *#lets(met: Met): Script {
+  *#lets(met: Met, place: Vector3): Script {
     const { stage, puppet: { moves } } = this;
     const { ways } = stage.around;
     const { yaw } = moves;
-    const nook = ways?.nook(stage, moves.root, met.at()) ?? null;
-    if (nook !== null) {
-      stage.walk([nook], yaw);
+    let nook = ways?.nook(stage, moves.root, met.at()) ?? null;
+    // Between a wall and a car there is nothing beside one. Then it has to be the end of the passage.
+    for (let i = 0; nook === null && i < 5; i++) {
+      yield 1;
+      nook = ways?.makes_room(stage, moves.root)?.at ?? null;
+    }
+    // And whoever has a wall behind him asks the other one.
+    if (nook === null) ways?.asks(stage, met.who, this.#line(place));
+    else {
+      stage.walk(ways!.way(stage, moves.root.clone(), nook), yaw);
       yield 2;
       this.glance(() => met.at().setY(1.45), 16);
     }
@@ -541,24 +720,43 @@ export class Actor {
       yield 20;
       this.hand(side, null, { over: 8 });
     }
-    // Five seconds, then somebody else has to be the clever one.
+    // Four seconds, then somebody else has to be the clever one.
     const way = ahead(yaw);
-    yield* this.until(() => {
+    yield* this.#until_past(met, () => {
       const from = met.at().sub(moves.root).setY(0);
       return from.dot(way) < -0.25 || from.length() > 2.2;
-    }, 60);
+    }, 46);
     yield* this.until(() => this.puppet.still, 10);
   }
 
   /** The other one is just making room. One lets him finish. */
-  *#goes_first(met: Met): Script {
-    const { ways } = this.stage.around;
-    const { root, yaw } = this.puppet.moves;
+  *#goes_first(met: Met, place: Vector3): Script {
+    const { stage, puppet: { moves } } = this;
+    const { ways } = stage.around;
+    const { root, yaw } = moves;
     this.hit({ head: [-5, 0, 2] }, { long: 1.5, at: 4 });
+    if (met.who !== 'you') ways?.asks(stage, met.who, this.#line(place));
     yield* this.until(() => {
-      const now = ways?.ahead(this.stage, root, yaw) ?? null;
+      const now = ways?.ahead(stage, root, yaw) ?? null;
       return now === null || now.who !== met.who || now.stands;
     }, 40);
+    // He has nowhere to go to. Then it is the other way round.
+    const back = ways?.makes_room(stage, root) ?? null;
+    if (back === null) return;
+    stage.walk(ways!.way(stage, root.clone(), back.at), yaw);
+    yield* this.until(() => this.puppet.still, 60);
+    yield* this.#until_past(met, () => met.at().distanceTo(root) > 2, 60);
+  }
+
+  /** Until the other one is by, or has stood there for a second and doesn't want to go anywhere. */
+  *#until_past(met: Met, is: () => boolean, most: number): Script {
+    let [last, stands] = [met.at(), 0];
+    yield* this.until(() => {
+      const now = met.at();
+      stands = apart(now, last) < 0.02 ? stands + 1 : 0;
+      last = now;
+      return stands > 12 || is();
+    }, most);
   }
 
   *turn(yaw: number): Script {
@@ -567,6 +765,7 @@ export class Actor {
 
   /** Turned to it so that it lies `off` degrees to his left. Nobody shuffles for a few degrees. */
   *face(at: At | Vector3, off = 0, least = 24): Script {
+    if (this.sits) return;
     const to = (typeof at === 'string' || Array.isArray(at) ? this.where(at as At) : (at as Vector3).clone()).sub(this.puppet.moves.root);
     const yaw = yawOf(to) - off;
     if (Math.abs(between(this.puppet.moves.yaw, yaw)) > least) yield* this.turn(yaw);

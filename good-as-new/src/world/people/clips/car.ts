@@ -106,7 +106,7 @@ const hayri: Listener = {
     a.bend({ head: [2, 0, 4] }, { over: 6 });
     yield seconds(1.2);
     // That can't be. The other ear.
-    a.look(inside ? 'car.wheel_front' : 'car.bonnet');
+    a.look(inside ? 'car.wheel fl' : 'car.bonnet');
     a.bend(inside ? { waist: [-2, 9, 19], chest: [-6, 10, 18], head: [-4, 12, -9] } : { head: [-1, -10, -9] }, { over: 9, exact: true });
     a.mien({ knit: [0.4, 0.4], brows: [0.1, 0.1], lids: [-0.35, -0.35] }, { over: 5 });
     yield seconds(2);

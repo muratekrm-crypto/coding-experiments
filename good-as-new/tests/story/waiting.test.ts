@@ -1,6 +1,7 @@
 /** Three people wait for ten minutes, and nobody who watches them finds out how they work. */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { stillAt } from '../../src/world/scenes/cast/patience.ts';
 import { plays, TEMPERS } from '../../tools/story/players.ts';
 import { Stage } from '../../tools/story/stage.ts';
 
@@ -62,5 +63,49 @@ describe('ten minutes of waiting', () => {
       return (process.cpuUsage().user - user) / 1000;
     }));
     assert.ok(cost < 1000, `${cost} ms`);
+  });
+});
+
+describe('the first morning', () => {
+  /** What else is going on in that moment: nothing, you stand too close, or you have only just come back to the game. */
+  for (const also of ['', ', however close you stand', ', and be it the first thing you do']) it(`is over for him when his car has been let go${also}`, () => {
+    const [near, back] = [also.includes('close'), also.includes('first')];
+    const stage = new Stage(1);
+    const { director, game } = stage;
+    // Whoever only waits for you has time for something else.
+    const tells = (): boolean => director.story.runs.some(({ id, step }) => id === 'first light' && step === (near || back ? 'the key' : 'he tells it'));
+    stage.begin();
+    for (let i = 0; i < 4; i++) stage.do('pull the chain');
+    for (let i = 0; i < 400 && !tells(); i++) stage.pass(1);
+    assert.ok(tells(), 'he tells what it does');
+    if (near) {
+      // Another scene, on top of the one he is in.
+      stage.you({ type: 'you.crowds', who: 'hayri' });
+      stage.pass(0.5);
+      assert.ok(director.story.runs.some(({ id }) => id === 'too close'), 'he minds');
+    }
+    if (back) {
+      stage.you({ type: 'you.wakes' });
+      stage.pass(0.5);
+      assert.ok(director.story.runs.some(({ id }) => id === 'you are back: sabri'), 'the old man looks up');
+    }
+    // In the shop all of this is one moment: he is let go, the clock jumps, and the next one is on his way.
+    const heard: Parameters<typeof director.hear>[0][number][] = [];
+    const pass = stage.pass;
+    Object.assign(director, { hear: (events: typeof heard) => heard.push(...events) });
+    Object.assign(stage, { pass: () => {} });
+    game.dispatch({ type: 'job.hand', job: game.state.jobs[0]!.id, say: 'free' });
+    game.tick(1 / 60);
+    Object.assign(stage, { pass });
+    delete (director as Partial<typeof director>).hear;
+    director.hear(heard);
+    assert.ok(heard.some(({ type }) => type === 'day.arrives'), 'the next one comes');
+    const from = director.story.now;
+    // Sabri takes his time, as he does where one sees him.
+    while (director.story.bodies['hayri']?.now.does !== 'hayri.gets in' && director.story.now - from < 60) {
+      if (back && director.story.now - from < 5) stillAt(director.story, 'sabri', 1);
+      stage.pass(0.25);
+    }
+    assert.ok(director.story.now - from < 20, `he gets in after ${director.story.now - from} s`);
   });
 });

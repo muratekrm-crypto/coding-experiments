@@ -56,6 +56,7 @@ interface Now {
   /** The hand that works, and the other one if it has anything to do. */
   readonly main: Side;
   readonly spare: Side | null;
+  readonly works: Hand;
   /** His hat is the wheel. */
   readonly driven: boolean;
   readonly big: number;
@@ -76,6 +77,8 @@ interface Doing {
   readonly mouth: readonly [Mouth, number] | readonly [Mouth, number, Mouth, number];
   /** Between two beats. */
   readonly shut?: Mouth;
+  /** The body doesn't come down between two beats. */
+  readonly stays?: true;
   readonly ready: Picture;
   readonly key: Picture;
   /** A steering wheel: whoever has a hat in his hands takes that. */
@@ -156,20 +159,26 @@ const NOISES: Readonly<Record<string, Doing>> = {
       least: { main: { ready: spot([18, 4, 22], [-0.1, 0.85, 0.5], [-1, 0, 0], 'fist'), key: spot([16, -7, 31], [-0.15, 0.1, 1], [-1, 0, 0], 'fist') } },
     },
   },
-  /** *Cıyk*: a thread that is pulled out of the belly of the thing, up and away over the head, and the other hand has its end. */
+  /**
+   * *Cıyk*: high and thin, so nothing about it is big. Lips pulled wide over shut teeth, a thread drawn out between
+   * two fingers, a little further with every beat, and he is up on his toes and stays there.
+   */
   squeal: {
     mouth: ['ciyk', 9],
-    ready: { back: { waist: [-6, -3, 0], chest: [-6, 0, 0], neck: [-3, 0, 0], head: [3, 0, 0], shift: [0, -5, 0], shoulders: [1, 1, 1] }, face: CALM },
-    key: { back: { waist: [6, 0, -4], chest: [7, 0, -5], neck: [4, 0, -3], head: [6, 0, 9], shift: [1.5, 5, 0], shoulders: [8, 5, 0], heels: 24 }, face: SCREWED },
+    stays: true,
+    ready: { back: { waist: [-5, -2, 0], chest: [-4, 0, 0], neck: [-3, 0, 0], head: [2, 0, 0], shift: [0, -4, 0], shoulders: [1, 1, 1] }, face: CALM },
+    key: { back: { waist: [2, 0, -1], chest: [4, 0, -2], neck: [3, 0, 0], head: [-3, 0, 8], shift: [0, 5, 0], shoulders: [9, 9, 1], heels: 26 }, face: SCREWED },
     hands: {
-      show: {
-        main: { ready: PINCHED([4, -23, 24]), key: spot([33, 37, 16], [0.3, 0.9, 0.1], [-0.7, 0, 0.6], 'pinch', [1, -0.3, 0]) },
-        spare: { ready: PINCHED([4, -25, 25]), key: spot([19, -31, 14], [-0.1, -0.7, 0.7], [-0.7, 0.1, -0.6], 'pinch') },
-      },
-      shy: { main: { ready: PINCHED([4, -20, 23]), key: spot([39, 15, 18], [0.45, 0.8, 0.3], [-0.6, 0.1, 0.7], 'pinch', [1, -0.6, 0]) } },
-      least: { main: { ready: PINCHED([2, -18, 22]), key: spot([33, 6, 22], [0.35, 0.6, 0.7], [-0.7, 0.2, -0.2], 'pinch') } },
+      show: { main: { ready: PINCHED([3, -9, 25]), key: PINCHED([31, 1, 21]) }, spare: { ready: PINCHED([3, -10, 26]), key: PINCHED([9, -13, 25]) } },
+      shy: { main: { ready: PINCHED([3, -14, 22]), key: PINCHED([27, 0, 21]) }, spare: { ready: PINCHED([3, -14, 23]), key: PINCHED([5, -15, 23]) } },
+      least: { main: { ready: PINCHED([4, -16, 23]), key: PINCHED([22, -8, 24]) } },
     },
-    goes: ({ a, main, t, up }) => nudged(a, main, [-7 * (1 - up), -13 * (1 - up) + (t % 2 === 0 ? 0.6 : -0.6), 4 * (1 - up)]),
+    // It never springs back: a thread that is drawn out stays drawn out, and trembles.
+    goes: ({ a, main, n, t, up, works }) => {
+      const left = 0.62 ** (n + up);
+      const [x, y, z] = [0, 1, 2].map((i) => ((works.ready.at[i] as number) - (works.key.at[i] as number)) * left) as unknown as Out;
+      nudged(a, main, [x, y + (t % 2 === 0 ? 0.5 : -0.5) * up, z]);
+    },
   },
   /** *Hırrr*: somebody holds on to a wheel, and the whole car growls under him. */
   growl: {
@@ -443,6 +452,8 @@ const noise: Clip = clip(['body', 'hands', 'face', 'eyes'], function* (a, { how 
     a.hand(main, works.ready, { over: 5, how: 'wind' });
     if (spare !== null) a.hand(spare, (helps as Hand).ready, { over: 5.5, how: 'wind' });
     else if (hat) a.hand(other(main), HAT, { over: 5 });
+    // An arm that nobody sees is one that somebody misses.
+    else a.hand(other(main), a.sits ? 'knee' : 'hip', { over: 6 });
   }
   const picture = (share: number): void => {
     a.follow(mixed(doing.ready.back, doing.key.back, share, big, main));
@@ -490,14 +501,14 @@ const noise: Clip = clip(['body', 'hands', 'face', 'eyes'], function* (a, { how 
         }
         if (style === 'shy') a.look(aside(a));
       }
-      picture(up);
+      picture(doing.stays === true && n > 0 ? Math.max(up, 0.85) : up);
       // Between two beats a hand goes back towards where it came from, by half.
       const back = (hand: Hand): Out => [0, 1, 2].map((i) => ((hand.ready.at[i] as number) - (hand.key.at[i] as number)) * (1 - up) * 0.55) as unknown as Out;
       if (doing.goes === undefined) {
         nudged(a, main, back(works));
         if (spare !== null) nudged(a, spare, back(helps as Hand));
       }
-      doing.goes?.({ a, main, spare, driven, big, t: Math.floor(soon - first), up, n, much: beats[n]?.stress ?? 1, strikes, pitch: now?.pitch ?? 8 });
+      doing.goes?.({ a, main, spare, works, driven, big, t: Math.floor(soon - first), up, n, much: beats[n]?.stress ?? 1, strikes, pitch: now?.pitch ?? 8 });
       was = n;
     }
     const odd = Math.floor(t) % 2 === 1;

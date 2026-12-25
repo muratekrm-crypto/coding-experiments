@@ -25,6 +25,7 @@ import { Models } from '../render/model.ts';
 import type { Stage } from '../render/stage.ts';
 import { Chain, UP } from '../shop/chain.ts';
 import { Ground } from '../shop/ground.ts';
+import type { Subtitles } from '../../ui/papers/subtitles.ts';
 import type { Gate } from '../shop/ground.ts';
 import { isDark, lightAt } from '../shop/hours.ts';
 import type { Weather } from '../shop/hours.ts';
@@ -96,6 +97,8 @@ export class Shop implements Scene {
   readonly stage: Stage;
   readonly sound: AudioGraph;
   readonly foley: Foley;
+  /** What somebody says, on paper. */
+  readonly subtitles: Subtitles;
   readonly models: Models;
   readonly room: Room;
   readonly ground: Ground;
@@ -133,6 +136,8 @@ export class Shop implements Scene {
   readonly #play: Play;
   readonly #swings: readonly Swing[];
   readonly #parts = new Map<string, Part>();
+  /** Whatever comes when it is there. Nobody waits for it, but a script that wants to see it. */
+  readonly soon: Promise<void>[] = [];
   /** What a save knew of parts that are still on their way. */
   #kept: Readonly<Record<string, unknown>> = {};
   /** Whoever has come by the side door. */
@@ -165,8 +170,8 @@ export class Shop implements Scene {
   }
 
   private constructor(kit: SceneKit, models: Models, room: Room, play: Play) {
-    const { stage, input, controls, sound, foley } = kit;
-    [this.stage, this.sound, this.foley, this.models, this.room] = [stage, sound, foley, models, room];
+    const { stage, input, controls, sound, foley, subtitles } = kit;
+    [this.stage, this.sound, this.foley, this.models, this.room, this.subtitles] = [stage, sound, foley, models, room, subtitles];
     this.#play = play;
     this.light = stage.light;
     this.game = createGame(play.content, 1);
@@ -245,7 +250,7 @@ export class Shop implements Scene {
     void cars.loadTruck();
     for (const [name, make] of Object.entries(PARTS)) {
       const part = make(this);
-      if (part instanceof Promise) void part.then((one) => this.#join(name, one));
+      if (part instanceof Promise) this.soon.push(part.then((one) => this.#join(name, one)));
       else this.#join(name, part);
     }
   }
@@ -297,6 +302,11 @@ export class Shop implements Scene {
     const thing = this.things.get(name);
     if (thing === undefined) throw new Error(`There is no "${name}" to use, only ${this.things.names.join(', ')}`);
     thing.use(this.player.pointer.ray());
+  }
+
+  /** Opened by the side door: one car, and nobody who tells a story about it. */
+  get alone(): boolean {
+    return this.#play.visit !== null;
   }
 
   get lamps(): readonly LampName[] {

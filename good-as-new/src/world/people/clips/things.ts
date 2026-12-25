@@ -3,7 +3,7 @@
  * person's pack (a hat that is held, the same hat worn, a notebook in a pocket), the small rest is
  * made here. A clip only says `take`, `put`, `wear`.
  */
-import { Box3, Matrix3, Matrix4, Mesh, Object3D, Vector3 } from 'three';
+import { Box3, Euler, Matrix3, Matrix4, Mesh, Object3D, Quaternion, Vector3 } from 'three';
 import type { BufferGeometry } from 'three';
 import { all, ball, block, cut, patch, ring, tube, turned } from '../../corner/shape.ts';
 import type { P2, Shape } from '../../corner/shape.ts';
@@ -25,7 +25,8 @@ const SEWN = {
 type Sewn = { readonly held: readonly string[]; readonly worn: string | null };
 type SewnName = keyof typeof SEWN;
 
-export const THING_NAMES = ['hat', 'cap', 'notebook', 'pencil', 'chalk', 'tea', 'key', 'seed', 'seeds', 'notes', 'rag', 'part'] as const;
+export const THING_NAMES = ['hat', 'cap', 'notebook', 'pencil', 'chalk', 'tea', 'key', 'seed', 'seeds', 'notes', 'rag', 'part',
+  'hanky', 'thermos', 'lid', 'newspaper', 'rod', 'broom', 'tray', 'spanner', 'wire', 'watch', 'coin', 'bread', 'apple', 'spoon', 'card'] as const;
 export type ThingName = (typeof THING_NAMES)[number];
 /** `spun`: how far it has gone round in that hand, degrees. `from`: only up there until this hand is free again. */
 type State = { is: 'held'; side: Side; spun?: number } | { is: 'worn'; from?: Side } | { is: 'left'; at: readonly [number, number, number]; yaw: number } | { is: 'gone' };
@@ -41,6 +42,8 @@ export type Maker = (name: ThingName) => Object3D | null;
 const LOOSE: ReadonlySet<string> = new Set(['held.beads', ...Object.values(SEWN).flatMap(({ held, worn }) => [...held, ...(worn === null ? [] : [worn])])]);
 export const isLoose = (node: string): boolean => LOOSE.has(node) || LOOSE.has(node.slice(0, Math.max(0, node.lastIndexOf('.'))));
 
+const [TURN, HAND] = [new Euler(), new Quaternion()];
+
 export class Things {
   readonly #puppet: Puppet;
   readonly #make: Maker;
@@ -49,6 +52,7 @@ export class Things {
   readonly #meshes = new Map<string, Object3D>();
   readonly #discs = new Map<BufferGeometry, Disc>();
   readonly #now = new Map<ThingName, State>();
+  #swing = 0;
   /** Where a hand has taken it from. */
   readonly #home = new Map<ThingName, State>();
 
@@ -86,6 +90,11 @@ export class Things {
     return null;
   }
 
+  /** What he has put down somewhere, and where. */
+  *lying(): Generator<readonly [ThingName, readonly [number, number, number]]> {
+    for (const [name, now] of this.#now) if (now.is === 'left') yield [name, now.at];
+  }
+
   hold(thing: ThingName, side: Side): void {
     const before = this.#now.get(thing) ?? { is: 'gone' };
     if (before.is !== 'held') this.#home.set(thing, before);
@@ -121,6 +130,20 @@ export class Things {
     const { middle, axis } = this.#discOf(mesh.geometry);
     mesh.quaternion.setFromAxisAngle(axis, ((now.spun ?? 0) * Math.PI) / 180);
     mesh.position.copy(middle).sub(middle.clone().applyQuaternion(mesh.quaternion));
+  }
+
+  /** What hangs on a hand hangs straight down, whatever that hand does, and swings a little after somebody who walks. */
+  settle(poses: number, drive: number): void {
+    const now = this.#now.get('tray');
+    if (now?.is !== 'held') return;
+    const mesh = this.#shown('tray', now);
+    if (mesh === null || mesh.parent === null) return;
+    this.#swing += poses;
+    const { yaw } = this.#puppet.moves;
+    TURN.set(Math.sin(this.#swing * 0.55) * 0.1 * drive, (yaw * Math.PI) / 180, Math.cos(this.#swing * 0.4) * 0.05 * drive, 'YXZ');
+    mesh.parent.updateWorldMatrix(true, false);
+    mesh.quaternion.setFromEuler(TURN).premultiply(mesh.parent.getWorldQuaternion(HAND).invert());
+    mesh.scale.set(1, 1, 1);
   }
 
   wear(thing: ThingName): void {
@@ -353,6 +376,76 @@ function shapeOf(name: ThingName): Shape | null {
         const fold = Math.cos(x * 6.5 + v * 1.4) * 0.016 * (0.3 + v);
         return [x * (0.022 + 0.075 * v) + 0.01 * Math.sin(v * 5), 0.03 - y * 0.2 - 0.03 * Math.abs(x) * v, -0.012 + fold + 0.012 * Math.sin(x * 3)];
       }).smooth().of('weave', 'rag_red').wear((p, _n, mask) => { mask[3] = Math.max(0, 0.7 * Math.sin(p[0] * 40 + p[1] * 23)); });
+    case 'hanky':
+      return patch(10, 10, (v, u) => {
+        const x = (u - 0.5) * 2;
+        return [x * (0.016 + 0.06 * v) + 0.008 * Math.sin(v * 6), 0.02 - v * 0.15 - 0.025 * Math.abs(x) * v, -0.004 + Math.cos(x * 5.5 + v * 1.2) * 0.013 * (0.3 + v)];
+      }).smooth().of('weave', 'white');
+    case 'thermos':
+      // Its shoulders and the thread for the lid look out of the fist at the top.
+      return all(turned([[0.002, 0], [0.033, 0.001], [0.036, 0.008], [0.036, 0.018]], { segments: 22 }).of('chrome', 'steel'),
+        turned([[0.0362, 0.018], [0.0366, 0.1], [0.0362, 0.2]], { segments: 22 }).of('vinyl', 'sour_cherry'),
+        turned([[0.0362, 0.2], [0.034, 0.212], [0.024, 0.228], [0.021, 0.232], [0.021, 0.252], [0.013, 0.258], [0.001, 0.258]], { segments: 22 }).of('chrome', 'steel')).at(-0.038, -0.13, 0.034);
+    case 'lid':
+      // A cup with a handle: who drinks from it, and which way that looks, is a matter of manners.
+      return all(turned([[0.001, 0.003], [0.025, 0.001], [0.029, 0.007], [0.034, 0.056], [0.0322, 0.057], [0.0275, 0.009], [0.001, 0.007]], { segments: 22 }).of('vinyl', 'cream'),
+        tube([[0.03, 0.046, 0], [0.05, 0.043, 0], [0.051, 0.022, 0], [0.028, 0.014, 0]], 0.0036, { segments: 7, steps: 6 }).of('vinyl', 'cream')).at(-ROUND - 0.004, -0.024, ROUND);
+    case 'newspaper': {
+      // Four pages, the fold in the middle, held at its left edge. The other hand has the other edge.
+      const [wide, high] = [0.4, 0.33];
+      const sheet = patch(8, 18, (v, u) => {
+        const fold = Math.abs(u - 0.5) * 2;
+        return [-u * wide, (v - 0.36) * high, 0.012 + 0.03 * fold ** 1.5 - 0.05 + 0.006 * Math.sin(v * 5 + u * 9)];
+      }).smooth().of('paper', 'paper');
+      const lines = [0.03, 0.53].flatMap((from) => Array.from({ length: 9 }, (_, i) => {
+        const head = i === 8;
+        const [w, x] = [wide * (head ? 0.4 : 0.42 - (i % 4) * 0.02), -wide * (from + 0.22)];
+        const fold = Math.abs(-x / wide - 0.5) * 2;
+        return [-1, 1].map((side) => block(w, head ? 0.02 : 0.004, 0.0004, { round: 0, bow: 0 }).of('paper', 'ink').at(x, (0.09 + i * 0.1 - 0.36) * high, 0.012 + 0.03 * fold ** 1.5 - 0.05 + side * 0.006, 0, 0, 0));
+      }).flat());
+      return all(sheet, ...lines);
+    }
+    case 'rod':
+      // A steel rod with a wooden end, as long as a forearm: that end belongs behind an ear.
+      return all(turned([[0.0004, 0], [0.004, 0.003], [0.0052, 0.012], [0.0052, 0.4], [0.001, 0.401]], { segments: 10 }).of('chrome', 'steel').at(-0.02, -0.4, 0.028),
+        turned([[0.001, 0], [0.0075, 0.002], [0.0085, 0.03], [0.012, 0.055], [0.0135, 0.064], [0.0125, 0.072], [0.001, 0.075]], { segments: 14 }).of('wood_painted', 'walnut').at(-0.02, -0.02, 0.028));
+    case 'broom':
+      return all(turned([[0.001, 0], [0.0125, 0.003], [0.0125, 1.12], [0.001, 1.125]], { segments: 10 }).of('wood_painted', 'pine').at(-0.026, -0.86, 0.028),
+        block(0.3, 0.05, 0.05, { round: 0.012 }).of('wood_painted', 'red').at(-0.026, -0.86, 0.028),
+        ...Array.from({ length: 7 }, (_, i) => block(0.04, 0.09, 0.046, { round: 0.004, bow: 0.006 }).of('weave', 'olive').at(-0.026 + (i - 3) * 0.042, -0.925, 0.028, 0, 0, (i - 3) * -2.4)));
+    case 'tray': {
+      // Three chains and a ring that hangs on a finger. Five glasses, and none of them has ever gone over.
+      const [low, wide] = [-0.36, 0.15];
+      const glasses = [0, 1, 2, 3, 4].map((i) => [Math.cos(i * 1.257 + 0.4) * 0.09, Math.sin(i * 1.257 + 0.4) * 0.09] as const);
+      return all(
+        turned([[0.001, 0], [wide - 0.008, 0.001], [wide, 0.012], [wide + 0.002, 0.018], [wide - 0.004, 0.017], [wide - 0.01, 0.006], [0.001, 0.005]], { segments: 30 }).of('chrome', 'brass').at(0, low, 0),
+        ...[0, 1, 2].map((i) => tube([[Math.cos(i * 2.094) * wide * 0.96, low + 0.014, Math.sin(i * 2.094) * wide * 0.96], [Math.cos(i * 2.094) * wide * 0.42, low * 0.42, Math.sin(i * 2.094) * wide * 0.42], [0, -0.012, 0]], 0.0028, { segments: 6, steps: 6 }).of('chrome', 'brass')),
+        tube([[0.014, 0, 0], [0, 0.014, 0], [-0.014, 0, 0], [0, -0.014, 0]], 0.0028, { segments: 6, steps: 5, loop: true }).of('chrome', 'brass'),
+        ...glasses.flatMap(([x, z]) => [turned(TEA, { segments: 14, round: 0.0008 }).of('lens', 'tea').at(x, low + 0.007, z), turned([[0.0268, 0.099], [0.0285, 0.099], [0.0296, 0.103], [0.0279, 0.103]], { segments: 14 }).of('brass', 'brass').at(x, low + 0.007, z)]),
+      ).at(-0.03, 0, 0.03);
+    }
+    case 'spanner': {
+      const end = (r: number) => cut([...ring(r, 16, 0.55).slice(0, 14), [r * 0.38, -r * 0.42], [-r * 0.15, 0], [r * 0.38, r * 0.42]] as P2[], 0.007, { round: 0.0015 });
+      return all(block(0.014, 0.15, 0.0055, { round: 0.0022, bow: 0 }), end(0.017).at(0, 0.086, 0, 0, 0, 75), end(0.0145).at(0, -0.085, 0, 0, 0, -105)).of('chrome', 'steel').at(-0.026, 0.045, 0.03, 0, 90, 0);
+    }
+    case 'wire':
+      return tube([[0.05, 0, 0], [0.02, 0.003, 0.001], [-0.02, -0.002, 0.002], [-0.055, 0.004, 0], [-0.085, 0.001, 0.003]], 0.0024, { segments: 7, steps: 5 }).of('brass', 'copper').at(...PINCH);
+    case 'watch':
+      return all(turned([[0.001, 0], [0.019, 0.001], [0.0225, 0.005], [0.0225, 0.009], [0.02, 0.0125], [0.001, 0.0125]], { segments: 22 }).of('chrome', 'steel'),
+        turned([[0.001, 0.0128], [0.0185, 0.0128], [0.0185, 0.0132], [0.001, 0.0136]], { segments: 20 }).of('paper', 'cream'),
+        block(0.0014, 0.0006, 0.013, { round: 0, bow: 0 }).of('paper', 'black').at(0, 0.0138, -0.005), block(0.0014, 0.0006, 0.009, { round: 0, bow: 0 }).of('paper', 'black').at(0.003, 0.0138, 0.002, 0, 70, 0),
+        tube([[0, 0.006, 0.0215], [0.006, 0.006, 0.027], [0, 0.006, 0.0325], [-0.006, 0.006, 0.027]], 0.0014, { segments: 6, steps: 4, loop: true }).of('chrome', 'steel')).at(PINCH[0] - 0.012, PINCH[1], PINCH[2], 0, 90, 90);
+    case 'coin':
+      return turned([[0.001, 0], [0.0125, 0], [0.013, 0.0012], [0.0125, 0.0024], [0.001, 0.0024]], { segments: 18 }).of('brass', 'brass').at(PINCH[0] - 0.009, PINCH[1], PINCH[2], 90, 0, 0);
+    case 'bread':
+      // A ring with sesame, and one bite gone already.
+      return tube(Array.from({ length: 11 }, (_, i) => [Math.cos(0.5 + i * 0.53) * 0.043, Math.sin(0.5 + i * 0.53) * 0.043, 0] as const), 0.0125, { segments: 9, steps: 3 }).of('weave', 'oak').at(PINCH[0] - 0.036, PINCH[1] + 0.012, PINCH[2]);
+    case 'apple':
+      return all(turned([[0.001, 0.006], [0.012, 0.001], [0.03, 0.014], [0.0365, 0.034], [0.032, 0.054], [0.018, 0.064], [0.006, 0.0595], [0.001, 0.055]], { segments: 18, round: 0.004 }).of('vinyl', 'red'), tube([[0, 0.056, 0], [0.002, 0.066, 0], [0.006, 0.074, 0]], 0.0016, { segments: 5, steps: 3 }).of('wood_painted', 'walnut')).at(-0.04, -0.03, ROUND);
+    case 'spoon':
+      return all(ball(0.013, 12).scale(1, 0.32, 1.45), tube([[0, 0.001, 0.016], [0, 0.004, 0.05], [0, 0.002, 0.1]], (t) => 0.0024 + 0.0012 * t, { segments: 7, steps: 4 })).of('chrome', 'steel').at(PINCH[0], PINCH[1], PINCH[2] - 0.06, 0, 100, 0);
+    case 'card':
+      return all(block(0.075, 0.105, 0.0012, { round: 0.0004, bow: 0.001 }).of('cardboard', 'cream'), block(0.05, 0.012, 0.0004, { round: 0, bow: 0 }).of('paper', 'red').at(0, 0.03, 0.001)).at(PINCH[0] - 0.02, 0.04, PINCH[2]);
     case 'part':
       return all(turned([[0.004, 0], [0.024, 0.001], [0.026, 0.006], [0.026, 0.03], [0.018, 0.036], [0.018, 0.052], [0.004, 0.054]], { segments: 18 }).of('cast', 'aluminium')).at(-ROUND, -0.024, ROUND);
     default:
