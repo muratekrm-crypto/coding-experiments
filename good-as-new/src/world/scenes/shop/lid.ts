@@ -14,6 +14,7 @@ import type { Verbs } from '../../../hands/verbs/verbs.ts';
 import type { Dock } from '../../camera/docks.ts';
 import type { Player } from '../../camera/player.ts';
 import type { CarView } from '../../car/view.ts';
+import type { Trolley } from '../../shop/trolley.ts';
 import { Clearing } from '../onebolt/clearing.ts';
 import { NOSE as FIRST } from '../onebolt/places.ts';
 
@@ -105,6 +106,7 @@ export class Lid {
   readonly #verbs: Verbs;
   readonly #parts: Parts;
   readonly #player: Player;
+  readonly #trolley: Trolley;
   #view: CarView | null = null;
   #clearing!: Clearing;
   /** What somebody is on their way to do with it. Whoever walks off again leaves it as it is. */
@@ -118,8 +120,8 @@ export class Lid {
   /** Where somebody has leaned in last: there dish and cloth are. */
   #stood = FRONT;
 
-  constructor(verbs: Verbs, parts: Parts) {
-    [this.#verbs, this.#parts, this.#player] = [verbs, parts, verbs.player];
+  constructor(verbs: Verbs, parts: Parts, trolley: Trolley) {
+    [this.#verbs, this.#parts, this.#player, this.#trolley] = [verbs, parts, verbs.player, trolley];
   }
 
   /** Up, and nobody is about to shut it. */
@@ -169,6 +171,7 @@ export class Lid {
   }
 
   step(dt: number): void {
+    if (this.#away) this.#verbs.bench.dish.position.copy(this.#trolley.onTop(ASIDE.clone()));
     const [view, player, clearing, { elsewhere, work }] = [this.#view, this.#player, this.#clearing, this.#verbs];
     if (view === null) return;
     const { dock } = player.rig;
@@ -225,8 +228,6 @@ export class Lid {
       layout.place(what, Math.abs(spin) > 0.8 ? [deep, wide] : [wide, deep], { big: true, hangs: soft });
     }
     if (this.#view !== null) this.#parts.moved();
-    const { bench: { dish } } = this.#verbs;
-    dish.position.copy(ASIDE).applyMatrix4(this.#verbs.surface('trolley'));
-    dish.visible = true;
+    this.#verbs.bench.dish.visible = true;
   }
 }

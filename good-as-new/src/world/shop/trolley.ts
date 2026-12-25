@@ -5,6 +5,8 @@ import type { Ground } from './ground.ts';
 import type { Room } from './room.ts';
 import { boxIn } from './things.ts';
 
+/** Metres from the floor to the cloth on it. */
+const HIGH = 0.792;
 /** Metres from its middle, half way up, to everything of it and on it. */
 const ROUND = 0.75;
 
@@ -22,6 +24,11 @@ export class Trolley {
     this.#box = boxIn(this.#object);
     this.#object.updateMatrix();
     this.#put(this.#object.matrix.clone());
+  }
+
+  /** Something that stands on it, seen from the middle of its top. */
+  onTop(at: Vector3): Vector3 {
+    return at.setY(at.y + HIGH).applyMatrix4(this.#now);
   }
 
   /** On the floor there, as soon as nobody sees it go or come. `atOnce` for what was like that before anybody looked. */

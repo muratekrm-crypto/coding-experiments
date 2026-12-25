@@ -51,8 +51,8 @@ export class Hands {
     this.verbs = new Verbs({ stage, player, foley, rules, packs, models: cars.models, view: null });
     // Whatever else they learn joins them here.
     this.parts = equip(this.verbs);
-    this.lid = new Lid(this.verbs, this.parts);
     this.#trolley = new Trolley(room, ground, stage.camera);
+    this.lid = new Lid(this.verbs, this.parts, this.#trolley);
     this.#meets(null);
   }
 
@@ -133,7 +133,9 @@ export class Hands {
     this.lid.step(dt);
     this.#leans();
     this.verbs.step(dt);
-    this.#trolley.at(this.#beside);
+    // Whoever goes round the car sees nothing of what goes with them, as with dish and cloth.
+    const { dock, way } = this.#shop.player.rig;
+    this.#trolley.at(this.#beside, dock !== null && way !== null);
   }
 
   /** What the rules have said while the hands worked. */
