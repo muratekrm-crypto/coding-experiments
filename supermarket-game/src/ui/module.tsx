@@ -25,6 +25,7 @@ import { writeTokens } from './tokens';
 import { createUi, type UiState } from './ui';
 import { AimLayer } from './world/crosshair';
 import { HudLayer, type HudTime } from './world/hud';
+import { createWordsPlace } from './world/words';
 
 declare module '../test/api' {
   interface TestApi {
@@ -44,6 +45,8 @@ const FONTS_WAIT = 4000;
 export function createInterface(): Module {
   let state: UiState | null = null;
   const place = createRef<HTMLDivElement>();
+  const words = createRef<HTMLDivElement>();
+  const wordsPlace = createWordsPlace();
   const heldRing = createRef<SVGCircleElement>();
   const aimHidden = signal(true);
   const time = signal<HudTime>({ time: '', weekday: '', day: '', news: 0 });
@@ -77,7 +80,6 @@ export function createInterface(): Module {
     if (drawn !== drawnAim && place.current) {
       drawnAim = drawn;
       place.current.style.transform = drawn;
-      place.current.dataset['side'] = free && aim.x > width * 0.7 ? 'left' : 'right';
     }
     if (held.share !== drawnHeld && heldRing.current) {
       drawnHeld = held.share;
@@ -111,7 +113,8 @@ export function createInterface(): Module {
       pages.className = 'ui-pages';
       host.append(pages);
       readClock(ctx);
-      render(<Layers state={made} time={time} shop={shop} aimHidden={aimHidden} place={place} held={heldRing} />, pages);
+      render(<Layers state={made} time={time} shop={shop} aimHidden={aimHidden} place={place} words={words} held={heldRing} />, pages);
+      if (words.current) wordsPlace.watch(words.current);
       measure();
       new ResizeObserver(measure).observe(host);
       watchHints(host);
@@ -134,7 +137,7 @@ export function createInterface(): Module {
 
     tick: readClock,
 
-    frame(ctx) {
+    frame(ctx, dt) {
       if (!state) return;
       // Not `dt`: slips and stamps go on while the game is paused.
       const now = performance.now();
@@ -142,6 +145,7 @@ export function createInterface(): Module {
       last = now;
       readClock(ctx);
       drawAim(state);
+      wordsPlace.frame(state, width, height, dt);
       state.ui.pins.place(width, height);
     },
   };
@@ -153,17 +157,18 @@ interface LayersProps {
   shop: Signal<number>;
   aimHidden: Signal<boolean>;
   place: RefObject<HTMLDivElement | null>;
+  words: RefObject<HTMLDivElement | null>;
   held: RefObject<SVGCircleElement | null>;
 }
 
-function Layers({ state, time, shop, aimHidden, place, held }: LayersProps) {
+function Layers({ state, time, shop, aimHidden, place, words, held }: LayersProps) {
   const { ui, slips, offered, woken } = state;
   return (
     <>
       <div class="layer layer-pins" ref={(layer) => void (layer && ui.pins.mount(layer))} />
       <HudLayer hud={ui.hud} time={time} shop={shop} woken={woken} />
       <TillLayer isAway={ui.pointer.taken.value} />
-      <AimLayer offered={offered} hidden={aimHidden} place={place} held={held} />
+      <AimLayer offered={offered} hidden={aimHidden} place={place} words={words} held={held} />
       <ScreensLayer ui={ui} />
       <SlipsLayer slips={slips} />
       <HintLayer />

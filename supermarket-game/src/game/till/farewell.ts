@@ -1,7 +1,6 @@
 /** What happens once it is paid: change, receipt and slip change hands, the stamp comes down, the bag goes over, and the money into the drawer. */
 import { Matrix4 } from 'three';
 import type { Ctx } from '../../app';
-import { tillRules } from '../../data/tills';
 import type { Goods } from '../../render/goods/types';
 import { secondsTo, type Action } from '../../render/hands/timing';
 import type { Order } from '../../render/hands/types';
@@ -16,6 +15,7 @@ import type { Mine } from './mine';
 import type { Cash } from './money';
 import { GIVEN, goodbyeOf } from './pace';
 import type { Receipt } from './receipt';
+import { sunFor } from './sun';
 import { between } from './theirs';
 
 export interface Farewell {
@@ -41,10 +41,14 @@ export interface Parts {
   mine: Mine;
 }
 
-/** Metres a bag is lifted over the edge of its well. */
+/** Metres between a bag and the counter it is lifted over. */
 const CLEARS = 0.025;
-/** Where it is held out, handles first, in metres of the counter: behind tray and stamp, beside the pencils. For anything further away they bow so deep that their arm hides their face. */
-const HELD = { x: 0.21, y: 0.95, z: 0.3 };
+/** Where it is held out, handles first, in metres of the counter: before the tray, towards them. For anything further away they bow so deep that their arm hides their face. */
+const HELD = { x: 0.17, y: 0.935, z: 0.43 };
+/** Whoever is not taller than this would have an arm before the face up there: they get it over the edge of the counter, and take it below the chin. */
+const SMALL = 1.64;
+/** Metres of the counter, and how far its foot is below the top of their head. */
+const HANDED_DOWN = { x: 0.27, z: 0.61, below: 0.8 };
 
 export function createFarewell({ ctx, desk, bags, cash, drawer, receipt, friend, looks, mine }: Parts): Farewell {
   const matrix = new Matrix4();
@@ -59,24 +63,32 @@ export function createFarewell({ ctx, desk, bags, cash, drawer, receipt, friend,
   }
 
   function send(bag: Bag, customer: number, lands: number, isMine: boolean): void {
-    const place = desk.lay(HELD.x, HELD.y, HELD.z, 0, new Matrix4());
+    const height = ctx.sim.state.bodies[customer]?.height ?? Infinity;
+    const { x, y, z } = height > SMALL ? HELD : { ...HANDED_DOWN, y: height - HANDED_DOWN.below };
+    const place = desk.lay(x, y, z, 0, new Matrix4());
+    const over = desk.lay(HELD.x, HELD.y, HELD.z, 0, new Matrix4());
+    // Over the counter, however far down it goes behind it.
+    const clears = HELD.y + CLEARS - Math.max(bag.mover.place.elements[13] as number, y);
     const [grips, seconds] = [secondsTo('carry', 'grips'), secondsTo('carry', 'lands')];
     handed.set(customer, bag);
     const begins = Math.max(0, lands - seconds);
     later(begins, () => {
       bag.open(false);
-      bag.mover.go({ to: (into) => void into.copy(place), after: grips, seconds: seconds - grips, clears: CLEARS });
+      bag.mover.go({ to: (into) => void into.copy(place), after: grips, seconds: seconds - grips, clears });
     });
-    chore(isMine, begins, 'carry', () => ({ target: () => spotOf(bag.cords(matrix)), to: () => spotOf(bag.cordsAt(place, matrix)), thing: bag.hung }));
+    chore(isMine, begins, 'carry', () => ({ target: () => spotOf(bag.cords(matrix)), to: () => spotOf(bag.cordsAt(place, matrix)), over: () => spotOf(bag.cordsAt(over, matrix)), thing: bag.hung }));
     ctx.view.people?.bringBag(customer, spotOf(place));
   }
 
   return {
     begin(event) {
-      const { customer, by, way, change, returned, instead, service } = event;
+      const { customer, by, way, change, returned, instead } = event;
       const isMine = by === 0;
       const { goods } = ctx.view;
-      const times = goodbyeOf({ way, isPleased: service >= tillRules.customer.pleasedFrom, returned: returned.length, instead: instead.length });
+      const { tills, shoppers } = ctx.sim.state;
+      const visit = tills[desk.id]?.visits.find((one) => one.customer === customer);
+      const sun = visit && sunFor(event, visit, shoppers[customer]);
+      const times = goodbyeOf({ way, isPleased: sun?.isEarned ?? false, returned: returned.length, instead: instead.length });
       const bag = bags.now;
 
       if (isMine) {
@@ -88,10 +100,10 @@ export function createFarewell({ ctx, desk, bags, cash, drawer, receipt, friend,
       receipt.handOver(customer, GIVEN);
 
       if (times.stamp !== null && times.card !== null) {
-        friend.stamp(times.stamp, isMine);
+        friend.stamp(times.stamp, isMine, sun?.why ?? '');
         friend.send(times.card, (into) => void bag.top(into));
         looks.look(customer, 'stamp', 0.45, Math.max(0, times.stamp - 0.2));
-      } else friend.withdraw(customer);
+      } else friend.withdraw(customer, isMine ? sun?.why : undefined);
 
       bag.sell((product) => (goods as Goods).unit(product, 'other', true));
       bags.change(times.bagAgain);

@@ -32,7 +32,8 @@ import type { PointerMode } from './input/pointer';
 import { createActs, type Acts } from './interact/acts';
 import { createAim, type Aimed, type Use } from './interact/aim';
 import { rayThrough, type Ray } from './interact/ray';
-import { createThings, isSame, type Target, type TargetKind } from './interact/things';
+import { outlineOf } from './interact/outline';
+import { createThings, isSame, type AimBox, type Target, type TargetKind } from './interact/things';
 import { createVerbs, type By } from './interact/verbs';
 import { wordsFor } from './interact/words';
 import { peopleNear, remember, type Crowd } from './move/crowd';
@@ -355,6 +356,15 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     ghost.show(carton ? at : null, carton && insideOf(carton));
   }
 
+  /** Where the carton in the hands would stand. */
+  function spotBox(): AimBox | null {
+    const carton = carriedBy(ctx.sim.state, 0);
+    if (!carton || typeof carry.spot !== 'object' || carry.spot === null) return null;
+    const { w, h, d } = insideOf(carton);
+    const { x, y, z, heading } = carry.spot;
+    return { target: null, x, y: y + h / 2, z, heading, halfW: w / 2, halfH: h / 2, halfD: d / 2 };
+  }
+
   function tellInterface(now: Aimed | null, dt: number): void {
     const { ui, view: picture } = partly(ctx);
     const { mouse, pointer, input } = devices;
@@ -372,7 +382,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     if (!ui) return;
     const prompt = said?.card && said.left > SAYS - STAYS ? said.card : promptFor(ctx, target, { things, verbs, bindings: input.bindings, mode, said, isAtWork: atWork > 0 });
     if (said) said.card ??= prompt;
-    ui.prompt(prompt);
+    ui.prompt(prompt, prompt && target && now ? outlineOf(ctx, things, now, target.kind === 'floor' ? spotBox() : null) : null);
     ui.held(acts.share);
     if (mode === 'free') ui.pointer.aim('free', mouse.x, mouse.y);
     else ui.pointer.aim(mode === 'away' ? 'none' : 'locked');

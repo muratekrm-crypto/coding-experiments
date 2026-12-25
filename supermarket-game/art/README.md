@@ -52,7 +52,7 @@ The function runs twice: near (`p.near` is true) and far. In the far run bevels 
 | `folded(line, along, thick)` | Bent sheet metal: rails, trays. |
 | `frame(x, z, section)` | A frame with mitred corners. |
 | `letters(text, x, z, y, height, mat)`, `nameplate(…)` | Printed or `raised=` lettering on a surface that faces the viewer. |
-| `decal(points, way, mat, dim=)` | One flat shape on a surface: print, a hole (`dim=0.15`), a stain. |
+| `decal(points, way, mat, dim=)` | One flat shape on a surface: print, a hole (`dim=0.15`), a stain. `Face.dim` can have one value per corner: the dark line round the foot of what stands on a counter (`furniture/counters/stone.py`). |
 
 Then `slats`, `tongue_groove`, `grid`, `basket`, `cloth`, `surface` for free shapes; `screws`, `foot`, `bar_handle`, `knob`, `hinge`, `bracket`, `hook`, `spring`, `bell`; and for wear `chip`, `nick`, `dent`, `sag`, `flake`. Every block returns a `Part` (or a list) that can be moved: `.at(x, y, z)`, `.turn("z", 90)`, `.mirror("x")`, `.paint(mat, slot)`, `.warp(function)`.
 

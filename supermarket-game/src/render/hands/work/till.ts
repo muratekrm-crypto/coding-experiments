@@ -322,6 +322,7 @@ export const shut = leaning((tools, { target, moves }, hand) => {
 /** A fist around the cords of a bag. It hangs below, and is set down where it belongs. */
 export const carry = leaning((tools, order, hand) => {
   const [from, goes] = [tools.spot(order.target), tools.spot(order.to ?? order.target)];
+  const above = order.over ? tools.spot(order.over) : goes;
   const [grips, lands] = [secondsTo('carry', 'grips'), secondsTo('carry', 'lands')];
   const hold = (goal: Goal, spot: typeof from, lift: number, isOpen: boolean) =>
     putBy(hand, goal, spot.read(), { socket: 'palm', at: [0, 0.011 + lift, 0.006], fingers: [-0.25, -0.12, -0.96], palm: [-0.1, -0.98, 0.14], shape: isOpen ? SHAPES.open : HOOK });
@@ -332,16 +333,19 @@ export const carry = leaning((tools, order, hand) => {
     from.aim({ x, y, z, heading: Math.atan2(out.x, out.z) });
     tools.carry(order, from, 'hangs', hand);
   };
-  /** Straight up until its foot is higher than where it will stand, then over, and down. */
+  /** Straight up until its foot is higher than where it will stand, and than what is `over` it on the way there; then over, and down. */
   const over = (goal: Goal, share: number) => {
     hold(goal, from, 0, false);
     low.copy(goal.at);
     fingers.copy(goal.fingers);
     palm.copy(goal.palm);
     hold(goal, goes, 0, false);
-    const high = Math.max(low.y, goal.at.y) + CLEARS;
-    const across = ease((share - 0.42) / 0.58);
-    const y = low.y + (high - low.y) * ease(share / 0.52) - (high - goal.at.y) * ease((share - 0.68) / 0.32);
+    const deep = Math.max(0, above.read().at.y - goes.read().at.y);
+    const high = Math.max(low.y, goal.at.y + deep) + CLEARS;
+    // It has a long way down on the other side, and sets off for it sooner.
+    const [up, sets, down] = deep > 0 ? [0.4, 0.2, 0.62] : [0.52, 0.42, 0.68];
+    const across = ease((share - sets) / (deep > 0 ? 0.44 : 0.58));
+    const y = low.y + (high - low.y) * ease(share / up) - (high - goal.at.y) * ease((share - down) / (1 - down));
     goal.at.lerpVectors(low, goal.at, across).setY(y);
     goal.fingers.lerpVectors(fingers, goal.fingers, across);
     goal.palm.lerpVectors(palm, goal.palm, across);

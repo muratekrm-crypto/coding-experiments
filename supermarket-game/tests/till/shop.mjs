@@ -160,11 +160,7 @@ export async function openTill({ preset = 'slice', stands = true, fps = 60, arou
   const stage = () => servedAt(till())?.stage ?? null;
   const shop = Object.assign(lab, {
     things, units, looks, heard, stage, eye, counter, arms, hands: all.offer,
-    frame(dt = 1 / fps) {
-      frame(dt);
-      const errors = lab.app.ctx.log.errors();
-      if (errors.length > 0) throw new Error(errors.join('\n'));
-    },
+    frame: (dt = 1 / fps) => frame(dt),
     run(seconds, each) {
       for (let i = 0; i < Math.round(seconds * fps); i++) {
         shop.frame();

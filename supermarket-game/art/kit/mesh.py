@@ -26,7 +26,8 @@ class Face:
           one-step bevel look round.
     sg:   smoothing group; -1 joins every group, two different groups meet in a hard edge.
     patch: faces cut from the same flat surface keep one number.
-    dim:  multiplies the baked openness: below 1 for holes and gaps that are only drawn.
+    dim:  multiplies the baked openness: below 1 for holes and gaps that are only drawn. A list has one for every
+          corner: the line round the foot of something. Such faces are cut already, and get no loops.
     """
 
     __slots__ = ("i", "uv", "mat", "slot", "flags", "rank", "sg", "patch", "n", "tag", "dim")

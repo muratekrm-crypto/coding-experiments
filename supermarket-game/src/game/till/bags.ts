@@ -2,11 +2,12 @@
  * Paper bags: one stands open in the well of the counter and is filled, and one may be on its way to the customer. What is in
  * them are the goods themselves; where each one lies is worked out like in any other basket or bag.
  */
-import { Matrix4 } from 'three';
+import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { ProductId } from '../../data/types';
 import type { Unit } from '../../render/goods/types';
 import type { Movable } from '../../render/hands/types';
-import { BAG, bagShape, Contents, type Lying } from '../../render/people/contents';
+import { Bagful } from '../../render/people/bagful';
+import { bagShape, type Lying } from '../../render/people/contents';
 import { sizeOf } from '../../render/people/things';
 import type { Solid, Solids } from '../../render/solids/solids';
 import type { Desk } from './desk';
@@ -20,9 +21,9 @@ interface Packed {
   lying: Lying | null;
   /** Its place in the bag. */
   readonly own: Matrix4;
-  /** It makes room for others: metres that it is still above that place, and seconds until it has sunk there. */
-  high: number;
-  sinks: number;
+  /** It makes room for others: from here it goes there, and that will take so many seconds. */
+  readonly from: Matrix4;
+  gives: number;
 }
 
 export interface Bag {
@@ -41,7 +42,7 @@ export interface Bag {
   placeOf(packed: Packed, into: Matrix4): Matrix4;
   /** Out of it again. */
   take(unit: number): Ware | null;
-  /** The two cords hang outside while it is filled, and come together when it is lifted. */
+  /** The two cords hang outside while it is filled, and come together when it is lifted: what is in their way sinks. */
   open(isOpen: boolean): void;
   /** The goods are no longer ours: they are counted elsewhere until the customer has the bag. */
   sell(makeUnit: (product: ProductId) => Unit): void;
@@ -55,17 +56,26 @@ const DOWN = 2.85;
 const FOLDS = 0.16;
 /** How much light comes to what finds no place at all, and how long it takes others to make room. */
 const DEEP = 0.4;
-const SINKS = 0.1;
+const GIVES = 0.14;
 /** Metres from its foot to where the cords are gripped, as its model has it. */
 const CORDS = 0.3534;
 
-const stillHigh = ({ high, sinks }: Packed): number => high * Math.min(1, sinks / SINKS);
+const [matrix, lies] = [new Matrix4(), new Matrix4()];
+const [at, there, turn, turned, scale] = [new Vector3(), new Vector3(), new Quaternion(), new Quaternion(), new Vector3()];
 
-const [matrix, raised] = [new Matrix4(), new Matrix4()];
+/** Where it is in the bag at the moment. */
+function whereIn({ own, from, gives }: Packed, into: Matrix4): Matrix4 {
+  if (gives <= 0) return into.copy(own);
+  const part = 1 - Math.min(1, gives / GIVES);
+  from.decompose(at, turn, scale);
+  own.decompose(there, turned, scale);
+  return into.compose(at.lerp(there, part * part * (3 - 2 * part)), turn.slerp(turned, part), scale);
+}
+
 const [up, down] = [new Matrix4().makeTranslation(0, CORDS, 0), new Matrix4().makeTranslation(0, -CORDS, 0)];
 
 function createBag(solids: Solids, start: Matrix4, isOpen = true): Bag {
-  const contents = new Contents(BAG);
+  const contents = new Bagful();
   const packed: Packed[] = [];
   let shape = 'shopping_bag';
   let solid: Solid = addPiece(solids, shape, start);
@@ -95,6 +105,17 @@ function createBag(solids: Solids, start: Matrix4, isOpen = true): Bag {
     fold();
   }
 
+  /** Whatever has another place now goes there, and is there in so many seconds. */
+  function makeRoom(seconds: number): void {
+    for (const one of packed) {
+      inVessel(one.lying, lies);
+      if (lies.elements.every((value, k) => Math.abs(value - (one.own.elements[k] as number)) < 1e-5)) continue;
+      one.from.copy(whereIn(one, matrix));
+      one.gives = Math.max(GIVES, seconds);
+      one.own.copy(lies);
+    }
+  }
+
   const bag: Bag = {
     mover, packed,
     hung: { moveTo: (place) => mover.moveTo(matrix.multiplyMatrices(place, down)) },
@@ -105,19 +126,13 @@ function createBag(solids: Solids, start: Matrix4, isOpen = true): Bag {
       return into.makeRotationY(0.5).setPosition(0, high + 0.003, 0).premultiply(mover.place);
     },
     add(ware, lands = 0) {
-      const lying = contents.add(sizeOf(ware.product), packed.map((other) => other.lying));
-      for (const other of packed) {
-        const before = other.own.elements[13] as number;
-        if (!other.lying || Math.abs(other.lying.y - before) < 1e-5) continue;
-        other.high = before + stillHigh(other) - other.lying.y;
-        other.sinks = Math.max(SINKS, lands + SINKS / 2);
-        inVessel(other.lying, other.own);
-      }
-      const one: Packed = { ware, lying, own: inVessel(lying, new Matrix4()), high: 0, sinks: 0 };
+      const lying = contents.add(sizeOf(ware.product));
+      makeRoom(lands + GIVES / 3);
+      const one: Packed = { ware, lying, own: inVessel(lying, new Matrix4()), from: new Matrix4(), gives: 0 };
       packed.push(one);
       return one;
     },
-    placeOf: (one, into) => into.multiplyMatrices(mover.place, one.own).premultiply(raised.makeTranslation(0, stillHigh(one), 0)),
+    placeOf: (one, into) => whereIn(one, into).premultiply(mover.place),
     take(unit) {
       const place = packed.findIndex(({ ware }) => ware.id === unit);
       const [one] = place < 0 ? [] : packed.splice(place, 1);
@@ -127,6 +142,9 @@ function createBag(solids: Solids, start: Matrix4, isOpen = true): Bag {
     },
     open(next) {
       goal = next ? 1 : 0;
+      if (next) return;
+      contents.shut();
+      makeRoom(GIVES);
     },
     sell(makeUnit) {
       for (const { ware, lying } of packed) {
@@ -144,8 +162,8 @@ function createBag(solids: Solids, start: Matrix4, isOpen = true): Bag {
       mover.frame(dt);
       for (const one of packed) {
         const { ware, lying } = one;
-        const isSinking = one.sinks > 0;
-        one.sinks = Math.max(0, one.sinks - dt);
+        const isGiving = one.gives > 0;
+        one.gives = Math.max(0, one.gives - dt);
         if (ware.mover.isMoving) {
           ware.mover.frame(dt);
           if (ware.mover.isMoving || ware.isOnScale) continue;
@@ -153,8 +171,8 @@ function createBag(solids: Solids, start: Matrix4, isOpen = true): Bag {
           grow();
         }
         if (ware.isOnScale) continue;
-        if (isMoved || isSinking) ware.mover.put(bag.placeOf(one, matrix));
-        if (isSinking && one.sinks === 0) ware.unit.shade(lying?.openness ?? DEEP);
+        if (isMoved || isGiving) ware.mover.put(bag.placeOf(one, matrix));
+        if (isGiving && one.gives === 0) ware.unit.shade(lying?.openness ?? DEEP);
       }
       isMoved = false;
     },

@@ -1,8 +1,8 @@
-/** Goods in a basket and in a paper bag: src/render/people/contents.ts. */
+/** Goods in a basket: src/render/people/contents.ts. Those in a paper bag: tests/till/bag.test.mjs. */
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { packages } from '../../src/data/index';
-import { BAG, bagShape, BASKET, Contents, isInside } from '../../src/render/people/contents';
+import { BASKET, Contents, isInside } from '../../src/render/people/contents';
 
 /** The box a package takes in the basket: from the matrix that draws it. */
 function boxOf({ w, h, d }, { x, y, z, turn }) {
@@ -74,74 +74,5 @@ describe('nine units in a basket', () => {
     const { low, high } = boxOf(bottle, contents.add(bottle));
     expect(high.y - low.y).toBeCloseTo(0.28, 2);
     expect(Math.max(high.x, -low.x)).toBeGreaterThan(0.13);
-  });
-});
-
-describe('goods in a paper bag', () => {
-  it('are inside the paper, clear of the cords, and look out at the top when it is full', () => {
-    let [placed, wanted, looking] = [0, 0, 0];
-    for (let seed = 0; seed < 80; seed++) {
-      const contents = new Contents(BAG);
-      let isLooking = false;
-      for (const size of shopping(seed, 4)) {
-        wanted++;
-        const lying = contents.add(size);
-        if (!lying) continue;
-        placed++;
-        const { low, high } = boxOf(size, lying);
-        expect(Math.max(high.x, -low.x)).toBeLessThan(BAG.w / 2 - 0.004);
-        expect(Math.max(high.z, -low.z)).toBeLessThan(BAG.d / 2 - 0.004);
-        expect(low.y).toBeGreaterThan(BAG.floor - 1e-4);
-        // The cords go up in one line from the rim to the hand.
-        if (low.x < 0.05 && high.x > -0.05) expect(high.y).toBeLessThan(0.347);
-        isLooking ||= high.y > BAG.h;
-      }
-      if (isLooking) looking++;
-    }
-    expect(wanted).toBeGreaterThan(150);
-    expect(placed / wanted).toBeGreaterThan(0.9);
-    expect(looking).toBeGreaterThan(10);
-  });
-
-  it('make room for more once it is full: what one sees of it is always right', () => {
-    let [placed, wanted, highest] = [0, 0, 0];
-    for (let seed = 0; seed < 60; seed++) {
-      const contents = new Contents(BAG);
-      const goods = [];
-      for (const size of shopping(seed, 14)) {
-        wanted++;
-        const lying = contents.add(size, goods.map((one) => one.lying));
-        if (!lying) continue;
-        placed++;
-        goods.push({ size, lying });
-      }
-      const boxes = goods.map(({ size, lying }) => ({ ...boxOf(size, lying), box: lying.box }));
-      for (const [i, one] of boxes.entries()) {
-        expect(one.low.y).toBeGreaterThan(BAG.floor - 1e-4);
-        expect([one.box.foot, one.box.top]).toEqual([expect.closeTo(one.low.y, 4), expect.closeTo(one.high.y, 4)]);
-        highest = Math.max(highest, one.high.y);
-        // Those that lie on the floor may have sunk into each other. Nobody sees them.
-        for (const other of boxes.slice(0, i)) {
-          if (Math.min(one.low.y, other.low.y) < BAG.floor + 1e-3) continue;
-          expect(Math.min(...['x', 'y', 'z'].map((axis) => Math.min(one.high[axis], other.high[axis]) - Math.max(one.low[axis], other.low[axis])))).toBeLessThan(0.0125);
-        }
-      }
-    }
-    expect(wanted).toBeGreaterThan(400);
-    expect(placed).toBe(wanted);
-    expect(highest).toBeLessThan(0.38);
-  });
-
-  it('give it a belly', () => {
-    const contents = new Contents(BAG);
-    const tin = packages.get('tin');
-    const lying = [];
-    expect(bagShape(lying)).toBe('shopping_bag');
-    lying.push(contents.add(packages.get('flat_tin')));
-    expect(bagShape(lying)).toBe('shopping_bag');
-    lying.push(contents.add(tin));
-    expect(bagShape(lying)).toBe('shopping_bag_half');
-    for (let k = 0; k < 4; k++) lying.push(contents.add(tin));
-    expect(bagShape(lying)).toBe('shopping_bag_full');
   });
 });

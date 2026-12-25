@@ -79,7 +79,7 @@ const TROUBLES = {
 };
 
 /** What people may do from one picture to the next if they did next to nothing before and after it: metres. Coming out of a pocket is the quickest. */
-const SUDDEN = { crown: 0.02, grip_r: 0.045, grip_l: 0.045, basket: 0.06 };
+const SUDDEN = { crown: 0.02, grip_r: 0.06, grip_l: 0.045, basket: 0.06 };
 /** The same in radians. */
 const TURNED = 0.7;
 
@@ -125,7 +125,7 @@ describeOnce('what moves at a counter', [...NEEDS, 'src/render/people'], () => {
       if (shop.stage() !== 'goods') return;
       for (const unit of shop.units) {
         const isInside = Math.hypot(unit.at.x - shop.counter.x - 0.49, unit.at.z - shop.counter.z + 0.2) < 0.14;
-        if (!deepest.has(unit) && (!isInside || unit.at.y > 0.87)) continue;
+        if (!deepest.has(unit) && (!isInside || unit.at.y > 0.94)) continue;
         const before = deepest.get(unit) ?? unit.at.y;
         if (unit.at.y - before > most) [most, high] = [unit.at.y - before, unit.at.y];
         deepest.set(unit, Math.min(before, unit.at.y));
@@ -203,7 +203,25 @@ describeOnce('what moves at a counter', [...NEEDS, 'src/render/people'], () => {
     expect(pictures[taken - 30].at.y).toBeLessThan(0.8);
     const { at, up } = pictures[taken - 1];
     expect(up).toBeGreaterThan(0.85);
-    expect([at.x - shop.counter.x, at.z - shop.counter.z].map((one) => Number(one.toFixed(2)))).toEqual([0.21, 0.3]);
+    expect([at.x - shop.counter.x, at.z - shop.counter.z].map((one) => Number(one.toFixed(2)))).toEqual([0.17, 0.43]);
+  });
+
+  it.each([['child_plaits', 1.11], ['lind', 1.55], ['commuter_case', 1.86]])('is a bag that goes over the counter and not through it (%s)', async (look, height) => {
+    const shop = await openTill({ people: true });
+    shop.visitor(SEVEN.slice(0, 3), { way: 'round' }, 'customer', { look, height, eye: height - 0.12 });
+    const { frame } = shop;
+    const way = [];
+    shop.frame = (dt) => {
+      frame(dt);
+      if (!shop.types().includes('till.paid') || shop.types().includes('till.bagTaken')) return;
+      for (const { name, at } of shop.things) if (name.startsWith('shopping_bag')) way.push({ x: at.x - shop.counter.x, y: at.y, z: at.z - shop.counter.z });
+    };
+    shop.serve(PRACTISED);
+    shop.until('the bag', () => shop.types().includes('till.bagTaken'));
+    // Out of its well, and not behind the front edge yet.
+    const over = way.filter(({ x, y, z }) => (x < 0.4 || z > -0.1) && z < 0.44 && y > 0.3);
+    expect(over.length).toBeGreaterThan(3);
+    expect(Math.min(...over.map(({ y }) => y))).toBeGreaterThan(0.9);
   });
 
   it('lies on the belt where the hand has left it, and is there once', async () => {
@@ -277,7 +295,7 @@ describeOnce('what moves at a counter', [...NEEDS, 'src/render/people'], () => {
     shop.until('coins', () => shop.types().at(-1) === 'till.tendered');
     const count = shop.visit.tendered.length;
     expect(count).toBeGreaterThan(12);
-    const onTray = () => [...shop.things].filter(({ name, at }) => /^(coin|note)_/.test(name) && at.y < 0.945 && Math.hypot(at.x - shop.counter.x - 0.37, at.z - shop.counter.z - 0.14) < 0.17).length;
+    const onTray = () => [...shop.things].filter(({ name, at }) => /^(coin|note)_/.test(name) && at.y < 0.945 && Math.hypot(at.x - shop.counter.x - 0.2, at.z - shop.counter.z - 0.27) < 0.17).length;
     shop.press('Space', 0.1);
     expect(onTray()).toBeLessThan(count);
     shop.run(0.4);

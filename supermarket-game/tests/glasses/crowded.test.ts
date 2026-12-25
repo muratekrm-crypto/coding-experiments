@@ -1,5 +1,5 @@
 /** Forty people in the largest shop, seen through the glasses: what it takes to say where they all look. */
-import { Scene, type Mesh, type InstancedBufferGeometry } from 'three';
+import { PerspectiveCamera, Scene, type Mesh, type InstancedBufferGeometry } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Module } from '../../src/app';
 import { createGlasses } from '../../src/game/glasses/module';
@@ -16,7 +16,7 @@ const view: Module = {
   id: 'view',
   init(ctx) {
     ctx.view = {
-      world, passes, materials: { uniforms: { uEye: { value: null }, uKept: { value: 0 } } }, solids: { has: () => false }, furniture: { get: () => undefined }, doors: { get: () => undefined }, camera: { use: () => undefined }, people,
+      world, passes, materials: { uniforms: { uEye: { value: null }, uKept: { value: 0 } } }, solids: { has: () => false }, furniture: { get: () => undefined }, doors: { get: () => undefined }, camera: { use: () => undefined }, eye: new PerspectiveCamera(), people,
     } as unknown as typeof ctx.view;
   },
 };

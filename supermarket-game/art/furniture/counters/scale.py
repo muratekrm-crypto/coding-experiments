@@ -71,7 +71,7 @@ def scale(s):
         s.add(lean(letters(str(k), q[0], q[2], y, 0.0225, "enamel_ink", fine=0.03)))
     s.add(lean(letters("kg", 0, cz + 0.058, y, 0.011, "enamel_tomato", fine=0.04)))
     s.add([lean(q.turn("z", 180)) for q in nameplate("HONEST WEIGHT", (0, -(y0 + 0.040), 0.235), 0.150, 0.046, "enamel_tomato", "enamel_milk", text_height=0.0145,
-                                                     text_width=0.118, thick=0.002, fine=0.03 if s.near else 0.06)])
+                                                     text_width=0.118, thick=0.002, fine=0.045 if s.near else 0.15)])
     # the needle, red, with a counterweight
     turn_y = lean(block((0, 0.001), (0, 0.001), (0, 0.001)).at(0, y0 - 0.007, cz))
     axis = (0.0, math.cos(math.radians(BACK)), -math.sin(math.radians(BACK)))

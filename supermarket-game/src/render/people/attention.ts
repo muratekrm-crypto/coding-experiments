@@ -56,8 +56,9 @@ export class Attention {
   /**
    * One picture further. `heading` is where the body points; `key` names what is looked at: with a new name the eyes jump
    * there. `pause` is the time between eyes and head, `keen` how much of the way the head goes, `haste` 1 for a quick look.
+   * `head` is where the face goes if that is not where the eyes are: whoever counts out money still faces the other one.
    */
-  update(dt: number, heading: number, aim: Readonly<Aim>, key: string, pause: number, keen: number, haste = 0.6): void {
+  update(dt: number, heading: number, aim: Readonly<Aim>, key: string, pause: number, keen: number, haste = 0.6, head: Readonly<Aim> = aim): void {
     let { yaw, pitch } = aim;
     let aside = turnBetween(heading, yaw);
     if (Math.abs(aside) > BEHIND) {
@@ -77,10 +78,11 @@ export class Attention {
     this.wait -= dt;
     if (this.wait <= 0) {
       // The last part is left to the eyes, in small looks nearly all of it.
-      const wanted = Math.max(-HEAD.yaw, Math.min(HEAD.yaw, aside));
+      const faces = head === aim ? aside : turnBetween(heading, head.yaw);
+      const wanted = Math.max(-HEAD.yaw, Math.min(HEAD.yaw, faces));
       const small = Math.min(1, Math.abs(wanted) / 0.25);
       this.goalYaw = heading + wanted * keen * (0.6 + 0.35 * small);
-      this.goalPitch = Math.max(-HEAD.down, Math.min(HEAD.up, pitch * 0.8));
+      this.goalPitch = Math.max(-HEAD.down, Math.min(HEAD.up, (head === aim ? pitch : head.pitch) * 0.8));
     }
     // Never further from the body than the neck lets it, however fast that turns.
     const quick = 8 + 5 * haste;

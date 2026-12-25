@@ -50,8 +50,7 @@ describeOnce('a counter with a customer', NEEDS, () => {
       shop.visitor(SEVEN.slice(n % 3, 7), { way: ['round', 'card', 'small'][n % 3] });
       shop.serve(n % 2 ? FASTEST : PRACTISED);
       shop.run(2.4);
-      const { basket: _, ...counts } = shop.counts();
-      expect(counts, `after ${n + 1}`).toEqual(empty);
+      expect(shop.counts(), `after ${n + 1}`).toEqual(empty);
       shop.empty();
     }
   }, PATIENCE);
@@ -71,8 +70,7 @@ describeOnce('a counter with a customer', NEEDS, () => {
       shop.until('the bag', () => shop.events.some(({ type, customer: who }) => type === 'till.done' && who === customer), 60);
       expect([shop.hands.doing('left'), shop.hands.doing('right')]).toEqual([null, null]);
       shop.run(2.4);
-      const { basket: _, ...counts } = shop.counts();
-      expect(counts, `after ${n + 1}`).toEqual(empty);
+      expect(shop.counts(), `after ${n + 1}`).toEqual(empty);
       ctx.do({ type: 'body.remove', id: customer });
     }
     expect(shop.types()).toContain('till.mistaken');
@@ -291,6 +289,8 @@ describeOnce('a counter with a customer', NEEDS, () => {
     expect(shop.counts().basket).toBe(1);
     const inBasket = () => [...shop.units].filter(({ kind, product }) => (kind === 'till' || kind === 'basket') && SEVEN.includes(product));
     expect(inBasket()).toHaveLength(4);
+    // On the floor, not in it, though the basket was on its way when they came: 2 cm of the lowest are its bottom.
+    for (const { at } of inBasket()) expect(at.y).toBeGreaterThan(0);
 
     ctx.player.act({ type: 'till.leave' });
     expect(ctx.player.act({ type: 'till.collect', till: shop.till.id }).ok).toBe(true);
@@ -305,12 +305,41 @@ describeOnce('a counter with a customer', NEEDS, () => {
     ctx.load(JSON.parse(JSON.stringify(shop.state)));
     shop.run(0.2);
     expect(inBasket()).toHaveLength(4);
-    expect(shop.counts().basket).toBe(1);
+    // One on the arm, and one below the shelf.
+    expect(shop.counts().basket).toBe(2);
 
     expect(ctx.player.act({ type: 'till.deposit', till: shop.till.id }).ok).toBe(true);
     shop.run(0.6);
     expect(inBasket().map(({ kind }) => kind)).toEqual(['till', 'till', 'till', 'till']);
     expect(shop.state.player.hands.left).toBeNull();
-    expect(shop.counts()).toEqual({ ...empty, basket: 1 });
+    expect(shop.counts()).toEqual(empty);
+  });
+
+  it('keeps the basket below its shelf as long as nothing is in it', async () => {
+    const shop = await openTill();
+    const { counter } = shop;
+    const basket = () => {
+      const { at } = [...shop.things].find(({ name }) => name === 'basket');
+      return { x: at.x - counter.x, y: at.y, z: at.z - counter.z };
+    };
+    const isUnder = ({ x, y, z }) => Math.abs(x) < 0.15 && y > 0.1 && y < 0.3 && z > -0.3;
+    shop.run(0.1);
+    expect(isUnder(basket())).toBe(true);
+    shop.visitor(SEVEN.slice(0, 2), { patience: 60 });
+    shop.until('goods', () => shop.till.belt.length === 2);
+    shop.till.belt[0].unwanted = true;
+    shop.app.ctx.player.act({ type: 'till.putAside', unit: shop.till.belt[0].id });
+    shop.run(1.5);
+    expect(shop.till.returns).toHaveLength(1);
+    const stands = basket();
+    expect(stands.y).toBeCloseTo(0, 2);
+    const lies = [...shop.units].find(({ kind, at }) => kind === 'till' && Math.hypot(at.x - counter.x - stands.x, at.z - counter.z - stands.z) < 0.2);
+    expect(lies.at.y).toBeGreaterThan(0);
+    // Somebody else brings the things back.
+    const { x, z } = standAt(counter, 'operator');
+    const { id } = shop.app.ctx.do({ type: 'body.place', body: { look: 'fenwick', x: x + 0.6, z, heading: 0 } });
+    expect(shop.app.ctx.do({ type: 'till.collect', by: id, till: shop.till.id }).ok).toBe(true);
+    shop.run(1);
+    expect(isUnder(basket())).toBe(true);
   });
 });

@@ -78,6 +78,11 @@ export interface Thing<K extends TargetKind = TargetKind> {
   boxes(ctx: Ctx, alpha: number): Iterable<AimBox>;
   /** What the prompt says about it. Called in every frame while it is aimed at. */
   describe?(ctx: Ctx, target: Target<K>): Description | null;
+  /**
+   * All of its kind that lie close together, like the coins in a drawer: the words stand beside the whole of them, always in the
+   * same place, and on this side if there is room.
+   */
+  among?(ctx: Ctx, target: Target<K>): { key: string; boxes: readonly AimBox[]; side?: 'left' | 'right' } | null;
   /** Buttons that have nothing to do with it are for this instead. */
   behind?(target: Target<K>): Target | null;
   /** Draws the outline around it; null takes it away. */

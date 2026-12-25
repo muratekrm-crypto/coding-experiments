@@ -8,6 +8,7 @@ import type { Ink, MaterialName } from '../../data/types';
 import type { Pack } from '../pack';
 import type { SolidsMeta } from '../solids/shapes';
 import type { Held } from './belongings';
+import { readCoat, type Coat } from './coat';
 
 type Triple = [x: number, y: number, z: number];
 export type Side = 'l' | 'r';
@@ -116,7 +117,12 @@ export interface Figure {
   floor: number;
   /** Radians by which the lids turn until they are closed. */
   shut: number;
+  /** How far what it wears goes. */
+  coat: Coat;
 }
+
+/** What is not in the way of something that hangs on an arm: that arm, and the other one. */
+const ARM = /^(clavicle|upperarm|lowerarm|elbow|hand|fingers_\d+|thumb)_/;
 
 export interface Cast extends Omit<PeopleMeta, 'meshes'> {
   /** Turns against the parent, four whole numbers each. */
@@ -132,7 +138,15 @@ const PER_JOINT = 14;
 export function createCast({ blocks, meta }: Pack<PeopleMeta>): Cast {
   const { hips, roots, bodies } = blocks as { hips: Float32Array; roots: Float32Array; bodies: Float32Array };
   const turns = addUp(blocks.turns as Int16Array, meta.clips);
-  const figures = Object.fromEntries(Object.entries(meta.people).map(([id, person]) => [id, readFigure(meta.rig, bodies, person)]));
+  const mesh = blocks as { position: Float32Array; joints: Uint8Array; weights: Uint8Array };
+  const isBody = meta.rig.joints.map((name) => !ARM.test(name));
+  // What is tucked under the arm meanwhile, behind the two joints of the eyes: belongings.ts.
+  isBody[meta.rig.joints.length + 2] = true;
+  const figures = Object.fromEntries(Object.entries(meta.people).map(([id, person]) => {
+    const worn = person.parts.flatMap(({ shape }) => meta.meshes[shape]?.lods[0]?.v ?? []);
+    const spans = Array.from({ length: worn.length / 2 }, (_, k) => [worn[k * 2], worn[k * 2 + 1]] as [number, number]);
+    return [id, { ...readFigure(meta.rig, bodies, person), coat: readCoat(mesh, spans, (joint) => isBody[joint] === true) }];
+  }));
   return { ...meta, turns, hips, roots, figures };
 }
 
@@ -147,7 +161,7 @@ function addUp(steps: Int16Array, clips: Record<string, Clip>): Int16Array {
   return turns;
 }
 
-function readFigure({ joints, parents, frames, helpers }: PeopleMeta['rig'], bodies: Float32Array, { row, floor, shut }: Person): Figure {
+function readFigure({ joints, parents, frames, helpers }: PeopleMeta['rig'], bodies: Float32Array, { row, floor, shut }: Person): Omit<Figure, 'coat'> {
   const start = (joint: number) => (row * parents.length + joint) * PER_JOINT;
   const vectors = (from: number) => parents.map((_, joint) => new Vector3().fromArray(bodies, start(joint) + from));
   const quaternions = (from: number) => parents.map((_, joint) => new Quaternion().fromArray(bodies, start(joint) + from));

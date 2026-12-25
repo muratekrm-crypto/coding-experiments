@@ -59,32 +59,24 @@
   stroke-width: 4;
   stroke-dasharray: 1;
 }
-.prompt {
+/* Where it stands: src/ui/world/beside.ts. */
+.aim-words {
   position: absolute;
-  left: 1.75rem;
-  top: 1rem;
+  left: 0;
+  top: 0;
   width: max-content;
+  will-change: transform;
+}
+.prompt {
   max-width: 19rem;
   animation: prompt-in var(--t-press) var(--ease-paper);
-}
-.aim[data-side='left'] .prompt {
-  left: auto;
-  right: 1.75rem;
-}
-/* Lower and further out than the card: the hand works between it and the aim. */
-.prompt-brief {
-  left: 5.5rem;
-  top: 4.5rem;
-}
-.aim[data-side='left'] .prompt-brief {
-  right: 5.5rem;
 }
 .prompt-brief .paper {
   padding: 0.1rem var(--s2);
 }
 /* It can be read in the very picture in which the aim has changed. */
 @keyframes prompt-in {
-  from { translate: -0.3rem 0; opacity: 0.6; }
+  from { opacity: 0.6; }
 }
 .prompt .paper {
   padding: var(--s2) var(--s3);

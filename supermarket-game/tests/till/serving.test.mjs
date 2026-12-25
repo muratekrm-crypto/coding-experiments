@@ -165,8 +165,7 @@ describeOnce('serving', NEEDS, () => {
       paid++;
       shop.run(2.2);
       shop.empty();
-      const { basket: _, ...counts } = shop.counts();
-      expect(counts, `after customer ${n + 1}`).toEqual(empty);
+      expect(shop.counts(), `after customer ${n + 1}`).toEqual(empty);
     }
     const types = shop.types(from);
     const count = (type) => types.filter((one) => one === type).length;

@@ -68,12 +68,12 @@ export function createBasket(solids: Solids, goods: Goods, start: Matrix4, kind:
       const product = typeof thing === 'string' ? thing : thing.product;
       const lying = contents.add(sizeOf(product));
       const own = inVessel(lying, new Matrix4());
-      const goes = (into: Matrix4) => void into.multiplyMatrices(mover.place, own);
+      // On its way yet, or not: things go to where it will stand.
+      const goes = (into: Matrix4) => void mover.arrives(into).multiply(own);
       if (typeof thing !== 'string') items.push({ of: thing, lying, own });
       else {
         const of = { unit: goods.unit(product, kind, true), mover: createMover((to) => of.unit.moveTo(to)) };
-        goes(matrix);
-        of.mover.put(matrix);
+        of.mover.put(matrix.multiplyMatrices(mover.place, own));
         of.unit.shade(lying?.openness ?? DEEP);
         items.push({ of, lying, own });
       }
@@ -110,6 +110,7 @@ export function createBasket(solids: Solids, goods: Goods, start: Matrix4, kind:
           of.mover.frame(dt);
           if (of.mover.isMoving) continue;
           of.unit.shade(lying?.openness ?? DEEP);
+          of.mover.put(matrix.multiplyMatrices(mover.place, own));
         }
         if (isMoved) of.mover.put(matrix.multiplyMatrices(mover.place, own));
       }

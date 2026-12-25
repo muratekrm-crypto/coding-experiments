@@ -60,8 +60,8 @@ export interface Counter {
   remove(): void;
 }
 
-/** Where the basket with things that nobody wanted stands: on the floor behind the counter, and where it comes from. */
-const RETURNS = { x: 1.02, z: -0.7, turn: Math.PI / 2, below: -0.32 };
+/** Where the basket with things that nobody wanted stands: on the floor behind the counter; and with nothing in it, below the shelf for the knees. */
+const RETURNS = { x: 1.02, z: -0.7, turn: Math.PI / 2, under: { x: -0.02, y: 0.149, z: -0.24 }, before: { x: 0.05, z: -0.72 } };
 /** How high goods go over the edge of the counter on their way into it. */
 const OVER_EDGE = 0.16;
 /** Seconds that each thing needs there if somebody has gone without it. */
@@ -88,7 +88,8 @@ export function createCounter(ctx: Ctx, desk: Desk): Counter {
   const friend = createFriend(ctx, desk, leaving, mine);
   const returns = createReturns(
     solids, () => goods,
-    desk.lay(RETURNS.x, 0, RETURNS.z, RETURNS.turn, new Matrix4()), desk.lay(RETURNS.x, RETURNS.below, RETURNS.z, RETURNS.turn, new Matrix4()),
+    desk.lay(RETURNS.x, 0, RETURNS.z, RETURNS.turn, new Matrix4()),
+    desk.lay(RETURNS.under.x, RETURNS.under.y, RETURNS.under.z, 0, new Matrix4()), desk.lay(RETURNS.before.x, 0.03, RETURNS.before.z, 0, new Matrix4()),
   );
   const scale = createScale(ctx, desk);
   const looks = createLooks(ctx, desk);
@@ -339,7 +340,7 @@ export function createCounter(ctx: Ctx, desk: Desk): Counter {
           return;
         // The player has it on their arm: module.ts.
         case 'till.collected':
-          if (event.by !== 0) returns.put([]);
+          if (event.by !== 0) returns.empty();
           return;
         case 'till.deposited':
           if (event.by !== 0) returns.put((till()?.returns ?? []).map(({ product }) => product));

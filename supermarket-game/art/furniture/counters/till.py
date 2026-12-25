@@ -62,7 +62,7 @@ def _body(s):
         # a brass line round the foot of the casting, and the plates
         s.add(ring(rect((-0.1925, 0.1925), (-0.1735, 0.1695), 0.004, 1), [(0, z - 0.0005), (0, z + 0.005), (0.004, z + 0.0065)], "brass", ranks=[1, 0], name="foot_line"))
     s.add([q.turn("z", 180) for q in nameplate("THANK YOU", (0, -0.1605, 0.235), 0.215, 0.092, "enamel_milk", "enamel_tomato", line="and mind the step",
-                                                text_height=0.026, text_width=0.176, thick=0.002, fine=0.03) if q])
+                                                text_height=0.026, text_width=0.176, thick=0.002, fine=0.03 if s.near else 0.08) if q])
 
 
 def _keys(s):

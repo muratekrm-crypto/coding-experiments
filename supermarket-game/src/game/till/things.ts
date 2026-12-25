@@ -80,18 +80,21 @@ const NAMES: Readonly<Record<Money, string>> = {
 };
 
 export function createMoney(serving: Serving): Thing<'money'> {
+  function* boxes(): Generator<AimBox> {
+    const { counter, till, visit } = serving;
+    if (!counter || !till || visit?.stage !== 'cash' || !counter.drawer.isOpen) return;
+    for (const piece of PIECES) {
+      const { w, d } = COMPARTMENT[isNote(piece) ? 'note' : 'coin'];
+      yield boxAt({ kind: 'money', till: till.id, piece }, counter.drawer.socket(piece, matrix), { w, h: COMPARTMENT.h, d }, { piece: till.id, margin: 0.006 });
+    }
+  }
   return {
     kind: 'money',
     asked: 'frame',
-    *boxes() {
-      const { counter, till, visit } = serving;
-      if (!counter || !till || visit?.stage !== 'cash' || !counter.drawer.isOpen) return;
-      for (const piece of PIECES) {
-        const { w, d } = COMPARTMENT[isNote(piece) ? 'note' : 'coin'];
-        yield boxAt({ kind: 'money', till: till.id, piece }, counter.drawer.socket(piece, matrix), { w, h: COMPARTMENT.h, d }, { piece: till.id, margin: 0.006 });
-      }
-    },
+    boxes,
     describe: (_, { piece }) => ({ title: NAMES[piece] }),
+    // On the other side are the tray and the hand that waits.
+    among: (_, { till }) => ({ key: `drawer ${till}`, boxes: [...boxes()], side: 'left' }),
   };
 }
 

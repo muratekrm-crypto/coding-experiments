@@ -49,6 +49,10 @@ const NOD = 0.55;
 const SHAKES = 0.24;
 const SHAKE = 0.45;
 const FROWNS = 0.68;
+/** How much a head goes to what somebody was told to look at on a counter; radians below the face opposite at which the face stays up, and by which it bows at most. */
+const TOLD = 0.4;
+const BELOW = 0.12;
+const BOWED = 0.26;
 /** Radians by which somebody with a bag in the hand leans to the other side. */
 const LEANS_AWAY = 0.035;
 /** Standing about: these take turns with the way the person usually stands. */
@@ -114,6 +118,8 @@ export class Actor {
   private readonly home: Record<Side, Footing> = { l: newFooting(), r: newFooting() };
   private readonly spare: Record<Side, Footing> = { l: newFooting(), r: newFooting() };
   private readonly aim: Aim = { yaw: 0, pitch: 0 };
+  /** The same for the face, if that stays with somebody else. */
+  private readonly faces: Aim = { yaw: 0, pitch: 0 };
   /** Radians by which the body is not yet turned as far as the simulation says, because the feet have to follow. */
   private behind = 0;
   /** Metres per second squared, forwards and to the left, smoothed. */
@@ -256,7 +262,7 @@ export class Actor {
     this.acts.tidy(this.now);
 
     const near = (now: number, to: number, settles: number) => now + (to - now) * (1 - Math.exp(-dt / settles));
-    this.hasBasket = near(this.hasBasket, isBasket(body) || this.hands.isLowering ? 1 : 0, 0.12);
+    this.hasBasket = near(this.hasBasket, this.hasBasketOn ? 1 : 0, this.hands.isCarrying ? 0.18 : 0.12);
     this.hasBag = near(this.hasBag, hasSomething(body) ? 1 : 0, 0.14);
     this.hasCarton = near(this.hasCarton, carriesCarton(body) ? 1 : 0, 0.12);
     this.holds = near(this.holds, holdsProduct(body) ? 1 : 0, 0.14);
@@ -433,9 +439,23 @@ export class Actor {
       aim.pitch = now.pitch;
     }
     aim.pitch += Math.min(0, this.mood) * 0.24 + Math.max(0, this.mood) * 0.05;
-    attention.update(dt, root.heading, aim, this.lookAt ? `told ${Math.round(this.lookAt.x * 4)} ${Math.round(this.lookAt.z * 4)}` : now.key, manner.pause, manner.keen, now.haste);
+    const head = this.facesOver(this.lookAt ? TOLD : now.much);
+    attention.update(dt, root.heading, aim, this.lookAt ? `told ${Math.round(this.lookAt.x * 4)} ${Math.round(this.lookAt.z * 4)}` : now.key, manner.pause, manner.keen, now.haste, head);
     if (attention.jumped > 0.6) this.face.blink(0.02);
     attention.jumped = 0;
+  }
+
+  /** Where the face goes while the eyes are at `aim`: at a counter it stays with whoever serves, and goes only this much of the way down to what lies there. */
+  private facesOver(much: number): Aim {
+    const { gaze: { opposite }, aim, faces, person, size } = this;
+    if (!opposite) return aim;
+    const [dx, dz] = [opposite.x - this.root.x * size, opposite.z - this.root.z * size];
+    const pitch = Math.atan2(opposite.eye - this.floor - person.eyes * size, Math.max(0.25, Math.hypot(dx, dz)));
+    if (aim.pitch > pitch - BELOW) return aim;
+    const yaw = Math.atan2(dx, dz);
+    faces.yaw = yaw + turnBetween(yaw, aim.yaw) * much;
+    faces.pitch = Math.max(pitch - BOWED, pitch + (aim.pitch - pitch) * much);
+    return faces;
   }
 
   private clipMouth(): string | null {
@@ -467,16 +487,19 @@ export class Actor {
   }
 
   get hasBasketOn(): boolean {
-    return isBasket(this.body) || this.hands.puts(this.now) || this.hands.isLowering;
+    return this.hands.shows(isBasket(this.body), this.now) || this.hands.isLowering;
   }
 
   get hasBagOn(): boolean {
     return this.body.hands.left?.kind === 'bag';
   }
 
-  /** The basket or bag comes from this place onto the arm, or goes back there. */
-  bringBasket(place: Matrix4, isBack: boolean): void {
-    this.hands.bringBasket(place, isBack, this.now, this.root.x * this.size, this.root.z * this.size);
+  /** The basket comes from this place onto the arm, or goes back there, while they walk to `goes`: who turns before they are there has the stack on the other side. */
+  bringBasket(place: Matrix4, isBack: boolean, goes: { x: number; z: number } | null = null): void {
+    const { x, z, heading } = this.body;
+    const [dx, dz] = goes && Math.hypot(goes.x - x, goes.z - z) > 0.3 ? [goes.x - x, goes.z - z] : [Math.sin(heading), Math.cos(heading)];
+    const { elements } = place;
+    this.hands.bringBasket(place, isBack, this.now, ((elements[12] as number) - x) * dz - ((elements[14] as number) - z) * dx > 0 ? 'l' : 'r');
   }
 
   get goesForBag(): boolean {
@@ -637,6 +660,8 @@ export class Actor {
     const follows = Math.max(0, -attention.eyePitch) * 0.55;
     puppet.moveFace(Math.max(face.lid, Math.min(0.6, face.lid + follows)), Math.max(face.lid, Math.min(0.6, face.lid + follows)), face.browLeft, face.browRight, face.frown, face.jaw);
     puppet.finish(target, at);
+    // The first time the arm with the basket is where it is without a coat.
+    if (hasBasket > 0.01 && this.hands.measure(this.figure.coat, target, at, walking)) this.pose(target, at);
   }
 
   /** Skirts and coats follow the legs as they are now, whatever a clip has thought of. */

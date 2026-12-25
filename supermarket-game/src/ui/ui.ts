@@ -7,6 +7,7 @@ import { createStack, type OpenScreen, type Screen } from './screens/stack';
 import { after } from './timers';
 import type { Stock } from './tokens';
 import type { Question } from './parts/dialog';
+import type { About } from './world/beside';
 import { createPins, type Pins, type PinsLayer } from './world/pins';
 
 /* ------------------------------------------------------------------ with the first person */
@@ -122,8 +123,8 @@ export interface Ui {
   ask(question: Question): Promise<boolean>;
   /** A small slip in the corner that goes by itself. */
   slip(slip: Slip | string): void;
-  /** What is offered at the aim. The same words again cost nothing. */
-  prompt(prompt: Prompt | null): void;
+  /** What is offered at the aim, and the outline of what that is on: the words stand beside it. The same words again cost nothing. */
+  prompt(prompt: Prompt | null, about?: About | null): void;
   /** How far a held button has come, 0 to 1; 0 hides it. May be called every frame. */
   held(share: number): void;
   readonly hud: Hud;
@@ -147,6 +148,7 @@ export interface UiState {
   slips: Signal<readonly OpenSlip[]>;
   offered: Signal<Prompt | null>;
   aim: Aim;
+  about: { now: About | null };
   held: { share: number };
   /** Counts how often the HUD was woken. */
   woken: Signal<number>;
@@ -168,6 +170,7 @@ export function createUi(ctx: Pick<Ctx, 'pause' | 'resume'>, showQuestion: (ui: 
   const woken = signal(0);
   const aim: Aim = { by: 'none', x: 0, y: 0 };
   const held = { share: 0 };
+  const about: UiState['about'] = { now: null };
   let keys = 0;
 
   const ui: UiState['ui'] = {
@@ -199,7 +202,8 @@ export function createUi(ctx: Pick<Ctx, 'pause' | 'resume'>, showQuestion: (ui: 
         slips.value = slips.peek().filter(({ key }) => key !== slip.key);
       });
     },
-    prompt(next) {
+    prompt(next, outline = null) {
+      about.now = outline;
       if (!samePrompt(offered.peek(), next)) offered.value = next;
     },
     held(share) {
@@ -217,7 +221,7 @@ export function createUi(ctx: Pick<Ctx, 'pause' | 'resume'>, showQuestion: (ui: 
     onCue,
     cue,
   };
-  return { ui, slips, offered, aim, held, woken };
+  return { ui, slips, offered, aim, about, held, woken };
 }
 
 function samePrompt(a: Prompt | null, b: Prompt | null): boolean {

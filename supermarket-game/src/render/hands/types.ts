@@ -37,7 +37,7 @@ export interface Order {
   target?: Target;
   /** Where it takes it, for actions with two ends: the bag, the scale, the hand of a customer. */
   to?: Target;
-  /** On the way there: the glass of the scanner, the card under the stamp. */
+  /** On the way there: the glass of the scanner, the card under the stamp, the counter a bag is lifted over. */
   over?: Target;
   /** What is held. Fingers close around the shape of its package. */
   product?: ProductId;

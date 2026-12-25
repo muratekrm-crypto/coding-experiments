@@ -44,6 +44,8 @@ export interface Look {
   key: string;
   /** 0 to 1: how much of a hurry the head is in. */
   haste: number;
+  /** How much of the way there the head goes, 0 to 1. The rest of it stays with whoever is opposite. */
+  much: number;
 }
 
 /** Metres in which others are worth a glance, and radians to the side. */
@@ -54,9 +56,17 @@ const CLOSE = 1.25;
 const ROUND = 2;
 /** Ticks for which nobody looks at the same person again. */
 const AGAIN = 90;
+/** Radians to the side in which somebody is opposite, over a counter. */
+const OPPOSITE = 0.9;
+/** How much a head goes to what the hands are at there. Nobody bows over money: it is the eyes that go down. */
+const GOES = { put: 0.4, pay: 0.3, sign: 0.45, point: 0.4, receive: 0.25 } as const;
+/** The part of the time in which somebody lays money down when the eyes are on it. Before that and after it they are on whoever gets it. */
+const LAYS = [0.22, 0.86] as const;
 
 export class Gaze {
-  readonly now: Look = { x: 0, y: 0, z: 0, isFree: true, yaw: 0, pitch: 0, key: '', haste: 0.4 };
+  readonly now: Look = { x: 0, y: 0, z: 0, isFree: true, yaw: 0, pitch: 0, key: '', haste: 0.4, much: 1 };
+  /** Whoever is behind the counter at which it stands, or null. */
+  opposite: Somebody | null = null;
   /** Whom it glances at, until when, and when it last looked at whom. */
   private glance: { id: number; until: number } | null = null;
   private readonly met = new Map<number, number>();
@@ -73,19 +83,21 @@ export class Gaze {
     this.nods = false;
     this.free = { until: 0, count: 0 };
     this.now.key = '';
+    this.opposite = null;
   }
 
   choose(body: Body, { seed }: Manner, isWalking: boolean, around: Surroundings): void {
     const { tick } = around;
     const { gesture } = body;
     const isOn = gesture && (gesture.duration === null || tick <= gesture.start + gesture.duration + 1);
-    const meant = isOn && !(gesture.target && (gesture.kind === 'nod' || gesture.kind === 'shake')) && isMeant(gesture, tick) ? this.nearest(body, around, NEAR, Math.PI / 2) : null;
+    this.opposite = around.counterAt(body) ? this.nearest(body, around, NEAR, OPPOSITE) : null;
+    const meant = isOn && !(gesture.target && (gesture.kind === 'nod' || gesture.kind === 'shake')) && isMeant(gesture, tick) ? (this.opposite ?? this.nearest(body, around, NEAR, Math.PI / 2)) : null;
     if (meant) {
       this.person(meant, 'answer', 0.7);
       return;
     }
     if (isOn && gesture.target && gesture.kind !== 'sweep' && gesture.kind !== 'talk') {
-      this.at(gesture.target, `${gesture.kind} ${gesture.start}`, gesture.kind === 'look' ? 1 : 0.7);
+      this.at(gesture.target, `${gesture.kind} ${gesture.start}`, gesture.kind === 'look' ? 1 : 0.7, this.opposite && gesture.kind in GOES ? GOES[gesture.kind as keyof typeof GOES] : 1);
       return;
     }
     if (isOn && gesture.kind === 'look') {
@@ -227,22 +239,23 @@ export class Gaze {
     this.freely((chance(seed, 20_000 + count) - 0.5) * 2 * wide * aside, middle + (chance(seed, 30_000 + count) - 0.5) * high, `idle ${count}`, 0.2 + 0.3 * chance(seed, 40_000 + count));
   }
 
-  private at({ x, y, z }: Point, key: string, haste: number): void {
-    Object.assign(this.now, { x, y, z, isFree: false, key, haste });
+  private at({ x, y, z }: Point, key: string, haste: number, much = 1): void {
+    Object.assign(this.now, { x, y, z, isFree: false, key, haste, much });
   }
 
   private person({ id, x, z, eye }: Somebody, why: string, haste: number): void {
-    Object.assign(this.now, { x, y: eye - 0.03, z, isFree: false, key: `${why} ${id}`, haste });
+    Object.assign(this.now, { x, y: eye - 0.03, z, isFree: false, key: `${why} ${id}`, haste, much: 1 });
   }
 
   private freely(yaw: number, pitch: number, key: string, haste: number): void {
-    Object.assign(this.now, { isFree: true, yaw, pitch, key, haste });
+    Object.assign(this.now, { isFree: true, yaw, pitch, key, haste, much: 1 });
   }
 }
 
 /** Whether eyes are on whoever is there, not on the thing it is about: thanks and answers go to people, and whoever waits looks up now and then. */
 function isMeant({ kind, start, duration }: Gesture, tick: number): boolean {
   if (kind === 'nod' || kind === 'shake') return true;
+  if (kind === 'pay' && duration !== null) return tick < start + duration * LAYS[0] || tick > start + duration * LAYS[1];
   if (kind !== 'receive' && kind !== 'point') return false;
   if (duration !== null) return kind === 'receive' && tick > start + duration * 0.6;
   return (tick - start) % 22 > 12;

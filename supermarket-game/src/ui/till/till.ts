@@ -20,13 +20,15 @@ export interface TillWords {
   isWrong: boolean;
 }
 
-/** The card of somebody who comes again, while the stamp comes down on it. */
+/** The card of somebody who comes again, while the stamp comes down on it, or does not. */
 export interface TillCard {
   /** So many fields were full before. */
   full: number;
   fields: number;
-  /** The new mark is on it. */
-  isStamped: boolean;
+  /** On its way, on the card, or not earned this time. */
+  mark: 'comes' | 'lands' | 'none';
+  /** What it is for, or what was missing: a few words. */
+  why: string;
 }
 
 /** null: nobody serves, or there is nobody to be served. */

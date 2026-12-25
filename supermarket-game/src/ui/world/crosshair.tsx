@@ -1,4 +1,4 @@
-/** The middle of the picture, or the cursor: a small mark, and beside it what the hands could do now. */
+/** The middle of the picture, or the cursor: a small mark; and beside the thing that is there, what the hands could do with it now. */
 import type { ReadonlySignal } from '@preact/signals';
 import type { RefObject } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
@@ -12,10 +12,11 @@ export interface AimLayerProps {
   hidden: ReadonlySignal<boolean>;
   /** Moved by the module once per picture, without Preact. */
   place: RefObject<HTMLDivElement | null>;
+  words: RefObject<HTMLDivElement | null>;
   held: RefObject<SVGCircleElement | null>;
 }
 
-export function AimLayer({ offered, hidden, place, held }: AimLayerProps) {
+export function AimLayer({ offered, hidden, place, words, held }: AimLayerProps) {
   const prompt = offered.value;
   const possible = prompt?.offers.some(({ unless }) => !unless);
   // Several things that fail for one reason: it stands once below them.
@@ -35,15 +36,17 @@ export function AimLayer({ offered, hidden, place, held }: AimLayerProps) {
           <circle r="2.7" class="aim-dot" />
           <circle ref={held} r="11" class="aim-held" pathLength="1" transform="rotate(-90)" />
         </svg>
+      </div>
+      <div ref={words} class="aim-words">
         {prompt?.brief !== undefined && (
-          <div class="prompt prompt-brief" key="brief">
+          <div class="prompt prompt-brief" key="words">
             <Paper>
               <span class="t-strong t-numbers">{prompt.brief}</span>
             </Paper>
           </div>
         )}
         {prompt && prompt.brief === undefined && (
-          <div ref={card} class="prompt" key={prompt.title}>
+          <div ref={card} class="prompt" key="words">
             <Paper>
               {prompt.title && (
                 <p class="prompt-title">

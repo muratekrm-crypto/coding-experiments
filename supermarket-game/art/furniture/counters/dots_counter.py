@@ -4,6 +4,7 @@ from furniture.common import *
 from furniture.counters.belt import LINE, belt, dish, scanner
 from furniture.counters.imprinter import imprinter
 from furniture.counters.scale import scale
+from furniture.counters.stone import Foot, stone
 from furniture.counters.till import _cup, till
 from furniture.counters.writing import GOLD, SHADE, on_boards, outline, patch, sliver, triangles
 from furniture.shelving.family import FRAME, PAINT, makers_plate
@@ -17,6 +18,12 @@ BODY_X, FRONT, BACK = 1.21, -0.46, 0.44
 CORNER = 0.32                                  # the rounded end, where the coats go past
 BAG = ((0.345, 0.635), (0.07, 0.33), 0.68)       # the well for the paper bag: x, y, its floor
 TILL = (0.990, -0.215, TOP + 0.0005), 180 + 20
+RADIO = (0.515, -0.325, TOP + 0.0005), 180 + 23   # a piece of its own: comfort/radio.py
+DISH = (0.200, -0.270, TOP + 0.0005), 184
+IMPRINTER = (-0.115, -0.240, TOP + 0.0005), 183
+SCALE = (-0.49, -0.205, TOP + 0.0005), 180 - 27
+BELL = (-0.100, -0.395)
+JAR = (-0.205, -0.388)
 WORN = (0.17, -0.47)                           # here hands give and take
 
 
@@ -27,14 +34,14 @@ def dots_counter(p):
     _behind(p)
     belt(p, TOP)
     scanner(p, TOP)
-    dish(Set(p, (0.335, -0.150, TOP + 0.0005), 184))
+    dish(Set(p, *DISH))
     till(Set(p, *TILL))
-    imprinter(Set(p, (-0.115, -0.185, TOP + 0.0005), 183))
-    scale(Set(p, (-0.49, -0.205, TOP + 0.0005), 180 - 27))
+    imprinter(Set(p, *IMPRINTER))
+    scale(Set(p, *SCALE))
     _small_things(p)
     p.socket("customer", (0.2, -0.85, 1.5), 180)
     p.socket("cashier", (0.1, 0.85, 1.5), 0)
-    p.socket("radio", (0.515, -0.325, TOP + 0.0005), 180 + 23)
+    p.socket("radio", *RADIO)
     p.socket("rack", (-0.62, -0.435, TOP + 0.0005), 0)
     p.colours({"front": "mint", "top": "oak"})
     p.closeup(at=(0.05, -0.05, TOP), distance=1.5, yaw=172, pitch=42)
@@ -72,22 +79,26 @@ def _top(p):
     line = LINE - 0.198                        # where the stone in front ends and belt and scanner begin
     far = LINE + 0.198
     a, b = -0.30, 0.64
-    p.add(field([(-w + i, -d + i, 0.36 - i, full(8)), (a, -d + i), (a, line), (-w + i, line)]))
-    p.add(field([(b, -d + i), (w - i, -d + i, 0.025, 2), (w - i, line), (b, line)]))
+    feet = [Foot(rect((-0.200, 0.200), (-0.186, 0.172)), *TILL, gap=True), Foot(rect((-0.146, 0.146), (-0.050, 0.060), 0.02, 1), *RADIO, gap=True), Foot(rect((-0.127, 0.127), (-0.119, 0.124), 0.034, 1), *SCALE, gap=True),
+            Foot(rect((-0.156, 0.156), (-0.088, 0.088), 0.022, 1), *IMPRINTER, high=0.6), Foot(rect((-0.140, 0.140), (-0.095, 0.095), 0.045, 1), *DISH, high=0.2),
+            Foot(disc(0, 0, 0.034, 8), BELL, high=0.5), Foot(disc(0, 0, 0.027, 8), JAR, high=0.6)]
+
+    def laid(outline, points=()):
+        return stone(outline, feet, z, "terrazzo_fine", grain, points)
+    p.add(laid([(-w + i, -d + i, 0.36 - i, full(8)), (a, -d + i), (a, line), (-w + i, line)]))
+    p.add(laid([(b, -d + i), (w - i, -d + i, 0.025, 2), (w - i, line), (b, line)]))
     if p.near:
         xs = [a + (b - a) * k / 10 for k in range(11)]
         ys = [-d + i, -0.40, -0.33, -0.24, -0.14, line]
-        grid_ = surface([[(x, y, z) for x in xs] for y in ys], "terrazzo_fine", uv=[[(x, y) for x in xs] for y in ys], name="terrazzo_worn").warp(_dip)
-        grid_.tone = grain
-        p.add(grid_)
+        p.add(laid([(a, -d + i), (b, -d + i), (b, line), (a, line)], [(x, y) for x in xs for y in ys]).warp(_dip))
     else:
-        p.add(field([(a, -d + i), (b, -d + i), (b, line), (a, line)]))
+        p.add(laid([(a, -d + i), (b, -d + i), (b, line), (a, line)]))
     p.add(field([(-w + i, far), (w - i, far), (w - i, d - i), (-w + i, d - i, 0.08, 3)]))
     (x0, x1), (y0, y1), _ = BAG
     r = 0.024
     p.add(field([(0.290, line), (x0 - 0.01, line), (x0 - 0.01, far), (0.290, far)]),
           field([(x0 - 0.01, line), (x1 + 0.01, line), (x1 + 0.01, y0 - 0.01), (x0 - 0.01, y0 - 0.01)]),
-          field([(x1 + 0.01, line), (w - i, line), (w - i, far), (x1 + 0.01, far)]))
+          laid([(x1 + 0.01, line), (w - i, line), (w - i, far), (x1 + 0.01, far)]))
     if p.near:
         zb, t = TOP + 0.0014, 0.0045
         for u, v in (((a, line), (a, -d + i + 0.001)), ((b, line), (b, -d + i + 0.001)), ((-w + i, far), (-0.174, far)), ((0.292, far), (x0 - r, far)), ((x1 + r, far), (w - i, far)),
@@ -137,13 +148,19 @@ def _front(p):
     band = [(-BODY_X, FRONT, CORNER, full(10)), (BODY_X, FRONT), (BODY_X, BACK), (-BODY_X, BACK)]
     p.add(ring(band, [(0.03, 0.098), (-0.0045, 0.098), (-0.0045, 0.143), (0.0005, 0.146)] if p.near else [(-0.003, 0.098), (-0.003, 0.145)], "brass",
                ranks=[1, 1, 0] if p.near else None, name="kick_band"))
-    p.add(nameplate("PLEASE PAY HERE", (0.17, FRONT, UNDER - 0.0385), 0.37, 0.058, "enamel_bottle", "enamel_paper", text_height=0.0235, thick=0.0028, fine=0.05))
+    p.add(nameplate("PLEASE PAY HERE", (0.17, FRONT, UNDER - 0.0385), 0.37, 0.058, "enamel_bottle", "enamel_paper", text_height=0.0235, thick=0.0028, fine=0.06 if p.near else 0.12))
     if p.near:
         p.add([q.turn("z", 90).at(BODY_X, 0.20, UNDER - 0.037) for q in makers_plate((0, 0, 0), line="Ternsea   No. 1") if q])
         # two hooks under the edge for the bags of customers
         for x in (-0.36, 0.71):
             p.add(plate(rect((x - 0.013, x + 0.013), (UNDER - 0.062, UNDER - 0.018), 0.006, 2), 0.002, "y", FRONT - 0.002, "brass", hide=("back",), name="hook_plate"),
-                  hook((x, FRONT - 0.002, UNDER - 0.042), 0.022, 0.0036))
+                  _hook(x, FRONT - 0.002, UNDER - 0.042, 0.022, 0.0036))
+
+
+def _hook(x, y, z, size, r, turn=0):
+    """The cup hook of the kit with half its triangles: nobody has the nose on it."""
+    line = [(0, -size * u, size * v) for u, v in ((0, 0), (0.55, 0), (0.95, -0.45), (1.35, -0.12), (1.40, 0.16))]
+    return tube(bend(line, size * 0.35, 1), r, 4, "brass", name="hook").turn("z", turn).at(x, y, z)
 
 
 def _knocks(p, c, r, reeds):
@@ -281,8 +298,8 @@ def _behind(p):
     p.add(block((x0, x1), (ya - 0.014, ya), (zb, UNDER + 0.002), PAINT, FRAME, hide="left right bottom top front", name="bag_wall"))
     p.add(face(panelling(x1 - x0, (z0, zb - 0.022), 1, 3), x1))
     if p.near:
-        for x, way in ((x0, "right"), (x1, "left")):
-            p.add(hook((x, 0.20, UNDER - 0.012), 0.026, 0.0035, way=way))
+        for x, way in ((x0, 90), (x1, -90)):
+            p.add(_hook(x, 0.20, UNDER - 0.012, 0.026, 0.0035, way))
     p.socket("bag", ((x0 + x1) / 2, (ya + yb) / 2, zb), 180)
     # two drawers and a cupboard; the upper drawer has never run straight since it fell on the stairs in 1952
     for k, (a, b, turn, out) in enumerate(((0.655, 0.800, 1.1, 0.010), (0.495, 0.645, 0.0, 0.0))):
@@ -329,16 +346,16 @@ def _odds(p, z):
 def _small_things(p):
     z = TOP + 0.0005
     # the bell: a brass dome and a button
-    bx, by = -0.205, -0.385
+    bx, by = BELL
     p.add(shell([(0.034, 0), (0.035, 0.006), (0.030, 0.011)], 14, "enamel_ink", at=(bx, by, z), ranks=[0, 1], name="bell_foot"),
           shell([(0.0310, 0.012), (0.0318, 0.015), (0.0285, 0.028), (0.0190, 0.0385), (0.006, 0.042), (0.006, 0.047)], 16, "brass", far_segs=6, at=(bx, by, z), ranks=[0, 1, 1, 1, 1], name="bell_dome"))
     m = p.moving("bell", (bx, by, z + 0.055), (0, 0, -1), (0, 0.005), kind="slide")
     m.add(shell([(0.0035, 0.043), (0.0035, 0.052), (0.0080, 0.053), (0.0080, 0.056), (0, 0.059)], 10, "brass", at=(bx, by, z), ranks=[1, 1, 1, 0], name="bell_button"))
     p.socket("bell", (bx, by, z + 0.059))
     # a jar with pencils, and room for the pen that writes: `counter_pen` of the till, its point down and a little to the front
-    jx, jy = 0.045, -0.375
+    jx, jy = JAR
     p.socket("pen", (jx, jy + 0.014, z + 0.098), 0, -77)
-    p.add(shell([(0.026, 0), (0.030, 0.004), (0.030, 0.066), (0.0315, 0.070), (0.0285, 0.070), (0.027, 0.012), (0, 0.012)], 14, "ceramic", at=(jx, jy, z), ranks=[0, 1, 0, 0, 1, 1], name="jar"))
+    p.add(shell([(0.026, 0), (0.030, 0.004), (0.030, 0.066), (0.0315, 0.070), (0.0285, 0.070), (0.027, 0.012), (0, 0.012)] if p.near else [(0.030, 0), (0.030, 0.070), (0, 0.045)], 14, "ceramic", at=(jx, jy, z), ranks=[0, 1, 0, 0, 1, 1] if p.near else [1, 1], name="jar"))
     if p.near:
         p.add(shell([(0.0303, 0.026), (0.0303, 0.040)], 14, "enamel_teal", at=(jx, jy, z), name="jar_band"))
         for dx, dy, lean_, way, long, mat in ((0.008, 0.004, 13, 20, 0.128, "enamel_mustard"), (-0.010, 0.006, 15, 160, 0.118, "enamel_tomato"), (0.002, -0.010, 12, 265, 0.135, "enamel_bottle")):

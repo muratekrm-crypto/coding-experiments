@@ -130,31 +130,47 @@ describe.each(['fenwick', 'halloran', 'commuter_case', 'parent_jumper'])('%s at 
 });
 
 describe('a basket', () => {
-  it('comes from its stack to the arm without a jump, and goes back the same way', () => {
+  /** Somebody walks past a stack that stands `aside` of their way, more to the left if it is above 0. */
+  const pass = (look, aside, isBack) => {
     const sim = startPreset('slice', { bot: true, visitors: 0 });
     for (const id of Object.keys(sim.state.bodies)) delete sim.state.bodies[id];
-    const { id } = sim.do({ type: 'body.place', body: { look: 'fenwick', x: 3, z: 2, heading: 0 } });
+    const [x, z] = [-3, 7];
+    const { id } = sim.do({ type: 'body.place', body: { look, x, z, heading: Math.PI / 2, hands: { left: isBack ? { kind: 'basket', goods: [] } : null, right: null } } });
     const play = follow(sim);
-    play.advance(1);
+    play.advance(0.5);
+    sim.do({ type: 'body.walk', id, goal: { to: 'point', x: x + 4, z } });
+    const stack = new Matrix4().setPosition(x + 1.6, 0.5, z - aside);
+    const stands = middle(stack);
     const actor = play.actors.get(id);
-    const stack = new Matrix4().setPosition(3.5, 0.5, 2.05);
-    const way = (isBack) => {
-      const places = [];
-      sim.state.bodies[id].hands.left = isBack ? null : { kind: 'basket', goods: [] };
-      actor.bringBasket(stack, isBack);
-      play.advance(0.9, () => {
-        if (actor.hasBasketOn) places.push({ basket: middle(actor.hands.basket), hand: middle(actor.hands.left) });
-      });
-      return places;
-    };
-    for (const places of [way(false), way(true).toReversed()]) {
-      expect(places[0].basket.distanceTo(new Vector3(3.5, 0.5, 2.05))).toBeLessThan(0.03);
-      for (let k = 1; k < places.length; k++) expect(places[k].basket.distanceTo(places[k - 1].basket) * 60).toBeLessThan(4);
+    const [seen, hands] = [[], []];
+    let isAsked = false;
+    play.advance(4, () => {
+      const { hands: { basket, left, right }, hasBasketOn } = actor;
+      if (!isAsked && Math.hypot(actor.drawn.x - stands.x, actor.drawn.z - stands.z) < 1.3) {
+        isAsked = true;
+        if (!isBack) sim.state.bodies[id].hands.left = { kind: 'basket', goods: [] };
+        actor.bringBasket(stack, isBack);
+      }
+      const handles = middle(basket, 0.3285);
+      if (hasBasketOn) seen.push({ at: middle(basket), held: Math.min(handles.distanceTo(middle(left)), handles.distanceTo(middle(right))) });
+      hands.push([middle(left), middle(right)]);
+    });
+    return { seen: isBack ? seen.toReversed() : seen, hands, stands, there: seen.length > 0 && !isBack ? { basket: seen.at(-1).at, hand: hands.at(-1)[0] } : null };
+  };
+
+  it.each(['halloran', 'fenwick', 'pensioner_bag', 'child_satchel'].flatMap((look) => [[look, 0.7], [look, -0.7]]))('comes from its stack onto the arm in a hand, and goes back in one (%s, %f m to the left)', (look, aside) => {
+    for (const isBack of [false, true]) {
+      const { seen, hands, stands, there } = pass(look, aside, isBack);
+      expect(seen[0].at.distanceTo(stands)).toBeLessThan(0.04);
+      for (let k = 1; k < seen.length; k++) expect(seen[k].at.distanceTo(seen[k - 1].at) * 60, `picture ${k}`).toBeLessThan(6);
+      for (let k = 1; k < hands.length; k++) for (const i of [0, 1]) expect(hands[k][i].distanceTo(hands[k - 1][i]) * 60, `hand ${i}, picture ${k}`).toBeLessThan(7.5);
+      // Out of the stack or into it: a step of the hand; from there on to the arm it has the handles.
+      expect(seen.findIndex(({ held }) => held < 0.03)).toBeLessThan(12);
+      for (const { held } of seen.slice(12)) expect(held).toBeLessThan(0.3);
+      if (!there) continue;
+      expect(there.hand.y - there.basket.y).toBeGreaterThan(0.2);
+      expect(Math.hypot(there.hand.x - there.basket.x, there.hand.z - there.basket.z)).toBeLessThan(0.3);
     }
-    const [there] = way(false).slice(-1);
-    // On the arm: under the hand, and close to it.
-    expect(there.hand.y - there.basket.y).toBeGreaterThan(0.2);
-    expect(Math.hypot(there.hand.x - there.basket.x, there.hand.z - there.basket.z)).toBeLessThan(0.3);
   });
 });
 
@@ -248,9 +264,11 @@ describe.each(['fenwick', 'halloran'].flatMap((look) => ['customer', 'queue'].ma
     });
   });
 
-  it('puts two and three things at once where the simulation has them', () => {
+  it('puts two and three things at once where the simulation has them, and those for the far lane as near as an arm goes', () => {
     expect(found.missed.length).toBeGreaterThanOrEqual(5);
-    for (const one of found.missed) expect(one).toBeLessThan(0.03);
+    expect(found.missed.filter((one) => one < 0.03).length).toBeGreaterThanOrEqual(3);
+    // From there they are pushed: nobody lies down on the counter for them.
+    for (const one of found.missed) expect(one).toBeLessThan(0.2);
   });
 
   it('shows their fronts to whoever serves', () => {

@@ -1,12 +1,14 @@
 /** The hands of the player in Node: the real game, the real skeleton from the pack, and no graphics card. */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PerspectiveCamera } from 'three';
+import { PerspectiveCamera, Scene } from 'three';
+import { createFeet } from '../../src/render/feet.ts';
 import { createHands } from '../../src/render/hands/hands.ts';
 import { playPlainly } from '../../src/render/hands/plain.ts';
 import { createRig } from '../../src/render/hands/rig.ts';
 import { readPack } from '../../tools/lib/pack.mjs';
 import { startLab } from '../game/lab.ts';
+import { materialsFor } from '../render/workshop.ts';
 
 export const pack = readPack(readFileSync(join(import.meta.dirname, '../../public/packs/hands.wasm')));
 export const rigOf = () => createRig(pack.meta, pack.blocks.position);
@@ -19,7 +21,8 @@ export async function openHands({ preset = 'slice', isPlain = false, fov = 58, o
   const drawn = { write: () => undefined, show: (side, isOn) => void (shown[side] = isOn), triangles: 0 };
   const shade = { on: () => undefined, touch: () => undefined };
   const all = createHands({ rig, eye, drawn, shade });
-  const view = { eye, hands: all.offer, furniture: { get: () => undefined }, doors: { get: () => undefined } };
+  const world = new Scene();
+  const view = { eye, world, materials: materialsFor(), feet: createFeet(world), hands: all.offer, furniture: { get: () => undefined }, doors: { get: () => undefined } };
   const lab = await startLab(preset, [{
     id: 'hands',
     reset: all.reset,

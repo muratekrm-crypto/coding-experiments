@@ -14,35 +14,32 @@ import { createMover, type Mover } from './mover';
 import { DROPS_IN, FRIEND } from './pace';
 import { addPiece } from './piece';
 import { askew } from './places';
+import { FIELDS, sunsBefore } from './sun';
 import { inTheirHand, type Leaving } from './theirs';
 
 export interface Friend {
   readonly isThere: boolean;
   /** In so many seconds the customer lays it down. */
   lay(customer: number, after: number): void;
-  /** In so many seconds the stamp hits it. */
-  stamp(after: number, isMine: boolean): void;
+  /** In so many seconds the stamp hits it, for that: sun.ts. */
+  stamp(after: number, isMine: boolean, why: string): void;
   /** In so many seconds it drops into a bag, and goes where that goes, until it is `gone` with it. */
   send(after: number, to: (into: Matrix4) => void): void;
   gone(): void;
-  /** They take it away again. */
-  withdraw(customer: number): void;
+  /** They take it away again; `why`: without a new sun, because of that. */
+  withdraw(customer: number, why?: string): void;
   reset(customer: number | null): void;
   frame(dt: number): void;
   remove(): void;
 }
 
-/** On the counter between tray and imprinter, for the right hand: the card, behind it the ink, and the stamp on that. */
-const CARD = { x: 0.122, y: 0.9207, z: 0.105, turn: Math.PI + 0.07 };
-const INK = { x: 0.093, y: 0.9205, z: 0.205, turn: Math.PI - 0.12 };
-/** Metres from one field to the next, and how many there are. */
+/** On the counter before the tray, for the right hand: the card, beside it the ink, and the stamp on that. */
+const CARD = { x: 0.13, y: 0.9207, z: 0.112, turn: Math.PI + 0.07 };
+const INK = { x: 0.232, y: 0.9205, z: 0.114, turn: Math.PI - 0.12 };
+/** Metres from one field to the next. */
 const APART = 0.015;
-const FIELDS = 5;
 /** Seconds until they take it back. */
 const BACK = 0.17;
-
-/** Nobody keeps these cards yet: how many fields are full is always the same for the same person. */
-const fullOf = (customer: number): number => Math.floor((askew(customer, 0) + 0.5) * FIELDS);
 
 const matrix = new Matrix4();
 
@@ -65,7 +62,7 @@ export function createFriend(ctx: Ctx, desk: Desk, leaving: Leaving, mine: Mine)
     const solid = addPiece(solids, 'friend_card', start);
     solid.socket('fields', row);
     row.premultiply(matrix.copy(solid.matrix).invert());
-    const made = { solid, mover: createMover((place) => solid.moveTo(place)), full: fullOf(customer), isSent: false, rides: null };
+    const made = { solid, mover: createMover((place) => solid.moveTo(place)), full: sunsBefore(customer, ctx.sim.state.clock.day), isSent: false, rides: null };
     made.mover.put(solid.matrix);
     card = made;
     for (let i = 0; i < made.full; i++) mark(i, customer);
@@ -101,13 +98,13 @@ export function createFriend(ctx: Ctx, desk: Desk, leaving: Leaving, mine: Mine)
         made.mover.go({ to: (into) => void into.copy(lies), seconds: FRIEND.falls, high: 0.03 });
       } });
     },
-    stamp(after, isMine) {
+    stamp(after, isMine, why) {
       const made = card;
       if (!made) return;
       // Whoever serves faster than people lay down their cards does not stamp the counter.
       for (const one of due) one.left = 0;
       const { full } = made;
-      if (isMine) tillCard.value = { full, fields: FIELDS, isStamped: false };
+      if (isMine) tillCard.value = { full, fields: FIELDS, mark: 'comes', why };
       const luck = Math.floor(ctx.sim.state.tick);
       const hits = new Matrix4();
       const [grips, down, back] = [secondsTo('stamp', 'grips'), secondsTo('stamp', 'hits'), secondsTo('stamp', 'lands')];
@@ -120,7 +117,7 @@ export function createFriend(ctx: Ctx, desk: Desk, leaving: Leaving, mine: Mine)
       } });
       due.push({ left: after, run() {
         if (card === made) mark(full, luck);
-        if (isMine) tillCard.value = { full, fields: FIELDS, isStamped: true };
+        if (isMine) tillCard.value = { full, fields: FIELDS, mark: 'lands', why };
       } });
     },
     send(after, to) {
@@ -130,9 +127,10 @@ export function createFriend(ctx: Ctx, desk: Desk, leaving: Leaving, mine: Mine)
       due.push({ left: after, run: () => made.mover.go({ to, seconds: DROPS_IN, high: 0.1, lands: () => void (made.rides = to) }) });
     },
     gone: () => void (card?.isSent && drop()),
-    withdraw(customer) {
+    withdraw(customer, why) {
       if (!card) return;
-      const { solid, mover } = card;
+      const { solid, mover, full } = card;
+      if (why) tillCard.value = { full, fields: FIELDS, mark: 'none', why };
       card = null;
       leaving.add(mover, customer, BACK, () => solid.remove());
     },

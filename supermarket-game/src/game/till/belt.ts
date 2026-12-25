@@ -27,7 +27,7 @@ export interface Belt {
 
 /** Seconds until something lies on the belt as it should, once the hand of the customer lets go of it, and for every metre that an arm was too short; and if nobody sees that hand, the metres that it comes down, and the seconds. */
 const SETTLES = 0.12;
-const PUSHED = 0.4;
+const PUSHED = 1;
 const DROPS = 0.018;
 const FALLS = 0.09;
 /** Seconds back from the scale. */

@@ -21,7 +21,7 @@ export interface Looks {
 }
 
 /** On the counter, in metres of its own. */
-const POINTS: Readonly<Record<Exclude<Look, 'you' | 'clock' | 'next'>, readonly [number, number, number]>> = { glass: [0.1, 0.96, -0.14], stamp: [0.122, 0.93, 0.105], till: [0.998, 1.21, 0.238] };
+const POINTS: Readonly<Record<Exclude<Look, 'you' | 'clock' | 'next'>, readonly [number, number, number]>> = { glass: [0.1, 0.96, -0.14], stamp: [0.13, 0.93, 0.112], till: [0.998, 1.21, 0.238] };
 /** How often the eyes go where if nothing happens, in tenths. The rest of the time they are free. */
 const OFTEN: readonly (Look | null)[] = ['glass', 'glass', 'glass', 'till', 'till', 'you', 'you', 'next', null, null];
 /** The same for whoever has shown already that it takes too long, or has so many people behind them. */

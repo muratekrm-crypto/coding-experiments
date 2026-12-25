@@ -32,7 +32,7 @@ export interface Lab {
   slips: string[];
   /** Pictures at 60 a second. */
   run(seconds: number, each?: () => void): void;
-  /** One picture. */
+  /** One picture. Whatever a module has to complain about fails the test. */
   frame(dt?: number): void;
   down(code: string): void;
   up(code: string): void;
@@ -102,6 +102,12 @@ export async function startLab(preset = 'slice', others: Module[] = []): Promise
   if (play) app.ctx.newGame({ seed: 1, ...game }, play);
   await app.start();
   let clock = 0;
+  /** A module that fails is caught by the app and only written down: here nobody would read it. */
+  const complain = () => {
+    const errors = app.ctx.log.errors();
+    if (errors.length > 0) throw new Error(errors.join('\n'));
+  };
+  complain();
 
   const lab: Lab = {
     app, settings, devices, events, cues, slips,
@@ -115,6 +121,7 @@ export async function startLab(preset = 'slice', others: Module[] = []): Promise
     frame(dt = 1 / FPS) {
       clock += dt * 1000;
       app.frame(dt);
+      complain();
     },
     run(seconds, each) {
       for (let i = 0; i < Math.round(seconds * FPS); i++) {

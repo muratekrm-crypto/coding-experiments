@@ -6,8 +6,9 @@ import { Matrix4 } from 'three';
 import type { Ctx, Module } from '../../app';
 import { furniture, materials, street } from '../../data/index';
 import type { Body } from '../../sim/state/people';
-import { frontOf, findSlot } from '../../sim/state/shop';
+import { findSlot, frontOf, type Piece } from '../../sim/state/shop';
 import { visitOf } from '../../sim/state/tills';
+import type { WorldState } from '../../sim/types';
 import { loadPack } from '../pack';
 import { createShapes, type Shapes } from '../solids/shapes';
 import { loosenBelongings } from './belongings';
@@ -24,6 +25,8 @@ export interface PeopleOptions {
   bodies?: (ctx: Ctx) => { all: readonly Body[]; plans: Record<number, Plan | undefined>; tick: number };
 }
 
+/** Metres from a stack of baskets at which a hand goes for it on the way out: with one step it is there. */
+const NEAR_STACK = 1.3;
 /** Metres from the pavement down to the cobbles. */
 const KERB = 0.12;
 
@@ -37,6 +40,8 @@ export function createPeople({ bodies }: PeopleOptions = {}): Module {
   let shapes: Shapes | null = null;
   const others: Somebody[] = [];
   let ctxNow: Ctx;
+  /** Who has gone for the stack on the way out already. */
+  const returning = new Set<number>();
   const around: Surroundings = {
     tick: 0,
     others,
@@ -65,13 +70,30 @@ export function createPeople({ bodies }: PeopleOptions = {}): Module {
     for (const { id, x, z, eye, gait } of all) others.push({ id, x, z, eye, squeezes: gait === 'squeeze' });
     around.tick = tick;
     crowd.tick(tick, all, plans, around, bodies ? undefined : state.faces.of);
+    putBack(state);
   }
 
   const spot = new Matrix4();
   const bringBasket: People['bringBasket'] = (id, way, { x, y, z, heading = 0 }) => {
     spot.makeRotationY(heading).setPosition(x, y, z);
-    crowd?.actors.get(id)?.bringBasket(spot, way === 'to');
+    crowd?.actors.get(id)?.bringBasket(spot, way === 'to', ctxNow.sim.state.walking.walks[id]?.post);
   };
+
+  /** Where the basket on top of a stack stands. */
+  const onTop = ({ kind, x, z, rot }: Piece) => ({ x, y: furniture.get(kind).h - 0.2, z, heading: (rot * Math.PI) / 2 });
+
+  /** Whoever leaves with an empty basket puts it back in passing. The simulation has it on their arm until they are out of the door, and from there no hand gets to the stack. */
+  function putBack({ shoppers, shop, bodies: there }: WorldState): void {
+    for (const id of returning) if (shoppers[id]?.doing !== 'leaves') returning.delete(id);
+    for (const { id, doing } of Object.values(shoppers)) {
+      const body = doing === 'leaves' && !returning.has(id) ? there[id] : undefined;
+      if (body?.hands.left?.kind !== 'basket' || body.hands.left.goods.length > 0) continue;
+      const stack = Object.values(shop.furniture).find(({ kind, x, z }) => kind === 'basket_stack' && Math.hypot(x - body.x, z - body.z) < NEAR_STACK);
+      if (!stack) continue;
+      returning.add(id);
+      bringBasket(id, 'to', onTop(stack));
+    }
+  }
 
   /** Seconds until the hand has the bag. */
   function untilBag(id: number): number {
@@ -144,11 +166,10 @@ export function createPeople({ bodies }: PeopleOptions = {}): Module {
       if (id === undefined) return;
       // The minds say it when something has caught the eye of a shopper.
       if (type === 'shopper.noticed') crowd?.actors.get(id)?.notice();
-      if (type !== 'basket.taken' && type !== 'basket.returned') return;
+      if (type !== 'basket.taken') return;
       const stack = piece === undefined ? undefined : ctx.sim.state.shop.furniture[piece];
       if (!stack) return;
-      const { x, z, rot } = stack;
-      bringBasket(id, type === 'basket.taken' ? 'from' : 'to', { x, y: furniture.get(stack.kind).h - 0.2, z, heading: (rot * Math.PI) / 2 });
+      if (type === 'basket.taken') bringBasket(id, 'from', onTop(stack));
     },
 
     frame(_ctx, _dt, alpha) {

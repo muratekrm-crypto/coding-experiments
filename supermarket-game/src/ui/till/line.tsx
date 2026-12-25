@@ -11,7 +11,7 @@ import { after } from '../timers';
 import { tillCard, tillKeys, tillLine, tillWords, type TillCard, type TillLine } from './till';
 import './till.css';
 
-/** Seconds that words stay, and a card with a new mark. */
+/** Seconds that words stay, and a card that says how it was. */
 const READ = 2.6;
 const SEEN = 2.2;
 
@@ -26,7 +26,7 @@ export function TillLayer({ isAway }: { isAway: boolean }) {
     if (words.isWrong) shake(strip.current);
     return after(READ, () => (tillWords.value = null));
   }, [words]);
-  useEffect(() => (card?.isStamped ? after(SEEN, () => (tillCard.value = null)) : undefined), [card]);
+  useEffect(() => (card && card.mark !== 'comes' ? after(SEEN, () => (tillCard.value = null)) : undefined), [card]);
   if (!line && !words && !card && tillKeys.value.length === 0) return null;
   return (
     <div class="layer layer-till">
@@ -94,15 +94,18 @@ function Line({ line }: { line: TillLine }) {
 }
 
 /** The same card as on the counter, near enough to be read: a field for each good visit. */
-function Regular({ card: { full, fields, isStamped } }: { card: TillCard }) {
+/** What the new sun is for stands under it, and without one what was missing. */
+function Regular({ card: { full, fields, mark, why } }: { card: TillCard }) {
+  const now = full + Number(mark === 'lands');
   return (
-    <Paper class="till-card" stock="butter" aria-label={`${full + Number(isStamped)} of ${fields} good visits`}>
+    <Paper class="till-card" stock="butter" aria-label={`${now} of ${fields} good visits. ${why}`}>
       <span class="till-again">Come again</span>
       <span class="till-fields">
         {Array.from({ length: fields }, (_, i) => (
-          <span key={i} class="till-field">{i < full || (i === full && isStamped) ? <Mark tilt={((i * 37 + full * 11) % 17) - 8} lands={i === full} /> : null}</span>
+          <span key={i} class="till-field">{i < now ? <Mark tilt={((i * 37 + full * 11) % 17) - 8} lands={i === full} /> : null}</span>
         ))}
       </span>
+      <span class="till-why" data-is={mark}>{why}</span>
     </Paper>
   );
 }

@@ -209,7 +209,7 @@ def add_loops(parts, occ, budget, tol=0.07, smallest=0.12, step=0.025, rays=28, 
         ns, areas = face_normals(part)
         groups = {}
         for fi, f in enumerate(part.f):
-            if f.rank == 1 and f.n is None and not f.flags & GLASS:
+            if f.rank == 1 and f.n is None and not f.flags & GLASS and not isinstance(f.dim, list):
                 n = ns[fi]
                 plane = (f.tag, *(round(x, 3) for x in n), round(dot(n, part.v[f.i[0]]), 4))
                 groups.setdefault(plane, []).append(fi)
@@ -311,5 +311,6 @@ def openness(part, occ, rays=96, inset=0.006, floor=0.12):
         val = sum(vals) / len(vals) if vals else floor
         val = max(floor, val)
         for fi, k, _, _ in users:
-            out[fi][k] = val * part.f[fi].dim
+            dim = part.f[fi].dim
+            out[fi][k] = val * (dim[k] if isinstance(dim, list) else dim)
     return norms, out

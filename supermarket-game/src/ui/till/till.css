@@ -84,6 +84,22 @@
   margin: calc(-0.2rem - var(--line));
   color: var(--berry);
 }
+/* From the same stamp as the sun, and it comes with it. What was missing is an outline that nobody has inked. */
+.till-why {
+  padding: 0 var(--s2) 0.1rem;
+  border: var(--line) solid var(--berry);
+  font: 1.125rem / 1.35 var(--face-shop);
+  color: var(--berry);
+  rotate: -1.5deg;
+}
+.till-why[data-is='comes'] {
+  visibility: hidden;
+}
+.till-why[data-is='none'] {
+  border: var(--line) dashed var(--clay);
+  color: inherit;
+  rotate: none;
+}
 .till-words .paper {
   padding: var(--s1) var(--s4);
   font-size: var(--size-lead);

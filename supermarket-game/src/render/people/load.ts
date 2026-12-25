@@ -4,7 +4,8 @@
  */
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { Body } from '../../sim/state/people';
-import { BAG, bagShape, Contents, type Lying, type Size } from './contents';
+import { Bagful } from './bagful';
+import { bagShape, Contents, type Lying, type Size } from './contents';
 import { soft } from './puppet';
 import { gripOn, sizeOf } from './things';
 
@@ -57,7 +58,7 @@ export class Load {
   /** The shape of the bag that suits what is in it. */
   shape: ReturnType<typeof bagShape> = 'shopping_bag';
   private vessel: VesselKind = 'basket';
-  private contents = new Contents();
+  private contents: Contents | Bagful = new Contents();
   private isDisturbed = false;
 
   reset(body: Body, now: number): void {
@@ -123,13 +124,17 @@ export class Load {
     }
     if (held !== null && !free) this.add(held, false, now);
     for (const product of isNew) this.add(product, true, now);
-    if (this.vessel === 'bag' && isNew.length > 0) this.shape = bagShape(items.map(({ lying }) => lying));
+    if (this.contents instanceof Bagful && isNew.length > 0) {
+      // Whoever carries it has it by its cords.
+      this.contents.shut();
+      this.shape = bagShape(items.map(({ lying }) => lying));
+    }
   }
 
   /** Whoever has paid has a bag instead of the basket, and everything in it has another place. */
   private change(vessel: VesselKind): void {
     this.vessel = vessel;
-    this.contents = new Contents(vessel === 'bag' ? BAG : undefined);
+    this.contents = vessel === 'bag' ? new Bagful() : new Contents();
     for (const item of this.items.filter(({ isStowed }) => isStowed)) this.drop(item);
     this.isDisturbed = false;
     this.shape = 'shopping_bag';
@@ -204,7 +209,7 @@ export class Load {
       for (const { lying } of this.items) if (lying) this.contents.keep(lying);
       this.isDisturbed = false;
     }
-    return this.contents.add(size, this.vessel === 'bag' ? this.items.map(({ lying }) => lying) : undefined);
+    return this.contents.add(size);
   }
 }
 
