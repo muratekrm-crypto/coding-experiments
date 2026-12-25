@@ -280,6 +280,10 @@ export class Director {
     for (const { id, on } of this.#sets.get(event.type) ?? []) {
       if ((Array.isArray(on) ? on : [on]).some((one) => happened(one, event, { owner, comer }))) story.dues.push({ id, at: story.now, owner, comer, job });
     }
+    // What somebody was in the middle of, and will come back to, is over when his car is let go. What comes now is his goodbye.
+    if ((event.type === 'job.handed' || event.type === 'job.left') && owner !== null) {
+      for (const run of [...story.runs]) if (this.#paused(run) && this.#castOf(this.#scene(run.id), run).includes(owner)) this.#ends(run);
+    }
     // Whether it runs round now or only less badly one hears in a moment, and not from this.
     if (event.type === 'cylinder.back') {
       story.round = story.now;
@@ -609,12 +613,6 @@ export class Director {
     return this.story.runs.some((other) => other.key > run.key && this.#castOf(this.#scene(other.id), other).some((one) => mine.includes(one)));
   }
 
-  /** They have their key back, and nothing else brings them here. */
-  #letGo(who: PersonId): boolean {
-    const { days } = this.#state;
-    return days?.stage === 'open' && days.callers.some((one) => one.who === who && one.stage === 'gone') && !expected(this.#state).some((one) => one.who === who);
-  }
-
   #begins(): void {
     const { story } = this;
     for (const due of [...story.dues]) {
@@ -697,8 +695,8 @@ export class Director {
   #goesOn(run: Run): void {
     const scene = this.#scene(run.id);
     if (this.#paused(run)) {
-      // The street doesn't wait until somebody has time to look, and nobody waits in here whose car has been let go.
-      if (scene.rank === 'street' || this.#castOf(scene, run).some((who) => this.#letGo(who))) this.#ends(run);
+      // The street doesn't wait until somebody has time to look.
+      if (scene.rank === 'street') this.#ends(run);
       return;
     }
     run.time += BEAT;
