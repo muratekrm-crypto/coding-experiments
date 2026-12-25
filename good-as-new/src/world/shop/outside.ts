@@ -9,11 +9,13 @@ import type { Daylight } from '../render/daylight.ts';
 import { Sight } from '../render/detail.ts';
 import type { SceneMaterial } from '../render/materials.ts';
 import type { Model, Mould, PackPart } from '../render/model.ts';
+import { Place } from '../render/place.ts';
 import type { Regions } from '../render/regions.ts';
 import type { Stage } from '../render/stage.ts';
 import { gather } from './gather.ts';
 import type { Gathered } from './gather.ts';
 import { isDark } from './hours.ts';
+import { streetLight } from './street-light.ts';
 
 export const STREET_PACK = 'street_front';
 
@@ -64,10 +66,10 @@ export class Outside {
       const [, day, night] = LAMPS.find(([start]) => name.startsWith(start))!;
       return { mesh, day, night };
     });
-    const { outside } = stage;
-    outside.mirrorAt.set(-0.2, 1.5, 7.2);
-    outside.mirrorBox[0].set(-14, 0, 5.2);
-    outside.mirrorBox[1].set(14, 12, 19.8);
+    stage.outside.dispose();
+    stage.outside = new Place('street', {
+      low: [-60, -1, -60], high: [60, 40, 60], openAir: true, mirrorAt: [-0.2, 1.5, 7.2], mirrorBox: [[-14, 0, 5.2], [14, 12, 19.8]],
+    }, streetLight());
   }
 
   set lit(light: Daylight) {

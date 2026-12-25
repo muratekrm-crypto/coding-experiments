@@ -52,7 +52,7 @@ export interface Play {
 }
 
 /** Where one stands behind the title: under the half open paper one sees the sun on the floor, and the street. */
-const TITLE = { x: -1.55, z: -4.3, yaw: 2.72, pitch: 0.06 } as const;
+const TITLE = { x: -0.5, z: -3.7, yaw: 2.86, pitch: 0.05 } as const;
 /** And at the beginning: with the chain in sight, and not in the way of whoever comes. */
 const BEGINS = { x: 1.55, z: 2.7, yaw: 2.95, pitch: -0.02 } as const;
 /** Minutes the sun moves before anything is lit anew, and seconds between two times that is done. */
@@ -226,12 +226,11 @@ export class Shop implements Scene {
   /** The rest of the world: the street, and whatever hangs in `PARTS`. */
   async #fill(): Promise<void> {
     const { stage, room, models, ground, cars } = this;
-    // Both are still being built (1.14). Without them there is no street, and what the truck would bring is pushed.
-    await models.load(STREET_PACK).then(async (mould) => {
-      this.#outside = await Outside.build(stage, room.regions, mould);
-      ground.add(mould);
-    }, () => {});
-    void cars.loadTruck().catch(() => {});
+    const street = await models.load(STREET_PACK);
+    this.#outside = await Outside.build(stage, room.regions, street);
+    ground.add(street);
+    // It comes on the second day at the earliest. Until it is there, what it would bring is pushed.
+    void cars.loadTruck();
     for (const [name, make] of Object.entries(PARTS)) {
       const part = make(this);
       if (part instanceof Promise) void part.then((one) => this.#join(name, one));
