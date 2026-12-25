@@ -137,7 +137,11 @@ export function hands(play) {
     for (let i = 0; i < 12 && job(await state(), name).stage === 'haggle'; i++) {
       const now = await until('they say a number', (one) => lies('hand')(one) || job(one, name).stage !== 'haggle', 24);
       if (job(now, name).stage !== 'haggle') break;
-      if (i === 0 && picture !== undefined) await play.shot(picture);
+      if (i === 0 && picture !== undefined) {
+        // One turns to them first.
+        await step(1);
+        await play.shot(picture);
+      }
       await key(i < 2 ? 'Digit1' : 'Digit2');
       await step(0.5);
     }
