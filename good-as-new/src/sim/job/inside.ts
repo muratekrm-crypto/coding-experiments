@@ -2,7 +2,7 @@
 import { runOf } from '../car/module.ts';
 import type { CarCommand, CarsState } from '../car/module.ts';
 import type { CarRun } from '../car/run.ts';
-import type { CarContent, CarId, Driver, Grade, KindId, SlotId, Stranger } from '../car/types.ts';
+import type { CarContent, CarId, Driver, Grade, KindId, SlotId, Stranger, ThingId } from '../car/types.ts';
 import { park } from '../drive/trip.ts';
 import type { ClockState } from '../clock.ts';
 import type { Inside } from '../game.ts';
@@ -41,6 +41,8 @@ export type JobCommand =
   | { type: 'job.open'; car: CarId; who?: PersonId; since?: number; how?: How; agreed?: Agreed }
   /** Three questions a visit. */
   | { type: 'job.ask'; job: number; ask: Ask }
+  /** "Is this yours?" Something that lies in the car or hangs on it, or did when it came. It is none of the three. */
+  | { type: 'job.ask'; job: number; ask: 'whose'; thing: ThingId }
   | { type: 'job.tea'; job: number }
   /** Who can see what you do. The owner is here to begin with. */
   | { type: 'job.near'; job: number; who: PersonId; here: boolean }
@@ -55,6 +57,12 @@ export type JobCommand =
   | { type: 'job.hand'; job: number; say: Sentence; slot?: SlotId }
   /** They take their car, or you ask them to. `towed`: somebody else fetches it, in whatever state it is. */
   | { type: 'job.off'; job: number; towed?: boolean }
+  /** They have to be somewhere, with it or without. What is done they pay for on their way out. */
+  | { type: 'job.go'; job: number }
+  /** You wipe your hands on the rag. */
+  | { type: 'job.wipe' }
+  /** Whoever had put something in or on a car has asked its owner what has become of it. */
+  | { type: 'job.learn'; car: CarId; thing: ThingId }
   /** "That was me." About a part, or about whatever of yours lies where that part sits. */
   | { type: 'job.own'; job: number; slot: SlotId }
   /** They have asked for the old one. The real one from the cloth, any one out of the box, or "I've thrown it away". */
@@ -80,6 +88,9 @@ export type JobEvent =
   | Said
   | { type: 'job.opened'; job: number; car: CarId; who: PersonId; back: number | null; minutes: number }
   | { type: 'job.asked'; job: number; ask: Ask; minutes: number }
+  | { type: 'job.asked'; job: number; ask: 'whose'; thing: ThingId; minutes: number }
+  /** Your hand has been in a white glove. `black`: it can be seen from now on. `wiped`: you had thought of it. */
+  | { type: 'job.glove'; job: number; who: PersonId; black: boolean; wiped: boolean }
   | { type: 'job.tea'; job: number; who: PersonId; minutes: number }
   | { type: 'job.claimed'; job: number; who: PersonId; part: KindId | null; action: Action; price: number; cost: NonNullable<Claim['cost']> | null; also: boolean }
   | { type: 'job.insulted'; job: number; who: PersonId; price: number }

@@ -55,6 +55,9 @@ people  hears job events ─▶ feel() ─▶ hands, word, mood ─▶ gossip �
 - **How they leave** is in `job.left`, `job.handed` and `day.gone` as `how`, like in `day.arrives`: a car that starts drives. One that doesn't is pushed if it came pushed, and otherwise goes on the hook, as everything does that isn't all there.
 - **"I couldn't find it."** `notFound(game, job)` says what the slip should read for `say: 'free'`: that, or "No charge." It is that if nothing was agreed or touched and they had come with something, whether you had said "I don't know yet" or not.
 - **You've done it already.** If the noise is gone before there was a handshake, you have shown your cards: `deal.done_already`, once, and what they would pay sinks by a quarter to a third (`manners.done`), each by their own nature. Their patience doesn't, nobody leaves because of it, and Şeref's middle stays where it would have been. Hayri Bey doesn't use it. `job/already.ts` listens to what they came with, and knows no list of repairs. Without a sign it is the part you name that counts.
+- **"Is this yours?"** `job.ask { ask: 'whose', thing }`, for whatever lies in the car, hangs on it, or lies on your cloth since you have taken it out. It is about a thing and not about the car, so it costs none of the three questions. If it was that and nothing else, they have understood it (`job.explained`): "nothing is wrong with it" is believed at once, whatever they think of you, and hardly anything else is. Whoever has charged for a silencer first and never shown it has told a lie that can come out: `job.learn { car, thing }`, when somebody asks what has become of their tins.
+- **Some have to go.** `job.go { job }`: what you have done they pay for on their way out, what lies in pieces keeps them. The days module says it at four to whoever gets married at five (`marries` in `content/people`).
+- **What is on your hands** is in `desk.hands` (`black` after any work, `wiped` after `job.wipe`), and the first time it touches somebody in white gloves there is a `job.glove`.
 - **`job.own { job, slot }`** can be said about any part of the car that stands here, and never says whether there is something: with nothing to own up to they look at the part, and that is all. What you broke is then yours to mend or pay for, what was only charged comes off the bill. On a later visit it covers the older jobs as well, and becomes what that visit is about. If they have only crossed the street to thank you, it covers the job they thank you for and those before: if there is something left to do they bring the car the next morning, and you put it right without a word (`Due.asked`); about money they come to talk, or you give it back on the spot with `job.amends`.
 - **`holds`** is paid like a patch, except where a used one was on the bill and a used one went in: that it isn't forever was in the price already.
 - **A second line:** `job.claim` again. Before the first shake it goes into the same sum; afterwards it is another handshake (`job.extra`) with less patience, and if they don't want it the first deal stands. `job.claim` stays the first line, `job.also` has the others, `bill.ts` adds them up.
@@ -169,12 +172,14 @@ After turning one: `npm run check`, then `node tools/sim/people.ts` with `tellin
 | `answer.no` | It isn't so, and they would know; `ask: 'what'`: it does nothing today | `ask` |
 | `answer.unnoticed` | They can't say, and why not belongs to them | `ask` |
 | `answer.needs` | Asked what they need it for. `until`: so many nights from now, null: every day | `what` `until` |
+| `answer.mine` | "Is this yours?" It is. `was`: it is what they had come about, and they have just understood that | `thing` `was` |
+| `answer.not_mine` | And it isn't: somebody else has left it in there | `thing` `was` |
 | `answer.lies` | They deny it, with one detail too many: where it was | `ask` `slip` |
 | `claim.believes` | You have said what it is, and they believe it | `part` `action` |
 | `claim.doubts` | They don't, because they know cars or because they feel it | `part` `action` `why` |
 | `claim.old_part` | Little trust: they want to have the old one | `part` |
 | `deal.done_already` | You name a price, and the noise is `gone` already. `uses`: they will pay less, each in their `manner`; not `uses`: they are ashamed for you, and pay. In place of `claim.believes` | `part` `action` `gone` `uses` `manner` |
-| `claim.relieved` | You have said there is nothing wrong | `price` |
+| `claim.relieved` | You have said there is nothing wrong; `shown`: they have seen what it was, and not only heard it from you | `price` `shown` |
 | `claim.waits` | "Come back later"; `stays`: they leave the car | `stays` |
 | `claim.overnight` | "Can it stay here overnight?"; `apart`: it lies in pieces and has to; `need`: what they need it for before you open again | `stays` `apart` `need` |
 | `also.declines` | Something else, while you are in there. Not today, or not for that | `part` `price` |

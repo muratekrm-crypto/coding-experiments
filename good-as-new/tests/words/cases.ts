@@ -14,7 +14,7 @@ export const ABOUT: About = {
   seed: 1,
   names: Object.fromEntries(Object.entries(people).map(([id, { name }]) => [id, name])),
   day: 9, minute: 14 * 60 + 10, weather: 'sun', car: 'Keklik', siftah: false, back: false, last: null, visit: 3, drove: true, since: 6,
-  around: { car: true, theirs: true, degrees: 22, waits: false, towed: false, tea: false, gone: [], dear: [], said: [], untrue: [], amends: false },
+  around: { car: true, theirs: true, degrees: 22, waits: false, towed: false, tea: false, gone: [], dear: [], said: [], untrue: [], amends: false, feast: false },
 };
 /** What else there is to know. The lines have to be enough in all of it. */
 export const ABOUTS: readonly About[] = [
@@ -25,12 +25,17 @@ export const ABOUTS: readonly About[] = [
   { ...ABOUT, drove: false, since: 1, around: { ...ABOUT.around, degrees: 30 } },
 ];
 
+/** Somebody stands there in a white dress. */
+export const FEAST: About = { ...ABOUT, weather: 'rain', around: { ...ABOUT.around, degrees: 11, feast: true } };
+/** And weeks later, in a jumper. */
+export const SINCE: About = { ...ABOUT, back: true, last: { say: 'new', tea: false, settled: false, feast: true } };
+
 const PARTS = ['belt', 'pads', 'alternator', 'water_pump', 'lead'];
 const GAPS = ['danger', 'patch', 'unchanged', 'used', 'broken', 'needless', 'waved off', 'invented', 'loose', 'tool'];
 /** What is wrong with one part, and with nothing else. */
 const PLACED = ['danger', 'patch', 'unchanged', 'used', 'broken', 'needless'];
 const SIGNS = ['noise', 'start', 'steam', 'thirst', 'smell', 'limp', 'flat', 'lamp', 'died'];
-const WHENS = ['always', 'start', 'cold', 'warm', 'lights', 'revs', 'hill', 'road', 'standing', 'rain', 'bends', 'bumps', 'stopping', 'speed', 'lifting', 'sometimes', null];
+const WHENS = ['always', 'start', 'cold', 'warm', 'lights', 'revs', 'hill', 'road', 'standing', 'rain', 'bends', 'bumps', 'stopping', 'speed', 'lifting', 'rolling', 'sometimes', null];
 const LOUD = [0.2, 0.5, 1].map((loud) => ({ kind: 'squeal', rhythm: 'even', rate: 4, loud, sure: 0.9 }));
 
 const VALUES: Record<string, readonly unknown[]> = {
@@ -58,12 +63,13 @@ const OTHERS: { readonly [L in LineId]?: Record<string, readonly unknown[]> } = 
   'answer.did': { part: ['belt', 'pads', null] },
   'answer.unnoticed': { ask: ['when', 'who', 'smell'] },
   'answer.needs': { what: ['daily', 'wedding', 'trip', 'sale'] },
+  'answer.mine': { thing: ['bottle', 'melon', 'marble', 'tin_can', 'tins'], was: [true, false] }, 'answer.not_mine': { thing: ['bottle', 'spanner', 'rag', 'tins'], was: [true, false] },
   'deal.done_already': { part: ['belt', 'pads'] },
   'comeback.not_done': { action: ['adjust', 'clean', 'mend'] },
   'claim.believes': { part: PARTS }, 'telling.wants': { action: ['replace', 'adjust', 'clean', 'mend'], from: ['bayram'] },
   'proof.convinces': { what: ['part', 'strip', 'rag', 'rod', 'box'] }, 'proof.shrugs': { what: ['part', 'strip', 'rag', 'rod', 'box'] },
   'proof.backfires': { what: ['box'] },
-  'claim.relieved': { price: [0, 10] },
+  'claim.relieved': { price: [0, 10], shown: [false, true] },
   'hand.takes': { price: [0, 175] },
   'hand.pays': { price: [0, 40, 175], with: [null, 'fish', 'labour', 'the roll'] },
   'amends.accepts': { how: ['fix', 'money', 'sorry'] }, 'amends.surprised': { how: ['fix', 'money', 'sorry'] }, 'amends.refuses': { how: ['deny', 'charge'] },

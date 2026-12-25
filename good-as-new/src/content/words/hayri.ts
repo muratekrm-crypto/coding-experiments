@@ -10,7 +10,7 @@ import type { Phrases, Stock } from './types.ts';
 
 /** Whenever it does it, except now and then. */
 const KNOWN_WHEN = [
-  'cold', 'warm', 'start', 'lights', 'revs', 'always', 'hill', 'road', 'standing', 'rain', 'bends', 'bumps', 'stopping', 'speed', 'lifting',
+  'cold', 'warm', 'start', 'lights', 'revs', 'always', 'hill', 'road', 'standing', 'rain', 'bends', 'bumps', 'stopping', 'speed', 'lifting', 'rolling',
 ] as const;
 /** "Always all the time" is no answer. */
 const NOT_ALWAYS = KNOWN_WHEN.filter((when) => when !== 'always');
@@ -34,6 +34,7 @@ export const hayriSays: Phrases = {
     stopping: ['at crossings, coming and going', 'whenever I stop or go'],
     speed: ['at one particular speed', 'at one speed only'],
     lifting: ['when I lift my foot', 'when I let it roll'],
+    rolling: ['as long as it rolls along', 'only while I am moving'],
   },
   where: {
     always: ['on the way home', 'by the river'],
@@ -52,6 +53,7 @@ export const hayriSays: Phrases = {
     stopping: ['as I braked for the crossing', 'just as I set off again'],
     speed: ['on the avenue', 'in the middle of the avenue'],
     lifting: ['as I let it roll downhill', 'when I lifted my foot'],
+    rolling: ['between two crossings', 'somewhere along the river'],
   },
   place: {
     until: ['as far as …', 'between home and …'],
@@ -210,6 +212,10 @@ export const hayri: Stock = {
     { if: { when: 'speed' }, say: [
       '{noise} | At one speed only. A little slower or a little faster, and it stops.',
       '{noise} | At one speed. I drove the whole avenue at it, to be sure.',
+    ] },
+    { if: { when: 'rolling' }, say: [
+      '{noise} | As long as the wheels go round. At the crossing it waits with me.',
+      '{noise} | While I am moving. I pushed it by hand, and it did it softly. #joke',
     ] },
     { if: { when: 'lifting' }, say: [
       "It's quiet while I press the pedal. When I let it roll, it begins. | {noise}",
@@ -548,6 +554,26 @@ export const hayri: Stock = {
     "Nothing in particular. I like to have been out by ten.",
     "For the mornings. Four kilometres.",
     "I don't have to be anywhere. That's why it has to start.",
+  ],
+
+  // To have it back, and to be allowed to say what it is.
+  'answer.mine': [
+    { if: { thing: 'bottle', was: true }, say: [
+      "That's our bottle, for the spring. | I didn't know I was still taking it along. #best",
+      '(He holds it up to the light.) For the water at the spring. | We used to go in June. #best',
+      "That's the bottle from the spring. | It wanted to be filled, I suppose.",
+    ] },
+    { if: { thing: 'melon', was: true }, say: ["I bought that on Monday. | I thought I had left it at the baker's. #baker", 'I had already bought another one. #joke'] },
+    { if: { was: true }, say: [
+      "That's mine. I'll have to apologise to the car.",
+      '(He takes it in both hands.) And I have been writing it down. #notebook',
+      "Oh. | It's mine. I'm so sorry, you must have thought it was something.",
+    ] },
+    { if: { was: false }, say: ["That's mine, yes. I had suspected a neighbour.", 'So there it is. Thank you. I had stopped looking.', "It's mine. Was it in your way?"] },
+  ],
+  'answer.not_mine': [
+    { if: { was: true }, say: ["No, that isn't mine. Somebody will be missing it.", "I don't know it. | It has been very loud, for something I don't know.", "It isn't mine. Would you keep it, in case somebody asks?"] },
+    { if: { was: false }, say: ["No, I'm afraid not. Shall I ask next door?", "That isn't mine. I'd remember that.", "I've never seen it before. May I hold it?"] },
   ],
 
   // For it to have a name, and for you to go on talking.

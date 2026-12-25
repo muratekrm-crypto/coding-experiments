@@ -10,6 +10,7 @@ import { park } from '../drive/trip.ts';
 import { regard, trust } from '../people/opinion.ts';
 import { TUNE } from '../people/tune.ts';
 import { gapAfter, leftOf, nextOf, today } from './calendar.ts';
+import { comes, isDue, watch } from './convoy.ts';
 import { inHand, now, putOff } from './door.ts';
 import { breaks, costOf, dueOf, farewell, garageOf, goAcross, isOpen, isSound, live, mendAcross, well } from './garage.ts';
 import { putRight } from './hands.ts';
@@ -37,6 +38,9 @@ export function end(game: Here): void {
     if (run.live.running) park(run);
   }
   for (const one of inHand(game)) leaveUnfinished(game, one);
+  // Whoever has shut already hears them all the same.
+  watch(game);
+  if (isDue(game)) comes(game);
   while (days.queue.length > 0) inspect(game, { car: days.queue[0]! });
   rent.settle(game);
   game.emit({ type: 'day.closed', number: days.number, took: days.took, gave: days.gave, left: state.money });

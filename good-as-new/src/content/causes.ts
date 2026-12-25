@@ -4,6 +4,7 @@
  * smells like, and nobody else knows its name: signs come from the machine running with these parts.
  */
 import type { BoltId, CarState, Cause, Grime, PartState, RegionId, SlotId, ThingId, Who } from '../sim/car/types.ts';
+import { line, mix } from '../sim/num.ts';
 import type { Rng } from '../sim/rng.ts';
 
 function part(car: CarState, slot: SlotId): PartState {
@@ -100,6 +101,20 @@ export const causes: Record<string, Cause> = {
     hose.wear = Math.max(hose.wear, roll.range(0.6, 0.8));
   },
 
+  /**
+   * A crack along the bend of the bottom hose, no longer than a fingernail. It has dripped for so long that there is
+   * just enough water left for the way to work. Cold rubber is stiff, and the same crack stands open wider in it.
+   */
+  hose_begun(car, roll) {
+    const hose = part(car, 'hose_bottom');
+    hose.damage = Math.max(hose.damage, mix(0.126, 0.186, line(car.heat.ambient, 30, -5)) + 0.0015 * roll.wobble());
+    hose.wear = Math.max(hose.wear, roll.range(0.55, 0.65));
+    const { coolant } = car.fluids;
+    coolant.level = Math.min(coolant.level, mix(0.57, 0.58, line(car.heat.ambient, 22, 30)) + 0.004 * roll.wobble());
+    soil(car, 'hose_bottom', 'wet', roll.range(0.4, 0.55));
+    soil(car, 'hose_bottom', 'crust', roll.range(0.2, 0.3));
+  },
+
   /** The rubber in the cap has gone. The hoses are as old as the cap, but nobody knows that yet. */
   cap_weak(car, roll) {
     const cap = part(car, 'rad_cap');
@@ -153,6 +168,11 @@ export const causes: Record<string, Cause> = {
   /** Shopping that never got to the kitchen. */
   boot_roller(car, roll) {
     leave(car, roll, roll.pick(['bottle', 'melon', 'marble', 'tin_can']), 'boot', car.owner);
+  },
+
+  /** Somebody's cousins, a ball of string, and an hour in which nobody was looking. */
+  tins_tied(car, roll) {
+    leave(car, roll, 'tins', 'tail', 'cousins');
   },
 
   /** The screws of a shield or a plate have shaken loose, or the clips of a wheel trim have lost their grip. */

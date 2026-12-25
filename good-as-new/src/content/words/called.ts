@@ -9,6 +9,7 @@ const KNOWN_AS: Readonly<Record<PersonId, string>> = {
   bayram: 'Bayram, the greengrocer', perihan: 'Perihan Hanım, in the green coat', rustu: 'Rüştü Bey, the inspector', gulizar: 'Gülizar, the midwife',
   anahit: 'Madam Anahit, who teaches piano', onur: 'Onur, the student', adem: 'Adem, who drives the minibus',
   nevzat: 'Nevzat Bey, who owns the minibuses', salih: 'Salih, the fisherman', zeki: 'Zeki, who sings at weddings',
+  bride: 'the bride', father: 'her father',
 };
 
 /** "Şeref, from the tea house" the first time, "Şeref" from then on. For captions, not for bubbles. */

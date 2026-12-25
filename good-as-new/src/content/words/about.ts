@@ -23,7 +23,7 @@ export function aboutOf(
     day, minute, weather, car, visit: said.job,
     siftah: !jobs.some((one) => one.id !== said.job && one.said?.day === day && one.paid > 0),
     back: now?.back != null,
-    last: last === undefined ? null : { say: last.said!.say, tea: last.tea, settled: last.outcome === 'settled' },
+    last: last === undefined ? null : { say: last.said!.say, tea: last.tea, settled: last.outcome === 'settled', feast: people[said.who]?.feast === last.opened.day },
     drove: now !== undefined && now.opened.day === day && now.how === undefined && state.days.callers.find(({ job }) => job === now.id)?.how !== 'foot',
     since: now?.since ?? 0,
     around: aroundOf(state, said.who, day, at.degrees ?? DEGREES[weather]),

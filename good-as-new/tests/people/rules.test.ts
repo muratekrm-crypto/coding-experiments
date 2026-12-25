@@ -133,9 +133,9 @@ test('tape they know about that gets them past the day is worth more than a new 
 
 test('whoever comes by once needs it for something, too, and those whose name says so for that', () => {
   const game = createGame(demirkuyu, 1);
-  for (const id of ['the bride', 'Celal', 'Nuri', 'Ziya', 'Ferit', 'Orhan', 'Bahri', 'Nimet']) game.dispatch({ type: 'people.meet', id });
+  for (const id of ['the imam', 'Celal', 'Nuri', 'Ziya', 'Ferit', 'Orhan', 'Bahri', 'Nimet']) game.dispatch({ type: 'people.meet', id });
   const need = (id: string) => needOf(game.state.people[id]!.character!, 1).what;
-  assert.deepEqual([need('the bride'), need('Celal')], ['wedding', 'sale']);
+  assert.deepEqual([need('the imam'), need('Celal')], ['wedding', 'sale']);
   assert.ok(new Set(['Nuri', 'Ziya', 'Ferit', 'Orhan', 'Bahri', 'Nimet'].map(need)).size > 1);
 });
 

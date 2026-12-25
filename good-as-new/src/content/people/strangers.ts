@@ -3,7 +3,7 @@ import type { Strangers } from '../../sim/people/types.ts';
 
 export const strangers: Strangers = {
   needs: {
-    'the bride': 'wedding', 'the imam': 'wedding', Celal: 'sale', Leman: 'sale', Pakize: 'trip', Aysel: 'trip', Turgut: 'trip', Dursun: 'trip',
+    'the imam': 'wedding', Celal: 'sale', Leman: 'sale', Pakize: 'trip', Aysel: 'trip', Turgut: 'trip', Dursun: 'trip',
     'the cellist': 'trip', 'the referee': 'trip', 'Hatice Teyze': 'daily', Meliha: 'daily', 'Hüsnü': 'trip',
   },
   any: ['daily', 'daily', 'daily', 'trip', 'wedding', 'sale'],

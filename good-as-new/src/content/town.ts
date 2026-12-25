@@ -60,7 +60,6 @@ const passers: readonly Passer[] = [
   by('Doctor Selim', 'Doctor Selim, a real one', 'white', 'BE', '331', 44_000),
   by('Pakize', 'Pakize, who has never driven this far', 'beige', 'BH', '054', 27_000),
   by('Kâzım', 'Kâzım, with nine pigeons', 'brown', 'BK', '640', 87_000),
-  by('the bride', 'a bride, in the dress', 'white', 'BN', '275', 52_000),
   by('Rasim', 'Rasim, who sells carpets and has one with him', 'orange', 'CA', '488', 76_000),
   by('Sevim Hanım', 'Sevim Hanım, back from the notary', 'grey', 'CE', '161', 58_000),
   by('Ferit', 'Ferit, one of twins, and he won’t say which', 'yellow', 'CF', '222', 66_000),
@@ -102,6 +101,8 @@ export const town: Town = {
     minibus: { model: 'kervan', owner: 'nevzat', driver: 'adem', colour: 'cream and turquoise', plate: plate('M', '0134'), odo: 84_000, worn: 'worn: minibus' },
     van: { model: 'kervan', owner: 'salih', colour: 'grey, once', plate: plate('SF', '612'), odo: 82_000, worn: 'worn: van' },
     airliner: { model: 'tayyare', owner: 'zeki', colour: 'pink and white', plate: plate('ZZ', '058'), odo: 95_000, worn: 'worn: airliner' },
+    /** The card over the plate says something else, and only today. */
+    ribbon: { model: 'keklik', owner: 'bride', colour: 'white', plate: plate('BN', '275'), odo: 52_000 },
     turna: { model: 'turna', owner: 'sabri', colour: 'pearl grey', plate: plate('SM', '067'), odo: 66_000 },
     black: { model: 'keklik gt', owner: 'cengiz', colour: 'black', plate: plate('DR', '100'), odo: 22_000 },
   },

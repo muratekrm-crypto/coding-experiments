@@ -168,6 +168,47 @@ const TABLE = {
     ["No tea. I've got something to say first.", 'You have reached for the bell to the tea house.', 'quiet'],
   ],
 
+  // ---- Nilgün, on the one day, and her father ---------------------------------------------------
+  /** She can't sit down, and she sees nothing but the road and the clock. */
+  'bride.waits': [
+    ['', 'She holds the dress off your floor with both hands. When one gets tired she takes an elbow.', 'plain', 'does'],
+    ['Is that oil? | Is. That. Oil?', 'She has stopped with one shoe in the air.'],
+    ['People shout at me through a hole in a pane. All day. | I can hear them.', 'You work. She watches the rain, or whatever there is instead.', 'quiet'],
+    ["What does it look like in there? | No. Don't show me.", 'The bonnet is up. She stands so that she sees the ribbon and nothing else.'],
+    ["It's {clock}. | I'm only reading it out.", 'She has looked at the clock over the door.'],
+    ['', 'The veil has got into her mouth. She has no hand free, and blows.', 'plain', 'does'],
+  ],
+  /** It has nothing to do with today. She comes back to it by herself. */
+  'bride.talks': [
+    ["At a quarter past nine there's a bus to Uzunova. Nobody ever gets in. | Nobody.", 'You work. She talks to the calendar on the wall.'],
+    ['It goes all the same. With all its lights on.', 'A little later. She means the bus.', 'quiet'],
+    ["I asked the driver once what's there. | He says he turns round.", 'Later still. She has forgotten to look at the clock.', 'quiet'],
+    ["I've sold two for tomorrow. | Both to me.", 'She has nothing left to do here, and hasn\'t gone yet.', 'warm'],
+  ],
+  'bride.leaves': [
+    ["At six we come past here, all of us, hooting. | Don't shut before six.", 'She is sitting at the wheel, with the dress up to her chin.', 'warm'],
+    ['At six we come past. | You\'ll hear it.', 'She is sitting at the wheel, with the dress up to her chin.'],
+  ],
+  /** It is white, and has been in your hand. */
+  'bride.glove': [
+    ["That's stamped. | Now it's valid.", 'She has taken your hand. On the white glove there is one now, black, with all its fingers.', 'warm'],
+    ['You wiped them. | You. Wiped them.', 'She has taken your hand, and looks at the glove. It is as white as before. The rag lies on the bench.', 'quiet'],
+  ],
+  /** On the evening. */
+  'bride.passes': [
+    ['TANGIR-TUNGUR-TANGIR!', 'She hangs out of the window as far as the dress lets her, and does it with both arms.', 'loud'],
+    ['YOU SAID SO! | YOU! SAID! SO!', 'She is pushing, and has seen you at the gate.', 'loud'],
+  ],
+  /** Nobody hears a whole sentence from him, and all of them are about the car. */
+  'father.says': [
+    ["I was going to drive her. I can't see the…", 'Out of the back seat, to the seat in front of him.', 'sad'],
+    ['The second one, you have to let it… and then…', 'His left foot does it on the floor mat.', 'quiet'],
+    ['It had thirty-one thousand on it, when she…', 'He has looked at the numbers in the dashboard.', 'sad'],
+    ['Not in third. Uphill never in…', 'To the side window.', 'quiet'],
+    ["The handle, you have to lift it a little, otherwise…", 'Somebody has tried to open the other door.', 'quiet'],
+    ["There's a blanket in the back, for her…", 'He strokes the place beside him on the seat.', 'quiet'],
+  ],
+
   // ---- Sabri Usta ----------------------------------------------------------------------------
   'sabri.raps': [
     ['', 'Two raps on metal. He wants you.', 'plain', 'does'],

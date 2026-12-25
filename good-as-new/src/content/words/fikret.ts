@@ -20,7 +20,7 @@ import type { Phrases, Stock } from './types.ts';
 
 /** Whenever it does it, except now and then. */
 const KNOWN_WHEN = [
-  'cold', 'warm', 'start', 'lights', 'revs', 'always', 'hill', 'road', 'standing', 'rain', 'bends', 'bumps', 'stopping', 'speed', 'lifting',
+  'cold', 'warm', 'start', 'lights', 'revs', 'always', 'hill', 'road', 'standing', 'rain', 'bends', 'bumps', 'stopping', 'speed', 'lifting', 'rolling',
 ] as const;
 /** "Always all the time" is no answer. */
 const NOT_ALWAYS = KNOWN_WHEN.filter((when) => when !== 'always');
@@ -44,6 +44,7 @@ export const fikretSays: Phrases = {
     stopping: ['every time somebody gets out', 'pulling in, and pulling out'],
     speed: ['at the speed I drive', 'at one speed, just one'],
     lifting: ['coming off the gas', 'rolling up to the rank'],
+    rolling: ['as long as it rolls', "whenever I'm moving"],
   },
   where: {
     always: ['in the middle of town', 'on the way to a fare'],
@@ -62,6 +63,7 @@ export const fikretSays: Phrases = {
     stopping: ['pulling in at the station', 'just as somebody got out'],
     speed: ['on the avenue', 'out by the airfield'],
     lifting: ['rolling down to the bridge', 'coming off the gas'],
+    rolling: ['between two fares', 'on the way across town'],
   },
   place: {
     until: ['till …', 'up to …'],
@@ -294,6 +296,10 @@ export const fikret: Stock = {
     { if: { when: 'speed' }, say: [
       "{noise} | At one speed, and of course that's the one I drive.",
       '{noise} | Faster and it stops. Slower and it stops. Explain that.',
+    ] },
+    { if: { when: 'rolling' }, say: [
+      "{noise} | It rolls, it does it. It stands, it's an angel, and my passenger's laughing. #passenger",
+      '{noise} | As long as I drive, so, all day.',
     ] },
     { if: { when: 'lifting' }, say: [
       "{noise} | When I come off the gas, so every time somebody says, here, just here. #passenger",
@@ -613,6 +619,24 @@ export const fikret: Stock = {
     "Every hour she stands here somebody else has my passengers.",
     "Two hundred kilometres a day. That's what I need it for.",
     "It's a taxi. It needs to be a taxi again.",
+  ],
+  // Nobody has to hear about it.
+  'answer.mine': [
+    { if: { was: true }, say: [
+      "That's mine, and if they ask at the rank, it was something with the engine. #rank",
+      "Two hundred kilometres a day I've been driving that about?",
+      "I've had the whole back seat out for that. #best",
+      '(He takes it out of your hand and puts it in his jacket.) It was the engine. #joke',
+    ] },
+    { if: { was: false }, say: ["That's mine, where was it, I've been telling people they'd stolen it.", 'Give it here. I looked for that for a week.', "Mine. Don't ask."] },
+  ],
+  'answer.not_mine': [
+    { if: { was: true }, say: [
+      "That's a passenger's, they leave everything in there, umbrellas, a shoe, once a set of teeth, and… #passenger #joke",
+      'And whoever left that in there pays for this, do they?',
+      "Not mine. I knew it. I told you it wasn't her.",
+    ] },
+    { if: { was: false }, say: ["No. Somebody left it, they all leave something. #passenger", 'Not mine. Is it worth anything?', "Never seen it, and I'm in there all day."] },
   ],
   'answer.lies': [
     { mood: 'sly', say: [

@@ -128,6 +128,13 @@ export interface Facts {
   'answer.unnoticed': { ask: Ask };
   /** What they need it for, and how many nights from now that is. Null: every day. */
   'answer.needs': { what: Need; until: number | null };
+  /**
+   * "Is this yours?" It is theirs. What it is and what it was doing there, in one breath with their not having thought
+   * of it. `was`: it is what they had come about, and they have only just understood that.
+   */
+  'answer.mine': { thing: ThingId; was: boolean };
+  /** And it isn't. Somebody else has forgotten it in there. */
+  'answer.not_mine': { thing: ThingId; was: boolean };
   /** Not the truth, and with one detail too many. */
   'answer.lies': { ask: Ask; slip: RegionId };
 
@@ -141,7 +148,8 @@ export interface Facts {
    * less for it; whoever doesn't is ashamed for you. `manner`: how they bargain, and so how they say it.
    */
   'deal.done_already': { part: KindId; action: Action; gone: SignKind | null; uses: boolean; manner: Manner };
-  'claim.relieved': { price: number };
+  /** `shown`: they have seen what it was, and not only heard you say so. */
+  'claim.relieved': { price: number; shown: boolean };
   'claim.waits': { stays: boolean };
   /** "Can you leave it till tomorrow?" `apart`: it lies in pieces and can't go. `need`: what they need it for before that. */
   'claim.overnight': { stays: boolean; apart: boolean; need: Need | null };
@@ -261,9 +269,9 @@ export const LINES: { readonly [L in LineId]: readonly (keyof Facts[L])[] } = {
   'telling.cousin': ['part'], 'telling.expert': ['part'], 'telling.hides': ['what'], 'telling.wants': ['part', 'action', 'from'],
   'answer.when': [...there, 'also'], 'answer.since': ['days', 'what'],
   'answer.now': [...there, 'what', 'impression', 'smell', 'key'], 'answer.about': ['about', 'part', 'action', 'say', 'days', 'denied'], 'answer.who': ['who', 'part', 'days'], 'answer.smell': ['smell'],
-  'answer.did': ['part', 'act'], 'answer.no': ['ask'], 'answer.unnoticed': ['ask'], 'answer.needs': ['what', 'until'], 'answer.lies': ['ask', 'slip'],
+  'answer.did': ['part', 'act'], 'answer.no': ['ask'], 'answer.unnoticed': ['ask'], 'answer.needs': ['what', 'until'], 'answer.mine': ['thing', 'was'], 'answer.not_mine': ['thing', 'was'], 'answer.lies': ['ask', 'slip'],
   'claim.believes': ['part', 'action'], 'claim.doubts': ['part', 'action', 'why'], 'claim.old_part': ['part'],
-  'deal.done_already': ['part', 'action', 'gone', 'uses', 'manner'], 'claim.relieved': ['price'], 'claim.waits': ['stays'], 'claim.overnight': ['stays', 'apart', 'need'],
+  'deal.done_already': ['part', 'action', 'gone', 'uses', 'manner'], 'claim.relieved': ['price', 'shown'], 'claim.waits': ['stays'], 'claim.overnight': ['stays', 'apart', 'need'],
   'proof.convinces': ['what', 'part'], 'proof.shrugs': ['what', 'part'], 'proof.backfires': ['what', 'part'],
   'shake.usual': ['price'], 'shake.insulted': ['price'], 'shake.offers': ['count', 'yours', 'theirs'],
   'shake.not_yet': ['yours', 'theirs'], 'shake.deal': ['price', 'opened', 'whose', 'done'], 'shake.leaves': ['yours', 'theirs'],

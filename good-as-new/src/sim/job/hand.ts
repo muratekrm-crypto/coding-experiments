@@ -15,6 +15,7 @@ import { beside, compare, leavesHow, listens, stillPlain } from './ears.ts';
 import { broken, worked } from './harm.ts';
 import { carOf, driverOf, drivesOff, isOwner, isShop, jobOf, kindOf, pay, said, who } from './inside.ts';
 import type { Here } from './inside.ts';
+import { touches } from './glove.ts';
 import { askedNow, asks, isApart, onTheWayHome, wavedOff } from './leave.ts';
 import { asksForOld, toldByOld } from './old-part.ts';
 import { open, owing, truthOf, workOn } from './truth.ts';
@@ -147,7 +148,8 @@ function handOver(game: Here, job: Job, run: CarRun, { say, slot, there, now, fe
   // Whoever has been told that you don't know what it is isn't surprised when it goes on.
   const unfound = job.unfound === true && say === 'free' && !done;
   if (!unfound) delete job.unfound;
-  job.rest = !unfound && strong && (there || still(sign, heard)) ? sign.what : null;
+  // Nor is anybody who has seen what it was, and leaves it where it is.
+  job.rest = !unfound && strong && job.explained !== true && (there || still(sign, heard)) ? sign.what : null;
   job.outcome = unfound ? 'left' : 'running';
   const here = job.near;
   const seen = here.includes(job.who) && done;
@@ -163,6 +165,7 @@ function handOver(game: Here, job: Job, run: CarRun, { say, slot, there, now, fe
     said(game, job.who, 'hand.pays', { price: job.paid, agreed, with: job.paid > 0 ? kind : null, less: job.paid > 0 && job.paid < agreed }, id);
     pay(game, Math.round(job.paid * (1 - share)), 'job');
   }
+  if (!unfound) touches(game, id);
   game.emit({ type: 'job.handed', job: id, who: job.who, say, paid: job.paid, told, how, minutes: TUNE.minutes.hand, ...(alone && { alone }) });
   game.emit({ type: 'job.felt', job: id, who: job.who, ...felt });
   if (old !== null && old.outcome !== 'settled') madeGood(game, job, old);

@@ -76,8 +76,8 @@ function trade(a: PartState, b: PartState): void {
 /** What lies about in some regions of the car. */
 const lying = (run: CarRun, regions: readonly string[]): Lying[] =>
   run.car.strangers.filter(({ where }) => regions.includes(where)).map(({ what, where, whose }) => {
-    const { name, signed } = run.kit.things[what]!;
-    return { what, name, where: run.spec.regions[where]!.where, whose: signed === true ? whose : null };
+    const { name, signed, trails } = run.kit.things[what]!;
+    return { what, name, where: trails === undefined ? run.spec.regions[where]!.where : 'behind the back bumper', whose: signed === true ? whose : null };
   });
 
 /** A tin that has a chance of buzzing, at the revs at which it would. Others are held at something ordinary. */

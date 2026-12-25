@@ -24,8 +24,8 @@ export interface About {
   siftah: boolean;
   /** They are here about something you did, or didn't. */
   back: boolean;
-  /** Your last words to them when they drove off, whether there had been tea, and whether you have made it good since. */
-  last: { say: Sentence; tea: boolean; settled: boolean } | null;
+  /** Your last words to them when they drove off, whether there had been tea, whether you have made it good since, and whether they got married that day. */
+  last: { say: Sentence; tea: boolean; settled: boolean; feast?: boolean } | null;
   /** Their car has come here today, and not on the hook, and nobody has pushed it. */
   drove: boolean;
   /** For so many days it has been like that. */
@@ -56,6 +56,8 @@ export interface Around {
   untrue: readonly Gap[];
   /** Something old has been made good today. */
   amends: boolean;
+  /** It is the day on which they get married. */
+  feast: boolean;
 }
 
 /**
@@ -93,6 +95,8 @@ export type Known<L extends LineId> = Facts[L] & Partial<Impression> & {
   lastTea?: boolean;
   /** There was something, and you have made it good. */
   lastSettled?: boolean;
+  /** They got married that day. */
+  lastFeast?: boolean;
   /** For `shake.offers`: whether they say a number now that they haven't said before. */
   moved?: boolean;
   /** For `shake.deal`: they have shaken on far more than the last number they said themselves. */
@@ -109,6 +113,8 @@ export type Known<L extends LineId> = Facts[L] & Partial<Impression> & {
   lamp?: LampAt;
   /** For gossip: it happened to whoever is telling it. */
   own?: boolean;
+  /** Today they get married. What is written for that is then all they say, and on other days nobody says it. */
+  feast?: boolean;
 };
 
 /** This value, one of these, a number between two others, or `'known'`: anything but null. */

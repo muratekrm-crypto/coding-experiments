@@ -2,7 +2,7 @@
  * The signs docs/design/faults.md lists for the causes there are, as questions to a car. This is the only
  * place where a cause and what it sounds like stand side by side.
  */
-import { observe } from '../../src/sim/index.ts';
+import { observe, signals } from '../../src/sim/index.ts';
 import type { CarRun, Heard, NoiseKind, Observation, Test } from '../../src/sim/index.ts';
 import { cruise, stop, wait } from '../../src/sim/car/machine/index.ts';
 import { answersAt, buzzes } from '../../src/sim/car/machine/loose.ts';
@@ -240,6 +240,30 @@ export const SIGNS: Record<string, readonly Sign[]> = {
       return gives > 20 && knocks > 0.2;
     }],
     ['eye', 'is torn', ({ stands }) => ['hanger_1', 'hanger_2', 'hanger_3'].some((slot) => signs(stands, slot).includes('torn'))],
+  ],
+
+  // Not enough to hiss yet, and hardly enough to steam.
+  hose_begun: [
+    ['eye', 'leaves a wet trail that starts at the bottom hose', ({ stands }) => wetFirst(stands) === 'hose_bottom'],
+    ['eye', 'is split along the bend', ({ stands }) => signs(stands, 'hose_bottom').includes('split')],
+    ['hand', 'has begun to go soft', ({ stands }) => see(stands, { kind: 'squeeze', slot: 'hose_bottom' }).perished > 0.5],
+    ['nose', 'smells sweet when it is hot, if one bends down for it', ({ hot }) => see(hot, { kind: 'smell' }).smells.sweet > 0.03],
+  ],
+
+  tins_tied: [
+    ['ear', 'rattles behind the car wherever it rolls, and never while it stands', ({ hot }) =>
+      Object.values(round(hot).places).every((all) => all.some(({ kind, loud: much }) => kind === 'rattle' && much > 0.3))
+        && loud(see(hot, { kind: 'stand', from: 'cabin' }).heard, 'rattle') === 0],
+    ['eye', 'hangs behind the back bumper', ({ stands }) => see(stands, { kind: 'look', slot: 'tailpipe' }).things.some(({ what }) => what === 'tins')],
+    ['use', 'is quiet at once when the wheels stop', ({ hot }) => {
+      const { live: now } = hot;
+      setOut(hot);
+      const heard = [6, 0].map((speed) => {
+        now.speed = speed;
+        return signals(hot).noises.some(({ kind, loud: much }) => kind === 'rattle' && much > 0.3);
+      });
+      return heard[0]! && !heard[1]!;
+    }],
   ],
 
   boot_roller: [

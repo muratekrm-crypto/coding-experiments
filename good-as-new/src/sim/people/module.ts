@@ -14,7 +14,7 @@ import * as echo from './echo.ts';
 import type { EchoCommand, EchoEvent } from './echo.ts';
 import { listen } from './hearsay.ts';
 import type { Said } from './lines.ts';
-import { needOf, serves } from './needs.ts';
+import { needFor, serves } from './needs.ts';
 import { write } from './notes.ts';
 import { characterOf, feel, street } from './opinion.ts';
 import type { Signs } from './opinion.ts';
@@ -25,7 +25,11 @@ import { TUNE } from './tune.ts';
 import type { Character, PeopleContent, PeopleState, PersonId, PersonState, Story, StoryKind } from './types.ts';
 
 /** Somebody walks in whom nobody here knows. They have only heard what people say. */
-export type PeopleCommand = { type: 'people.meet'; id: PersonId } | EchoCommand;
+export type PeopleCommand =
+  | { type: 'people.meet'; id: PersonId }
+  /** Today is the day. */
+  | { type: 'people.marries'; id: PersonId }
+  | EchoCommand;
 
 export type PeopleEvent =
   | Said
@@ -77,7 +81,7 @@ function hear(game: Here, event: JobEvent): void {
     case 'job.held': {
       const { doubt, claim, said, opened } = state.jobs.find(({ id }) => id === event.job)!;
       // Whoever has heard you lie waits for the other shoe.
-      feel(at, 'held', doubt >= 1 ? 0.25 : serves(needOf(characterOf(state, game.content, event.who), opened.day), claim!, said!.say));
+      feel(at, 'held', doubt >= 1 ? 0.25 : serves(needFor(state, game.content, event.who, opened.day), claim!, said!.say));
       begin(state, 'held', event.who, about(event.job, event.who));
       return;
     }
@@ -237,6 +241,7 @@ export const people: Module<PeopleShape, PeopleState> = {
       };
       game.emit({ type: 'people.met', who: id });
     },
+    'people.marries': ({ state: { people: all, clock: { day } } }, { id }) => { all[id]!.feast = day; },
     'echo.answer': echo.answer,
   },
   tick(game) {

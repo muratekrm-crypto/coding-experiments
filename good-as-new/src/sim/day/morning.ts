@@ -14,7 +14,7 @@ import * as rent from './rent.ts';
 import { DAYS } from './tune.ts';
 import type { Caller, Comes, Here, Passer, PartOfDay, PlannedVisit, Why } from './types.ts';
 
-type Wish = Pick<Caller, 'who' | 'car' | 'why'> & Partial<Pick<Caller, 'how' | 'since' | 'at' | 'plan' | 'from' | 'put' | 'job' | 'stage'>>;
+type Wish = Pick<Caller, 'who' | 'car' | 'why'> & Partial<Pick<Caller, 'how' | 'since' | 'at' | 'plan' | 'from' | 'put' | 'job' | 'stage' | 'corner'>>;
 
 const PARTS: readonly PartOfDay[] = ['morning', 'noon', 'afternoon', 'evening'];
 
@@ -35,6 +35,8 @@ export function open(game: Here): void {
   days.number++;
   Object.assign(days, { stage: 'open', callers: [], quiet: false, took: 0, gave: 0 });
   const day = today(game);
+  if (days.night !== null && days.convoy?.past?.bouquet === 'morning') days.night.bouquet = true;
+  delete days.convoy;
   const badly = Object.entries(state.people).filter(([, { mood }]) => mood <= DAYS.badly).map(([id]) => id);
   if (days.night !== null) days.night.badly = badly;
   game.emit({
@@ -93,6 +95,11 @@ export function open(game: Here): void {
     for (const visit of visits) if (!days.done.includes(visit.id)) asPlanned(game, visit, clock.day - on, { free, busy, add });
   }
 
+  for (const { visit, days: [first, last] } of plan.once ?? []) {
+    const from = (days.once ??= {})[visit.id] ??= first + game.rng('once').int(last - first + 1);
+    if (days.number >= from && days.number <= last && !days.done.includes(visit.id)) asPlanned(game, visit, 0, { free, busy, add });
+  }
+
   if (days.rent.oil > 0 && free() > 0) {
     days.rent.oil--;
     unknown(game, 'rent', add);
@@ -140,9 +147,9 @@ interface List {
 function asPlanned(game: Here, visit: PlannedVisit, late: number, { free, busy, add }: List): void {
   const { state, content } = game;
   const { days } = state;
-  const { id, who, car, causes, just = [], how, only, sure } = visit;
+  const { id, who, car, causes, just = [], corner, how, only, sure } = visit;
   const since = visit.since + late;
-  const at = about(game, visit.at);
+  const at = visit.clock ?? about(game, visit.at);
   if (only === 'ill' || (only === 'calm' && days.callers.some(({ why }) => why === 'back' || why === 'again'))) return void days.done.push(id);
   if (who === null || car === null) {
     if (free() > 0) {
@@ -167,7 +174,7 @@ function asPlanned(game: Here, visit: PlannedVisit, late: number, { free, busy, 
   else if (!days.begun.includes(id)) breaks(game, car, causes);
   if (!days.begun.includes(id)) days.begun.push(id);
   if (just.length > 0) breaks(game, car, just);
-  add({ who, car, why: 'plan', how: how ?? howOf(game, car), since, at, plan: id });
+  add({ who, car, why: 'plan', how: how ?? howOf(game, car), since, at, plan: id, ...(corner && { corner }) });
 }
 
 /** Somebody comes in whom nobody knows. */

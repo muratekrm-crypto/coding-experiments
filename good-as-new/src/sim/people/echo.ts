@@ -10,7 +10,7 @@ import type { KindId, SlotId } from '../car/types.ts';
 import type { Job } from '../job/types.ts';
 import { heaviest, isGood, knowsOf, mention, news, overTea, wants, worst } from './hearsay.ts';
 import type { Action } from './lines.ts';
-import { needOf } from './needs.ts';
+import { needFor } from './needs.ts';
 import type { SignKind } from './notice.ts';
 import { characterOf } from './opinion.ts';
 import { begin } from './talk.ts';
@@ -59,7 +59,7 @@ export function remember(game: Here, id: number): void {
   echo.felt = null;
   if (mine?.worse) return;
   const who = characterOf(state, content, job.who);
-  const left = asSaid(job, numberOf(state), needOf(who, job.opened.day), game.rng('echo'));
+  const left = asSaid(job, numberOf(state), needFor(state, content, job.who, job.opened.day), game.rng('echo'));
   echo.out.push(mine === null ? left : { ...left, gone: mine.gone });
   const told = state.talk.stories.some((one) => one.job === id && one.kind === 'free');
   if (Object.keys(who.talks).length > 0 && !who.poker && !told) begin(state, 'praise', job.who, { whom: job.who, job: id });

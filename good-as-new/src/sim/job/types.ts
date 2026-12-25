@@ -4,7 +4,7 @@
  * how it ended. Money is in lira.
  */
 import type { Trouble } from '../car/age.ts';
-import type { BoltId, CarId, Grade, KindId, MaterialId, SlotId, ThingId } from '../car/types.ts';
+import type { BoltId, CarId, Grade, KindId, MaterialId, RegionId, SlotId, ThingId } from '../car/types.ts';
 import type { Action, How, Sentence } from '../people/lines.ts';
 import type { Sign, SignKind } from '../people/notice.ts';
 import type { Ask, PersonId, Proof, Want } from '../people/types.ts';
@@ -148,6 +148,10 @@ export interface Job {
   how?: Exclude<How, 'wheels'>;
   today: Today;
   asked: Ask[];
+  /** What you have found in it, or on it, that wasn't part of it, and have taken away. */
+  things?: { what: ThingId; where: RegionId; whose: PersonId | null }[];
+  /** They have been shown what it was. It was theirs, and it was nothing else. */
+  explained?: true;
 
   /** Who is here and can see what you do, and what they have seen. */
   near: PersonId[];
@@ -183,6 +187,9 @@ export interface Job {
   price: number | null;
   /** It was done before you named a price, and they could hear that. */
   already?: true;
+
+  /** Yours has been in their glove. */
+  glove?: true;
 
   /** "I don't know yet." And, whether you have said that or not, you have given it back like that: it is what it was, nothing was on the bill, and they know both. */
   later?: true;
@@ -243,6 +250,8 @@ export interface Due {
 
 /** What only matters until tomorrow, or until the next visit. */
 export interface Desk {
+  /** What your hands look like: what you have worked on is still on them, or you have been at the rag. */
+  hands?: 'black' | 'wiped';
   due: Due[];
   /** What the road has said about each car since it was last here. */
   roads: Record<CarId, Trouble[]>;
