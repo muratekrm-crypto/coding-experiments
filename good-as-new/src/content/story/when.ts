@@ -130,6 +130,9 @@ export const WHEN: Readonly<Partial<Record<ActId, Cond>>> = {
   'any.asks sabri': here('sabri'),
   'any.stays outside': rain,
   'any.waits for you': inHere,
+  // It goes from hand to hand.
+  'any.pays': inHere,
+  'fikret.slaps': inHere,
   'any.window': own,
   'any.pit': car,
   'any.gets in': drives,
