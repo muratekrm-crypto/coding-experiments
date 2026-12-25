@@ -8,7 +8,7 @@
  *     rain.view(camera, dt);
  */
 import {
-  BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Mesh, Vector2, Vector3, Vector4,
+  BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Matrix4, Mesh, Vector2, Vector3, Vector4,
 } from 'three';
 import type { PerspectiveCamera, ShaderMaterial } from 'three';
 import { luck } from '../looks/motion/twos.ts';
@@ -36,7 +36,7 @@ export interface Cover {
 export const COVERS = 6;
 
 /** How many threads there are at most, and how many crowns stand on the ground. */
-const [NEARS, FARS, CROWNS] = [560, 1300, 240];
+const [NEARS, FARS, CROWNS] = [190, 700, 210];
 /** The four kinds of thread, as the program below knows them: near rain, far rain, drops off an edge, strings off an edge. */
 const [NEAR, FAR, DROPS, STRING] = [0, 1, 2, 3] as const;
 /** From how high above the ground it is drawn. */
@@ -79,7 +79,8 @@ void main() {
     p.xz += uGust * (${HIGH.toFixed(1)} - p.y);
     if (covered(p)) { none(); return; }
     vec3 run = normalize(vec3(uGust.x, -1.0, uGust.y));
-    float span = (far ? 0.50 : 0.24) * (0.6 + 0.9 * seed.z), r = far ? 0.0044 : 0.0021;
+    // Few of them and thick enough to be picked up, or it is a grey veil and nobody sees that it rains.
+    float span = (far ? 0.62 : 0.34) * (0.6 + 0.9 * seed.z), r = far ? 0.0066 : 0.0042;
     thread(p, r, p - run * span, r * 0.8, run, run, 1.0, ${FOIL}.0, seed.x * 7.0, clear);
     return;
   }
@@ -133,10 +134,11 @@ void main() {
 
 const CROWN_VERTEX = /* glsl */ `
 attribute vec2 seed;
-attribute vec4 origin;    // where it hits, and 1 if it always does so there
+attribute vec4 origin;    // where it hits; and 0 anywhere on the ground, 1 there on the ground, 2 there on a roof, 3 there on the car
 uniform float uMuch;
 uniform float uFall;
 uniform vec4 uMiddle;
+uniform mat4 uCar;         // that stands in it; nothing in it if there is none
 uniform vec4 uCover[${COVERS}];
 uniform float uTop[${COVERS}];
 varying vec3 vNormal;
@@ -152,9 +154,16 @@ void main() {
   vec3 p = vec3(0.0);
   p.xz = origin.w > 0.5 ? origin.xz + vec2(luck(n) - 0.5, luck(n + 0.5) - 0.5) * 0.08 : uMiddle.xy + mod(at - uMiddle.xy, wide) - wide * 0.5;
   p.y = groundAt(p.z);
+  if (origin.w > 1.5) {
+    p = origin.xyz + vec3((luck(n) - 0.5) * 0.5, 0.0, 0.0);
+    if (origin.w > 2.5) {
+      if (uCar[3].w < 0.5) there = false;
+      p = (uCar * vec4(p, 1.0)).xyz;
+    }
+  }
   for (int i = 0; i < ${COVERS} && origin.w < 0.5; i++) if (all(greaterThan(p.xz, uCover[i].xy)) && all(lessThan(p.xz, uCover[i].zw))) there = false;
   if (!there) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
-  float big = (origin.w > 0.5 ? 1.35 : 0.8) * (0.7 + 0.6 * luck(n + 0.71));
+  float big = (origin.w == 1.0 ? 2.1 : 1.6) * (0.7 + 0.6 * luck(n + 0.71));
   float open = k < 0.5 ? 0.007 : k < 1.5 ? 0.013 : k < 2.5 ? 0.019 : 0.024, high = k < 0.5 ? 0.012 : k < 1.5 ? 0.026 : k < 2.5 ? 0.017 : 0.005;
   float turn = luck(n + 0.13) * 6.28, tip = position.y, jag = 0.55 + 0.9 * luck(position.z + n);
   vec2 way = vec2(cos(position.x + turn), sin(position.x + turn));
@@ -201,7 +210,13 @@ export interface RainOptions {
   covers?: readonly Cover[];
   /** Where in front of the house one can stand and look: rain is only drawn beyond this, metres along Z. */
   from?: number;
+  /** Roofs that one can see it hit, from one corner to the opposite one: they are level along X. */
+  roofs?: readonly { readonly from: readonly [number, number, number]; readonly to: readonly [number, number, number] }[];
+  /** Places on a car, in its own metres. It says itself where it stands: `on`. */
+  car?: readonly (readonly [number, number, number])[];
 }
+
+const NONE = new Matrix4().multiplyScalar(0);
 
 export class Rain {
   much = 0;
@@ -213,11 +228,12 @@ export class Rain {
   readonly #from: number;
   readonly #shared: Record<string, { value: unknown }>;
   readonly #middle = new Vector4();
+  readonly #car = NONE.clone();
   readonly #way = new Vector3();
   readonly #many: number;
   #time = 0;
 
-  constructor(stage: Stage, { edges = [], covers = [], from = 5.4 }: RainOptions = {}) {
+  constructor(stage: Stage, { edges = [], covers = [], from = 5.4, roofs = [], car = [] }: RainOptions = {}) {
     this.#from = from;
     /** What belongs together, in one piece: each thread is twelve numbers. */
     const lots: number[][] = [];
@@ -245,6 +261,14 @@ export class Rain {
         hits.push(at[0]! + out[0] * falls, 0, at[2]! + out[1] * falls, 1, share);
       }
     }
+    for (const { from: a, to: b } of roofs) {
+      const spots = Math.min(40, Math.round(Math.abs((b[0] - a[0]) * (b[2] - a[2])) * 4));
+      for (let i = 0; i < spots; i++) {
+        const down = luck(i, 14);
+        hits.push(a[0] + (b[0] - a[0]) * (i + 0.5) / spots, a[1] + (b[1] - a[1]) * down, a[2] + (b[2] - a[2]) * down, 2, luck(i, 15));
+      }
+    }
+    car.forEach((at, i) => hits.push(...at, 3, i / car.length));
     // In no order, so that half of them is half of everywhere.
     const all = lots.map((lot, i) => ({ lot, at: luck(i, 12) })).sort((a, b) => a.at - b.at).flatMap(({ lot }) => lot);
     const buffer = new InstancedInterleavedBuffer(new Float32Array(all), 12);
@@ -254,7 +278,7 @@ export class Rain {
 
     const nowhere = new Vector4(1e6, 1e6, 1e6, 1e6);
     this.#shared = {
-      uMuch: { value: 0 }, uFall: { value: 0 }, uGust: { value: this.gust }, uMiddle: { value: this.#middle },
+      uMuch: { value: 0 }, uFall: { value: 0 }, uGust: { value: this.gust }, uMiddle: { value: this.#middle }, uCar: { value: this.#car },
       uCover: { value: Array.from({ length: COVERS }, (_, i) => (covers[i] === undefined ? nowhere : new Vector4(...covers[i]!.low, ...covers[i]!.high))) },
       uTop: { value: Array.from({ length: COVERS }, (_, i) => covers[i]?.top ?? 0) },
     };
@@ -266,11 +290,12 @@ export class Rain {
     const rings = crown();
     const crowns = CROWNS, always = hits.length / 5;
     const [small, where] = [new Float32Array((crowns + always) * 2), new Float32Array((crowns + always) * 4)];
-    for (let i = 0; i < crowns + always; i++) {
-      small[i * 2] = luck(i, 9);
-      small[i * 2 + 1] = i < crowns ? i / crowns : hits[(i - crowns) * 5 + 4]!;
-      if (i >= crowns) where.set(hits.slice((i - crowns) * 5, (i - crowns) * 5 + 4), i * 4);
-    }
+    const order = Array.from({ length: crowns + always }, (_, i) => i).sort((a, b) => luck(a, 13) - luck(b, 13));
+    order.forEach((i, to) => {
+      small[to * 2] = luck(i, 9);
+      small[to * 2 + 1] = i < crowns ? i / crowns : hits[(i - crowns) * 5 + 4]!;
+      if (i >= crowns) where.set(hits.slice((i - crowns) * 5, (i - crowns) * 5 + 4), to * 4);
+    });
     rings.setAttribute('seed', new InstancedBufferAttribute(small, 2));
     rings.setAttribute('origin', new InstancedBufferAttribute(where, 4));
     this.#crowns = new Mesh(rings, stuff(stage, CROWN_VERTEX, CROWN_FRAGMENT, this.#shared));
@@ -285,6 +310,11 @@ export class Rain {
 
   get meshes(): readonly Mesh[] {
     return [this.#threads, this.#crowns];
+  }
+
+  /** The car that it drums on, as it stands now. */
+  set on(car: Matrix4 | null) {
+    this.#car.copy(car ?? NONE);
   }
 
   #show(): void {

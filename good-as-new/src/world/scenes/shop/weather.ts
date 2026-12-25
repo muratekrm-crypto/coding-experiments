@@ -5,6 +5,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { Mesh, Object3D } from 'three';
 import { loadWool } from '../../fx/cloud.ts';
+import { luck } from '../../looks/motion/twos.ts';
 import { Mist } from '../../weather/mist.ts';
 import { Pane } from '../../weather/panes.ts';
 import { Rain } from '../../weather/rain.ts';
@@ -31,8 +32,24 @@ const EDGES = [
   { from: [-3.4, 6.5, 19.2], to: [4.1, 6.5, 19.2], thick: 5, out: [0, -0.35] },
   { from: [1.0, 6.5, 19.2], to: [1.35, 6.5, 19.15], thick: 40, out: [0, -0.7] },
   { from: [-9.5, 6.2, 5.55], to: [-3.2, 6.2, 5.55], thick: 4, out: [0, 0.3] },
+  // What gets behind the canopy comes down the housing of the shutter, right before whoever stands in the door.
+  { from: [-1.85, 2.84, 5.34], to: [1.45, 2.84, 5.34], thick: 8, out: [0, 0.05] },
+  // Şeref's awning has one low place, and he knows where.
+  { from: [-19.1, 2.6, 18.24], to: [-9.8, 2.6, 18.24], thick: 7, out: [0, -0.1] },
+  { from: [-14.6, 2.58, 18.24], to: [-14.4, 2.58, 18.24], thick: 24, out: [0, -0.25] },
   { from: [2.5, 6.0, 5.55], to: [9.0, 6.0, 5.55], thick: 4, out: [0, 0.3] },
 ] as const;
+
+const ROOFS = [
+  { from: [-2.4, 3.68, 5.34], to: [2.0, 3.0, 6.62] },
+  { from: [-19, 3.34, 19.7], to: [-9.9, 2.72, 18.34] },
+] as const;
+/** Bonnet, roof and boot of a Keklik. */
+const PANELS = ([[-0.5, 0.5, 0.88, -1.7, 0.95, -0.75, 26], [-0.48, 0.48, 1.495, -0.08, 1.485, 0.8, 20], [-0.45, 0.45, 0.97, 1.4, 0.95, 1.9, 12]] as const)
+  .flatMap(([left, right, y, z, y2, z2, many]) => Array.from({ length: many }, (_, i) => {
+    const along = luck(i, 31);
+    return [left + (right - left) * luck(i, 32), y + (y2 - y) * along, z + (z2 - z) * along] as const;
+  }));
 
 /** The canopy, as seen from above: low x and z, high x and z. */
 const ROOF = [-2.45, 5.2, 2.05, 6.65] as const;
@@ -56,7 +73,7 @@ export async function weather(shop: Shop): Promise<Part> {
   const { stage, cars } = shop;
   const wool = await loadWool(stage);
   const sky = new Sky();
-  const rain = new Rain(stage, { edges: EDGES, covers: COVERS });
+  const rain = new Rain(stage, { edges: EDGES, covers: COVERS, roofs: ROOFS, car: PANELS });
   const snow = new Snow(stage, wool, ROOF);
   const mist = new Mist(stage, wool);
   const skylight = stage.scene.getObjectByName('skylight-milky') as Mesh | undefined;
@@ -89,6 +106,7 @@ export async function weather(shop: Shop): Promise<Part> {
 
   const windscreen = (dt: number): void => {
     const car = sky.rain > 0.01 ? nearest() : null;
+    rain.on = car === null ? null : car.view.root.matrixWorld;
     const glass = car === null ? undefined : glassOf(car);
     if (screen === null && glass?.geometry !== undefined) {
       screen = new Pane(stage, glass.geometry, SCREEN, 1, WIPERS.map(([, x, y]) => [x, y, ARM, 0] as const));

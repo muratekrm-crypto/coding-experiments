@@ -98,24 +98,36 @@ def clump(rng, spread, lumps, fibres, long, pulled):
     return many, top, dome
 
 
-def combed(rng, fibres, bundles, wave):
-    """Strands drawn out along V: a few bundles that run together and part again."""
-    k = rng.integers(0, bundles, fibres)
-    middle, lean = np.linspace(-0.55, 0.55, bundles) + rng.normal(0, 0.07, bundles), rng.normal(0, 0.16, bundles)
-    phase, rate = rng.uniform(0, 6.28, bundles), rng.uniform(1.6, 3.4, bundles)
-    ends = rng.uniform(0.6, 0.93, (bundles, 2))
-    steps = 420
-    t = np.linspace(-1, 1, steps)
-    from_, to = -ends[k, 0] * rng.uniform(0.35, 1, fibres), ends[k, 1] * rng.uniform(0.35, 1, fibres)
-    y = from_[:, None] + (to - from_)[:, None] * (t + 1) / 2
-    thick = rng.normal(0, 0.05, fibres)[:, None] * (1.25 - 0.9 * np.abs(y) ** 1.5)
-    own = 0.022 * np.sin(y * rng.uniform(5, 13, fibres)[:, None] + rng.uniform(0, 6.28, fibres)[:, None])
-    x = middle[k, None] * (1 - 0.35 * y) + lean[k, None] * y + wave * np.sin(rate[k, None] * y + phase[k, None]) + thick + own
-    z = rng.uniform(0, 0.2, fibres)[:, None] * (1 - y ** 2)
-    taper = np.sin(np.pi * np.clip((t + 1) / 2 * 0.96 + 0.02, 0, 1)) ** 0.6
-    many, top = lay(x, y, np.repeat(z, 1, 1), np.repeat(taper[None], fibres, 0) * (to - from_)[:, None] / steps * 170)
-    dome = soft(many, FINE * 0.03)
-    return many, top, 0.17 * dome / np.quantile(dome[dome > 1e-3], 0.97)
+def combed(rng, fibres, locks):
+    """
+    Combed out along V until one sees through it: thin locks that all follow the same slow bends, part and
+    meet again. No two fibres end in the same place, and every end rolls up a little.
+    """
+    k = rng.integers(0, locks, fibres)
+    x = (np.linspace(-0.42, 0.42, locks) + rng.normal(0, 0.05, locks))[k] + rng.normal(0, 0.075, fibres)
+    y = rng.uniform(-0.45, 0.25, locks)[k] + rng.normal(0, 0.24, fibres)
+    f, q = rng.uniform(2.0, 3.4, 3), rng.uniform(0, 6.28, 3)
+    own, curl = rng.normal(0, 0.30, fibres) + rng.normal(0, 0.10, locks)[k], rng.normal(0, 2.2, fibres)
+    crimp, beat = rng.uniform(0, 6.28, fibres), rng.uniform(28, 60, fibres)
+    half = 260
+    stride = rng.uniform(0.20, 0.62, fibres) / half
+    px, py = np.empty((fibres, 2 * half)), np.empty((fibres, 2 * half))
+    # From the middle of each to both of its ends.
+    for side in (0, 1):
+        u, v, sign = x.copy(), y.copy(), 1 - 2 * side
+        for i in range(half):
+            t = i / half
+            angle = np.pi / 2 + 0.85 * np.sin(f[0] * v + q[0]) + 0.35 * np.sin(f[1] * u * 1.5 + q[1]) + own + curl * t ** 3 + 0.45 * np.sin(beat * t + crimp)
+            u, v = u + sign * np.cos(angle) * stride, v + sign * np.sin(angle) * stride
+            at = half + i if side == 0 else half - 1 - i
+            px[:, at], py[:, at] = u, v
+    px = (px - px.mean() * 0.9) * 1.12
+    py = (py - py.mean() * 0.9) * 1.25
+    taper = np.cos(np.linspace(-1, 1, 2 * half) * np.pi / 2) ** 0.7
+    z = rng.uniform(0, 0.12, fibres)[:, None]
+    many, top = lay(px, py, np.repeat(z, 2 * half, 1), taper[None] * stride[:, None] / stride.mean())
+    dome = soft(many, FINE * 0.030)
+    return many, top, 0.12 * dome / np.quantile(dome[dome > 1e-3], 0.97)
 
 
 def tuft(many, top, dome, thick, locks):
@@ -149,7 +161,7 @@ def all_tufts():
         elif i < 12:
             made.append(tuft(*clump(rng, 0.58, (6, 10), 1500, 0.75, 0.9), 1.5, 0.75))
         else:
-            made.append(tuft(*combed(rng, 330, int(rng.integers(6, 10)), 0.09), 1.5, 0.9))
+            made.append(tuft(*combed(rng, 420, int(rng.integers(5, 8))), 1.5, 0.75))
     return [[halved(channel) for channel in one] for one in made]
 
 

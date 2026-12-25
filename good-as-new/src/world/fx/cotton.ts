@@ -54,7 +54,7 @@ interface Breed {
 const BREEDS = {
   billow: { tuft: 'clump', rate: [8, 28], life: [1.3, 3.6], first: [0.012, 0.085], last: [0.075, 0.56], speed: [0.45, 5.6], astray: 0.13, drag: 2.3, rise: 0.75, wander: 0.5, pull: 0.36, long: 0.45, turn: 0.7, thin: [0.30, 0.03], shade: 0.66 },
   white: { tuft: 'clump', rate: [4, 12], life: [2.2, 4.6], first: [0.03, 0.07], last: [0.14, 0.42], speed: [0.7, 1.7], astray: 0.13, drag: 1.5, rise: 0.30, wander: 0.22, pull: 0.35, long: 0.05, turn: 0.55, thin: [0.22, 0.02], shade: 0.70 },
-  blue: { tuft: 'strand', rate: [4, 10], life: [2.6, 5.2], first: [0.035, 0.07], last: [0.16, 0.36], speed: [0.7, 1.4], astray: 0.07, drag: 1.3, rise: 0.05, wander: 0.16, pull: 0.5, long: 0.55, turn: 0.10, thin: [0.30, 0.12], shade: 0.75 },
+  blue: { tuft: 'strand', rate: [4, 9], life: [3.4, 6.5], first: [0.045, 0.08], last: [0.20, 0.40], speed: [0.5, 1.1], astray: 0.10, drag: 1.1, rise: -0.015, wander: 0.10, pull: 0.22, long: 0.12, turn: 0.22, thin: [0.26, 0.10], shade: 0.8 },
   black: { tuft: 'clump', rate: [7, 20], life: [0.9, 1.7], first: [0.022, 0.05], last: [0.07, 0.19], speed: [1.6, 3.4], astray: 0.15, drag: 2.6, rise: 0.10, wander: 0.3, pull: 0.12, long: 0, turn: 1.8, thin: [0.16, 0.02], shade: 0.45 },
   puff: { tuft: 'clump', rate: [0, 0], life: [0.45, 0.62], first: [0.012, 0.024], last: [0.034, 0.075], speed: [0.8, 1.5], astray: 0.05, drag: 2.4, rise: 0.2, wander: 0, pull: 0.10, long: 0, turn: 0.8, thin: [0.05, 0.0], shade: 0.7 },
   rubber: { tuft: 'torn', rate: [5, 14], life: [1.1, 2.4], first: [0.012, 0.03], last: [0.07, 0.17], speed: [0.5, 1.5], astray: 0.35, drag: 2.0, rise: 0.40, wander: 0.35, pull: 0.45, long: 0.25, turn: 1.2, thin: [0.30, 0.08], shade: 0.6 },
@@ -152,7 +152,7 @@ export class Cotton {
     one.life = between(breed.life, amount) * (0.65 + 0.7 * luck(n, 7)) * (this.few ? 0.85 : 1);
     one.thin = between(breed.thin, amount);
     one.spin = (luck(n, 8) - 0.5) * 2 * breed.turn;
-    one.turn = breed.tuft === 'strand' ? (luck(n, 9) - 0.5) * 0.5 : luck(n, 9) * 6.28;
+    one.turn = breed.tuft === 'strand' ? (luck(n, 9) - 0.5) * 1.5 : luck(n, 9) * 6.28;
     one.colour = colourIndex(colour);
     const [from, many] = TUFTS[breed.tuft];
     one.tile = from + Math.floor(luck(n, 10) * many);
