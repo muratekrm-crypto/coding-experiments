@@ -11,6 +11,7 @@ const SHARED = {
   scale: { type: 'string' },
   full: { type: 'boolean' },
   lock: { type: 'string' },
+  sound: { type: 'boolean' },
   timeout: { type: 'string' },
   help: { type: 'boolean', short: 'h' },
 };
@@ -72,6 +73,7 @@ export function pageOptions(values, defaults = {}) {
     scale: number(String(text('scale', 1)), 'scale', { min: 0.25 }),
     full: text('full', false),
     lock,
+    sound: text('sound', false),
     timeout: number(String(text('timeout', 60)), 'timeout', { min: 1 }),
   };
 }

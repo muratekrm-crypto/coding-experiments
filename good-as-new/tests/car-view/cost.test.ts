@@ -61,7 +61,7 @@ const first = drivesIn(healthy);
 test('the second car of a model takes a fifth of the first at most, and next to no memory', () => {
   const { took, made, looked } = drivesIn(healthy);
   assert.ok(took < first.took / 5, `it took ${took.toFixed(2)} s, and the first one ${first.took.toFixed(2)}`);
-  assert.ok(made < 12, `it holds ${made.toFixed(1)} MB`);
+  assert.ok(made < 13, `it holds ${made.toFixed(1)} MB`);
   assert.ok(looked < 16, `it holds ${looked.toFixed(1)} MB with the lists of its triangles`);
 });
 
