@@ -187,6 +187,8 @@ test('from the engine it is one step further than the left wing, and back', () =
 test('the mouse alone goes from the closed front to the key and back', () => {
   stands();
   opens('bonnet', false);
+  // Whoever has shut it straightens up a moment later.
+  until('they stand up again', () => at() === null && player.rig.way === null, 4);
   player.goTo('nose');
   until('before the car', () => at() === 'nose' && player.rig.way === null, 8);
   const edge = (side: 1 | -1, id: string): void => {
