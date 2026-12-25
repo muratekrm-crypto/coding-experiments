@@ -48,9 +48,11 @@ export class Calendar {
       case 'day.quiet': return say('quiet', 'The street is quiet. Nobody else is coming today.', 'That was everybody for today.', 'Nobody in the street, and nobody at the gate.');
       case 'day.inspected': return say('inspected', `Rüştü Bey puts his lamp under the bonnet of ${bench.person(event.who)}. The whole queue leans over.`, `Next is ${bench.person(event.who)}. Bonnet up, lamp in, and everybody looks.`, `${bench.person(event.who)}, bonnet up. Rüştü Bey takes his time.`);
       case 'truth.out': return this.shown(event);
+      case 'day.overnight': return event.stays ? `${bench.person(event.who)} leaves you the key and walks home.` : '';
       case 'day.stays': return event.here ? `${cap(this.car(event.car))} stays here for the night.` : `${bench.person(event.who)} takes the car home as it is, and will be back in the morning.`;
       case 'rent.due': return `It is Saturday, and there is a space under the glass on the table: ${event.amount} for the rent${event.owed > 0 ? `, and one from last time` : ''}.`;
       case 'rent.paid': return `${event.amount} lira under the glass. ${event.owed > 0 ? 'That was the old one. This one is still open.' : say('rent paid', 'Sabri Usta counts it with one finger, without picking it up.', 'Sabri Usta moves the glass a little, so that it stands in the middle.')}`;
+      case 'rent.taken': return `Under the glass on the table lies a receipt in Sabri Usta's handwriting: ${event.amount}. The tin is lighter by as much.`;
       case 'rent.owed': return event.owed > 1 ? 'There is nothing under the glass, for the second time.' : 'There is nothing under the glass. Sabri Usta lifts it, looks, and puts it down again.';
       case 'rent.worked': return event.what === 'oil' ? 'Sabri Usta nods. You will do an oil change for it, one of his.' : 'Sabri Usta puts a crate of bolts in front of you, all sizes, all mixed. When it is sorted, the rent is forgotten.';
       case 'day.closed': return `You count the tin. ${event.took === 0 ? 'Nothing came in' : `${event.took} came in`}${event.gave === 0 ? '' : `, ${event.gave} went out`}. ${event.left > 0 ? `${event.left} lira are in it.` : event.left === 0 ? 'It is empty.' : `It is empty, and ${-event.left} stand in the parts book.`}`;
@@ -83,7 +85,7 @@ export class Calendar {
     return `${number === 1 ? '' : '\n'}${dateIn(date)}. ${sky}\n${together(bench.say('shutter up', 'You pull up the shutter.', 'Shutter up.', 'You pull the chain, and the shutter rolls up.'), ...seen, stools)}`;
   }
 
-  private arrives({ who, car, why, how, from }: Of<'day.arrives'>): string {
+  private arrives({ who, car, why, how, from, late }: Of<'day.arrives'>): string {
     const { bench } = this;
     const name = cap(this.called(who));
     const whole = name.includes(',') ? `${name},` : name;
@@ -96,7 +98,7 @@ export class Calendar {
       here: () => `${whole} takes the sheet off the car that stands at the back.`,
     }[how]();
     const about = {
-      plan: '', back: 'You know the car. You had it here.', again: 'You know the car.', asked: 'As agreed.', unfinished: 'For the rest of it.', lost: '',
+      plan: '', back: 'You know the car. You had it here.', again: 'You know the car.', asked: late === true ? 'Last time it had got too late.' : 'As agreed.', unfinished: 'For the rest of it.', lost: '',
       heard: from === null ? '' : `${bench.person(from)} has sent them.`,
       sent: 'Doktor Cengiz has sent them across the street. An oil change, 30 lira, and he can\'t be bothered.',
       rent: 'There is a note from Sabri Usta: an oil change, and it goes against the rent.',

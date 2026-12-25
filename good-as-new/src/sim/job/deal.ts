@@ -77,6 +77,7 @@ export function claim(game: Here, { job: id, slot, action, price, grade = 'origi
   if (action === 'later') {
     const stays = job.going === undefined && (word >= 0.5 || person.lonely === true);
     if (stays) job.near = [];
+    job.later = true;
     return said(game, job.who, 'claim.waits', { stays }, id);
   }
   // They only want their car now.

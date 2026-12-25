@@ -23,7 +23,7 @@ export { NOTICED, noticed } from './noticed.ts';
 export type { Noticed } from './noticed.ts';
 export { page } from './notes.ts';
 export { called } from './called.ts';
-export { nextScene, SCENES, scene, spent } from './scenes.ts';
+export { fits, nextScene, SCENES, scene, spent } from './scenes.ts';
 export type { Scene, SceneId } from './scenes.ts';
 export * as you from './you.ts';
 export type { About, Mood, Spoken, Told, Weather } from './types.ts';
@@ -87,7 +87,7 @@ export const lampAt = (about: About): LampAt =>
   (['never', 'never', 'first', 'last', 'after', 'after'] as const)[hash(`lamp ${about.seed} ${visitOf(about)}`) % 6]!;
 
 /** A different person every time, and each of them once. You would notice if they all came in with the same words. */
-const ONCE: readonly LineId[] = ['arrive.first', 'arrive.again', 'arrive.watches', 'arrive.heard', 'telling.wants', 'thanks.says', 'thanks.through', 'own.hears', 'hand.new', 'hand.old_part', 'old_part.right', 'old_part.gone', 'comeback.thanked', 'comeback.part_not_changed', 'comeback.part_not_needed', 'comeback.wants'];
+const ONCE: readonly LineId[] = ['arrive.first', 'arrive.again', 'arrive.watches', 'arrive.heard', 'arrive.across', 'telling.wants', 'thanks.says', 'thanks.through', 'own.hears', 'hand.new', 'hand.old_part', 'old_part.right', 'old_part.gone', 'comeback.thanked', 'comeback.part_not_changed', 'comeback.part_not_needed', 'comeback.wants'];
 
 const keepsQuiet = (mood: Mood = 'plain'): Spoken => ({ bubbles: [], mood });
 

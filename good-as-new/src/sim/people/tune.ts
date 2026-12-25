@@ -90,6 +90,8 @@ export const TUNE = {
     dear: [0, -0.3, -0.4],
     /** You sent them home with it, or they went. */
     left: [-0.05, 0, -0.1],
+    /** "I don't know what it is." Not what they had hoped for, and nobody says that who wants their money. */
+    unfound: [-0.05, 0.08, -0.05],
     /** They sat on that stool for an hour, or stood in front of a closed shutter. */
     waited: [-0.04, -0.03, -0.2],
     /** "It'll hold. Not forever." */
@@ -153,7 +155,10 @@ export const TUNE = {
     free: [0.03, 0.15, 0.9],
     amends: [0.04, 0.14, 0.9],
     praise: [0, 0, 0.9],
+    unfound: [-0.08, 0.1, 0.9],
   },
+  /** Every night their car has stood with you for nothing makes them as impatient as this much hurry. */
+  unfound: 0.2,
   talk: {
     /** What is left of a story each time it is told, and below what nobody passes it on. */
     keeps: 0.75, stops: 0.4,

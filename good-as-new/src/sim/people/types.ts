@@ -123,7 +123,7 @@ export interface Character {
  * What a story is about. `denied`: you stood there and said it wasn't you. From `held` on they are good,
  * and `praise` is only what somebody says who is content so far. It moves nobody's trust; that it held does.
  */
-export type StoryKind = 'lie' | 'danger' | 'denied' | 'insult' | 'dear' | 'failed' | 'held' | 'free' | 'amends' | 'praise';
+export type StoryKind = 'lie' | 'danger' | 'denied' | 'insult' | 'dear' | 'failed' | 'held' | 'free' | 'amends' | 'praise' | 'unfound';
 
 /** Something about you that goes from mouth to mouth. */
 export interface Story {

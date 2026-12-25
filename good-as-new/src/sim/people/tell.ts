@@ -20,11 +20,11 @@ export type Saying = { [L in LineId]: { line: L; facts: Facts[L] } }[LineId];
 
 const say = <L extends LineId>(line: L, facts: Facts[L]): Saying => ({ line, facts }) as unknown as Saying;
 
-/** What each noise is taken for, by somebody who half knows and by somebody who doesn't. */
+/** What each noise is taken for, by somebody who half knows and by somebody who doesn't. A beat that is missing makes no noise that anybody could take for another: see `feels`. */
 const TAKEN_FOR: Record<NoiseKind, readonly [near: NoiseKind, far: NoiseKind]> = {
   tick: ['knock', 'rattle'], knock: ['clunk', 'pop'], squeal: ['whine', 'scrape'], growl: ['hum', 'rattle'],
   hiss: ['whine', 'hum'], hum: ['growl', 'whine'], whine: ['squeal', 'hiss'], clunk: ['knock', 'rattle'],
-  rattle: ['tick', 'clunk'], scrape: ['growl', 'squeal'], pop: ['knock', 'clunk'], miss: ['knock', 'rattle'],
+  rattle: ['tick', 'clunk'], scrape: ['growl', 'squeal'], pop: ['knock', 'clunk'], miss: ['knock', 'knock'],
 };
 
 function rhythmAs(true_: Rhythm, ear: number): Rhythm {
@@ -61,13 +61,16 @@ function whenAs(who: Character, sign: Sign): { when: When | 'sometimes' | null; 
   return { when: who.drama > 0.5 ? 'always' : who.witness.when > 0.15 ? 'sometimes' : null, place: null };
 }
 
+/** Whoever has no ear for a gap in the beat doesn't bring a noise for it. They say what it does to them, and that is there for anybody. */
+const feels = ({ witness }: Character, { noise }: Sign): boolean => noise?.kind === 'miss' && witness.kind < 0.4;
+
 const times = ({ drama }: Character, often: number): number => Math.max(1, Math.round(often * (1 + 3 * drama)));
 
 function sayingOf(who: Character, sign: Sign, roll: Rng): Saying {
   const there = whenAs(who, sign);
   const often = times(who, sign.times ?? 1);
   switch (sign.what) {
-    case 'noise': return say('telling.noise', { ...there, impression: impressionOf(who, sign.noise!, roll) });
+    case 'noise': return feels(who, sign) ? say('telling.limp', there) : say('telling.noise', { ...there, impression: impressionOf(who, sign.noise!, roll) });
     case 'start': return say('telling.start', { key: sign.key ?? 'long', times: often });
     case 'steam': return say('telling.steam', { ...there, times: often });
     case 'thirst': return say('telling.thirst', { times: often });
@@ -75,7 +78,7 @@ function sayingOf(who: Character, sign: Sign, roll: Rng): Saying {
     case 'limp': return say('telling.limp', there);
     case 'flat': return say('telling.flat', there);
     case 'lamp': return say('telling.lamp', there);
-    case 'died': return say('telling.died', { ...there, times: often });
+    case 'died': return say('telling.died', { ...there, times: often, kerb: sign.when.includes('standing') });
   }
 }
 
@@ -96,7 +99,7 @@ export function tell(who: Character, signs: readonly Sign[], since: number, work
   }
   const said = [sayingOf(who, first, roll)];
   const { witness } = who;
-  if (second !== undefined && second.what !== first.what && (who.drama >= 0.5 || (witness.kind >= 0.95 && witness.when >= 0.8))) {
+  if (second !== undefined && second.what !== first.what && !(second.what === 'limp' && feels(who, first)) && (who.drama >= 0.5 || (witness.kind >= 0.95 && witness.when >= 0.8))) {
     said.push(say('telling.also', { what: second.what }));
   }
   // Only somebody who writes everything down is complete.

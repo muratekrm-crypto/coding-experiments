@@ -51,7 +51,8 @@ test('somebody comes over to thank you, and you nod, or say what you did', () =>
 test('to somebody who stands here with their car you can say it as well, if you say what', () => {
   const { shop } = working(1);
   assert.match(shop.do('that was me'), /Point at a part/);
-  assert.match(shop.do('that was me, the belt'), /You point at the fan belt\.\nYou: "That was me\."\n[^\n]+: "/);
+  // Some answer with a word, and Onur looks at his own hands.
+  assert.match(shop.do('that was me, the belt'), /You point at the fan belt\.\nYou: "That was me\."\n(?!That takes|\[)[^\n]+\n/);
 });
 
 test('of whatever the street has for you nothing gets lost while the days go by', () => {

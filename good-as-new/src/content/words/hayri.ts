@@ -78,7 +78,7 @@ export const hayri: Stock = {
   // To be glad to be here without it showing that he was looking for a reason.
   'arrive.again': [
     { if: { well: true }, mood: 'warm', say: [
-      'I was just passing, and I saw that your shutter was up.',
+      'I was just passing, and I saw that your shutter was up. #drove',
       'It was quiet for {days}, and I thought that was that.',
       'Good day. It runs very well. This is about something else.',
       "How is Sabri Usta's knee?",
@@ -89,7 +89,7 @@ export const hayri: Stock = {
     ] },
     { if: { visits: { min: 3 }, well: true }, mood: 'warm', say: [
       'The baker asked me whether I work here now. #joke #baker #best',
-      "It's only a small thing. At least, I hope so.",
+      "It's only a small thing. At least, I hope so. #drove",
       'I came by the other road today. It takes longer.',
     ] },
     { if: { well: false, lastSettled: true }, mood: 'warm', say: [
@@ -103,12 +103,24 @@ export const hayri: Stock = {
       "Good day. It's about the car again, I'm afraid.",
       "I thought I'd ask you first, all the same.",
       'I did think about going across the street. They were very busy. #undercut',
-      'I went round the block first, and then I came in.',
+      'I went round the block first, and then I came in. #drove',
       "Good day. I didn't know whether to come here.",
       "I'm here about something else today. Only about that.",
     ] },
   ],
   // To see it with his own eyes, and not to have to say why.
+  'arrive.across': [
+    { say: [
+      "It stopped. Over there they wrote down {part.the}.",
+      "It stood still, and somebody else had it. {part.the}, the paper says.",
+      "{part.the}, said the printout. I had only asked why it stopped.",
+    ] },
+    { if: { part: null }, say: [
+      "It stopped, and over there they wrote down two hours. Nothing else.",
+      "The gentleman across the street got it going. He didn't say how.",
+      "It stood still, and then it went again. There is a paper about it.",
+    ] },
+  ],
   'arrive.watches': [
     { mood: 'quiet', say: [
       "I'd like to stay with it this time, if I'm not in the way.",
@@ -211,7 +223,7 @@ export const hayri: Stock = {
       '{noise} | It does that twice, and then it says nothing for a day.',
       "It's a small one. You'd have to stand quite close. | {noise}",
       "{noise} | I'm not even sure that it's mine.",
-      '{noise} | Did it do that when I drove in? You would have heard.',
+      '{noise} | Did it do that when I drove in? You would have heard. #drove',
     ] },
     { if: { loud: { min: 0.7 }, when: KNOWN_WHEN }, say: [
       "{noise} | It does that {when}. I'm sorry. It's loud. #joke",
@@ -238,7 +250,7 @@ export const hayri: Stock = {
     ] },
     { if: { key: 'long' }, say: [
       'I can recite eleven rivers before it starts. It used to be two. #joke #maps #best',
-      'It starts in the end. This morning it took a whole minute.',
+      'It starts in the end. The last time it took a whole minute.',
       'I have to hold the key for a very long time.',
       "One has to be patient with it. I am, but my street isn't. #joke",
       "It wants to, I think. It just can't find the beginning.",
@@ -307,7 +319,7 @@ export const hayri: Stock = {
   // To be told that it isn't his driving.
   'telling.flat': [
     { if: { back: true }, mood: 'quiet', say: [
-      "It's tired again, {when}. | Everybody overtook me on the way here.",
+      "It's tired again, {when}. | Everybody overtook me on the way here. #drove",
       'It has no strength, {when}. | It runs quite evenly, all the same.',
       "It doesn't pull, {when}. | I let the others go first.",
     ] },
@@ -338,6 +350,16 @@ export const hayri: Stock = {
     "It stopped, {where}. | I don't think I did anything wrong.",
     'It stopped, {where}. | A former pupil pushed me. I once gave him a two. #joke #school',
     'It stopped, {where}. | A lady let me sit in her shop. She sells buttons.',
+    { if: { kerb: true }, say: [
+      'It goes out when I stand still. | I start it again, and that takes a while.',
+      "It runs, and then it goes out, before I've even set off.",
+      "It won't wait for me any more. If I stand still, it goes out.",
+    ] },
+    { if: { back: true, kerb: true }, mood: 'quiet', say: [
+      'It goes out when I stand still. | I thought perhaps it was me.',
+      'It starts, and then it goes out again. | I tried it four times.',
+      "It doesn't stay on. | I didn't like to come back so soon.",
+    ] },
   ],
   // Not to be a bother twice over.
   'telling.also': [
@@ -497,7 +519,7 @@ export const hayri: Stock = {
   // It would be in the book.
   'answer.no': [
     { if: { ask: 'when' }, mood: 'quiet', say: [
-      "It doesn't. I've been listening for it since this morning.",
+      "It doesn't. I've been listening for it since this morning. #drove",
       "Not once today. I'd have written it down.",
       "It isn't doing it any more. I was almost sorry.",
       "Not at any time I know of, and I know most of them.",
@@ -564,7 +586,7 @@ export const hayri: Stock = {
   // Not to contradict you.
   'claim.doubts': [
     { if: { action: 'nothing' }, mood: 'quiet', say: [
-      'Nothing? But I heard it again this morning, quite clearly.',
+      'Nothing? But I heard it again this morning, quite clearly. #drove',
       'Would you listen once more, please?',
       "Then it's my ears. They've done more kilometres than the car. #joke",
       'Then what have I been writing down? #notebook',
@@ -599,6 +621,23 @@ export const hayri: Stock = {
       "So I can simply drive home? | I'd rather expected to be here all afternoon.",
       "I'd got quite used to worrying about it.",
       'And if it comes back, may I come back as well?',
+    ] },
+  ],
+  'claim.overnight': [
+    { if: { stays: true, apart: false }, say: [
+      "Of course. Then I'll come for it at ten past two.",
+      "Overnight? Then I'll take the hat out of it.",
+      "Yes. I'll walk, it isn't far.",
+    ] },
+    { if: { stays: true, apart: true }, say: [
+      "Then it had better stay here, like that.",
+      "I couldn't put it together myself. I'll walk.",
+      "Yes, of course. Is all of that from my car?",
+    ] },
+    { if: { stays: false }, say: [
+      "I'd rather take it home tonight, if I may.",
+      "I'm sorry. I'd like to have it back today.",
+      "Not overnight, please. I'd lie awake.",
     ] },
   ],
   'claim.waits': [
@@ -803,7 +842,7 @@ export const hayri: Stock = {
     ] },
     { if: { what: 'start' }, say: ["It did it again. You saw it too, didn't you?"] },
     "I think it's still doing it. I'm sure you did something.",
-    "Forgive me, but it's the same as this morning.",
+    "Forgive me, but it's the same as this morning. #drove",
     "I'd take it, only then I'd be back tomorrow. #joke",
     "Would you look once more? I don't think it's gone.",
     "It's better, I think. But it isn't gone.",
@@ -811,7 +850,7 @@ export const hayri: Stock = {
   // For it to have been there all along, so that nobody has done anything.
   'hand.new': [
     'Excuse me, is that part of it?',
-    "Forgive me, but I don't think it did that this morning.",
+    "Forgive me, but I don't think it did that this morning. #drove",
     'Was that there before?',
     "That one is new, isn't it? Or have I missed it all this time?",
     { if: { what: 'noise' }, say: ["I know all its noises, I think. I don't know that one.", 'There is something else now. Do you hear it?'] },
@@ -881,13 +920,15 @@ export const hayri: Stock = {
     { if: { what: 'broken', mended: true }, mood: 'warm', say: ['When was that? I never noticed a thing.'] },
     { if: { what: 'broken', mended: false }, mood: 'quiet', say: ['Did you hurt yourself?', 'And what do we do now, the two of us?'] },
     { if: { what: ['patch', 'unchanged', 'used', 'needless', 'invented'] }, mood: 'sad', say: ["Would you have told me if I hadn't come?", 'And I had been so pleased with it.'] },
-    { if: { what: ['patch', 'unchanged', 'used'] }, mood: 'sad', say: ['I told the baker that it was new. #baker'] },
+    { if: { what: ['patch', 'unchanged', 'used'], action: 'replace', grade: [null, 'used'] }, mood: 'sad', say: ['I told the baker that it was new. #baker'] },
     { if: { what: 'needless' }, mood: 'sad', say: ["Then there was nothing wrong with {part.it}? I'd driven so carefully."] },
     { if: { what: 'invented' }, mood: 'sad', say: ["Then nothing is coming? I've been listening for it."] },
-    { if: { what: 'danger' }, mood: 'sad', say: ['I came by the bridge this morning. There were children on it.'] },
+    { if: { what: 'danger' }, mood: 'sad', say: ['I came by the bridge this morning. There were children on it. #drove'] },
     { if: { what: 'waved off' }, mood: 'quiet', say: ['Then I did hear it. I had begun to wonder.'] },
     { if: { what: 'loose' }, say: ['Did I drive too fast?'] },
     { if: { what: 'tool' }, say: ['You must have looked for it everywhere.', 'So that was yours. I thought it came with the car. #joke'] },
+    { if: { what: 'failed', mended: true }, say: ['It served me well for a while. And now it is right again?', 'Then I know what it was. Thank you for telling me.', "I'd thought it was my driving."] },
+    { if: { what: 'failed', mended: false }, say: ['So it is that again.', 'It did so well at first.', 'And what do we do with it now?'] },
   ],
   // Not to go home yet.
   'hand.takes': [
@@ -933,6 +974,11 @@ export const hayri: Stock = {
       'Let me sweep up, then. Where is the broom?',
       "No, please. I've got it here, look.",
     ] },
+    { if: { found: false }, say: [
+      "You don't know either? Then I'm not the only one.",
+      "Thank you for telling me. Most people would have found something.",
+      "I see. Then I'll go on listening to it.",
+    ] },
   ],
   // To have paid properly.
   'hand.pays': [
@@ -968,6 +1014,11 @@ export const hayri: Stock = {
       'Do you need it in smaller notes?',
       'Here. And this is for the tea.',
     ] },
+    { if: { less: true }, say: [
+      "{price}. The {agreed} were for a whole one.",
+      "If it won't last, I'd like to give you {price}. Is that fair?",
+      "{price}, for now. The rest when it is done properly.",
+    ] },
   ],
 
   // For you to know it, without his having to say what it is that you know. Mostly he doesn't find a good way to put it.
@@ -995,7 +1046,7 @@ export const hayri: Stock = {
     ] },
   ],
   'comeback.part_not_changed': [
-    { mood: 'sad', say: [
+    { if: { action: 'replace' }, mood: 'sad', say: [
       "I'd put a small H on {part.the} once, in pencil. | It's still there. #undercut #beats",
       'I still have the old {part}, it turns out. | I expect something came up. #beats',
       "I'd said goodbye to the old {part} already. | I needn't have. #undercut #beats",
@@ -1003,22 +1054,37 @@ export const hayri: Stock = {
       "I couldn't find the new {part}. I looked twice, with the handbook.",
       'You did say you had changed {part.it}, {part.the}? I may have misheard.',
     ] },
+    { if: { action: ['adjust', 'clean', 'mend'] }, mood: 'sad', say: [
+      "I'm told nobody has been at {part.the}. | Perhaps you forgot. #beats",
+      'I looked at {part.the}, with the handbook. It is as it was.',
+      'You did say you would see to {part.the}? I may have misheard.',
+    ] },
   ],
   'comeback.part_not_needed': [
-    { mood: 'sad', say: [
+    { if: { action: 'replace' }, mood: 'sad', say: [
       "I'm told the old one was in good health. | I'd have liked to keep it, then. #beats",
       "I'm told {part.the} {part.was} quite all right. | And I'd been so worried. #beats",
       'There was nothing wrong with the old {part}. | I suppose I should be glad. #beats',
       'They say the old {part} was still good. Did you see that?',
       'Why did the old {part} have to come out? I keep wondering.',
     ] },
+    { if: { action: ['adjust', 'clean', 'mend'] }, mood: 'sad', say: [
+      "I'm told {part.the} didn't need anything. | I had been so worried. #beats",
+      'They say {part.the} {part.was} quite all right before. Did you see that?',
+      'Was there really something the matter with {part.the}? I keep wondering.',
+    ] },
   ],
   'comeback.used_sold_as_new': [
-    { mood: 'sad', say: [
+    { if: { grade: 'used' }, mood: 'sad', say: [
       'Somebody has scratched their name on it. Do you know who?',
       "It isn't new, is it? | I wouldn't have minded, if you'd said. #beats",
       "There's chalk on it. Does a new one come with chalk?",
       "It's older than my car. I looked up the number.",
+    ] },
+    { if: { grade: 'copy' }, mood: 'sad', say: [
+      "It's new, yes. But the maker's name isn't on it. I looked for it.",
+      "I'm told it's a copy. | I wouldn't have minded, if you'd said. #beats",
+      'It has a spelling mistake on it. #joke #school',
     ] },
   ],
   'comeback.danger_kept_quiet': [
@@ -1067,7 +1133,7 @@ export const hayri: Stock = {
     "I'm sure it was done properly. Perhaps it was me.",
     "{days}, and then the same again. I'm sorry.",
     "I'd hoped to come only for a visit, this time.",
-    'It ran beautifully. And then this morning it didn\'t.',
+    'It ran beautifully. And then one morning it didn\'t.',
   ],
   'comeback.still_there': [
     'It did it on the way home. I went round twice to be sure.',
@@ -1133,7 +1199,7 @@ export const hayri: Stock = {
       "I had come across the street to thank you. I felt I should.",
       'You nodded. I remember that you nodded.',
       "I told the baker that I'd thanked you. #baker",
-      'I had been thinking for two days about how to thank you.',
+      'I had been thinking about how to thank you.',
     ] },
   ],
   'comeback.wants': [
@@ -1215,6 +1281,7 @@ export const hayri: Stock = {
       "Oh. I'd thought… How much?",
       "Again? I've only brought enough for bread. #baker",
       "Then I'll leave it as it is. It's only four kilometres. #undercut",
+      "Then I'd rather think about it at home.",
     ] },
   ],
   'amends.surprised': [
@@ -1260,6 +1327,21 @@ export const hayri: Stock = {
       'I told them at the bakery. They asked whether you were ill. #baker',
     ] },
     { if: { days: { min: 14 } }, mood: 'warm', say: ["It's been weeks. I still listen for it at the corner."] },
+    { if: { ails: true, why: 'work' }, say: [
+      "It isn't {part.the}. I wanted to say that first.",
+      "What you did last time was right. This is something else, I think.",
+      "I'm still pleased with {part.the}. It has nothing to do with that.",
+    ] },
+    { if: { ails: true, why: 'holds' }, say: [
+      "What you put on is still there. I look every morning.",
+      "It isn't the old place. That's holding.",
+      'The old trouble has kept its word. This is a new one.',
+    ] },
+    { if: { ails: true, why: 'free' }, say: [
+      'You took nothing the last time. | Please do, today.',
+      'I still have it on my list that I paid nothing.',
+      "I've brought my purse this time. I looked twice.",
+    ] },
   ],
   'tea.takes': [
     { mood: 'warm', say: [

@@ -12,6 +12,7 @@ import { serves } from '../../src/sim/people/needs.ts';
 import { tell } from '../../src/sim/people/tell.ts';
 import { TUNE } from '../../src/sim/people/tune.ts';
 import { stream } from '../../src/sim/rng.ts';
+import { visit, week, Yard } from '../day/yard.ts';
 import { play } from '../day/play.ts';
 import { DOOR_SCENES } from './door.ts';
 import { FOUR } from './echoes.ts';
@@ -293,6 +294,15 @@ scene('tape: whoever has seen it knows it at once, whoever has a nose the next d
   return [seen, fikret, nevzat];
 });
 
+scene('"Good as new" over tape is something you know yourself, and "It\'ll hold" is not a lie', () => {
+  const { one: open, slot } = agreed('fikret');
+  open.botch(LEAD, slot);
+  open.say('holds');
+  const lies = lied('fikret');
+  assert.deepEqual([open.job.lied, lies.gaps, lies.job.lied], [undefined, ['patch'], ['patch']]);
+  return [open, lies];
+});
+
 scene('Gülizar sees the lie and not the tape', () => {
   const one = lied('gulizar');
   assert.ok(one.find('hand.senses') !== undefined);
@@ -531,6 +541,15 @@ test('every line is said by somebody, with its facts and no others', () => {
   // And what comes back in between.
   const { own } = play(FOUR.tape, 1, { until: 12 });
   kept.push(...own.heard.filter((event) => event.type === 'line.said'));
+  // Nobody of those has ever asked for a second day, and seldom does a car stop dead and turn up again.
+  const yard = new Yard(week([visit('hayri', 'cream')], [visit('hayri', 'cream', { at: 'noon' })]).map((one) => ({ ...one, room: 1 }))).begin();
+  const { car } = yard.greet();
+  yard.days.cars[car]!.stands = true;
+  yard.days.callers[0]!.put = true;
+  yard.do({ type: 'day.overnight', visit: yard.at('in')!.id });
+  yard.do({ type: 'day.end' });
+  yard.begin().greet();
+  kept.push(...yard.heard('line.said'));
   for (const { line, facts } of kept) assert.deepEqual(Object.keys(facts).sort(), [...LINES[line]].sort(), line);
   const said = new Set(kept.map(({ line }) => line));
   assert.deepEqual(Object.keys(LINES).filter((line) => !said.has(line as LineId)), []);

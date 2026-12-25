@@ -75,7 +75,7 @@ export interface Street {
   characterOf(who: PersonId): Pick<Character, 'thanks'>;
   /** They were only passing through, and have gone home. */
   isAway(left: Left): boolean;
-  /** Whether their car could drive past your door now. */
+  /** Whether their car could drive past your door now. If not, nobody says how well it runs either. */
   drives(left: Left): boolean;
   /** Whoever has heard it from them and has only to walk over. */
   friendOf(left: Left): PersonId | null;
@@ -94,7 +94,7 @@ function waysOf(left: Left, street: Street): Way[] {
   const own = left.quiet ? [] : characterOf(left.who).thanks ?? TUNE.echo.anybody;
   // There is only one road through town. Everybody drives past sooner or later.
   return [...new Set([...own, ...(isMute ? ['friend' as const] : []), 'passes' as const])].filter((way) => way !== 'visit' && fresh(way, left, street)
-    && (way === 'friend' ? friendOf(left) !== null : way === 'passes' || way === 'hoots' ? drives(left) : true));
+    && (way === 'leaves' || drives(left)) && (way !== 'friend' || friendOf(left) !== null));
 }
 
 /** Who has waited longest, and paid most. */

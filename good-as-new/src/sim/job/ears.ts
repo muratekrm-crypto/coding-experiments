@@ -79,7 +79,7 @@ const loudness = ({ heard }: Beside, { noise }: Sign): number =>
 
 /** Whether what they came for can be heard, or the key says it. Nobody misses that: they know what to listen for. */
 export function stillPlain(at: Beside, sign: Sign): boolean {
-  if (sign.what === 'start') return !at.runs;
+  if (sign.what === 'start' || sign.what === 'died') return !at.runs;
   return sign.noise !== undefined && loudness(at, sign) > 0.6 * sign.noise.loud;
 }
 
@@ -89,7 +89,7 @@ export const ear = ({ cars, witness }: Character): number => Math.max(cars, DOOR
 /** Whether this person would say "And that?" about something that wasn't there before. */
 export function minds(who: Character, at: Beside, sign: Sign): boolean {
   switch (sign.what) {
-    case 'start': return !at.runs;
+    case 'start': case 'died': return !at.runs;
     case 'steam': return at.steam > 0.12;
     case 'lamp': return at.lamp > 0.35;
     case 'limp': return at.uneven > 0.45;

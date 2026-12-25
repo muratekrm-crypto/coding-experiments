@@ -4,7 +4,7 @@
  * minutes since midnight, money is in lira.
  */
 import type { Mishap, Reaction } from '../car/age.ts';
-import type { CarContent, CarId, CauseId, ModelId, SlotId, Weather } from '../car/types.ts';
+import type { CarContent, CarId, CauseId, ModelId, SlotId, Weather, KindId } from '../car/types.ts';
 import type { ClockState } from '../clock.ts';
 import type { Base, Inside } from '../game.ts';
 import type { JobCommand, JobEvent, JobState } from '../job/inside.ts';
@@ -174,6 +174,10 @@ export interface Caller {
   from: PersonId | null;
   /** They have been sent away once already. */
   put: boolean;
+  /** Not by you: it had got too late that day. */
+  late?: true;
+  /** You have asked whether you may keep the car until tomorrow, and this is what they said. */
+  stays?: boolean;
 }
 
 /** What somebody did about their car when it wasn't you. */
@@ -207,6 +211,8 @@ export interface Garage {
   across: Elsewhere | null;
   /** The night he last had it on the ramp over there. */
   over: number | null;
+  /** It had stopped dead, and he has mended it: the dearest thing on what he printed. Until its owner has told you. */
+  bill?: { part: KindId | null };
 }
 
 /** What lies at the door in the morning. */
@@ -231,16 +237,20 @@ export interface Days {
   /** Lines of the plan whose fault is in the car already. */
   begun: string[];
   /** Who has promised to come back tomorrow, and with what. */
-  tomorrow: Pick<Caller, 'who' | 'car' | 'why' | 'plan' | 'from'>[];
+  tomorrow: Pick<Caller, 'who' | 'car' | 'why' | 'plan' | 'from' | 'late'>[];
   /** Jobs that weren't finished. */
-  unfinished: { job: number; who: PersonId; car: CarId }[];
+  /** `asked`: you had asked them whether it could stay. */
+  unfinished: { job: number; who: PersonId; car: CarId; asked?: true }[];
   cars: Record<CarId, Garage>;
   night: Night | null;
   /** Today: what came into the tin and what went out. */
   took: number;
   gave: number;
-  /** `today`: hasn't been paid yet. `owed`: Saturdays that weren't. `oil`: you'll do one of his instead. */
-  rent: { today: number; owed: number[]; oil: number };
+  /**
+   * `today`: hasn't been paid yet. `owed`: Saturdays that weren't, because it wasn't there. `oil`: you'll do one of
+   * his instead. `takes`: it was there, and tomorrow it won't be.
+   */
+  rent: { today: number; owed: number[]; oil: number; takes?: number };
   /** The inspector's queue. */
   queue: CarId[];
   /** What was wrong with the last few strangers. */
@@ -288,6 +298,8 @@ export type DayCommand =
   | { type: 'day.wait'; visit: number }
   /** "Could you come tomorrow?" */
   | { type: 'day.later'; visit: number }
+  /** "This will take longer. Can you leave it till tomorrow?" To whoever has been let in, as long as they haven't got it back. */
+  | { type: 'day.overnight'; visit: number }
   /** You drink tea until the next one comes. */
   | { type: 'day.rest' }
   /** The inspector's table: the next bonnet goes up. */
@@ -312,10 +324,13 @@ export type DayEvent =
   | { type: 'day.began'; number: number; date: DateOf; weather: Sky; night: Night | null; scenes: readonly string[] }
   /** Something of the plan can't be built yet. For whoever tests the days, not for the player. */
   | { type: 'day.swapped'; car: CarId; swaps: Swap[] }
-  | { type: 'day.arrives'; visit: number; who: PersonId; car: CarId; why: Why; how: Comes; from: PersonId | null }
+  /** `late`: it had got too late for them that day. Nobody has agreed on anything. */
+  | { type: 'day.arrives'; visit: number; who: PersonId; car: CarId; why: Why; how: Comes; from: PersonId | null; late?: true }
   /** They sit on a stool. `until`: how long they mean to. */
   | { type: 'day.waits'; visit: number; who: PersonId; until: number }
   | { type: 'day.gone'; visit: number; who: PersonId; car: CarId; why: Gone; late: boolean }
+  /** They have been asked whether it can stay until tomorrow. If not, they fetch it when the shutter comes down, finished or not. */
+  | { type: 'day.overnight'; visit: number; who: PersonId; car: CarId; stays: boolean }
   /** You see them turn in at the glass door. */
   | { type: 'day.across'; who: PersonId; car: CarId; why: Elsewhere }
   /** What he did over there, and what he'll tell them. */
@@ -330,6 +345,8 @@ export type DayEvent =
   | { type: 'rent.due'; amount: number; owed: number }
   | { type: 'rent.paid'; amount: number; owed: number }
   | { type: 'rent.owed'; amount: number; owed: number }
+  /** It lay in the tin and not under the glass, and he can count. Nobody says anything about it. */
+  | { type: 'rent.taken'; amount: number; owed: number }
   /** You did something for it. It takes a night. */
   | { type: 'rent.worked'; what: 'bolts' | 'oil'; owed: number; minutes?: number }
   /** The last evening. `short`: what is missing to Sabri's price. */

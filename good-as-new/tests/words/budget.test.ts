@@ -9,7 +9,7 @@ import type { Tag } from '../../src/content/words/types.ts';
 import { BACK, BEATS, chained, FORMS, MOST, OTHERS } from '../../src/content/words/wit.ts';
 import type { LineId, PersonId } from '../../src/sim/index.ts';
 import { ABOUT, ABOUTS, before, can, factsOf, IDS, said } from './cases.ts';
-import { twice, visitsIn, weeks, winks } from './chance.ts';
+import { borrowed, twice, visitsIn, weeks, winks } from './chance.ts';
 import type { Heard } from './play.ts';
 
 const TWO = ['hayri', 'fikret'] as const;
@@ -100,6 +100,10 @@ describe('nobody hears the same thing twice', () => {
     for (const who of Object.keys(VOICES)) assert.ok(stock(who).filter(({ say, tags }) => say !== '' && tags.includes('runner')).length <= 6, who);
   });
 
+  test('nobody without a voice of their own says what another stranger has said in the last three days, if there is anything else', () => {
+    assert.deepEqual([1, 2, 3, 4, 5, 6].flatMap(borrowed), []);
+  });
+
   test('two people who start on the same day are told it in other words', () => {
     for (const who of TWO) {
       assert.ok(ways(linesOf(VOICES[who], 'arrive.first')).length >= 8, who);
@@ -157,13 +161,15 @@ describe('Sabri Usta', () => {
     }
     assert.ok(some > SCRIPTS.length / 2, `${some}`);
     const told: Told = {};
+    // An evening on which all three of them fit.
+    const evening = { ...ABOUT, around: { ...ABOUT.around, car: false, said: ['new', 'holds'], untrue: ['patch'], amends: true } } as const;
     const row = ['sabri.evening.1', 'sabri.evening.2', 'sabri.after.1'] as const;
-    assert.equal(nextScene(row, ABOUT, told), 'sabri.evening.1');
+    assert.equal(nextScene(row, evening, told), 'sabri.evening.1');
     scene('sabri.evening.1', ABOUT, told);
-    assert.equal(nextScene(row, { ...ABOUT, visit: 4 }, told), null);
+    assert.equal(nextScene(row, { ...evening, visit: 4 }, told), null);
     for (const id of ['sabri.quiet.1', 'sabri.plain.1', 'sabri.shouts.1'] as const) scene(id, ABOUT, told);
-    assert.equal(nextScene(row, ABOUT, told), null);
-    assert.equal(nextScene(row, { ...ABOUT, day: ABOUT.day + 1 }, told), 'sabri.evening.2');
+    assert.equal(nextScene(row, evening, told), null);
+    assert.equal(nextScene(row, { ...evening, day: ABOUT.day + 1 }, told), 'sabri.evening.2');
   });
 
   test('half of what he has is a gesture, a shout, or about supper', () => {

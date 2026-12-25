@@ -272,7 +272,15 @@ export class Visits {
     const heard = this.senses.tell(bench.test<'listen'>({ kind: 'listen', from: 'front' }));
     bench.book.spot = 'front';
     bench.send({ type: 'job.hand', job: job.id, say: sentence, ...(slot === null ? {} : { slot }) });
-    return `${back}${together(this.say('together', 'You start it together.', 'The two of you stand at the open bonnet.', `${this.name} bends over the engine beside you.`), started, heard)}\n${slot === null ? '' : `You point at ${bench.the(slot)}.\n`}${this.news.me(you.SAY[sentence])}`;
+    return `${back}${together(this.say('together', 'You start it together.', 'The two of you stand at the open bonnet.', `${this.name} bends over the engine beside you.`), started, heard)}\n${slot === null ? '' : `You point at ${bench.the(slot)}.\n`}${this.news.me(job.unfound === true ? you.UNFOUND : you.SAY[sentence])}`;
+  }
+
+  /** You have looked, you don't know, and you say so. */
+  unfound(): string {
+    const { bench } = this;
+    const job = bench.job!;
+    if (job.later !== true) bench.send({ type: 'job.claim', job: job.id, slot: null, action: 'later', price: 0 });
+    return this.hand('free', null);
   }
 
   off(): string {

@@ -213,7 +213,7 @@ test('"that was me" across the street: they know it from you, and bring the car 
   const slot = one.job.claim!.slot!;
   const { word } = one.person;
   one.do({ type: 'echo.answer', how: 'own' });
-  assert.deepEqual(one.find('own.hears'), { part: 'lead', what: 'patch', mended: false });
+  assert.deepEqual(one.find('own.hears'), { part: 'lead', what: 'patch', mended: false, here: false, action: 'replace', grade: null });
   assert.deepEqual([one.known(), one.job.outcome, one.state.echo.here], [['patch'], 'found out', null]);
   assert.ok(all(one, 'truth.out').every(({ via, who }) => via === 'told' && who === 'hayri'));
   assert.ok(!one.state.talk.stories.some(({ kind }) => kind === 'lie'), 'nobody else has heard of it');
@@ -280,7 +280,7 @@ test('what you broke and mended nobody would ever have known, and telling them i
   one.state.echo.here = { job: 1, who: 'hayri', until: null };
   const { word } = one.person;
   one.do({ type: 'echo.answer', how: 'own', slot: 'earth_strap' });
-  assert.deepEqual(one.find('own.hears'), { part: 'strap', what: 'broken', mended: true });
+  assert.deepEqual(one.find('own.hears'), { part: 'strap', what: 'broken', mended: true, here: false, action: null, grade: null });
   const free = open('hayri');
   const before = free.person.word;
   free.say('free');

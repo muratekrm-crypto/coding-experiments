@@ -12,7 +12,7 @@ import { comeAbout, reveal } from './back.ts';
 import { lineFor, linesOf, paidFor } from './bill.ts';
 import { beside, compare, listens, stillPlain } from './ears.ts';
 import { broken, worked } from './harm.ts';
-import { carOf, driverOf, isOwner, isShop, jobOf, kindOf, pay, said, who } from './inside.ts';
+import { carOf, driverOf, drivesOff, isOwner, isShop, jobOf, kindOf, pay, said, who } from './inside.ts';
 import type { Here } from './inside.ts';
 import { askedNow, asks, isApart, onTheWayHome, wavedOff } from './leave.ts';
 import { asksForOld, toldByOld } from './old-part.ts';
@@ -21,6 +21,8 @@ import type { Felt, Finding, Gap, Job } from './types.ts';
 
 /** What you know to be untrue while you say it. That you have broken something you may not know yourself. */
 const LIES: readonly Gap[] = ['patch', 'unchanged', 'used', 'invented', 'waved off'];
+/** What nobody can call as good as new who has had it in their hand. */
+const NOT_NEW: readonly Gap[] = ['patch', 'unchanged', 'used', 'danger'];
 
 export function hand(game: Here, { job: id, say, slot = null }: { job: number; say: Sentence; slot?: SlotId | null }): void {
   const job = jobOf(game, id);
@@ -29,6 +31,8 @@ export function hand(game: Here, { job: id, say, slot = null }: { job: number; s
     // Two turns of a spanner, and no price was ever named.
     owe(game, job);
     job.owed = false;
+    // Or not even that: "I couldn't find it."
+    if (job.later === true && !worked(carOf(game, job)!, job, isShop(game, job))) job.unfound = true;
   }
   if (job.stage !== 'work' || job.claim === null) throw new Error(`Job ${id} has not been agreed`);
   const run = carOf(game, job)!;
@@ -98,22 +102,27 @@ function handOver(game: Here, job: Job, run: CarRun, { say, slot, there, now, fe
     if (patch !== null) job.patched[line.on!] = patch.material;
   }
   job.truth = [...truthOf(run, job, prices, shop), ...wavedOff(game, job, run, signs)];
+  const lied = say === 'new' ? NOT_NEW.filter((gap) => job.truth.some(({ what }) => what === gap)) : [];
+  if (lied.length > 0) job.lied = lied;
   const told = lines.some(({ action }) => action === 'mend') || say === 'holds';
   job.promised = told ? TUNE.promise.patch : TUNE.promise.repair;
   // An old car smells of petrol a little on every hill. That brings nobody back.
   const [sign] = job.signs;
   const strong = sign !== undefined && sign.strength > TUNE.faint;
   const heard = worked(run, job, shop) || (game.state.desk.roads[job.car] ?? []).length === 0 ? now : notice(run, driverOf(game, person), []);
-  job.rest = strong && (there || still(sign, heard)) ? sign.what : null;
-  job.outcome = 'running';
+  // Whoever has been told that you don't know what it is isn't surprised when it goes on.
+  const unfound = job.unfound === true;
+  job.rest = !unfound && strong && (there || still(sign, heard)) ? sign.what : null;
+  job.outcome = unfound ? 'left' : 'running';
   const here = job.near;
+  drivesOff(game, job);
   Object.assign(job, { stage: 'done', near: [] });
   delete game.state.desk.roads[job.car];
 
-  said(game, job.who, 'hand.takes', { say, price: job.paid }, id);
+  said(game, job.who, 'hand.takes', { say, price: job.paid, found: !unfound, minds: unfound && minded(game, job) }, id);
   if (agreed > 0) {
     const { with: kind, share } = person.pays ?? { with: null, share: 0 };
-    said(game, job.who, 'hand.pays', { price: job.paid, agreed, with: job.paid > 0 ? kind : null }, id);
+    said(game, job.who, 'hand.pays', { price: job.paid, agreed, with: job.paid > 0 ? kind : null, less: job.paid > 0 && job.paid < agreed }, id);
     pay(game, Math.round(job.paid * (1 - share)), 'job');
   }
   game.emit({ type: 'job.handed', job: id, who: job.who, say, paid: job.paid, told, minutes: TUNE.minutes.hand });
@@ -123,6 +132,10 @@ function handOver(game: Here, job: Job, run: CarRun, { say, slot, there, now, fe
   comesOut(game, job, here);
   onTheWayHome(game, job, run, felt);
 }
+
+/** It has cost them days, or a day they hadn't got. */
+const minded = (game: Here, job: Job): boolean =>
+  who(game, job.who).hurry + TUNE.unfound * (game.state.clock.day - job.opened.day) >= 0.5;
 
 const moment = ({ state: { clock: { day, minute } } }: Here) => ({ day, minute });
 

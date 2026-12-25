@@ -129,10 +129,22 @@ export function ageCar(
   return diary.troubles;
 }
 
+/** Somebody who keeps an eye on the needle, each in their own way. Says after each stretch of so many seconds whether they pull over. */
+export function pullsOver({ heed }: Driver): (run: CarRun, seconds: number) => boolean {
+  const patience = 20 + 400 * (1 - heed) ** 2;
+  let worried = 0;
+  return (run, seconds) => {
+    worried = run.live.boiling || needle(run) > NEEDLE ? worried + seconds : 0;
+    if (worried < patience) return false;
+    worried = 0;
+    return true;
+  };
+}
+
 /** One journey, from turning the key to turning it back. False when somebody had to tow them. */
 function travel(run: CarRun, legs: readonly Leg[], driver: Driver, rain: number, diary: Diary): boolean {
   const { car, live } = run;
-  const { fuel, coolant } = car.fluids;
+  const { coolant } = car.fluids;
   diary.km = 0;
   diary.rain = rain > 0.2;
   live.world.rain = rain;
@@ -140,20 +152,19 @@ function travel(run: CarRun, legs: readonly Leg[], driver: Driver, rain: number,
   live.wheel.wish = 'drive';
   live.controls.choke = chokeFor(car.heat.engine);
   live.controls.lights = diary.rain;
+  fillUp(car);
   if (!wouldStart(run).catches && !persuade(run, diary)) return false;
   // Starting takes a bite out of the battery, and it wants that back at once.
   car.battery.charge = Math.max(0, car.battery.charge - 0.004);
   live.polar -= 0.5;
 
   let stops = 0;
-  let worried = 0;
-  const patience = 20 + 400 * (1 - driver.heed) ** 2;
+  const enough = pullsOver(driver);
   for (const leg of legs) {
     live.under = leg.surface ?? 'asphalt';
     let stretch = STRETCH;
     for (let left = leg.minutes * 60; left > 0;) {
-      // Whatever else people don't look at, they look at that needle.
-      if (fuel.level < 0.08) fuel.level = 1;
+      fillUp(car);
       const dt = Math.min(left, stretch);
       const { engine, exhaust } = car.heat;
       const { speed, runs } = cruise(run, dt, leg.speed / 3.6, leg.slope, driver.revs);
@@ -167,9 +178,7 @@ function travel(run: CarRun, legs: readonly Leg[], driver: Driver, rain: number,
         diary.note({ type: 'engine.died' }, 'stranded');
         return false;
       }
-      worried = live.boiling || needle(run) > NEEDLE ? worried + dt : 0;
-      if (worried < patience) continue;
-      worried = 0;
+      if (!enough(run, dt)) continue;
       stop(run);
       stops++;
       diary.react(diary.latest('engine.boiled'), stops > STOPS ? 'stranded' : 'stopped');
@@ -182,6 +191,11 @@ function travel(run: CarRun, legs: readonly Leg[], driver: Driver, rain: number,
     }
   }
   return true;
+}
+
+/** Whatever else people don't look at, they look at that needle: before they set out, and on the way. */
+function fillUp({ fluids: { fuel } }: CarState): void {
+  if (fuel.level < 0.08) fuel.level = 1;
 }
 
 /** It doesn't start. They try again, they bang the bonnet, in the end somebody pushes. */

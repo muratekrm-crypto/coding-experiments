@@ -7,14 +7,15 @@
  */
 import { slotSpec } from '../car/run.ts';
 import type { CarRun } from '../car/run.ts';
-import type { SlotId } from '../car/types.ts';
+import type { Grade, SlotId } from '../car/types.ts';
+import type { Action } from '../people/lines.ts';
 import { TUNE } from '../people/tune.ts';
 import { agreedFor, lineFor } from './bill.ts';
 import { comeAbout, due, reveal, worstFirst } from './back.ts';
-import { broken, leftAt } from './harm.ts';
+import { broken, leftAt, meanwhile } from './harm.ts';
 import { carOf, isShop, jobOf, kindOf, said } from './inside.ts';
 import type { Here } from './inside.ts';
-import { stillSo, truthOf } from './truth.ts';
+import { badness, stillSo, truthOf } from './truth.ts';
 import type { Finding, Gap, Job } from './types.ts';
 import { fairPrice } from './worth.ts';
 
@@ -22,6 +23,8 @@ interface Told {
   job: Job;
   what: Gap[];
   mended: boolean;
+  /** What is in there instead of what was promised. */
+  grade?: Grade;
 }
 
 export function own(game: Here, { job: id, slot }: { job: number; slot: SlotId }): void {
@@ -37,8 +40,13 @@ export function own(game: Here, { job: id, slot }: { job: number; slot: SlotId }
     .filter((one) => one.what.length > 0);
   const all = told.flatMap(({ what }) => what);
   const mended = told.length > 0 && told.every((one) => one.mended);
-  said(game, visit.who, 'own.hears', { part: kindOf(run, slot)!, what: all[0] ?? 'nothing', mended }, id);
-  for (const { job, ...one } of told) game.emit({ type: 'job.owned', job: job.id, who: visit.who, slot, ...one });
+  const [first] = told;
+  // The car they have only come over to thank you for stands at home.
+  const facts = { part: kindOf(run, slot)!, here: isHere, action: first === undefined ? null : lineFor(first.job, slot)?.action ?? null, grade: first?.grade ?? null };
+  const failed = first === undefined ? lasted(game, visit, run, slot) : null;
+  if (failed === null) said(game, visit.who, 'own.hears', { ...facts, what: all[0] ?? 'nothing', mended }, id);
+  else said(game, visit.who, 'own.hears', { ...facts, what: 'failed', ...failed }, id);
+  for (const { job, what, mended } of told) game.emit({ type: 'job.owned', job: job.id, who: visit.who, slot, what, mended });
 }
 
 /** Whether something is about this part, or lies where it sits. */
@@ -59,7 +67,26 @@ function now(game: Here, job: Job, run: CarRun, slot: SlotId, region: string): T
   job.told = [...(job.told ?? []), ...found.map((one) => ({ what: one.what, slot: one.slot })), ...(mended ? [{ what: 'broken' as const, slot }] : [])];
   if (what.includes('broken') && !mended) job.owes = [...new Set([...(job.owes ?? []), slot])];
   offTheBill(game, job, run, slot, what);
-  return { job, what, mended: what.every((one) => one === 'broken') && mended };
+  return { job, what, mended: what.every((one) => one === 'broken') && mended, ...gradeIn(found) };
+}
+
+const gradeIn = (found: readonly Pick<Finding, 'grade'>[]): { grade?: Grade } => {
+  const grade = found.find((one) => one.grade !== undefined)?.grade;
+  return grade === undefined ? {} : { grade };
+};
+
+/**
+ * Work of yours at this place that was as you had said, and has given up since: it came back like that, or it is
+ * like that now. Null if you have never had your hands on it, or if it still does what it should.
+ */
+function lasted(game: Here, visit: Job, run: CarRun, slot: SlotId): { mended: boolean; action: Action | null } | null {
+  const visits = game.state.jobs.filter((one) => one.car === visit.car && one.who === visit.who);
+  const shop = (job: Job) => meanwhile(run, job).some(({ act, on, by }) => on === slot && /^(part\.(fit|clean|adjust)|patch\.put)$/.test(act) && isShop(game, job)(by));
+  const last = visits.findLast((job) => job.stage === 'done' && shop(job));
+  if (last === undefined) return null;
+  const bad = badness(run, slot) > 0;
+  const cameBad = visits.some((job) => job.id > last.id && job.before.bad[slot] !== undefined);
+  return bad || cameBad ? { mended: !bad, action: lineFor(last, slot)?.action ?? null } : null;
 }
 
 /** What wasn't done, or wasn't needed, comes off. What isn't what you said it was costs what it is. */
@@ -97,7 +124,7 @@ function before(game: Here, visit: Job | null, job: Job, run: CarRun, slot: Slot
       visit.owes = [...new Set([...(visit.owes ?? []), ...stays.flatMap((one) => one.slot ?? [])])];
     }
   }
-  return { job, what, mended: stays.length === 0 };
+  return { job, what, mended: stays.length === 0, ...gradeIn(found) };
 }
 
 /** They fetch the car, and there is nothing to talk about: you have said it. About money there is. */
