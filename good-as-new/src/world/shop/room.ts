@@ -44,6 +44,8 @@ export const LAMP_NAMES = Object.keys(LAMPS) as LampName[];
 const SELDOM: ReadonlySet<LampName> = new Set(['lamp:pit', 'lamp:bulb_loft']);
 /** What all of them together give when somebody switches them on by day. */
 const BY_DAY = { tubes: 0.3, fire: 1 } as const;
+/** Metres the shutter moves before the light is made anew: that draws every still shadow and mirror again. */
+const NOTCH = 0.03;
 /** Panes the sun shines through. */
 const PANES = ['skylight-milky', 'office-panes', 'dark_wall-panes', 'office-door_glass'];
 const SUNLIT = 1;
@@ -72,6 +74,7 @@ export class Room {
   readonly #lamps: ReadonlyMap<LampName, Lamp>;
   readonly #door: readonly Opening[];
   #light: Daylight;
+  #notch = 0;
 
   static async load(stage: Stage, models: Models): Promise<Room> {
     const [building, things, small] = await Promise.all(PACKS.map((name) => models.load(name)));
@@ -158,7 +161,7 @@ export class Room {
     this.place.opening!.top = Math.max(0.02, Math.min(SHOP.door.high, gap));
     for (const door of this.#door) door.shut = gap < 0.02;
     (this.#door[0]!.high as unknown as number[])[1] = Math.min(SHOP.door.high, gap);
-    this.#shine();
+    if (Math.abs(gap - this.#notch) >= NOTCH || share === 0) this.#shine();
   }
 
   /** What the clock and the sky say. */
@@ -199,7 +202,8 @@ export class Room {
   #shine(): void {
     const { inside, exposure } = this.#light;
     const { tubes, fire } = inside;
-    const gap = Math.min(1, this.shutter.gap / SHOP.door.high);
+    this.#notch = this.shutter.gap;
+    const gap = Math.min(1, this.#notch / SHOP.door.high);
     const [door, bounce] = [inside.door.strength * (ABOVE + (1 - ABOVE) * gap ** 0.7), inside.bounce.strength * (0.06 + 0.94 * gap)];
     const share = { tubes: 0, fire: 0 };
     const many = { tubes: 0, fire: 0 };

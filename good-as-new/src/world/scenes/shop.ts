@@ -183,7 +183,6 @@ export class Shop implements Scene {
       const { x, z } = this.cars.get(id)!.pose;
       this.street.toot([x, 0.6, z]);
     };
-    // What a car that isn't there yet keeps away from the floor in the pit's place: nothing. The room has its own shades.
     this.air = new Surroundings(sound, { foley, corners: CORNERS });
     this.street = new Street(sound, this.air, { seed: 3 });
     stage.shadows.focus(new Vector3(0, 1, 3.5), 11, 40);

@@ -32,6 +32,7 @@ import { Photo } from './photo.ts';
 import { PaperSounds } from './paper-sounds.ts';
 import { Saves } from './save.ts';
 import type { Errands, Handle, Kind, Scene } from './scene.ts';
+import type { Asked } from './scenes.ts';
 import { Slate } from './slate.ts';
 import { Settings } from './storage.ts';
 
@@ -94,7 +95,7 @@ export class App {
   /** The browser has let something be heard. */
   #awake = false;
   /** What is played, and what that has to say on paper. */
-  readonly #asked: () => Kind | Promise<Kind>;
+  readonly #asked: Asked;
   #kind: Kind | null = null;
   #errands: Errands | null = null;
   /** What scripts hold it by, once there has been a picture. */
@@ -106,7 +107,7 @@ export class App {
   /** Draws a frame that somebody keeps a photo of. A script that has drawing switched off allows this one. */
   keeps: (draw: () => void) => void = (draw) => draw();
 
-  constructor(view: HTMLElement, papers: HTMLElement, loop: Loop, asked: () => Kind | Promise<Kind>) {
+  constructor(view: HTMLElement, papers: HTMLElement, loop: Loop, asked: Asked) {
     // It mentions a lost context there, which the player is told on paper. What it warns of still gets through.
     setConsoleFunction((type, message, ...more) => {
       if (type !== 'log') console[type](message, ...more);
@@ -127,6 +128,7 @@ export class App {
       give: (state) => this.picture!.scene.open(state),
       glance: () => this.picture!.scene.glance(),
       picture: () => this.photo.last,
+      ...(asked.drawer !== undefined && { drawer: asked.drawer }),
     });
     this.photo.developed = () => {
       if (this.#plain && this.#playing) this.saves.autosave();
@@ -245,7 +247,7 @@ export class App {
     if (this.#bare) stage.pace.scale = 0.5;
     const base = import.meta.env.DEV ? '/' : new URL(/* @vite-ignore */ '..', import.meta.url).href;
     const foley = new Foley(this.sound, testing ? { heard: (event, args) => void this.heard.push({ t: this.loop.time, event, args }) } : {});
-    this.#kind ??= await this.#asked();
+    this.#kind ??= await this.#asked.kind();
     this.#errands ??= this.#kind.errands?.(this) ?? null;
     if (testing) this.handle ??= this.#kind.handle(this);
     const scene = await this.#kind.build({

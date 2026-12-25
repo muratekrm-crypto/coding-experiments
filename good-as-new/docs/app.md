@@ -1,0 +1,49 @@
+# The frame and the set
+
+The frame (`src/app/app.ts`) owns the window, the papers, the saves, the sound and the picture. What is played in it is a **scene** (`src/app/scene.ts`): it owns a game and everything one sees and hears of it. `?scene=shop` opens the shop, nothing opens the first build. The shop is `src/world/scenes/shop.ts`, and beside it in `shop/` lies one file for each thing it owns.
+
+## Who owns what
+
+| | |
+|---|---|
+| `shop.game` | The one game. Changed by `dispatch` alone. After a save has been opened it is another object, so nobody keeps it. |
+| `shop.cars` | Every car that is here: `bay`, `get(id)`, each with `view`, `signals`, `pose`, `voice`. `arrive`, `leave`, `put`, `expect` (makes one long before it is seen). |
+| `shop.day` | Whoever comes and goes. `greets = false` and nobody is greeted any more by themselves; `give(car)` hands one back. |
+| `shop.room`, `shop.ground` | The building, its lamps and its doors; where one can walk. `ground.gate(name, …)` puts something in the way, or takes it out. |
+| `shop.things` | What a click does something with: `things.add({ name, box, use })`. |
+| `shop.air`, `shop.street`, `shop.foley` | What the room, the street and hands sound like. |
+| `shop.hour`, `shop.weather`, `shop.light` | What time it is to look at, what falls from the sky, and the light that comes of both. |
+
+## A frame
+
+1. **input** `scene.frame`: legs, head, hands.
+2. **sim** `scene.step`: the shutter and the doors → whoever drives works the pedals → `game.tick` → `day.step` → for every event `day.hear`, then `hear` of the parts → the light → the cars are brought up to date → `step` of the parts → air and street.
+3. **view** `scene.view`: the camera has its place → `view` of the parts → everything gets as fine as it has to be from there.
+4. **render** `stage.draw`.
+
+Behind a screen `dt` is 0 for the first and nothing else runs but the last two. Behind the title `idle` runs instead of `step`: the same without the game and without events.
+
+## Where your part goes in
+
+Write `src/world/scenes/shop/<yours>.ts` with a function `(shop) => Part` and add its name to `PARTS` in `parts.ts`. It may return a promise and comes when it is there. All of these may be left out:
+
+| | called | gets |
+|---|---|---|
+| `hear` | once for each event, after the rules, before `step` | the event |
+| `step` | every frame that isn't behind a screen | seconds |
+| `view` | every frame, with the camera where it is drawn from | seconds |
+| `lit` | when the hour, the weather or a brightness has changed, and once at first | the light |
+| `keep`, `stand` | at every save; at every beginning and every opened save | – ; what `keep` gave, or `undefined` |
+| `wake`, `stop` | when sound is allowed; for good | – |
+
+- **People**: a part. Marks are in `content/places/shop.ts`, seats are the nodes `sit:*` (`shop.room.small.find('sit:sabri')`). Whoever stands about is a `ground.gate`, whoever can be spoken to is one of the `things`. Take `day.greets` away and call `day.give`.
+- **What flies and drips**: a part with `step`; where it comes from says `cars.bay?.view.at('exhaust', out)`, how much of it `cars.bay?.signals`.
+- **Dirt on a car**: `cars.bay?.view`, in `view`. It has been brought up to date when you get there.
+- **Paper sounds**: `App.ui` tells `src/app/paper-sounds.ts`, which knows nothing of the shop.
+- **Patches**: `cars.bay?.view.part(slot)` is where to put one, `hear` tells when one is made.
+- **Weather**: set `shop.weather`; the light and the sound of the room follow. Drops are a part.
+- **Baked light**: `Room` makes the `Place` of the shop. That one call is what changes, and its `#shine` says what each lamp gives.
+
+## The side door
+
+`?visit=<cause>&seed=<n>&who=<owner>&at=<morning|noon|afternoon|evening>` opens the shop with exactly that car in the bay; the cause `none` is a car that has nothing. Under `?test=1` (docs/testing.md) `state()`, `text()` and `hit(name)` know every one of the things, and `send` takes `shutter`, `minute`, `weather`, `lamps`, `use`, `to`, `put`, `arrive`, `leave` and any `command` of the rules (`src/app/shop.ts`). The plays are in `tools/plays/shop/`.
