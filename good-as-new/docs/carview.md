@@ -9,6 +9,15 @@ view.react(event);                           // everything `game.drain()` says a
 view.update(run.car, signals(run), dt);      // every frame, before `stage.draw`
 ```
 
+Both the constructor and `sync` take as long as they take, which is for benches and loading. While somebody plays, the same work is done in steps, one or a few in every frame:
+
+```ts
+const makes = CarView.inSteps(stage, spec, models, { wears });   // makes.next() until `done`, and then `value` is the view
+const paints = view.becoming(run.car);                           // what `sync` does, a part in every step; `sync` in the middle of it finishes at once
+```
+
+A car that rolls says so before `update`: `view.roll(turned, steer)`, in radians. How it dives and leans on the road is in the signals.
+
 ## Taking it apart
 
 ```ts
@@ -100,7 +109,9 @@ All parts of a model are one skinned mesh, and the parts are its bones: a part m
 
 **What belongs to the model is made once, what belongs to the car is small.** All cars made from the same packs share one `Pattern` (`pattern.ts`, `drafts.ts`): the vertices and triangles of every batch with all simpler copies, how much each corner of a hose belongs to which end, the splits, scale and fur that nobody can see yet, and how far a drop of oil would reach. The graphics card gets it once as well. A car has of its own where its parts are, which triangles are drawn, the four numbers of colour and the four of dirt at each corner, and the corners of what can change its shape: those parts lie in a batch of their own, called `… soft`. The first car takes seconds of the processor, the next ones a thirtieth of that and 12 MB each, and 3 more for the lists of triangles once somebody looks at them from nearby. Nobody may write into a pattern or keep an object of a car in it: things in there are called by their names. `tests/car-view/beside.test.ts` puts a wreck beside a good car, and `cost.test.ts` weighs them.
 
-Per frame only that is drawn which is in view, larger than a pixel or so, and not wholly behind one of the `curtains.ts`: bulkhead and open bonnet, wings, radiator, engine. `tests/car-view/curtains.test.ts` looks for anything that is left out wrongly. If more triangles are left than `MOST` in `view.ts` allows (140,000 on *high*, 90,000 on *medium*, 55,000 on *low*), all parts get a little coarser until it fits, so a richer model costs quality and never speed.
+**All of it is made in steps** (`steps.ts`): whatever takes long is a generator that says `yield` whenever it has done a little, and `atOnce` or `calmly` runs it to the end. No step takes longer than a fiftieth of the first car, some 5,000 for the pattern and 15 for each car after that (`making.ts`), and `cost.test.ts` watches that, too. Between two steps anything may happen, another car included. So nothing that is only borrowed, such as a vector at the top of a file, may be expected to be the same after a `yield`.
+
+What is drawn is chosen once for every picture, by the pass of the stage over the whole scene, when hands have moved what they hold and the camera stands where it will be. Frames that nobody sees (`unseen.ts`) and cars that are hidden do without, and the first picture after them is as fine as if somebody had looked all the time. Only that is drawn which is in view, larger than a pixel or so, and not wholly behind one of the `curtains.ts`: bulkhead and open bonnet, wings, radiator, engine. `tests/car-view/curtains.test.ts` looks for anything that is left out wrongly. If more triangles are left than `MOST` in `view.ts` allows (140,000 on *high*, 90,000 on *medium*, 55,000 on *low*), all parts get a little coarser until it fits, so a richer model costs quality and never speed.
 
 Nothing is made later: smears, puddles in the filler, lit lamps, splits, cracks, crust, fur, studs and what lies loose are in the scene from the constructor on, invisible until their number says so. So `stage.prepare()` finds every program if the view is there before it is called, and nothing stops the game when a hose bursts. A `twin` is made when asked for, of materials that are there already. `bench/car.play.mjs` counts the programs before and after.
 

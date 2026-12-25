@@ -151,11 +151,12 @@ test('from across the street the inside costs little', () => {
     scene.updateMatrixWorld();
   }
   const from = (x: number, z: number) => {
-    const [all, less] = [whole, hollow].map(({ view, stage: { camera } }) => {
+    const [all, less] = [whole, hollow].map(({ view, scene, stage: { camera } }) => {
       camera.position.set(x, 1.4, z);
       camera.lookAt(0, 0.9, 0.2);
       camera.updateMatrixWorld();
       view.update(run.car, signals(run), 0);
+      scene.updateMatrixWorld();
       return view.triangles;
     }) as [number, number];
     return all - less;
