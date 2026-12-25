@@ -3,27 +3,37 @@
  * the car nobody asks about, raps twice, and waits: that is what the two raps are for, on every other
  * wing as well, and nobody will ever say so.
  */
-import type { Cond, Doing, Scene } from '../types.ts';
+import type { ActId } from '../acts.ts';
+import type { Cond, Doing, Scene, Step } from '../types.ts';
 
 /** The last car has gone, or it is so late that whoever still sits there goes home on foot. */
-const over: Cond = { all: [{ is: 'open' }, { any: [{ all: [{ is: 'empty' }, { is: 'stage', of: ['none', 'done'] }, { not: { is: 'waiting' } }] }, { is: 'hour', of: { min: 19 } }] }] };
+const over: Cond = { all: [{ is: 'open' }, { any: [{ all: [{ is: 'empty' }, { is: 'stage', of: ['none', 'done'] }, { not: { is: 'waiting' } }] }, { all: [{ is: 'stays' }, { is: 'hour', of: { min: 17 } }, { not: { is: 'waiting' } }] }, { is: 'hour', of: { min: 19 } }] }] };
 const wet: Cond = { is: 'weather', of: 'rain' };
+/** The same farewell two evenings running is a habit, and then it is nothing any more. */
+const lately = (played: ActId): Cond => ({ played, day: 'before' });
+const used: Cond = { is: 'rod' };
+const out: Cond = { is: 'you', of: 'out' };
+/** He puts nothing into your hand across the street. Whoever stays out there all the same gets it in the gate. */
+const calls: Step = { name: 'in here', does: [{ who: 'sabri', does: 'sabri.calls you in', at: 'gate', looks: 'you', if: out }], until: { any: [{ not: out }, { is: 'pulls', of: { min: 1 } }, { after: 40 }] } };
 const today = (one: 'new' | 'holds' | 'more' | 'free' | 'tape' | 'new over tape' | 'dear' | 'own' | 'denied' | 'settled' | 'left'): Cond => ({ is: 'today', of: one });
 
 export const evening: readonly Scene[] = [
   {
-    id: 'the last car has gone', about: 'a word, two raps for the one that never answers, and a rod', rank: 'visit', cast: ['sabri', 'shop', 'owner'], needs: ['sabri'], again: 'day', if: over,
+    id: 'the last car has gone', about: 'a word, two raps for the one that never answers, and a rod', rank: 'visit', cast: ['sabri', 'shop', 'owner'], again: 'day', if: over,
     // Whoever pulls the shutter down now gets everything that hasn't been given, and quickly.
-    meanwhile: [{ when: { all: [{ is: 'pulls', of: { min: 1 } }, { is: 'number', of: 1 }, { not: { played: 'sabri.gives rod' } }] }, go: 'the rod' }],
+    meanwhile: [{ when: { all: [{ is: 'pulls', of: { min: 1 } }, { is: 'number', of: 1 }, { not: { played: 'sabri.gives rod' } }, { not: { played: 'sabri.takes rod' } }] }, go: 'the rod' }],
     steps: [
-      { name: 'home on foot', does: [{ who: 'owner', does: 'any.walks home', at: 'gate', looks: 'street', if: { is: 'near' } }] },
+      { name: 'home on foot', does: [{ who: 'owner', does: 'any.walks home', at: 'gate', looks: 'street', if: { all: [{ is: 'near' }, { not: { is: 'only' } }] } }] },
       { name: 'sits', does: [{ who: 'sabri', does: 'sabri.sits down', at: 'stool' }], until: { any: [{ is: 'pulls', of: { min: 1 } }, { still: 4 }] }, then: [{ if: { is: 'hour', of: { min: 17 } }, go: 'flat light' }, { go: 'nobody else' }] },
       // The rest of the day goes by at once. Nobody has to stand there and watch it.
-      { name: 'nobody else', order: 'rest', quiet: true, does: [{ who: 'shop', does: 'shop.afternoon' }, { who: 'shop', does: 'shop.wet afternoon', if: wet }] },
-      { name: 'flat light', does: [{ who: 'shop', does: 'shop.evening' }], until: { any: [{ is: 'pulls', of: { min: 1 } }, { on: 'you.asks' }, { still: 4 }] } },
+      { name: 'nobody else', order: 'rest', quiet: true, does: [{ who: 'shop', does: 'shop.afternoon' }, { who: 'shop', does: 'shop.grey afternoon' }, { who: 'shop', does: 'shop.wet afternoon' }] },
+      { name: 'flat light', does: [{ who: 'shop', does: 'shop.evening' }, { who: 'shop', does: 'shop.evening, no sun', if: { not: { is: 'weather', of: 'sun' } } }], until: { any: [{ is: 'pulls', of: { min: 1 } }, { on: 'you.asks' }, { still: 4 }] } },
+      // The last car may have gone while he was over there, losing.
+      { name: 'from over there', does: [{ who: 'sabri', does: 'sabri.back from Vahit', at: 'stool', if: { not: { here: 'sabri' } } }] },
       {
         name: 'a word', does: [
-          { who: 'sabri', does: 'sabri.sits', at: 'stool', looks: 'nothing', says: ['sabri.plain.2', 'sabri.plain.8', 'sabri.plain.9', 'sabri.plain.5'] },
+          { who: 'sabri', does: 'sabri.sits', at: 'stool', looks: 'nothing', says: ['sabri.plain.2', 'sabri.plain.8', 'sabri.plain.5'] },
+          { who: 'sabri', does: 'sabri.sits', at: 'stool', looks: 'hands', says: ['sabri.plain.8', 'sabri.plain.5'], if: { played: 'the last car has gone', day: 'before' } },
           { who: 'sabri', does: 'sabri.sits', at: 'stool', looks: 'street', says: 'sabri.evening.1', if: { all: [today('new'), { is: 'last', of: ['squeals', 'whines', 'limps'] }] } },
           { who: 'sabri', does: 'sabri.sits', at: 'stool', looks: 'you', says: 'sabri.evening.5', if: today('dear') },
           { who: 'sabri', does: 'sabri.sits', at: 'stool', looks: 'you', says: 'sabri.evening.3', if: today('free') },
@@ -35,12 +45,22 @@ export const evening: readonly Scene[] = [
         { who: 'sabri', does: 'sabri.cold tea', at: 'stool', with: 'glass' },
         { who: 'sabri', does: 'sabri.closer', at: 'stool', looks: 'nothing', if: { any: [today('holds'), today('own')] } },
         { who: 'sabri', does: 'sabri.turns away', at: 'stool', with: 'newspaper', if: today('new over tape') },
-      ], then: [{ if: { is: 'number', of: 1 }, go: 'the rod' }, { go: 'the tarpaulin' }] },
-      { name: 'the rod', does: [{ who: 'sabri', does: 'sabri.gives rod', at: 'you', with: 'rod', looks: 'you' }] },
-      { name: 'how one holds it', does: [{ who: 'sabri', does: 'sabri.shows rod', at: 'you', with: 'rod', looks: 'nothing', says: 'sabri.hands.1' }], then: [{ if: { is: 'pulls', of: { min: 1 } }, go: 'end' }] },
-      { name: 'the tarpaulin', quiet: true, does: [{ who: 'sabri', does: 'sabri.asks tarp', at: 'tarp', looks: 'nothing' }], until: { any: [{ is: 'pulls', of: { min: 1 } }, { on: 'day.arrives' }, { after: 11 }] }, then: [{ if: { any: [{ is: 'pulls', of: { min: 1 } }, { is: 'number', of: { min: 2 } }] }, go: 'end' }] },
-      { name: 'the chain', does: [{ who: 'sabri', does: 'sabri.gives chain', at: 'chain', looks: 'you' }], until: { any: [{ is: 'pulls', of: { min: 1 } }, { on: 'day.arrives' }, { after: 14 }] } },
-      { name: 'home', does: [{ who: 'sabri', does: 'sabri.goes home', at: 'gate', with: 'jacket' }] },
+      ], then: [{ if: { is: 'number', of: 1 }, go: 'in here' }, { if: lately('sabri.asks tarp'), go: 'the lamp' }, { go: 'the tarpaulin' }] },
+      calls,
+      // Whoever has had it in their ear since noon is shown where it goes.
+      { name: 'the rod', does: [{ who: 'sabri', does: 'sabri.gives rod', at: 'you', with: 'rod', looks: 'you' }, { who: 'sabri', does: 'sabri.takes rod', at: 'you', with: 'rod', looks: 'you', if: used }] },
+      { name: 'how one holds it', does: [
+        { who: 'sabri', does: 'sabri.shows rod', at: 'you', with: 'rod', looks: 'nothing', says: 'sabri.hands.1' },
+        { who: 'sabri', does: 'sabri.sets rod', at: 'you', with: 'rod', looks: 'you', says: 'sabri.hands.1', if: used },
+      ], then: [{ if: { is: 'pulls', of: { min: 1 } }, go: 'end' }] },
+      { name: 'the tarpaulin', quiet: true, does: [{ who: 'sabri', does: 'sabri.asks tarp', at: 'tarp', looks: 'nothing' }], until: { any: [{ is: 'pulls', of: { min: 1 } }, { on: 'day.arrives' }, { after: 11 }] },
+        // The second evening ends with a key, and he doesn't go before that.
+        then: [{ if: { any: [{ is: 'pulls', of: { min: 1 } }, { is: 'number', of: { min: 2 } }] }, go: 'end' }] },
+      // And with that he has gone. Pull it now or in an hour: it is your chain.
+      { name: 'the chain', does: [{ who: 'sabri', does: 'sabri.gives chain', at: 'chain', looks: 'you' }, { who: 'sabri', does: 'sabri.hangs chain', at: 'chain', looks: 'street', if: out }], until: { any: [{ is: 'pulls', of: { min: 1 } }, { on: 'day.arrives' }, { after: 14 }] } },
+      { name: 'home', does: [{ who: 'sabri', does: 'sabri.goes home', at: 'gate', with: 'jacket' }], then: 'end' },
+      // Another evening. He doesn't go before you do.
+      { name: 'the lamp', does: [{ who: 'sabri', does: 'sabri.lamp', at: 'his bench', looks: 'nothing', says: 'sabri.plain.3' }] },
     ],
   },
   {
@@ -49,25 +69,29 @@ export const evening: readonly Scene[] = [
     // An open garage at night. The first time he has got as far as the corner.
     steps: [
       { name: 'the chain', does: [{ who: 'sabri', does: 'sabri.at the chain', at: 'chain', with: 'jacket', looks: 'you', if: { is: 'number', of: { min: 2 } } }], then: [{ if: { is: 'number', of: { min: 2 } }, go: 'end' }] },
-      { name: 'he comes back for it', order: 'close', does: [{ who: 'sabri', does: 'sabri.pulls down', at: 'chain' }] },
+      { name: 'he comes back for it', order: 'close', does: [{ who: 'sabri', does: 'sabri.pulls down', at: 'chain' }, { who: 'sabri', does: 'sabri.takes you in', at: 'chain', if: out }] },
     ],
   },
   {
-    id: 'the shutter comes down', about: 'the street goes out, from the top', rank: 'visit', cast: ['shop'], again: 'day', keeps: 40, on: { on: 'you.pulls' }, if: { all: [{ is: 'open' }, { is: 'number', of: 1 }, { not: { is: 'stage', of: 'haggle' } }] },
+    id: 'the shutter comes down', about: 'the street goes out, from the top', rank: 'visit', cast: ['shop', 'sabri'], again: 'day', keeps: 40, on: { on: 'you.pulls' }, if: { all: [{ is: 'open' }, { is: 'number', of: 1 }, { not: { is: 'stage', of: 'haggle' } }] },
     steps: [
-      { name: 'wait for him', until: { any: [{ on: 'day.closed' }, { not: { played: 'the last car has gone', within: 400 } }, { played: 'sabri.shows rod' }, { played: 'sabri.goes home' }, { after: 25 }] } },
+      { name: 'wait for him', until: { any: [{ on: 'day.closed' }, { not: { played: 'the last car has gone', within: 400 } }, { played: 'sabri.shows rod' }, { played: 'sabri.sets rod' }, { played: 'sabri.goes home' }, { after: 25 }] } },
       // Nobody stays behind in the dark. Whoever is still here goes first.
       { name: 'out', does: [{ who: 'owner', does: 'any.leaves', at: 'gate', if: { here: 'owner' } }, { who: 'sabri', does: 'sabri.goes home', at: 'gate', with: 'jacket', if: { here: 'sabri' } }] },
       { name: 'down', order: 'close', quiet: true, does: [{ who: 'shop', does: 'shop.shutter down' }] },
-      { name: 'last light', quiet: true, does: [{ who: 'shop', does: 'shop.last light' }] },
+      // Whoever has it up again at once sees no last light.
+      { name: 'last light', quiet: true, does: [{ who: 'shop', does: 'shop.last light', if: { not: { is: 'open' } } }] },
     ],
   },
   {
     id: 'the last shutter', about: 'he puts a warm key into your hand, and out there somebody begins again', rank: 'start', cast: ['sabri', 'shop', 'hayri'], again: 'never',
     on: [{ on: 'you.pulls' }, { on: 'does', is: { does: 'sabri.at the chain' } }], if: { all: [{ is: 'open' }, { is: 'number', of: { min: 2 } }, { not: { is: 'stage', of: 'haggle' } }] },
     steps: [
+      { name: 'from over there', does: [{ who: 'sabri', does: 'sabri.back from Vahit', at: 'gate', if: { not: { here: 'sabri' } } }] },
+      calls,
       { name: 'the key', does: [{ who: 'sabri', does: 'sabri.gives key', at: 'you', with: 'shutter key', looks: 'you', says: 'sabri.hands.3' }] },
-      { name: 'his jacket', does: [{ who: 'owner', does: 'any.leaves', at: 'gate', if: { here: 'owner' } }, { who: 'sabri', does: 'sabri.goes home', at: 'gate', with: 'jacket' }, { who: 'sabri', does: 'sabri.other chair', at: 'stool', if: { any: [today('own'), today('settled')] } }], until: { any: [{ on: 'you.pulls' }, { after: 7 }] } },
+      { name: 'the other chair', does: [{ who: 'owner', does: 'any.leaves', at: 'gate', if: { here: 'owner' } }, { who: 'sabri', does: 'sabri.other chair', at: 'stool', if: { any: [today('own'), today('settled')] } }] },
+      { name: 'his jacket', does: [{ who: 'sabri', does: 'sabri.goes home', at: 'gate', with: 'jacket' }, { who: 'sabri', does: 'sabri.goes without looking', at: 'gate', with: 'jacket', if: lately('sabri.goes home') }], until: { any: [{ on: 'you.pulls' }, { after: 7 }] } },
       { name: 'down', order: 'close', quiet: true, does: [{ who: 'shop', does: 'shop.shutter down' }] },
       { name: 'dark', quiet: true, does: [{ who: 'shop', does: 'shop.last light' }] },
       { name: 'and outside', quiet: true, does: [{ who: 'hayri', does: 'hayri.new noise', at: 'outside', looks: 'nothing' }] },

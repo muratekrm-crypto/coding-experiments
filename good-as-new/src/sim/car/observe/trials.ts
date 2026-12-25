@@ -49,6 +49,9 @@ export function hold(run: CarRun, rpm: number, seconds: number): void {
   live(run, seconds);
 }
 
+/** Minutes until the top hose has had its share of a warm engine as well. */
+export const HOSE = 3;
+
 /**
  * Hot enough for the thermostat, or as hot as it gets in half an hour, unless there is a reason to stop
  * before that. Returns the minutes it took to get there.
@@ -57,8 +60,7 @@ export function warmUp(run: CarRun, on = false): { minutes: number; stopped: Sto
   const beside = new Beside(run, on ? 'on' : 'fresh');
   let minutes = 0;
   while (run.car.heat.engine < 81 && minutes < 30 && beside.wait(60)) minutes++;
-  // Until the top hose has had its share as well.
-  beside.wait(180);
+  beside.wait(60 * HOSE);
   if (beside.stopped === null) live(run, 2);
   return { minutes, stopped: beside.stopped };
 }

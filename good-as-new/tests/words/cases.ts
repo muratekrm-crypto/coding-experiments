@@ -27,6 +27,8 @@ export const ABOUTS: readonly About[] = [
 
 const PARTS = ['belt', 'pads', 'alternator', 'water_pump', 'lead'];
 const GAPS = ['danger', 'patch', 'unchanged', 'used', 'broken', 'needless', 'waved off', 'invented', 'loose', 'tool'];
+/** What is wrong with one part, and with nothing else. */
+const PLACED = ['danger', 'patch', 'unchanged', 'used', 'broken', 'needless'];
 const SIGNS = ['noise', 'start', 'steam', 'thirst', 'smell', 'limp', 'flat', 'lamp', 'died'];
 const WHENS = ['always', 'start', 'cold', 'warm', 'lights', 'revs', 'hill', 'road', 'standing', 'rain', 'bends', 'bumps', 'stopping', 'speed', 'lifting', 'sometimes', null];
 const LOUD = [0.2, 0.5, 1].map((loud) => ({ kind: 'squeal', rhythm: 'even', rate: 4, loud, sure: 0.9 }));
@@ -35,7 +37,7 @@ const VALUES: Record<string, readonly unknown[]> = {
   visits: [1, 2, 7], days: [1, 2, 6, 9, 30], well: [true, false], when: WHENS, place: [null, "the baker's"], impression: LOUD,
   key: ['clicks', 'nothing', 'slow', 'long'], times: [1, 2, 7], smell: ['rubber', 'petrol', 'sweet', 'oil', 'exhaust'],
   what: SIGNS, since: [1, 4, 7], rain: [true, false], part: PARTS, also: [null, 'lights', 'warm'],
-  who: ['you', 'cengiz', 'riza'], act: ['fluid.pour', 'bolt.turn', 'part.fit', 'patch.put'], ask: ['when', 'who', 'smell', 'did'], until: [null, 0, 1, 3, 4, 7], slip: ['belt', 'battery', 'hub_fl'],
+  who: ['you', 'cengiz', 'riza'], act: ['fluid.pour', 'bolt.turn', 'part.fit', 'patch.put'], ask: ['what', 'when', 'who', 'smell', 'did'], until: [null, 0, 1, 3, 4, 7], slip: ['belt', 'battery', 'hub_fl'],
   action: ['replace', 'adjust', 'clean', 'mend'], why: ['knows', 'feels'], price: [40, 75, 775], stays: [true, false], apart: [false, true], need: [null, 'wedding', 'trip', 'sale'], found: [true, false], minds: [false, true], less: [false, true],
   count: [1, 2, 3, 5, 8], yours: [40, 175, 1075], theirs: [35, 130, 850], opened: [200], whose: ['yours', 'theirs', 'middle'],
   say: ['new', 'holds', 'more', 'free'], agreed: [175], with: [null], how: ['wheels', 'pushed', 'towed'],
@@ -43,16 +45,21 @@ const VALUES: Record<string, readonly unknown[]> = {
   wanted: ['fix', 'heart'], matched: [true, false], to: ['melek', 'seref', 'riza', 'zeki'],
   story: ['lie', 'danger', 'denied', 'insult', 'dear', 'failed', 'held', 'free', 'amends', 'praise', 'unfound'], whom: ['hayri', 'fikret', null],
   kerb: [false, true], denied: [false, true], waved: [true, false], more: [0, 3], again: [true, false], mended: [true, false], thing: ['spanner', 'rag'], struck: [null, 'fan'],
+  gone: [null, ...SIGNS], uses: [true, false], manner: ['soft', 'fair', 'sport', 'stone', 'hurried'], done: [false, true], seen: [true, false],
 };
 
 /** Where a fact means something else in one line. */
 const OTHERS: { readonly [L in LineId]?: Record<string, readonly unknown[]> } = {
   'telling.hides': { what: ['work', 'sign', 'since'] },
-  'answer.since': { days: [1, 4, 7, null] },
+  'answer.since': { days: [1, 4, 7, null], what: ['you', 'work', 'road', 'sudden', 'slow', null] },
+  'answer.now': { impression: [LOUD[0], null], smell: ['petrol', null], key: ['clicks', null] },
+  'answer.about': { about: [...GAPS, 'dear', 'died', 'failed', 'still', 'worse', 'asked'], part: ['belt', null], days: [1, 6], action: ['replace', 'clean', 'nothing', null], say: ['new', 'free', null] },
   'answer.who': { days: [0, 1, 4, 30], part: ['belt', null] },
   'answer.did': { part: ['belt', 'pads', null] },
   'answer.unnoticed': { ask: ['when', 'who', 'smell'] },
   'answer.needs': { what: ['daily', 'wedding', 'trip', 'sale'] },
+  'deal.done_already': { part: ['belt', 'pads'] },
+  'comeback.not_done': { action: ['adjust', 'clean', 'mend'] },
   'claim.believes': { part: PARTS }, 'telling.wants': { action: ['replace', 'adjust', 'clean', 'mend'], from: ['bayram'] },
   'proof.convinces': { what: ['part', 'strip', 'rag', 'rod', 'box'] }, 'proof.shrugs': { what: ['part', 'strip', 'rag', 'rod', 'box'] },
   'proof.backfires': { what: ['box'] },
@@ -70,9 +77,12 @@ const OTHERS: { readonly [L in LineId]?: Record<string, readonly unknown[]> } = 
 function possible(line: LineId, facts: Record<string, unknown>): boolean {
   if (facts['place'] != null && facts['when'] !== 'cold' && facts['when'] !== 'warm') return false;
   if (facts['also'] != null && facts['also'] === facts['when']) return false;
+  if (line === 'answer.since' && facts['days'] === null) return facts['what'] === null;
+  if (line === 'answer.about') return facts['part'] !== null || !PLACED.includes(facts['about'] as string);
+  if (line === 'answer.now') return (facts['what'] === 'noise') === (facts['impression'] !== null) && (facts['what'] === 'smell') === (facts['smell'] !== null) && (facts['what'] === 'start') === (facts['key'] !== null);
   if (line === 'answer.needs') return (facts['what'] === 'daily') === (facts['until'] === null) && (facts['what'] !== 'trip' || facts['until'] === TUNE.needs.trip) && (facts['what'] !== 'sale' || facts['until'] !== 0);
   if ((line === 'own.hears' || line === 'comeback.and') && (facts['grade'] !== null) !== (facts['what'] === 'used')) return false;
-  if (line === 'hand.takes') return facts['found'] === true ? facts['minds'] === false : facts['say'] === 'free' && facts['price'] === 0;
+  if (line === 'hand.takes') return facts['found'] === true ? facts['minds'] === false : facts['say'] === 'free' && facts['price'] === 0 && facts['seen'] === false;
   if (line === 'hand.pays') return (facts['less'] === true) === (facts['price'] === 40);
   if (line === 'claim.overnight') return facts['stays'] === true ? facts['need'] === null : facts['apart'] === false || facts['need'] === null;
   if (line === 'own.hears' && facts['what'] === 'nothing') return facts['mended'] === false;
@@ -143,6 +153,9 @@ export function before(line: LineId, facts: Record<string, unknown>): Before[] {
 export const said = (who: PersonId, line: LineId, facts: Record<string, unknown>): Said =>
   ({ type: 'line.said', who, line, facts, job: null }) as unknown as Said;
 
+/** New rules, of which nobody has written what it sounds like in a voice of their own. Until then everybody says it like anybody. */
+const UNWRITTEN: readonly LineId[] = ['deal.done_already', 'comeback.not_done', 'answer.now', 'answer.about'];
+
 /** Whether the rules can ever let this person say this in their own words, going by who they are. */
 /** What Sabri says about his own car. The rest of that visit is still anybody's. */
 const TURNA: readonly LineId[] = ['hand.new', 'leave.whole', 'hand.takes', 'own.hears', 'amends.keeps', 'thanks.says'];
@@ -151,7 +164,7 @@ export function can(who: PersonId, line: LineId, facts: Record<string, unknown>)
   const { from, winks, cousin, expert, boss, lonely, witness, honest, manner, cars, nose, poker, talks, gift, hurry, pays, wants, drama, shares, needs = ['daily'] }: Character = people[who]!;
   // Few have words of their own for these, and everybody else uses everybody's.
   const few = !['hayri', 'fikret'].includes(who) && ((line === 'thanks.says' && facts['ails'] === true) || (line === 'own.hears' && facts['what'] === 'failed') || (line === 'hand.takes' && facts['found'] === false) || facts['less'] === true);
-  if (few) return false;
+  if (few || UNWRITTEN.includes(line) || (line === 'answer.no' && facts['ask'] === 'what')) return false;
   if (who === 'sabri' && TURNA.includes(line)) return true;
   if (from === 'street') return line === 'gossip.tells' ? facts['whom'] !== who && facts['to'] === 'melek' : who === 'seref' && (line === 'shake.middle' || line === 'street.seref');
   // Nobody brings news of themselves.

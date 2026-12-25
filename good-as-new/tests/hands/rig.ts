@@ -30,12 +30,16 @@ export interface Sound {
 
 const FRAME = 1 / 60;
 
+/** Read once for all the benches of a test: nobody changes them. */
+const packs = missing.length > 0 ? null : Promise.all(PACKS.map((name) => parsePack(new Uint8Array(readFileSync(path(name))))));
+const book = new Book();
+
 export async function rig(way: WayName = 'pull', done = 0, machine = new CarMachine()) {
-  const [bay, body, own, things] = await Promise.all(PACKS.map(async (name) => new Model(await parsePack(new Uint8Array(readFileSync(path(name)))))));
+  const [bay, body, own, things] = (await packs!).map((pack) => new Model(pack));
   const scene = new Scene();
   const material = new MeshBasicMaterial();
   const stage = {
-    scene, book: new Book(), materials: { set: () => material, glass: () => material, decal: () => material },
+    scene, book, materials: { set: () => material, glass: () => material, decal: () => material },
     join: (object: Object3D) => scene.add(object),
   } as unknown as Stage;
   const { browser, player } = makePlayer({ world: { floor: { solids: [], ground: [] }, docks: [DOCK], start: { x: 0, z: -2.6, yaw: Math.PI } }, settings: { cuts: true } });

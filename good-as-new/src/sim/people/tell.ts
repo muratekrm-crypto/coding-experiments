@@ -9,7 +9,7 @@ import { clamp } from '../num.ts';
 import type { NoiseKind } from '../car/signals.ts';
 import type { CarSpec, CarState, LogLine } from '../car/types.ts';
 import type { Rng } from '../rng.ts';
-import type { Facts, Impression, LineId } from './lines.ts';
+import type { Facts, Impression, LineId, Onset } from './lines.ts';
 import { needOf } from './needs.ts';
 import type { Rhythm, Sign, When } from './notice.ts';
 import { TUNE } from './tune.ts';
@@ -58,6 +58,8 @@ function whenAs(who: Character, sign: Sign): { when: When | 'sometimes' | null; 
   if (who.witness.when >= 0.8) return { when: first, place: placeAt(who, minutes) };
   if (who.witness.when >= 0.4) return { when: first, place: null };
   // Below that it is always, or now and then, or a shrug.
+  // Whoever remembers the day instead says that they don't know, and not something that isn't so.
+  if (who.dates === true) return { when: null, place: null };
   return { when: who.drama > 0.5 ? 'always' : who.witness.when > 0.15 ? 'sometimes' : null, place: null };
 }
 
@@ -80,6 +82,15 @@ function sayingOf(who: Character, sign: Sign, roll: Rng): Saying {
     case 'lamp': return say('telling.lamp', there);
     case 'died': return say('telling.died', { ...there, times: often, kerb: sign.when.includes('standing') });
   }
+}
+
+/** "What does it do?" The same once more, in one piece. */
+export function now(who: Character, sign: Sign, roll: Rng): Saying {
+  const what = feels(who, sign) ? 'limp' : sign.what;
+  return say('answer.now', {
+    ...whenAs(who, sign), what, impression: what === 'noise' ? impressionOf(who, sign.noise!, roll) : null,
+    smell: sign.smell ?? null, key: what === 'start' ? sign.key ?? 'long' : null,
+  });
 }
 
 /** Somebody's hands were on this car before it came to you. The last work that counts. */
@@ -113,6 +124,8 @@ export function tell(who: Character, signs: readonly Sign[], since: number, work
 export interface Known {
   signs: readonly Sign[];
   since: number;
+  /** Since what, for whoever knows. It takes a morning to find out. */
+  what: () => Onset | null;
   car: CarState;
   spec: CarSpec;
   /** When they came in. */
@@ -120,16 +133,18 @@ export interface Known {
   /** What they think of your word: people are more honest with somebody who is. */
   word: number;
   owner: (by: string) => boolean;
+  roll: Rng;
 }
 
 /**
  * Whether it would have struck them. Who keeps an eye on when things happen, who has a nose, and who is
  * the only one at that wheel. What they did themselves everybody knows.
  */
-function knows({ witness, nose, shares }: Character, ask: Ask): boolean {
+function knows({ witness, nose, shares, dates }: Character, ask: Ask): boolean {
   switch (ask) {
     case 'when': return witness.when >= TUNE.senses.when;
     case 'smell': return nose.car >= TUNE.senses.nose;
+    case 'since': return witness.when >= TUNE.senses.since || dates === true;
     case 'who': return shares !== true;
     default: return true;
   }
@@ -137,17 +152,18 @@ function knows({ witness, nose, shares }: Character, ask: Ask): boolean {
 
 /** What they answer. A liar says one thing too many. */
 export function answer(who: Character, ask: Ask, known: Known): Saying {
-  const { signs, since, car, spec, opened, word, owner } = known;
+  const { signs, since, what, car, spec, opened, word, owner, roll } = known;
   const first = signs[0];
   const would = knows(who, ask);
   const no = say(would ? 'answer.no' : 'answer.unnoticed', { ask });
   switch (ask) {
+    case 'what': return first === undefined ? no : now(who, first, roll);
     case 'when': {
       if (first === undefined) return no;
       const also = who.witness.when >= 0.4 ? first.when[1] ?? null : null;
       return say('answer.when', { ...whenAs(who, first), also });
     }
-    case 'since': return say('answer.since', { days: who.witness.when >= 0.5 ? since : null });
+    case 'since': return say('answer.since', would ? { days: since, what: what() } : { days: null, what: null });
     case 'smell': {
       // Through a cold only the worst of it gets to anybody.
       const smell = signs.find((sign) => sign.smell !== undefined && (would || sign.strength >= TUNE.senses.stinks))?.smell;

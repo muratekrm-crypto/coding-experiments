@@ -4,13 +4,11 @@
  * the room behind it.
  */
 import { clamp, line, mix } from '../num.ts';
-import type { Rng } from '../rng.ts';
-import { fresh } from './build.ts';
 import { brim } from './machine/cooling.ts';
 import { tempOf } from './places.ts';
 import { bolt, grip, held, part, refresh, slotSpec } from './run.ts';
 import type { CarRun } from './run.ts';
-import type { BoltId, Fluid, Grade, MaterialId, PartState, PlaceKind, RegionId, SlotId, Stranger, ThingId, Who } from './types.ts';
+import type { BoltId, Fluid, KindId, MaterialId, PartState, PlaceKind, RegionId, SlotId, Stranger, ThingId, Who } from './types.ts';
 
 export type Why =
   /** Something hides it. */
@@ -24,14 +22,19 @@ export type Why =
   /** It isn't on the car, or it is and shouldn't be. */
   | 'off' | 'on'
   /** It can't be done to this part at all. */
-  | 'never';
+  | 'never'
+  /** There is none: not in its place, not on the shelf, nothing left on the roll, no such tool on the wall. */
+  | 'none';
 
 export type Outcome =
   /** `feels`: tighter than it likes, it creaks. Tighter still, it begins to give, and the next pull strips it. */
   | { type: 'bolt.cracked' | 'bolt.turned' | 'bolt.stripped' | 'bolt.fitted'; bolt: BoltId; turn: number; feels?: 'creaks' | 'gives' }
   | { type: 'part.off'; slot: SlotId }
   | { type: 'part.on'; slot: SlotId }
-  | { type: 'part.fitted'; slot: SlotId; old: PartState }
+  /** `thing`: which one from the shelf it is, where there is a shelf. */
+  | { type: 'part.fitted'; slot: SlotId; old: PartState; thing?: number }
+  /** It isn't the car's any more, whatever becomes of it. */
+  | { type: 'part.taken'; slot: SlotId; old: PartState }
   | { type: 'part.swapped'; slot: SlotId; with: SlotId }
   | { type: 'part.cleaned' | 'part.adjusted'; slot: SlotId; to: number }
   | { type: 'patch.put'; slot: SlotId; material: MaterialId }
@@ -140,22 +143,41 @@ function wets(run: CarRun, slot: SlotId, much: number): void {
 export function putOn(run: CarRun, slot: SlotId): Outcome[] {
   const own = part(run, slot);
   if (own.fitted) return blocked(slot, 'on');
-  const stops = stuck(run, slot);
+  const stops = own.away === true ? blocked(slot, 'none') : stuck(run, slot);
   if (stops !== null) return stops;
   own.fitted = true;
   return [{ type: 'part.on', slot }];
 }
 
-/** Another part in place of the old one, which is handed back for the shelf or the bin. */
-export function fitPart(run: CarRun, slot: SlotId, grade: Grade, roll: Rng): Outcome[] {
+/** The machine keeps hold of every part, so what one of them is changes in place. What only some of them have goes with the old one. */
+function become(own: PartState, next: PartState): void {
+  delete own.baked;
+  delete own.soft;
+  delete own.away;
+  Object.assign(own, next);
+}
+
+/** Another part in place of the old one, which is handed back for the shelf or the bin. `thing`: its number, if it has one. */
+export function fitPart(run: CarRun, slot: SlotId, make: (kind: KindId) => PartState, thing?: number): Outcome[] {
   const own = part(run, slot);
   if (own.fitted) return blocked(slot, 'on');
   const stops = stuck(run, slot);
   if (stops !== null) return stops;
   const old = { ...own };
-  Object.assign(own, fresh(own.kind, run.kit.kinds[own.kind]!, grade, roll));
+  become(own, make(own.kind));
   refresh(run);
-  return [{ type: 'part.fitted', slot, old }];
+  return [{ type: 'part.fitted', slot, old, ...(thing === undefined ? {} : { thing }) }];
+}
+
+/** Off the cloth and away: to the lathe, or onto the shelf. Only another part can go into that place now. */
+export function carryOff(run: CarRun, slot: SlotId): Outcome[] {
+  const own = part(run, slot);
+  if (own.fitted) return blocked(slot, 'on');
+  if (own.away === true) return blocked(slot, 'none');
+  const old = { ...own, patch: null };
+  Object.assign(own, { away: true, patch: null });
+  refresh(run);
+  return [{ type: 'part.taken', slot, old }];
 }
 
 /** Two of a kind change places. Both have to be off. */
@@ -165,9 +187,11 @@ export function swapParts(run: CarRun, a: SlotId, b: SlotId): Outcome[] {
   if (one.kind !== other.kind) return blocked(a, 'never', [b]);
   const on = [a, b].filter((slot) => part(run, slot).fitted);
   if (on.length > 0) return blocked(a, 'on', on);
+  const gone = [a, b].filter((slot) => part(run, slot).away === true);
+  if (gone.length > 0) return blocked(gone[0]!, 'none');
   const was = { ...one };
-  Object.assign(one, other);
-  Object.assign(other, was);
+  become(one, { ...other });
+  become(other, was);
   refresh(run);
   return [{ type: 'part.swapped', slot: a, with: b }];
 }
@@ -177,6 +201,7 @@ function reachable(run: CarRun, slot: SlotId): Outcome[] | null {
   const covers = coveredBy(run, slot);
   if (covers.length > 0) return blocked(slot, 'covered', covers);
   const own = part(run, slot);
+  if (own.away === true) return blocked(slot, 'none');
   return run.kit.kinds[own.kind]!.bench === true && own.fitted ? blocked(slot, 'on') : null;
 }
 
@@ -233,6 +258,7 @@ export interface Patching {
 export function putPatch(run: CarRun, slot: SlotId, { material, place, tie, care }: Patching): Outcome[] {
   const covers = coveredBy(run, slot);
   if (covers.length > 0) return blocked(slot, 'covered', covers);
+  if (part(run, slot).away === true) return blocked(slot, 'none');
   const { places } = slotSpec(run, slot);
   const at = place ?? places[0];
   if (at === undefined || !places.includes(at)) return blocked(slot, 'never');

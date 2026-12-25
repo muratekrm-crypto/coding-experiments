@@ -22,6 +22,7 @@ Press, pull the first bolt and, **without letting go**, draw on over its neighbo
 - **It begins where nobody pulls any more:** 10 cm out and more than 60° beside the pull, or straight on, over another bolt at least 24 cm away (12 cm for doing up). A hand that shoots past the mark when a bolt gives therefore takes nothing with it, not even `housing_bolt_1`, 20 cm from `alt_arm` and right in the way of its pull. Until then everything is the pull it always was, also when the cursor passes over a neighbour. Neighbours passed on the way count once the line has begun.
 - **Out:** each one cracks and runs out, one after another. The two that the belt pulls at only get loose.
 - **In:** each one is run down to 0.8, where it begins to feel hard. The last nip of each is a pull of one's own.
+- **From the thirtieth of a kind** a second line over bolts that sit does that last nip as well (`LINE.nips`), each a little differently (`LINE.differs`). It feels nothing on its way: a tired thread goes in it without a warning, which a pull of one's own would have given.
 - What is that far already is left alone, and the hands finish what was drawn after the button is up. The next press on a bolt takes them off the rest.
 - **It opens with the third bolt of a kind.** `hands.practice` is the number of bolts done; the game sets it from what it has stored for that kind of bolt, and it counts on by itself. Before that a long pull is just a pull.
 
@@ -66,7 +67,9 @@ With a finger on the belt or a hand on the alternator it is 7.3 % on average and
 
 - **The nearer hand does it.** A bolt has a grip for the right hand, the left one, or both (`grips` in `bay.ts`). In this bay each has just one: `radiator_bolt_2` and `shield_screw_1` belong to the left hand, the other four to the right. Where a bolt has both, the hand that's working goes on, so a line doesn't change hands twice. Jobs without a tool are always the right hand's.
 - **A line that crosses the middle** changes hands once. As soon as the line has touched a bolt of the other side, that hand comes in from its own edge, with its own spanner of the right size, and waits two fingers above it. When the first hand's last bolt is out, the second one is on its bolt two frames later (one hand alone takes 16 to the next), and the first goes back to its edge.
-- **The shoulder leans** (`lean`) so that the arm takes the shortest way out at the side, level with the wrist or below it. From above it would look like somebody else's.
+- **The shoulder leans** (`lean`) so that the arm takes the shortest way out at the side, level with the wrist or below it.
+- **An arm comes in from below or through the lower two thirds of its side**, and an elbow one sees isn't above both that and its hand. From higher up it would be somebody else's. `leaves` in `reach.ts` makes that dearer than everything else together, so whoever looks for a way to do something keeps to it by themselves, or leaves it to the other hand. On the way from one thing to the next `limb.ts` sees to it (`#hang`): the elbow hangs down as far as it takes, whatever `lean` and `elbow` a verb has asked for.
+- **A fist is at the far end of a spanner**, right before the free ring: there the force is, and one sees the ring on its bolt. Of 77 bolts of the car, from all three sides, 75 show at least half of it when a pull begins.
 - **The sleeve gets slimmer the nearer it comes to the eye.** Nobody notices, everybody sees more.
 - **A way passes over what is in between.** Before it sets out, a hand tries its way against the triangles of the bay and bows it up or aside as little as it takes, but never close to the eye (`#findRoom` in `limb.ts`).
 - **A hand with nothing to do** stays where it was for a moment, then rests low at its own edge.
@@ -172,9 +175,127 @@ Where to change things:
 - `belting.ts` and `part.ts` are jobs for a bare hand (`job.ts`). A new kind of part is a new job.
 - `hands.practice` makes the hand quicker, never the bolt: ways get shorter by up to 42 %, load, crack and flight stay.
 
+## How a verb hooks in
+
+Everything above is one bench with six bolts of its own. On the real car the same hands work on what `CarView` shows: `src/hands/verbs/`. Try it: `/bench/verbs.html` (`?at=bay_left`, `?cause=belt_slack`, `?done=5`, `?run`).
+
+```ts
+const rules = new CarRules(game, 'aylin', hear);                 // the only door to the simulation; hear(event) gets its news
+const hands = new Verbs({ stage, view, models, packs: { hands, things, tools }, player, foley, rules });
+equip(hands);                                                     // every verb there is: verbs/all.ts
+player.docks = hands.docks;                                       // bay_front, bay_left, bay_right
+loop.on('input', (dt) => { player.frame(dt); hands.frame(dt); }); // in this order, all of them
+loop.on('sim', (dt) => { hands.step(dt); game.tick(STEP); });
+loop.on('view', (dt) => { view.update(car, signals(run), dt); hands.show(); });
+```
+
+**A verb is an object with a `grab`** (`verb.ts`), and `knock.ts` is the smallest one, to copy from. Put yours into `equip`. At every press the hands look what the pointer is on and ask the verbs, the newest first, until one doesn't say `null`:
+
+```ts
+class Tap implements Verb {
+  readonly id = 'tap';
+  grab({ slot, at }: Under): Doing | null {
+    if (slot !== 'battery') return null;                          // not mine: the next one is asked
+    this.#work.start(new Tapping(this.#work, at));                // the hand sets out in this very frame
+    return { pull: { spec: { axis }, move: ({ along }) => …, end: () => … }, click: { spec: {} } };
+  }
+}
+```
+
+- **What a verb gets, and when.** `frame(dt)` once a picture, after the player has moved and before the bolts are looked for. `step(dt)` 60 times a second, before the hands move. `show()`, without a `dt`, right after the car has moved by itself (`view.update`): only what is put onto the car there is seen.
+- Of `packs`, `hands` are the arms, `things` is `hand_first` with its spanner, and `tools` is `tools`, the roll of the shop: driver and bar come out of it. What your verb needs besides is loaded by whoever makes the verb.
+- `Under` says what is there: `slot` (the part, null for body, dish and cloth), `at`, `out` (away from the surface), `stuff` (for the sound), `far`, `lies` (it's off the car), `gap` (a part that lies on the cloth and belongs just there). It is the nearest thing an eye sees, and what has come off is in nobody's way (`metal.ts`). An empty place counts as long as one sees it: not behind something else, and what lies more than 4 cm behind the place is meant instead of it. Where two things are missing in one place, the one that sits deeper comes first, the rotor before its cap.
+- **Feeling comes before doing.** A verb with `feels = true` only asks how something is (a palm on it, a thumb, two fingers at a pulley). It gets a press first, and as soon as somebody pulls further than 4.5 cm it is told `cancel`, and the same press goes on with the verb that takes the part off: nobody has to choose a mode. One that needs a long way itself, such as turning a pulley, says so with `stays(report)`. Where something lies or is missing it's the other way round.
+- What `grab` gives back is one entry for each gesture the press may still become, with the `spec` that gesture takes (docs/controls.md). The one that can only be itself wins, `click` is what's left. **Say what you take, do it at once**: a press without an answer in the same frame is a bug, and `tests/verbs/ground.test.ts` presses everywhere to find it.
+- **The hand itself is a `Job`** (`job.ts`): `step(dt, into)` says where wrist and fingers want to be, `leave()` lets go. `work.start(job)` ends whatever it did before. `Touch`, `Part` and `Wiping` are jobs. `side` says which hand. What the other one does meanwhile the same job says in `other(dt, into)`: the finger on the belt while the bar pulls (`lever.ts`). `work.then(job)` is what the hand does of its own accord afterwards, and there is room for one.
+- `hover` is where the hand waits (a `Hint`). **It must be the same whether something is wrong there or not**, and it must be there wherever `grab` takes a press: a hand that only comes where it helps tells where the fault is.
+- **A thing in the hand** (a spray can, a driver, the jug) is a verb with `tool: 'spray'`. `hands.take('spray')` puts it in the hand, `null` or Q (`putDown`) puts it away. As long as it's there, all presses belong to the verbs with this `tool`, bolts too.
+- Rules are changed by `rules` alone: `act(command)` gives `null` when it was done or `{ why, stops }` when something is in the way; `stops(slot)` asks without trying. Nothing is stored in a verb that a save would miss: `recall()` is called after every load and for every other car, and has to be able to begin from the car alone. So read `verbs.view`, `verbs.models`, `rules.spec` and the place of the car there or when you need them, never in the constructor: there may be no car yet. `leaves()` is called before the car goes: give back what you took out of it, and forget it.
+- What moves on the car while a hand has it is taken with `view.take(name)` and given back with `view.put(name)`; for pushing something that stays where it is there is `view.rock`. Do it in `show()`, which comes right after the car has moved by itself. `moved()` says that dish and cloth lie on another side now.
+- `point(name)` gives scripts a place of your own. All others have names already: every bolt (`alt_arm`, `alt_arm+0.15`), every slot (`battery`, where one sees it), `dish`, `cloth`.
+
+### Another car
+
+One pair of hands does for the whole game. Make it once, and tell it which car is in the bay:
+
+```ts
+const hands = new Verbs({ …, view: null, rules: new CarRules(game, '', hear) });   // nobody is there yet
+hands.on(view, 'aylin');             // once the car stands: any CarView, any place, any CarState
+player.docks = hands.docks;          // they stand where this car stands
+hands.on(null);                      // before it rolls out, and before `car.leave`
+```
+
+- **What somebody was in the middle of they put down first**, as Q does: a part in the hand has come off, a bolt that was on its way out is out, the bar has let go. That still goes to the old car, so both have to be in the books when `on` is called. If a save has been opened (`rules.game` is another one), nothing goes anywhere.
+- **Nothing of it is known of the next one**: what was found by feeling, how far a head leaned, which spanner lay ready, what lay on the cloth. The old car has everything back that belongs in it, and may be shown to the next owner. What the hands have learnt (`work.kinds`), the dirt on them and what they do elsewhere (`hands.elsewhere`) go on.
+- **On `null` nothing answers** and nothing is drawn, dish and cloth neither: they lay on the car. `hands.bench.dish` and `hands.bench.cloth` are two meshes like any other. Show them, or put them on the trolley, as you like; the next car has them where they belong. The trolley is yours: `hands.surface('trolley')` is the middle of its top, and stays where it was.
+- Whoever leans in at the old place when another car comes to it has the hands back at once. If it stands more than 25 cm away, they have to leave (`player.leave()`) and lean in there.
+- Cars of another kind are `hands.on(view, id, models)`.
+- **It costs** 5 ms, and about 15 on a machine that has three times as much to do as it can. What takes long, the cloth that falls over the wings, is done once for a kind of car, when the hands are made: up to half a second. For another kind do it while it loads, with `hands.bench.know(models)`. How a hand gets a spanner on each bolt is found out as before, 2 ms a frame while somebody walks up to it.
+
+`tests/verbs/cars.test.ts` has twenty cars in two bodies, and somebody in the middle of something each time one goes.
+
+**Tests:** `tests/verbs/lab.ts` is the whole thing without a browser, in the same order as above: `const l = await lab({ game: arrived('belt_slack'), at: 'bay_left' })`, then `l.go('alternator')`, `l.browser.down()`, `l.step(0.5)`, `l.sounds`, `l.events`, `l.reload()`.
+
+**The ground does these by itself**, for every verb: hands come up when somebody leans in and sink when they leave; they, dish and cloth go along to another side of the car (`places.ts`, `stand.ts`: `asSeen` turns a direction that was measured in front of the car); smudges, breath, shaking and flecks; the bolts.
+
+**Bolts** come out of the car's own table. `bench.ts` makes a spot of each one, `grip.ts` finds out how a hand gets a spanner on it: it tries handles all round, leans and elbows against the triangles of the car, and takes the one with a straight wrist, an arm from its own side and nothing in metal; where only bad ones are left it takes a tube. It is asked again when something near has come off or somebody stands elsewhere, a few milliseconds a frame before anybody wants it. A bolt no hand gets at from here (`verbs.reaches`) isn't offered. One that hides is none either until a finger has been on it (`verbs.finds`, `finding.ts`): then one knows where it is (after a load, too, if it lies in the dish or its part is off), and the head leans over for it by itself (`peeking.ts` finds out how far, for every bolt there is). Where it ends up nearly right above, it nods and doesn't turn, or the picture would swing round the bolt (`steadied` in `craning.ts`); and a pull is measured as one saw things at the press, so a head that goes over meanwhile never counts as pulling (`#across` in `ways.ts`).
+
+A bolt is meant within 5 % of the picture's height, within 3.4 % if it sits on a part one could take hold of, and within 2 % beside a part it has nothing to do with (`CROWDED` in `ways.ts`). A line takes only what is of the same kind and holds the same part, so nobody loses a nut of the intake while they undo the cover. Neighbours that stand within a hand's breadth are reached on the way back: pull, and go over them.
+
+Once in a hundred a bolt misses the dish (`slipping.ts`). It hops from one thing to the next, each hop is heard where it is, and where a hand gets at it, it is picked up there. From everywhere else the next one comes out of the tin. For a save it lies in the dish.
+
+**Parts** (`pull.ts`). Everything that has a slot, is no bolt itself and isn't fixed for good is a `Thing`: `shapes.ts` finds out how big it is, how it is held and how it lies, `hold.ts` how fingers close round it. Press and pull: it rocks as long as it sticks, gives with a pop and is in the hand. What still holds it is shown by a finger, what is in front of it is knocked against. Let go and it is laid on the cloth, in the order in which things came, or on the trolley or beside it when it's too big (`tray.ts`). A click on it, or on the place where it's missing, puts it back; whoever keeps the button down gets everything back, the last one first, until a decision is theirs. Things of one kind fit in each other's place. A part that is its own bolt (a plug, a cap) comes out of the dish instead: where another hole of its kind is empty too, the hand holds it over the one the pointer is at until somebody lets go (`swapping.ts`), so plugs 3 and 4 change places as leads do.
+
+`equip()` gives back these `Parts`, for whoever owns the shop around it: `parts.bring(slot, grade)` puts a new one beside the old one on the cloth, and the one that is put in is `part.fit` or `part.on` for the rules. If there is no room for both, the old one goes to the trolley; a new cap or plug lies in the dish. It isn't in a save as long as nobody has fitted it: whoever keeps the boxes brings it again after a load; `parts.gone(slot)` when an owner or the box has the old one; `parts.remind()` before the bonnet comes down: if something still lies there, a finger taps on it, and it says `true`.
+
+### Senses
+
+What fingers feel, an ear hears and a bottle shows is one thing more (`senses.ts`), made once after `equip`:
+
+```ts
+await sparing;                                                      // src/world/fx/sparse.ts
+const senses = new Senses({ verbs: hands, stage, tools, shelf, graph });  // tools: the hands' Model of the pack `tools`; shelf: what Models.load('tools') gives
+senses.hear(signals);                                               // every frame, with the engine's own voice: the rod listens to it
+```
+
+It adds its verbs by itself:
+
+| | |
+|---|---|
+| `touch.ts` | A bare hand on what is where it belongs. A belt gives, a wheel runs on in its bearing, a hose is soft or tight, a thin pipe is pinched, a clamp twists on its pole, a sheet of tin is held still. Everything else gets a flat hand, and hot is hot (`hurt.ts`) |
+| `listen.ts` | The rod: the head comes down to its handle, the shop goes away, and along a housing it is another noise every few centimetres |
+| `pour.ts`, `spray.ts` | Water, coolant, oil and petrol are tipped, soapy water and cleaner are pointed and squeezed. Soap shows where air goes |
+| `tune.ts`, `start.ts` | The distributor by its body once its clamp is loose, the choke by its cable, the accelerator between two fingers. Key, lights and horn are written (`Sitting`), and no scene has them yet |
+| `feel/tea.ts` | A glass of tea on whichever side one leans in: it shows what the engine does to all it hangs in |
+
+- **No word says what a hand has found.** It is in how the finger moves, and in what one hears. `feel/ask.ts` only gives numbers that a skin could have got hold of, and none of them knows a cause.
+- **Where things stand** is in `homes` of each of them, once for every place one leans in at; without one there it stays in front. `tests/verbs/feel/homes.test.ts` says what stands in what.
+- **Which act tells which cause from its nearest double**: `tests/verbs/feel/acts.ts`. The tests do them without a picture, `tools/plays/feel.mjs` does them on `/bench/feel.html` (`?only=…`), `node tools/hands/splits.ts` prints the numbers. Three causes have none from the bonnet: `hanger_broken`, `boot_roller`, `tool_left`.
+- `tools/plays/shop/senses.mjs` has rod, paper and tea together in the shop.
+
+### What answers
+
+Every action is heard, and something else moves with it. A new verb needs a line of its own here.
+
+| Action | Heard | And besides |
+|---|---|---|
+| Knuckle on anything | A knock by what it is made of | A little dust falls off it |
+| Ring onto a head | The spanner fits | Rust crumbles off a seized one |
+| Pull that holds | Creaking, higher the harder | The handle bends, the arm trembles, crumbs fall |
+| It gives | A crack | The view gets a blow, the engine nods, rust falls |
+| Out, into the dish | The thread, then the tray, by its size | It spins and rolls until it lies |
+| Past the dish | A knock at every hop, where it hits | It hops through the engine, and sometimes a hand gets at it |
+| Tight, too tight | It seats, it groans, it strips | Crumbs, and a head that hangs askew from then on |
+| Part to and fro | It sticks, a hose squeaks | The engine goes along on its mounts, dirt falls out |
+| Part comes off | A pop | The engine swings back, the view gets a blow by its weight, dirt falls |
+| Part laid down | Cloth, bench or floor, by what it is made of | It rolls until it rests |
+| Part goes on | It seats | The engine takes the knock |
+| Something in the way, or the wrong part | Both things knock | What is in the way rocks, the hand flies back and tries once more |
+| Bar behind the alternator | Steel on aluminium, the belt creaks | The belt goes tight under the finger, and friction gives a little of it back |
+
 ## Tests
 
-`node --test tests/hands/*.test.ts` does the whole bench without a browser: real packs, real rules, a made-up mouse. In the browser:
+`node --test tests/hands/*.test.ts` does the whole bench without a browser: real packs, real rules, a made-up mouse; `tests/verbs/*.test.ts` does the same on the whole car. In the browser:
 
 - `node tools/play.mjs bench/hands.play.mjs --query way=pull` does every job and says seconds and pixels per bolt
 - `node tools/play.mjs bench/hands-strips.play.mjs --query way=pull` makes pictures 1/30 s apart, with what is seen and heard in each; `"way=pull&show=line"` a line over four, out and in

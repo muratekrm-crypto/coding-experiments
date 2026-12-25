@@ -13,6 +13,7 @@ import type { SlotId } from '../car/types.ts';
 import { line } from '../num.ts';
 import { notice, still } from '../people/notice.ts';
 import type { Sign } from '../people/notice.ts';
+import type { How } from '../people/lines.ts';
 import { TUNE } from '../people/tune.ts';
 import type { Character } from '../people/types.ts';
 import { lineFor } from './bill.ts';
@@ -34,11 +35,13 @@ const much = ({ strength, share }: Sign): number => strength * share;
 
 /**
  * The same car, twice. What has got rarer is better, but what they have met a little more often is no
- * news: one morning is too short to count.
+ * news: one morning is too short to count. Nor is what a worse one had hidden: with a cylinder dead it
+ * had no strength either, and they have driven it like that for days.
  */
 export function compare(came: readonly Sign[], goes: readonly Sign[]): Felt {
   const clear = (sign: Sign) => sign.strength > TUNE.faint && much(sign) > DOOR.passing;
-  const known = (sign: Sign) => came.some((one) => alike(one, sign) && one.strength > DOOR.louder * sign.strength && much(sign) - much(one) < DOOR.oftener);
+  const known = (sign: Sign) => (sign.what === 'flat' && came.some(({ what }) => what === 'limp'))
+    || came.some((one) => alike(one, sign) && one.strength > DOOR.louder * sign.strength && much(sign) - much(one) < DOOR.oftener);
   return {
     better: came.filter((sign) => clear(sign) && !still(sign, goes)),
     worse: goes.filter((sign) => clear(sign) && !known(sign)),
@@ -74,6 +77,15 @@ export function beside(run: CarRun): Beside {
   };
 }
 
+/**
+ * How it gets out of here. One that doesn't start goes the way it came; one that came on its own wheels and
+ * doesn't start any more goes on the hook, and so does one that isn't all there.
+ */
+export function leavesHow(run: CarRun | null, came: How | undefined, whole = true): How {
+  if (run === null || (whole && beside(run).runs)) return 'wheels';
+  return whole && came === 'pushed' ? 'pushed' : 'towed';
+}
+
 const loudness = ({ heard }: Beside, { noise }: Sign): number =>
   Math.max(0, ...heard.filter((one) => one.kind === noise?.kind && one.beat === noise.beat).map(({ loud }) => loud));
 
@@ -92,7 +104,7 @@ export function minds(who: Character, at: Beside, sign: Sign): boolean {
     case 'start': case 'died': return !at.runs;
     case 'steam': return at.steam > 0.12;
     case 'lamp': return at.lamp > 0.35;
-    case 'limp': return at.uneven > 0.45;
+    case 'limp': return at.uneven > DOOR.uneven;
     case 'smell': return at.smells[sign.smell!] > 0.3 && who.nose.car >= DOOR.smells;
     case 'noise': {
       const loud = loudness(at, sign);

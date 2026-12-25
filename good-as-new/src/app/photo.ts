@@ -60,12 +60,7 @@ export class Photo {
     if (this.#age > OLD) this.want();
   }
 
-  /** Whether the next frame is one that will be kept. */
-  due(dt: number): boolean {
-    return this.#left <= dt;
-  }
-
-  /** Null when nothing has been drawn this time. */
+  /** Null when nothing has been drawn this time. Then it is taken of the next picture there is. */
   frame(dt: number, canvas: HTMLCanvasElement | null): void {
     this.#age += dt;
     this.#left -= dt;

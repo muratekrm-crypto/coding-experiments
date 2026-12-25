@@ -40,8 +40,8 @@ export const days: Module<DayShape, DaysState> = {
     const event = happening as Heard;
     switch (event.type) {
       case 'car.aged': return hearRoad(game, event.car, event.troubles);
-      case 'job.left': return door.hearLeft(game, event.job);
-      case 'job.handed': return door.hearHanded(game, event.job);
+      case 'job.left': return door.hearLeft(game, event.job, event.how);
+      case 'job.handed': return door.hearHanded(game, event.job, event.how);
       case 'money.moved':
         if (event.amount > 0) own.took += event.amount;
         else own.gave -= event.amount;

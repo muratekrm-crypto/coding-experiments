@@ -7,7 +7,7 @@ import { sow, stream } from './rng.ts';
 import type { Rng } from './rng.ts';
 
 /** Raise it when old saves need changing, and say how in `resume`. */
-export const VERSION = 1;
+export const VERSION = 2;
 
 /** Every module's `tick` is called with exactly this many seconds. */
 export const STEP = 1 / 120;

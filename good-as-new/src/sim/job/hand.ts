@@ -7,12 +7,15 @@ import type { Sign } from '../people/notice.ts';
 import { workBefore } from '../people/tell.ts';
 import { TUNE } from '../people/tune.ts';
 import type { PersonId } from '../people/types.ts';
+import { again } from './again.ts';
+import { square } from './ahead.ts';
+import { needed } from './already.ts';
 import { owe, settle } from './amends.ts';
 import { comeAbout, reveal } from './back.ts';
 import { lineFor, linesOf, paidFor } from './bill.ts';
-import { beside, compare, listens, stillPlain } from './ears.ts';
+import { beside, compare, leavesHow, listens, stillPlain } from './ears.ts';
 import { broken, worked } from './harm.ts';
-import { carOf, driverOf, drivesOff, isOwner, isShop, jobOf, kindOf, pay, said, who } from './inside.ts';
+import { carOf, driverOf, drivesOff, isOwner, isShop, jobOf, kindOf, said, who } from './inside.ts';
 import type { Here } from './inside.ts';
 import { askedNow, asks, isApart, onTheWayHome, wavedOff } from './leave.ts';
 import { asksForOld, toldByOld } from './old-part.ts';
@@ -24,24 +27,55 @@ const LIES: readonly Gap[] = ['patch', 'unchanged', 'used', 'invented', 'waved o
 /** What nobody can call as good as new who has had it in their hand. */
 const NOT_NEW: readonly Gap[] = ['patch', 'unchanged', 'used', 'danger'];
 
+/**
+ * What stands on the slip of a car that is given back for nothing as it is now: "No charge.", or "I couldn't find it."
+ * It is that if nothing was agreed on, nothing was touched, and they had come with something to find. Whoever got
+ * their money back a moment ago and wants nothing but the key hadn't.
+ */
+export function notFound(game: { state: Here['state']; content: Partial<Here['content']> }, id: number): boolean {
+  const here = game as unknown as Here;
+  const job = jobOf(here, id);
+  const run = carOf(here, job);
+  if (run === null || job.stage !== 'talk' || job.claim !== null || worked(run, job, isShop(here, job))) return false;
+  if (job.later === true) return true;
+  if (job.back !== null && jobOf(here, job.back).outcome === 'settled') return false;
+  return job.signs.length > 0 || job.back !== null || who(here, job.who).lonely === true;
+}
+
 export function hand(game: Here, { job: id, say, slot = null }: { job: number; say: Sentence; slot?: SlotId | null }): void {
   const job = jobOf(game, id);
   if (say === 'more' && slot === null) throw new Error('Something else is coming. What?');
   if (job.claim === null && say === 'free' && job.stage === 'talk') {
-    // Two turns of a spanner, and no price was ever named.
+    // Two turns of a spanner, and no price was ever named. Or not even that: "I couldn't find it."
+    if (notFound(game, id)) job.unfound = true;
     owe(game, job);
     job.owed = false;
-    // Or not even that: "I couldn't find it."
-    if (job.later === true && !worked(carOf(game, job)!, job, isShop(game, job))) job.unfound = true;
   }
   if (job.stage !== 'work' || job.claim === null) throw new Error(`Job ${id} has not been agreed`);
+  takes(game, job, say, slot, false);
+}
+
+/** "Then I suppose I'll go home." Whoever has heard that nothing is wrong, and has nothing to say to that, goes. */
+export function goHome(game: Here, dt: number): void {
+  for (const job of game.state.jobs) {
+    if (job.homeIn === undefined || job.stage !== 'work') continue;
+    job.homeIn -= dt;
+    // Without a word of yours it comes to what you have already said: it is fine, and this is what it costs.
+    if (job.homeIn <= 0) takes(game, job, job.price === 0 ? 'free' : 'new', null, true);
+  }
+}
+
+/** They take it, unless there is something they can name. `alone`: you haven't said a word. */
+function takes(game: Here, job: Job, say: Sentence, slot: SlotId | null, alone: boolean): void {
+  const { id } = job;
+  delete job.homeIn;
   const run = carOf(game, job)!;
   const refuses = (): void => game.emit({ type: 'job.refused', job: id, who: job.who });
   if (isApart(game, job, run)) return refuses();
 
   const [sign] = job.signs;
   const there = sign !== undefined && stillPlain(beside(run), sign);
-  if (there && say !== 'free' && (job.claim.action !== 'nothing' || job.owed)) {
+  if (there && (alone || (say !== 'free' && (job.claim!.action !== 'nothing' || job.owed)))) {
     said(game, job.who, 'hand.still', { what: sign.what }, id);
     return refuses();
   }
@@ -63,7 +97,7 @@ export function hand(game: Here, { job: id, say, slot = null }: { job: number; s
     return refuses();
   }
   if (asksForOld(game, job)) return refuses();
-  handOver(game, job, run, { say, slot, there, now, felt, signs, old });
+  handOver(game, job, run, { say, slot, there, now, felt, signs, old, alone });
 }
 
 /** What you have promised to put right, about this car or the last time, and haven't. */
@@ -84,9 +118,10 @@ interface Handing {
   felt: Felt;
   signs: readonly Sign[];
   old: Job | null;
+  alone: boolean;
 }
 
-function handOver(game: Here, job: Job, run: CarRun, { say, slot, there, now, felt, signs, old }: Handing): void {
+function handOver(game: Here, job: Job, run: CarRun, { say, slot, there, now, felt, signs, old, alone }: Handing): void {
   const { id } = job;
   const person = who(game, job.who);
   const shop = isShop(game, job);
@@ -101,36 +136,41 @@ function handOver(game: Here, job: Job, run: CarRun, { say, slot, there, now, fe
     const patch = line.act === 'patch.put' ? run.car.parts[line.on!]!.patch : null;
     if (patch !== null) job.patched[line.on!] = patch.material;
   }
-  job.truth = [...truthOf(run, job, prices, shop), ...wavedOff(game, job, run, signs)];
-  const lied = say === 'new' ? NOT_NEW.filter((gap) => job.truth.some(({ what }) => what === gap)) : [];
+  job.truth = [...needed(game, job, run, truthOf(run, job, prices, shop), () => now), ...wavedOff(game, job, run, signs)];
+  const lied = say === 'new' && !alone ? NOT_NEW.filter((gap) => job.truth.some(({ what }) => what === gap)) : [];
   if (lied.length > 0) job.lied = lied;
   const told = lines.some(({ action }) => action === 'mend') || say === 'holds';
   job.promised = told ? TUNE.promise.patch : TUNE.promise.repair;
   // An old car smells of petrol a little on every hill. That brings nobody back.
   const [sign] = job.signs;
   const strong = sign !== undefined && sign.strength > TUNE.faint;
-  const heard = worked(run, job, shop) || (game.state.desk.roads[job.car] ?? []).length === 0 ? now : notice(run, driverOf(game, person), []);
+  const done = worked(run, job, shop);
+  const heard = done || (game.state.desk.roads[job.car] ?? []).length === 0 ? now : notice(run, driverOf(game, person), []);
   // Whoever has been told that you don't know what it is isn't surprised when it goes on.
-  const unfound = job.unfound === true;
+  const unfound = job.unfound === true && say === 'free' && !done;
+  if (!unfound) delete job.unfound;
   job.rest = !unfound && strong && (there || still(sign, heard)) ? sign.what : null;
   job.outcome = unfound ? 'left' : 'running';
   const here = job.near;
+  const seen = here.includes(job.who) && done;
+  const how = leavesHow(run, job.how);
   drivesOff(game, job);
   Object.assign(job, { stage: 'done', near: [] });
+  delete job.going;
   delete game.state.desk.roads[job.car];
 
-  said(game, job.who, 'hand.takes', { say, price: job.paid, found: !unfound, minds: unfound && minded(game, job) }, id);
+  if (!alone) said(game, job.who, 'hand.takes', { say, price: job.paid, found: !unfound, minds: unfound && minded(game, job), seen }, id);
   if (agreed > 0) {
     const { with: kind, share } = person.pays ?? { with: null, share: 0 };
     said(game, job.who, 'hand.pays', { price: job.paid, agreed, with: job.paid > 0 ? kind : null, less: job.paid > 0 && job.paid < agreed }, id);
-    pay(game, Math.round(job.paid * (1 - share)), 'job');
-  }
-  game.emit({ type: 'job.handed', job: id, who: job.who, say, paid: job.paid, told, minutes: TUNE.minutes.hand });
+    square(game, job, Math.round(job.paid * (1 - share)), 'job');
+  } else square(game, job, 0, 'back');
+  game.emit({ type: 'job.handed', job: id, who: job.who, say, paid: job.paid, told, how, minutes: TUNE.minutes.hand, ...(alone && { alone }) });
   game.emit({ type: 'job.felt', job: id, who: job.who, ...felt });
   if (old !== null && old.outcome !== 'settled') madeGood(game, job, old);
 
   comesOut(game, job, here);
-  onTheWayHome(game, job, run, felt);
+  onTheWayHome(game, job, run, felt, how);
 }
 
 /** It has cost them days, or a day they hadn't got. */
@@ -157,6 +197,7 @@ function comesOut(game: Here, job: Job, here: readonly PersonId[]): void {
   for (const id of new Set([job.who, ...here, ...job.watched.map((one) => one.who)])) {
     reveal(game, job, id, job.truth.filter((finding) => saw(id, finding)), 'seen');
   }
+  again(game, job);
   // Whoever undid it knows what should have been done up.
   const run = carOf(game, job)!;
   const own = workBefore(run.car.log, isOwner(game, job), job.opened)?.on;

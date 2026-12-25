@@ -99,6 +99,8 @@ export interface OldPart {
   slot: SlotId;
   /** `asked`: they'll want it. `waits`: they stand there with an open hand. */
   how: 'asked' | 'waits' | 'cloth' | 'box' | 'gone';
+  /** "Another one?" The job on which they have paid for the last. */
+  again?: number;
 }
 
 /** How somebody came to know. */
@@ -127,6 +129,8 @@ export interface Moment {
 export interface Old {
   kind: KindId;
   bad: number;
+  /** Anybody could see on it what was wrong. */
+  plain?: true;
 }
 
 export interface Job {
@@ -157,7 +161,11 @@ export interface Job {
   tea: boolean;
 
   /** What the car was like when it came. */
-  before: { bad: Record<SlotId, Old>; loose: BoltId[]; missing?: SlotId[] };
+  before: {
+    bad: Record<SlotId, Old>; loose: BoltId[]; missing?: SlotId[];
+    /** How everything stood that wasn't quite as it should, wrong or not. */
+    set?: Record<SlotId, number>;
+  };
   /** How often you have tested anything, and what you have looked at: true if it had something to show you. */
   tests: number;
   looked: Record<SlotId, boolean>;
@@ -177,8 +185,12 @@ export interface Job {
   shake: Shake | null;
   /** What was agreed. */
   price: number | null;
+  /** What of it they have paid first, because there was nothing in the tin to buy the part with. */
+  ahead?: number;
+  /** It was done before you named a price, and they could hear that. */
+  already?: true;
 
-  /** "I don't know yet." And you have given it back like that: it is what it was, nothing was on the bill, and they know both. */
+  /** "I don't know yet." And, whether you have said that or not, you have given it back like that: it is what it was, nothing was on the bill, and they know both. */
   later?: true;
   unfound?: true;
 
@@ -187,8 +199,10 @@ export interface Job {
   lied?: Gap[];
   /** When they took it without a deal. */
   gone?: Moment;
-  /** They want to go and can't yet: it lies in pieces, or they have just asked you something. */
+  /** They want to go and can't yet: it lies in pieces, or they have just asked you something. What was agreed stays agreed. */
   going?: 'apart' | 'asks';
+  /** They have heard that nothing is wrong, and believe it: so many seconds until they are off home, if you say nothing more. */
+  homeIn?: number;
   /** What they have asked you about while you both stood there. */
   wondered?: Sign[];
   /** What you have owned up to before they drove off, and what of it you still have to put right. */

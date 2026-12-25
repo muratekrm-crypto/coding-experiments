@@ -7,8 +7,8 @@
 import { Ray, Vector3 } from 'three';
 import { crackLead } from '../audio/foley.ts';
 import type { Foley } from '../audio/foley.ts';
-import { AHEAD, Bay, EYE, RIGHT, alongAt, leanBy } from './bay.ts';
-import type { Grip, Mount } from './bay.ts';
+import { alongAt, leanBy } from './bay.ts';
+import type { Bench, Grip, Mount } from './bay.ts';
 import { Bolt } from './bolts.ts';
 import { Dish } from './dish.ts';
 import { Wobble, clamp, mix, soft } from './ease.ts';
@@ -19,31 +19,37 @@ import { goal } from './job.ts';
 import type { Goal, Hint, Job } from './job.ts';
 import type { Limb, Side } from './limb.ts';
 import type { Sense } from './line.ts';
-import { ringOf } from './spanner.ts';
+import { FINGERS, ringOf } from './spanner.ts';
+import { AHEAD, RIGHT, STAND } from './stand.ts';
 import { loadOf } from './thread.ts';
 
 const DEGREE = Math.PI / 180;
+const MOUNTS: readonly Mount[] = ['engine', 'radiator', 'body'];
 const UP = new Vector3(0, 1, 0);
+const DOWN = new Vector3(0, -1, 0);
 /**
  * Where a hand with nothing to do is kept, as the eye sees it: to its own side, up and ahead. The right one is whole in
- * the picture, low in its corner. The left one is out of it, and so is whichever hand is getting something from a pocket.
+ * the picture, low in its corner, unless there is metal: beside a car that corner is its wing. The left one is out of it,
+ * and so is whichever hand is getting something from a pocket.
  */
 const REST = {
   right: [0.184, -0.128, 0.557], left: [0.19, -0.46, 0.5], pocket: [0.24, -0.42, 0.5],
   along: [0.87, -0.25, 0.42], out: [0.49, 0.44, -0.75], lean: [0, 0, 0], elbow: -50,
+  /** Metres from the ring towards the wrist at which one looks for metal, and how much a fist needs above and below. */
+  room: { at: [0, 0.07, 0.14, 0.21], above: 0.2, below: 0.06 },
 } as const;
 /** So far to the side for each metre ahead the cursor has to look before the other hand comes up. */
 const MIDDLE = 0.12;
 /** Seconds a hand takes to stop pulling. */
 const NIPPED = 0.05;
 /** Over the dish: the angle of the handle, how the shoulder leans and where the elbow goes, as in `Grip`. */
-const FETCHING = { right: { angle: 20, lean: [0.1, 0.3, 0], elbow: -90 }, left: { angle: 200, lean: [0, 0, 0], elbow: -60 } } as const;
+export const FETCHING = { right: { angle: 20, lean: [0.1, 0.3, 0], elbow: -90 }, left: { angle: 200, lean: [0, 0, 0], elbow: -60 } } as const;
 
 /** The rules of the game. `false` when the car says no. */
 export interface Machine {
   turn(bolt: string, to: number): boolean;
   /** How it is by the rules: 0 out, 1 right. */
-  bolt(id: string): { readonly turn: number; readonly stripped: boolean };
+  bolt(id: string): { readonly turn: number; readonly stripped: boolean; readonly missing?: boolean };
 }
 
 /** What the player wants of the bolt in hand, from the press on. */
@@ -63,12 +69,16 @@ export interface Order {
   readonly bolt: Bolt;
   /** Out, or down to where it begins to feel hard. */
   readonly sense: Sense;
+  /** And then the last bit, too, without feeling for it. */
+  readonly nips?: boolean;
+  /** And how tight that is, for this one. */
+  readonly right?: number;
 }
 
 type Phase = 'go' | 'on' | 'swing' | 'ride' | 'flick' | 'fetch' | 'carry' | 'enter' | 'back';
 
 interface Task {
-  readonly bolt: Bolt;
+  bolt: Bolt;
   /** Null while a person pulls. */
   order: Order | null;
   phase: Phase;
@@ -117,8 +127,9 @@ export interface Note {
 }
 
 export class Work {
-  readonly bay: Bay;
-  readonly bolts: readonly Bolt[];
+  readonly bay: Bench;
+  /** Every bolt the car has that is there just now. */
+  bolts: readonly Bolt[] = [];
   readonly dish = new Dish();
   readonly foley: Foley;
   /** Everything one could see begin, with its time. For tests, which hold it against the sounds. */
@@ -126,6 +137,8 @@ export class Work {
   time = 0;
   /** Bolts done so far. A hand gets quicker by it. */
   done = 0;
+  /** The same for each kind, where bolts have one. */
+  readonly kinds = new Map<string, number>();
   /** The player is where these hands can work, or on the way there. */
   here = true;
   /** The hands are there, too. Until then whatever they are asked for has to wait. */
@@ -154,6 +167,8 @@ export class Work {
   #ray = new Ray();
   /** Seconds without anything to do. */
   #idle = 0;
+  /** Where one stands now there is room for a hand in the corner of the picture. */
+  #room = true;
   readonly #goal = goal();
   readonly #other = goal();
   readonly #rolls = new Map<Grip, number>();
@@ -174,7 +189,7 @@ export class Work {
   #tight = 0;
   readonly #after = new Vector3();
 
-  constructor(bay: Bay, limb: (side: Side, caught: (size: number) => void) => Limb, flecks: Flecks, foley: Foley, machine: Machine) {
+  constructor(bay: Bench, limb: (side: Side, caught: (size: number) => void) => Limb, flecks: Flecks, foley: Foley, machine: Machine) {
     this.bay = bay;
     const caught = (size: number) => this.note('caught', String(size));
     this.limbs = { left: limb('left', caught), right: limb('right', caught) };
@@ -182,7 +197,7 @@ export class Work {
     this.#flecks = flecks;
     this.foley = foley;
     this.#machine = machine;
-    this.bolts = bay.bolts.map((part) => new Bolt(part));
+    this.take();
     for (const each of Object.values(this.limbs)) {
       this.#rest(each, this.#goal);
       each.put(this.#goal);
@@ -194,14 +209,26 @@ export class Work {
     return this.limb.size;
   }
 
-  /** The hand a bolt is for: the one that has it easier, and in the middle the one that's working. */
-  sideOf({ spot: { grips } }: Bolt): Side {
+  /** The hand a bolt is for: the one that has it easier, or gets at it where it lies, and in the middle the one that's working. */
+  sideOf({ spot: { grips }, fetches }: Bolt): Side {
+    if (fetches !== null) return fetches;
     const { side } = this.limb;
     return grips[side] !== undefined ? side : side === 'left' ? 'right' : 'left';
   }
 
   gripOn(bolt: Bolt): Grip {
     return bolt.spot.grips[this.sideOf(bolt)]!;
+  }
+
+  /** What the hand needs for it where it is. */
+  #toolFor(bolt: Bolt): number {
+    return this.gripOn(bolt).tool ?? bolt.spot.size;
+  }
+
+  /** How many of its kind these hands have done. */
+  known(bolt: Bolt): number {
+    const { kind } = bolt.spot;
+    return kind === undefined ? this.done : this.kinds.get(kind) ?? 0;
   }
 
   #take(side: Side): void {
@@ -220,21 +247,41 @@ export class Work {
     return (1 - SAVES * this.skill) * (1 - HURRY.each * Math.min(HURRY.most, this.#orders.length));
   }
 
-  /** Forgets what was going on and finds every bolt as the rules have it. */
-  recall(): void {
+  /** Another car is on the bench, or none. What these hands have learnt by now they know there, too. */
+  take(): void {
+    this.bolts = this.bay.bolts.map((part) => new Bolt(part));
+    this.#rolls.clear();
+    this.hint = null;
+  }
+
+  /** The car goes, and takes its bolts along. What one was about to do by itself it has done. */
+  settle(): void {
+    for (const { spot: { id }, where, seats } of this.bolts) if (where === 'rising' || where === 'entering') this.#machine.turn(id, where === 'rising' ? 0 : seats);
+  }
+
+  /** Forgets what was going on. Nobody is told anything any more. */
+  forget(): void {
     this.#leaveJob();
     this.#task = null;
     this.#orders.length = 0;
     this.#aim = this.#gone = null;
     this.#pull.set(0, 0, 0);
     this.#load = 0;
-    this.bolts.forEach((bolt, i) => {
-      const { turn, stripped } = this.#machine.bolt(bolt.spot.id);
-      bolt.recall(turn, stripped, this.dish, new Vector3(Math.cos(i * 2.4), 0, Math.sin(i * 2.4)).multiplyScalar(0.026).setY(0.036 + 0.012 * i));
-    });
+    this.dish.things.clear();
+  }
+
+  /** Forgets what was going on and finds every bolt as the rules have it. `pockets` is false for hands that have something to do elsewhere. */
+  recall(pockets = true): void {
+    this.forget();
+    let lying = 0;
+    for (const bolt of this.bolts) {
+      const { turn, stripped, missing = false } = this.#machine.bolt(bolt.spot.id);
+      if (turn <= 0 && !missing) lying++;
+      bolt.recall(missing ? 0 : turn, stripped, this.dish, missing ? null : new Vector3(Math.cos(lying * 2.4), 0, Math.sin(lying * 2.4)).multiplyScalar(0.026).setY(0.036 + 0.012 * lying));
+    }
     // What lies in the dish has come to rest long ago.
     for (let t = 0; t < 1.2; t += 1 / 60) this.dish.step(1 / 60);
-    this.pocket();
+    if (pockets) this.pocket();
   }
 
   /** Lets go of everything there was to do. */
@@ -250,6 +297,7 @@ export class Work {
     this.#leaveJob();
     this.#idle = HAND.lingers;
     this.#take('right');
+    this.#room = this.#looks();
     for (const limb of Object.values(this.limbs)) {
       this.#rest(limb, this.#goal);
       limb.put(this.#goal);
@@ -286,6 +334,15 @@ export class Work {
 
   /** What this bolt goes into isn't there. */
   away: (bolt: Bolt) => boolean = () => false;
+
+  /** Whether this one misses the dish. Whoever says so sees to it from then on. */
+  slips: (bolt: Bolt) => boolean = () => false;
+
+  /** Whether one out of the dish could go into another hole as well. Then the hand holds it over one until somebody lets go. */
+  waits: (bolt: Bolt) => boolean = () => false;
+
+  /** One can get at it, but not see it just now. Nobody presses on what they don't see. */
+  hides: (bolt: Bolt) => boolean = () => false;
 
   /** Fills in where the bare hand waits, while the cursor is on something it could take hold of. */
   hint: Hint | null = null;
@@ -340,7 +397,7 @@ export class Work {
     if (task === null || task.order !== null) return;
     const { bolt, bolt: { where, thread } } = task;
     task.held = false;
-    const done = task.spent || (sense === 'undo' ? !bolt.in || (thread.turn <= TURN.loose && this.holds(bolt)) : where === 'hole' && thread.turn > LINE.tight - 0.02);
+    const done = task.spent || (sense === 'undo' ? !bolt.in || (thread.turn <= TURN.loose && this.holds(bolt)) || this.slack(bolt) : where === 'hole' && thread.turn > LINE.tight - 0.02);
     if (done) return;
     if (sense === 'do up' && where === 'entering' && !this.sets(bolt)) bolt.seats = LINE.tight;
     // Pulled a little the wrong way on the way there, or let go of already.
@@ -352,11 +409,10 @@ export class Work {
 
   /** Has the hand do something as soon as it gets to it. */
   order(order: Order): void {
-    const { bolt, sense } = order;
-    const loose = bolt.in && this.holds(bolt) && bolt.thread.turn < TURN.seated;
+    const { bolt, sense, nips = false } = order;
     // What is that far already is left alone. Only an empty hole says that it is one.
-    if (sense === 'undo' ? (!bolt.in && bolt.where !== 'loose') || loose : bolt.where === 'hole' && bolt.thread.turn > LINE.tight - 0.02) return;
-    this.#orders.push(order);
+    if (sense === 'undo' ? (!bolt.in && bolt.where !== 'loose') || this.slack(bolt) : bolt.where === 'hole' && bolt.thread.turn > (nips ? TURN.right : LINE.tight) - 0.02) return;
+    this.#orders.push({ right: LINE.right + LINE.differs * Math.sin(this.done * 2.4 + this.bolts.indexOf(bolt) * 1.7), ...order });
   }
 
   /** What the bare hand does of its own accord when it is done with what it has, unless somebody wants something else. */
@@ -376,6 +432,17 @@ export class Work {
   /** Whether the bare hand has got to where its job wants it, to within so many metres. */
   there(near: number): boolean {
     return this.size === null && this.limb.to === `job ${this.#goal.where}` && this.limb.carried.left < near;
+  }
+
+  /** The same for a job that takes a tool of that number along. */
+  thereWith(tool: number, near: number): boolean {
+    return this.size === tool && this.limb.to === `job ${this.#goal.where}` && this.limb.carried.left < near;
+  }
+
+  /** The same for the other hand. */
+  thereToo(near: number): boolean {
+    const other = this.limbs[this.limb.side === 'right' ? 'left' : 'right'];
+    return other.size === null && other.to === `job ${this.#other.where}` && other.carried.left < near;
   }
 
   /** Where the bare arm comes from. */
@@ -416,6 +483,7 @@ export class Work {
     this.#after.set(0, 0, 0);
     this.#load = this.#tight = 0;
     if (this.out) this.#stepHands(dt);
+    if (this.#task !== null) this.#task.bolt.awake = HAND.keeps;
     for (const bolt of this.bolts) bolt.place(dt, { at: this.limb.carried.at, turned: this.limb.turned }, this.bay.dish.position);
     this.#shake(dt);
     this.dish.step(dt);
@@ -501,7 +569,7 @@ export class Work {
     this.#ring.value = this.#angle;
     this.#ring.velocity = 0;
     this.#task = task;
-    this.limb.tool(bolt.spot.size);
+    this.limb.tool(this.#toolFor(bolt));
     // What the hand answers with in the very frame of the press.
     this.#goal.closed = 1.12;
     return task;
@@ -534,6 +602,22 @@ export class Work {
     return mix(...arc, sense === null ? 0.5 : PULL.starts[sense]);
   }
 
+  /** The one in the hand turns out to be this one, which has lain in the dish so far: it goes into that hole now, and the other one lies there. */
+  trade(other: Bolt): void {
+    const task = this.#task;
+    if (task === null || task.bolt.where !== 'ring') return;
+    const { bolt } = task;
+    const { at } = other.loose;
+    const { position, quaternion } = bolt.part.object;
+    other.part.object.position.copy(position);
+    other.part.object.quaternion.copy(quaternion);
+    other.take(this.dish);
+    bolt.where = 'loose';
+    bolt.lies(this.dish, at.clone());
+    task.bolt = other;
+    this.#next(task, 'carry');
+  }
+
   /** Whether the handle, as it lies, has room both ways. */
   #free(bolt: Bolt): boolean {
     const [low, high] = this.gripOn(bolt).arc;
@@ -551,6 +635,7 @@ export class Work {
 
   /** A press on an empty hole may still turn into a pull that undoes. The bolt waits a moment for that. */
   #sure(task: Task): boolean {
+    if (task.held && task.lying && this.waits(task.bolt)) return false;
     return task.order !== null || task.lying || this.#wish.round !== undefined || this.#meant(task) !== null || this.time - this.#since > PULL.looks;
   }
 
@@ -595,6 +680,7 @@ export class Work {
   #stepTask(dt: number, task: Task, into: Goal): string {
     const { bolt } = task;
     const { spot: { id, size }, thread } = bolt;
+    const tool = this.#toolFor(bolt);
     task.time += dt;
     this.#handle(bolt, into);
     into.closed = 1;
@@ -607,13 +693,13 @@ export class Work {
     switch (task.phase) {
       case 'go': {
         // First over it, then down onto it. From nearby that is one movement.
-        if (!task.down && this.size === size && this.limb.to.endsWith(id) && this.limb.carried.left < 0.01) {
+        if (!task.down && this.size === tool && this.limb.to.endsWith(id) && this.limb.carried.left < 0.01) {
           task.down = true;
           this.limb.carried.send(0.055 * this.quick);
         }
         if (bolt.in) bolt.ring(task.down ? 0 : HAND.ready, into.at);
         else bolt.rim(task.down ? 0 : HAND.ready, into.at);
-        if (task.down && this.limb.carried.left < 0.0012 && this.size === size) {
+        if (task.down && this.limb.carried.left < 0.0012 && this.size === tool) {
           if (!bolt.in) {
             this.#tick(task);
             return `on ${id}`;
@@ -661,18 +747,20 @@ export class Work {
         return `flick ${id}`;
       }
       case 'fetch': {
-        const { at } = bolt;
+        // One that nobody has comes out of a tin, and in the dish it is as soon as a hand covers it.
+        if (bolt.lost && this.limb.to === `fetch ${id}` && this.limb.carried.left < 0.05) bolt.lies(this.dish, new Vector3(0, 0.012, 0));
+        const at = bolt.lost ? this.bay.dish.position : bolt.at;
         into.out.set(0, 1, 0).addScaledVector(AHEAD, -0.35).normalize();
         const { angle, lean, elbow } = FETCHING[this.limb.side];
-        into.along.copy(alongAt(into.out, angle));
+        into.along.copy(alongAt(into.out, angle + bolt.aside));
         into.at.copy(at).addScaledVector(into.out, 0.004);
         into.clear.set(0, HAND.clear, 0);
         leanBy(lean, into.lean);
         into.elbow = elbow;
-        into.roll = this.limb.rollFor(into, size);
+        into.roll = this.limb.rollFor(into, tool);
         into.closed = 0.92;
         if (!task.asked && this.#aim !== bolt && this.#away > 0.12) this.#leaveTask();
-        else if (this.size === size && bolt.where !== 'rising' && this.limb.to === `fetch ${id}` && this.limb.carried.left < 0.007) {
+        else if (this.size === tool && bolt.where !== 'rising' && !bolt.lost && this.limb.to === `fetch ${id}` && this.limb.carried.left < 0.007) {
           bolt.take(this.dish);
           this.foley.spanner.fit(size, at.toArray());
           this.note('picked', id);
@@ -741,7 +829,7 @@ export class Work {
     let roll = this.#rolls.get(grip);
     if (roll === undefined) {
       const along = alongAt(into.out, (grip.arc[0] + grip.arc[1]) / 2);
-      this.#rolls.set(grip, (roll = limb.rollFor({ at: bolt.ring(0), out: into.out, along, lean: into.lean, elbow: into.elbow }, bolt.spot.size)));
+      this.#rolls.set(grip, (roll = limb.rollFor({ at: bolt.ring(0), out: into.out, along, lean: into.lean, elbow: into.elbow }, grip.tool ?? bolt.spot.size)));
     }
     into.roll = roll;
   }
@@ -764,11 +852,11 @@ export class Work {
       }
       // Until it begins to feel hard, and off again.
       const rise = soft(task.time / (0.2 * quick));
-      return -pullFor(LINE.tight + 0.02) * rise * (task.shift > 0 ? Math.max(0, 1 - (task.time - task.shift) / NIPPED) : 1);
+      return -pullFor(order.nips === true ? order.right ?? LINE.right : LINE.tight + 0.02) * rise * (task.shift > 0 ? Math.max(0, 1 - (task.time - task.shift) / NIPPED) : 1);
     }
     const { round, pull } = this.#wish;
     if (round === undefined) return pull - task.from;
-    const lever = ringOf(bolt.spot.size).lever;
+    const { lever } = ringOf(this.#toolFor(bolt));
     const wanted = round.angle - task.shift;
     const have = (this.#ring.value - this.#angle) * DEGREE;
     // A hand nearer to the bolt has less of a lever, and one further out more.
@@ -845,7 +933,8 @@ export class Work {
     }
     if (order?.sense !== 'do up') return;
     // One without a thread never gets there.
-    if (task.shift === 0 && (thread.turn > LINE.tight - 0.02 || task.time > 0.7)) task.shift = task.time;
+    const enough = order.nips === true ? load < 0.03 - (order.right ?? LINE.right) || thread.stripped || task.time > LINE.most : thread.turn > LINE.tight - 0.02 || task.time > 0.7;
+    if (task.shift === 0 && enough) task.shift = task.time;
     if (task.shift > 0 && task.time >= task.shift + NIPPED) {
       this.note('nipped', id);
       this.#finish(task);
@@ -898,7 +987,7 @@ export class Work {
     const { bolt, order } = task;
     const [low, high] = this.gripOn(bolt).arc;
     const before = this.#ring.value;
-    const { lever } = ringOf(bolt.spot.size);
+    const { lever } = ringOf(this.#toolFor(bolt));
     const kick = 15 * (0.4 + 0.6 * task.tight) * (task.tight > 0 ? 1 : 0);
     let wanted = this.#angle + kick;
     let out = order !== null && task.fresh && task.time > 0.075 * this.quick;
@@ -919,6 +1008,17 @@ export class Work {
       if (by > 0.15) this.foley.bolt.creak(0.17, bolt.spot.size, clamp(by / 8, 0.1, 0.6), bolt.at.toArray());
     }
     this.#feel(dt, bolt, 0);
+    const { keeps } = bolt.part;
+    if (out && keeps !== undefined) {
+      // A clip stays on its hose and only lets go of it.
+      this.foley.bolt.spin(bolt.spot.size, LAST.turns, LAST.long, bolt.at.toArray());
+      bolt.thread.turn = keeps;
+      this.#machine.turn(bolt.spot.id, keeps);
+      this.note('slack', bolt.spot.id);
+      this.#learn(bolt);
+      this.#next(task, 'back');
+      return;
+    }
     if (out && this.holds(bolt) && !bolt.thread.stripped && bolt.thread.turn > TURN.hangs) {
       // What something pulls at doesn't come off just because somebody wants it looser. It runs out to its last threads and goes on holding.
       bolt.thread.turn = TURN.hangs;
@@ -930,7 +1030,7 @@ export class Work {
       const seconds = this.#spin(bolt);
       bolt.rise(seconds);
       this.note('rise', bolt.spot.id);
-      this.done++;
+      this.#learn(bolt);
       this.#next(task, 'ride');
       return;
     }
@@ -941,6 +1041,18 @@ export class Work {
       task.from = pull;
       this.#angle = this.#ring.value;
     }
+  }
+
+  /** One more of its kind. */
+  #learn({ spot: { kind } }: Bolt): void {
+    this.done++;
+    if (kind !== undefined) this.kinds.set(kind, (this.kinds.get(kind) ?? 0) + 1);
+  }
+
+  /** Whether a pull that undoes has nothing left to do there: something holds the bolt on its last threads, or it is a clip. */
+  slack(bolt: Bolt): boolean {
+    const { keeps } = bolt.part;
+    return bolt.in && (keeps === undefined ? this.holds(bolt) && bolt.thread.turn < TURN.seated : bolt.thread.turn < keeps + 0.05);
   }
 
   /** Where the handle should be for a hand that has gone round by `angle`. Lifts the ring and sets it down again. */
@@ -973,6 +1085,11 @@ export class Work {
   }
 
   #toss(bolt: Bolt, with_: Vector3): void {
+    if (this.slips(bolt)) {
+      bolt.where = 'loose';
+      this.note('slips', bolt.spot.id);
+      return;
+    }
     const n = this.notes.length;
     const a = n * 2.39996;
     const to = new Vector3(Math.cos(a), 0, Math.sin(a)).multiplyScalar(bolt.part.long > 0.05 ? 0.008 : 0.026).setY(0.012);
@@ -1013,9 +1130,9 @@ export class Work {
     const bolt = this.#aim;
     if (bolt !== null && this.here) {
       if (bolt.where === 'hole') {
-        const { id, size } = bolt.spot;
+        const { id } = bolt.spot;
         this.#take(this.sideOf(bolt));
-        this.limb.tool(size);
+        this.limb.tool(this.#toolFor(bolt));
         if (this.limb.to !== `ready ${id}`) {
           this.#angle = this.#starts(this.gripOn(bolt));
           this.#ring.value = this.#angle;
@@ -1060,16 +1177,26 @@ export class Work {
     return direction.dot(RIGHT) / Math.max(0.1, direction.dot(AHEAD));
   }
 
+  #looks(): boolean {
+    const up = RIGHT.clone().cross(AHEAD);
+    const [at, along] = [REST.right, REST.along].map(([right, high, ahead]) => new Vector3().addScaledVector(RIGHT, right).addScaledVector(up, high).addScaledVector(AHEAD, ahead)) as [Vector3, Vector3];
+    at.add(new Vector3(...STAND.at));
+    const { above, below } = REST.room;
+    return REST.room.at.every((far) => this.bay.tris.cast(at.clone().addScaledVector(along, far).addScaledVector(UP, above), DOWN, above + below) === null);
+  }
+
   /** Low and at its own edge of the picture, where it hides nothing, and a little curious about the cursor. An empty hand gets its spanner first. */
   #rest(limb: Limb, into: Goal): 'rest' | 'pocket' {
     const side = limb.side === 'right' ? 1 : -1;
+    // Fingers that have just held a cap hold nothing now.
+    if (limb.size !== null && limb.size >= FINGERS) limb.tool(null);
     if (limb.size === null && limb.to === 'pocket' && limb.carried.left < 0.05) limb.has(13);
     const where = limb.size === null ? 'pocket' : 'rest';
     Object.assign(into, { bare: false, closed: 0.93, elbow: REST.elbow });
     const { direction } = this.#ray;
     const [up, t] = [RIGHT.clone().cross(AHEAD), this.time + side];
     const eye = ([right, high, ahead]: readonly [number, number, number], to: Vector3) => to.addScaledVector(RIGHT, side * right).addScaledVector(up, high).addScaledVector(AHEAD, ahead);
-    eye(where === 'pocket' ? REST.pocket : REST[limb.side], into.at.set(...EYE.at));
+    eye(where === 'pocket' ? REST.pocket : REST[this.#room ? limb.side : 'left'], into.at.set(...STAND.at));
     into.at.addScaledVector(direction, 0.06).addScaledVector(AHEAD, -0.06);
     into.at.add(new Vector3(Math.sin(t * 1.1) * 0.0012, Math.sin(t * 1.7) * 0.0018, 0));
     eye(REST.out, into.out.set(0, 0, 0)).normalize();
@@ -1087,6 +1214,13 @@ export class Work {
     const other = this.limbs[this.limb.side === 'right' ? 'left' : 'right'];
     const into = this.#other;
     other.bend.step(dt, 0, ...SWING.handle);
+    Object.assign(into, { bare: true, hold: null });
+    if (this.#job?.other?.(dt, into) === true) {
+      other.tool(null);
+      other.go(dt, into, `job ${into.where}`, { quick: this.quick, strain: 0, loosened: 0, tight: 0 });
+      return;
+    }
+    into.bare = false;
     const order = this.#orders.find(({ bolt }) => bolt.spot.grips[this.limb.side] === undefined);
     if (order === undefined || !order.bolt.in) {
       other.go(dt, into, this.#rest(other, into));
@@ -1096,12 +1230,12 @@ export class Work {
     const grip = next.spot.grips[other.side]!;
     this.#hold(next, grip, other, into, this.#starts(grip, sense));
     next.ring(HAND.ready * 2, into.at);
-    other.tool(next.spot.size);
+    other.tool(grip.tool ?? next.spot.size);
     other.go(dt, into, `ready ${next.spot.id}`, { quick: this.quick, strain: 0, loosened: 0 });
   }
 
   #shake(dt: number): void {
-    for (const name of ['engine', 'radiator'] as const) this.bay.mounts[name].step(dt, name === this.#mounted ? this.#pull : ZERO);
+    for (const name of MOUNTS) this.bay.mounts[name].step(dt, name === this.#mounted ? this.#pull : ZERO);
     (['x', 'y', 'z'] as const).forEach((axis, i) => { this.push[axis] = this.#eye[i]!.step(dt, this.#pull[axis] * GIVE.eye, 5, 0.7); });
     this.blow = 0;
     if (this.#blowIn === null) return;

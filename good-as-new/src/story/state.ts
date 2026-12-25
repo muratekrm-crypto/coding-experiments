@@ -88,6 +88,17 @@ export interface Story {
   street: number;
   /** When something was last to be seen. */
   acts: Record<ActId, number>;
+  /** Which day it is, since when, and when it was a quarter of a second ago. */
+  day: number;
+  dawn: number;
+  minute: number;
+  /** How often something was to be seen today, and what there was to see on the last day you worked: scenes and acts. */
+  often: Record<string, number>;
+  before: string[];
+  /** The shutter has been up today. */
+  works: boolean;
+  /** So many things somebody has done today of their own accord. */
+  did: Record<PersonId, number>;
   mouth: {
     now: Speech | null;
     /** Which scene has asked for it, and seconds after it that belong to nobody. */
@@ -105,7 +116,15 @@ export interface Story {
   };
   /** What happened in the last minute or two, with whatever of it is a plain value. */
   lately: { type: string; at: number; of: Record<string, string | number | boolean | null> }[];
-  you: { job: number | null; at: string; idle: number; pulls: number; leaves: number };
+  you: {
+    job: number | null; at: string; idle: number; pulls: number; leaves: number;
+    /** You have used the rod. */
+    rod: boolean;
+    /** When you last had your hands in there, and when it last stopped. */
+    hands: number; off: number;
+  };
+  /** How somebody's car came, and whether it caught when the key was last turned. */
+  cars: Record<PersonId, { how: string; runs: boolean | null }>;
   ear: Ear;
   /** When a beat came back, until it is clear whether another one is still missing. */
   round: number | null;

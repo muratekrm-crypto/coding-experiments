@@ -14,9 +14,10 @@ people  hears job events ─▶ feel() ─▶ hands, word, mood ─▶ gossip �
 
 - **`people/`** owns what people think and tell each other, **`job/`** every visit from the door to the day everybody knows. `people` never looks into a car. `src/content/people` says who somebody is, `prices.ts` what is fair, `tune.ts` how much anything matters.
 - **What they notice** (`notice.ts`): a copy of the car is started and driven as this owner drives, and they listen. No rule knows the fault. What the starter says belongs to the key, an engine that goes out at the kerb is one that goes out, and nobody imagines driving on until something breaks. `tests/people/witness.test.ts` holds that whatever they bring is there for whoever looks for it as they were told. `tell.ts` bends it by how good a witness they are.
-- **They listen twice** (`ears.ts`): when it comes and when it goes, and the difference is all there is. What is worse and plain beside the car they ask about, by the ear they have (`DOOR.takes` in `job/tune.ts`); what they miss there they hear on the way home. New is what wasn't there, or was much fainter or much rarer; one morning is too short to count more finely (`louder`, `oftener`, `passing`). No rule knows a list of things that can be worse.
+- **They listen twice** (`ears.ts`): when it comes and when it goes, and the difference is all there is. What is worse and plain beside the car they ask about, by the ear they have (`DOOR.takes` in `job/tune.ts`); what they miss there they hear on the way home. New is what wasn't there, or was much fainter or much rarer; one morning is too short to count more finely (`louder`, `oftener`, `passing`). Nor is it new if something worse had hidden it: with a cylinder dead it had no strength either. No rule knows a list of things that can be worse. And what has gone by itself until the morning nobody comes about (`blowsOver` in `back.ts`).
 - **What you have done to it** (`harm.ts`) is in the car's log and in its parts: broken, in pieces, a tool left behind. It needs no bill to be true, and counts the same without a deal.
 - **Said and true** (`truth.ts`): at the handover the claim and the sentence are compared with the car's log and state. Each `Finding` has a list of who knows. It grows by nine ways only: they saw you, the old part told them, they had caught you once and went through the rest, they had undone it themselves, it broke on the road, somebody with a nose looked, a friend knew the price, the inspector or Cengiz opened the bonnet, you told them. A part is named the way people name it (`partsOf`): the belt is set by moving the alternator, tappets sit under their cover, points in the distributor. Setting, cleaning or mending those counts for the one that was named; “a new one” is only ever about itself.
+- **What an ear hears, an eye can call wrong.** From how far out a setting is wrong is in its kind (`adjust.off`; without it 12 % of the way): a tappet .015 mm, because all eight wear alike and tick together. `offBy` in `truth.ts` is the one place that says so, for you and for the garage across the street, and `tests/job/needed.test.ts` holds it against everybody's ears. If something still slips through: what made the thing go they came with was never `needless` (`needed` in `already.ts`). It asks the car, by putting the setting back and listening.
 - **Trust** is in your *hands* and in your *word*. `person.hands`, `person.word` are what they lived through; `trust()` adds what they have heard. Use `trust()`.
 - **For views:** everything a hand can feel is in `job.shaken` (`Hands`, without `hidden`). Never show `job.signs`, `doubt`, `truth` or `shake.hidden`, and of the events `job.felt`, `job.failed`, `truth.out` and `comeback.due`: that is what somebody else knows. What *you* knew when you said "Good as new" is in `job.lied`, and Sabri, who sat there all day, may ask you about it.
 
@@ -49,6 +50,11 @@ people  hears job events ─▶ feel() ─▶ hands, word, mood ─▶ gossip �
 | what you have promised to put right | `amends.waits` | do it, or `job.amends { how: 'money' }` for what you have broken |
 | not the old part they had asked for | `hand.old_part` | `job.old_part { give: 'cloth' \| 'box' \| 'gone' }`; the same sentence again leaves it to them to look |
 
+- **What was agreed stays agreed.** Whoever wanted to go and waits for a bolt (`going`) after your hands have been shaken waits for the bolt, and then for one of the four sentences. Only without a deal are they off by themselves, and until it is in one piece they hear no price any more and say so: `claim.only_car`.
+- **Nothing is wrong with it**, and they believe you: five seconds later (`DOOR.homeIn`), or as soon as you do anything that takes a minute, they are off, unless you say something else first, and pay for the look if it had a price. `job.handed` has `alone` then: you never said a sentence, so nobody quotes one. Whoever stays has said why: `hand.still`, `hand.new`, `leave.whole`. Whoever has come back about your work doesn't go like that.
+- **How they leave** is in `job.left`, `job.handed` and `day.gone` as `how`, like in `day.arrives`: a car that starts drives. One that doesn't is pushed if it came pushed, and otherwise goes on the hook, as everything does that isn't all there.
+- **"I couldn't find it."** `notFound(game, job)` says what the slip should read for `say: 'free'`: that, or "No charge." It is that if nothing was agreed or touched and they had come with something, whether you had said "I don't know yet" or not.
+- **You've done it already.** If the noise is gone before there was a handshake, you have shown your cards: `deal.done_already`, once, and what they would pay sinks by a quarter to a third (`manners.done`), each by their own nature. Their patience doesn't, nobody leaves because of it, and Şeref's middle stays where it would have been. Hayri Bey doesn't use it. `job/already.ts` listens to what they came with, and knows no list of repairs. Gone means gone: rarer isn't, a belt on your cloth that squeals at nobody isn't, and an engine that doesn't start isn't either. Without a sign it is the part you name that counts.
 - **`job.own { job, slot }`** can be said about any part of the car that stands here, and never says whether there is something: with nothing to own up to they look at the part, and that is all. What you broke is then yours to mend or pay for, what was only charged comes off the bill. On a later visit it covers the older jobs as well, and becomes what that visit is about. If they have only crossed the street to thank you, it covers the job they thank you for and those before: if there is something left to do they bring the car the next morning, and you put it right without a word (`Due.asked`); about money they come to talk, or you give it back on the spot with `job.amends`.
 - **`holds`** is paid like a patch, except where a used one was on the bill and a used one went in: that it isn't forever was in the price already.
 - **A second line:** `job.claim` again. Before the first shake it goes into the same sum; afterwards it is another handshake (`job.extra`) with less patience, and if they don't want it the first deal stands. `job.claim` stays the first line, `job.also` has the others, `bill.ts` adds them up.
@@ -98,6 +104,9 @@ All in `src/sim/people/tune.ts` unless it says otherwise.
 | how much people would pay | `worth` | .85 + .75 × trust, hurry +35 %, proof +30 %, doubt −40 % |
 | when going to Cengiz is cheaper | `worth.rival` | 1.7 × fair |
 | what haggling is like with whom | `shake.manners` | soft, fair, sport, stone, hurried |
+| what it costs to have mended it before you named a price | `shake.manners.*.done` | soft 25 %, hurried 27, fair 30, stone 32, sport 33; whoever is `lonely` nothing |
+| who knows since when, and who can't say when | `senses.since`, `senses.when` | from .5 · below .4, and then a stranger remembers the day instead (`dates`) |
+| when an owner without a word from you goes home | `DOOR.homeIn` in `src/sim/job/tune.ts` | 5 seconds |
 | when a price is an insult | `manners.insult`, `shake.insulted` | 1.8 to 2.8 × what they think it's worth; leaves 85 % of the limit, half the patience |
 | who shakes hands without a word | `shake.usual` | trust from .72, up to 1.15 × |
 | who finds out by looking | `hides` against `nose.car` | tape .3 to .65, under something .92, a good part changed .82 |
@@ -150,20 +159,24 @@ After turning one: `npm run check`, then `node tools/sim/people.ts` with `tellin
 | `telling.expert` | Perihan "knows nothing about cars" and says a word too much | `part` |
 | `telling.hides` | Adem leaves something out, because of Nevzat | `what` |
 | `telling.wants` | You did it for `from`, and now they want it as well, whatever their own car has | `part` `action` `from` |
+| `answer.about` | "What brings you back?" First of all what they have come about: a gap (`patch`, `unchanged` …), `died`, `failed`, `still`, `worse`, `dear`, or `asked`: you had. `action`: what you had said you'd do; `say`: your sentence when you gave it back, `null` if you didn't; `denied`: you had said it wasn't you | `about` `part` `action` `say` `days` `denied` |
+| `answer.now` | "What does it do?" What it does today, first visit or fifth. `smell`, `key` as in `telling` | `when` `place` `what` `impression` `smell` `key` |
 | `answer.when` | Asked when; `also`: and at other times | `when` `place` `also` |
-| `answer.since` | Asked since when | `days` |
+| `answer.since` | Asked since when, and since `what`: `you` (since they had it back from you), `work` (somebody else had just been at it), `road` (something happened on the way), `sudden`, `slow`; `null` if nothing is wrong | `days` `what` |
 | `answer.who` | Asked who was at it before you | `who` `part` `days` |
 | `answer.smell` | Asked about a smell, and there is one | `smell` |
 | `answer.did` | Asked what they did to it, and they say so | `part` `act` |
-| `answer.no` | It isn't so, and they would know | `ask` |
+| `answer.no` | It isn't so, and they would know; `ask: 'what'`: it does nothing today | `ask` |
 | `answer.unnoticed` | They can't say, and why not belongs to them | `ask` |
 | `answer.needs` | Asked what they need it for. `until`: so many nights from now, null: every day | `what` `until` |
 | `answer.lies` | They deny it, with one detail too many: where it was | `ask` `slip` |
 | `claim.believes` | You have said what it is, and they believe it | `part` `action` |
 | `claim.doubts` | They don't, because they know cars or because they feel it | `part` `action` `why` |
 | `claim.old_part` | Little trust: they want to have the old one | `part` |
+| `deal.done_already` | You name a price, and the noise is `gone` already. `uses`: they will pay less, each in their `manner`; not `uses`: they are ashamed for you, and pay. In place of `claim.believes` | `part` `action` `gone` `uses` `manner` |
 | `claim.relieved` | You have said there is nothing wrong | `price` |
 | `claim.waits` | "Come back later"; `stays`: they leave the car | `stays` |
+| `claim.only_car` | They have let go of your hand, and you name another price; `apart`: they stand there until it is in one piece | `apart` |
 | `claim.overnight` | "Can it stay here overnight?"; `apart`: it lies in pieces and has to; `need`: what they need it for before you open again | `stays` `apart` `need` |
 | `also.declines` | Something else, while you are in there. Not today, or not for that | `part` `price` |
 | `proof.convinces` | You have shown them something, and it works | `what` `part` |
@@ -173,9 +186,9 @@ After turning one: `npm run check`, then `node tools/sim/people.ts` with `tellin
 | `shake.insulted` | Your first price was a slap | `price` |
 | `shake.offers` | After every shake, their number | `count` `yours` `theirs` |
 | `shake.not_yet` | You clapped on yours, and they can't live with it | `yours` `theirs` |
-| `shake.deal` | It is agreed; `whose` number it was | `price` `opened` `whose` |
+| `shake.deal` | It is agreed; `whose` number it was; `done`: the work is, too, so nobody says "start" | `price` `opened` `whose` `done` |
 | `shake.leaves` | They let go of your hand and go | `yours` `theirs` |
-| `shake.middle` | Şeref puts his hand on top, after eight shakes | `price` |
+| `shake.middle` | Şeref puts his hand on top, after eight shakes. Clap, or let yours sink with the two on top of it (`give`), and it is his number; hold on, and all three come apart | `price` |
 | `hand.still` | You give it back, and they can still hear it | `what` |
 | `hand.new` | You give it back, and there is something that wasn't there when it came | `what` |
 | `leave.whole` | They want to go, and this still lies on your cloth; `more`: how many other parts do | `part` `more` |
@@ -184,11 +197,12 @@ After turning one: `npm run check`, then `node tools/sim/people.ts` with `tellin
 | `old_part.wrong` | It came out of your box, and they can tell | `part` |
 | `old_part.gone` | You have thrown it away; `again`: like the last one | `part` `again` |
 | `own.hears` | "That was me." `what` it was, or `nothing`; or `failed`: good work that hasn't lasted; `mended`: it is right again already; `here`: their car stands in the shop; `action`: what you had said you would do; `grade`: what is in there instead | `part` `what` `mended` `here` `action` `grade` |
-| `hand.takes` | They take the car, after your sentence `say`; not `found`: you have told them that you don't know what it is; `minds`: that has cost them something | `say` `price` `found` `minds` |
+| `hand.takes` | They take the car, after your sentence `say`; not `found`: you haven't found what it is, said or not; `minds`: that has cost them something; `seen`: they were here and have seen you work on it | `say` `price` `found` `minds` `seen` |
 | `hand.senses` | Gülizar and other noses: something wasn't true just now | `say` |
 | `hand.pays` | They pay; `agreed` before "it'll hold" or "no charge"; `with` fish, labour; `less`: than you had shaken on, and then they say why, always | `price` `agreed` `with` `less` |
 | `comeback.patch_sold_as_new` | Back: you said "good as new", and it was this | `part` `price` `days` `how` `denied` `material` |
-| `comeback.part_not_changed` | Back: what you had promised (`action`) hasn't been done | `part` `price` `days` `how` `denied` `action` |
+| `comeback.part_not_changed` | Back: you had promised a new one, and it is the old one. `action` is always `replace` | `part` `price` `days` `how` `denied` `action` |
+| `comeback.not_done` | Back: you had said you'd set, clean or mend it (`action`), and nobody has | `part` `price` `days` `how` `denied` `action` |
 | `comeback.part_not_needed` | Back: there was nothing wrong with it before | `part` `price` `days` `how` `denied` `action` |
 | `comeback.used_sold_as_new` | Back: the new one isn't new | `part` `price` `days` `how` `denied` `grade` |
 | `comeback.danger_kept_quiet` | Back: you saw it, and you let them drive | `part` `price` `days` `how` `denied` |
@@ -218,6 +232,13 @@ After turning one: `npm run check`, then `node tools/sim/people.ts` with `tellin
 | `street.seref` | Şeref, with the first tea: from last night's talk what you'd most like to know, or least | `story` `from` `whom` `part` `price` `what` `material` `action` `grade` `denied` `thanked` |
 | `street.gift` | In the morning, from somebody who has every reason to | `with` |
 
+**For whoever writes these next.** Plain placeholders in the common voice only: `deal.done_already`, `comeback.not_done`, `answer.now`, `answer.about`, `answer.no { ask: 'what' }`, and the five kinds of `answer.since.what`. Until the voices have their own, they stand in `UNWRITTEN` (`tests/words/cases.ts`). What the voices have already and the facts now separate:
+
+- `comeback.part_not_changed` of Hayri and Fikret has groups for `adjust`, `clean` and `mend`. They belong to `comeback.not_done`.
+- `shake.deal`: whatever says "begin" or "start" needs `done: false`.
+- `hand.takes`: "But your hands are black." and "You've been working on it all this time." need `seen: true`, and Hayri's group for `say: 'free'` needs `found: true`.
+- `answer.since`: "It began {ago}. I was on my way to the post office." fits any `what`; "I know I should have come sooner." doesn't fit `you`.
+
 ## 6. What comes back to you
 
 Whatever leaves your ramp you hear of within three working days, out of somebody's mouth or from the road, and never from the game. All of it is in `people/echo.ts` (when), `people/thanks.ts` (who, how, for what) and `people/hearsay.ts` (what is being said), and its state is `state.echo`.
@@ -225,7 +246,7 @@ Whatever leaves your ramp you hear of within three working days, out of somebody
 - **Thanks** (`echo.thanks`, `thanks.says`, `thanks.through`). How is character: Hayri Bey crosses the street, Fikret hoots, Salih leaves a fish, others say it on their next visit or send a friend, and of everybody there may only be the car that `passes`. `car` is the real one, so let it drive by as it is now. Strangers are gone when the week is over, so their thanks come by post. **`thanks.ts` doesn't know the truth.** It is given what you said, what they paid and what they need, and a test throws if it reads anything else: tape that holds is thanked for like a new part. But nobody thanks you for what they have just come to complain about, or for how quiet it is while something else can be heard (`ails`), and nobody passes on that a car runs like new, Şeref included, on a day on which it stands across the street or in your shop (`drives` in `tally.ts`).
 - **The answer** (`echo.answer`, while `state.echo.here` is somebody). `nod`, and it hurts more on the day it comes out (`comeback.thanked`). `own`, and the jobs get `job.own` about the part they thank you for, or about `slot`: on the visit they are here for, or on the old job if they have only crossed the street. Saying nothing is no lie; after a few minutes they go on.
 - **Hearsay.** Somebody comes in and says what they have heard (`arrive.heard`), each of them once and the same story three people at most: after that they only stand there and watch your hands, and you know why. Şeref has it from the night with the first tea (`street.seref`): one thing, and nothing if nothing was said. If there was bad news about a second car, that comes with the tea of the morning after, and then it's old. After two mornings running with something about you there is one with only tea; what he had for you he still has the next day. The facts are those that were left when it got to them, so a story of the third mouth has no price any more.
-- **You don't know.** Whoever has heard "I don't know yet, leave it with me" (`claim` `later`) and gets the car back for nothing and untouched has been told just that: `hand.takes` with `found: false`, nothing in `truth`, no promise. It costs a little of your hands' name and earns your word some (`unfound` in `tune.ts`), the car goes across the street, and the street has it that you said so.
+- **You don't know.** Whoever gets the car back for nothing and untouched, without anything agreed, has been told just that, whether you had said "I don't know yet, leave it with me" (`claim` `later`) before or not (`notFound`): `hand.takes` with `found: false`, nothing in `truth`, no promise. It costs a little of your hands' name and earns your word some (`unfound` in `tune.ts`), the car goes across the street, and the street has it that you said so.
 - **From across the street.** Whoever's car had stopped dead and was mended there tells you on their next visit what cost most on the bill (`arrive.across`). That needn't be what it was.
 - **They want the same** (`telling.wants`): praise is a story, too (`praise`), and whoever has heard it and knows little about cars asks for the part it was about. Their own car may need something else.
 - **Not a mailbox.** Two things a day, whatever they are, at most one of them somebody who stops to thank you. Nobody interrupts a handshake or a conversation: who crosses does so while your hands are in another car. Only a car that would otherwise never be heard of may drive past as a third. Two silent cars never follow each other if anybody is left who could say something: then they go first, or a friend says it for the one who wouldn't. Whoever has found one thing out doesn't thank you for another. Perihan Hanım never says anything, and never stops saying it either, so her silence tells you nothing.

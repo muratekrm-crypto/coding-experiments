@@ -19,30 +19,44 @@ export type Shop = (by: string) => boolean;
 /** Everything the shop has done to it since they came in. */
 export const workOn = (run: CarRun, job: Job, shop: Shop): LogLine[] => meanwhile(run, job).filter(({ by }) => shop(by));
 
+/** From this share of the whole way on a setting is wrong, unless its kind says something finer. */
+const OFF = 0.12;
+
+/** How far out a part is set, as a share of how far it can be. 0 if nobody would call it wrong. */
+export function offBy(run: CarRun, slot: SlotId): number {
+  const { kind, adjust: at } = run.car.parts[slot]!;
+  const { adjust } = run.kit.kinds[kind]!;
+  // Where a gasket has burnt isn't a setting.
+  if (adjust === undefined || adjust.unit === 'port') return 0;
+  const [far, range] = [Math.abs(at - adjust.right), adjust.high - adjust.low];
+  return far > (adjust.off ?? OFF * range) ? far / range : 0;
+}
+
 /** How bad a part is, 0 if there is no reason to touch it. */
 export function badness(run: CarRun, slot: SlotId): number {
   const own = run.car.parts[slot]!;
-  const { adjust } = run.kit.kinds[own.kind]!;
   const { belt } = run.spec;
-  // Where a gasket has burnt isn't a setting.
-  const off = adjust === undefined || adjust.unit === 'port' ? 0 : Math.abs(own.adjust - adjust.right) / (adjust.high - adjust.low);
+  const off = offBy(run, slot);
   const slack = slot === belt.arm && tension(run) < 0.7 ? 0.5 : 0;
   const loose = (run.plan.bolts.get(slot) ?? []).some((id) => isLoose(run, id)) ? 0.5 : 0;
   return clamp(Math.max(
     own.wear > 0.4 ? own.wear : 0, own.damage > 0.12 ? own.damage : 0, own.dirt > 0.35 ? own.dirt : 0,
-    off > 0.12 ? 0.3 + off : 0, own.patch === null ? 0 : 0.5, own.fitted ? 0 : 1, slack, loose,
+    off > 0 ? 0.3 + off : 0, own.patch === null ? 0 : 0.5, own.fitted ? 0 : 1, slack, loose,
   ));
 }
 
 /** The car as it came. */
 export function asItCame(run: CarRun): Job['before'] {
   const bad: Record<SlotId, Old> = {};
-  for (const [slot, { kind }] of Object.entries(run.car.parts)) {
+  const set: Record<SlotId, number> = {};
+  for (const [slot, { kind, adjust: at }] of Object.entries(run.car.parts)) {
     const much = badness(run, slot);
     if (much > 0) bad[slot] = { kind, bad: much };
+    const { adjust } = run.kit.kinds[kind]!;
+    if (adjust !== undefined && adjust.unit !== 'port' && at !== adjust.right) set[slot] = at;
   }
   return {
-    bad, loose: Object.keys(run.car.bolts).filter((id) => isLoose(run, id)),
+    bad, set, loose: Object.keys(run.car.bolts).filter((id) => isLoose(run, id)),
     missing: Object.keys(run.car.parts).filter((slot) => !run.car.parts[slot]!.fitted),
   };
 }
@@ -112,7 +126,7 @@ const MENDS = /^(part\.(clean|adjust)|bolt\.turn|patch\.put)$/;
  * Which of the parts somebody means have been seen to, the way you had said. Only "a new one" is about this
  * one part and no other: whoever pays for a new plug and gets a new lead has no new plug.
  */
-function seenTo(run: CarRun, slot: SlotId, action: Claim['action'], work: readonly LogLine[]): SlotId[] {
+export function seenTo(run: CarRun, slot: SlotId, action: Claim['action'], work: readonly LogLine[]): SlotId[] {
   const anew = (on: SlotId) => work.some((line) => line.act === 'part.fit' && line.on === on);
   if (action === 'replace') return anew(slot) ? [slot] : [];
   const hands = action === 'clean' ? CLEANS : action === 'adjust' ? SETS : MENDS;

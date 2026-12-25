@@ -4,10 +4,12 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { demirkuyu } from '../../src/content/people/index.ts';
 import { choices, VOICES } from '../../src/content/words/index.ts';
 import type { Action, Grade, LineId } from '../../src/sim/index.ts';
 import { ABOUTS, factsOf, said } from '../words/cases.ts';
 import { LEAD, Scene } from './scene.ts';
+import { CUSTOMERS } from './telling.ts';
 
 const PROMISES: readonly Action[] = ['replace', 'adjust', 'clean', 'mend'];
 
@@ -26,18 +28,28 @@ function paid(who: string, action: Action, { cause = LEAD, grade, seed = 1 }: { 
 /** Doktor Cengiz has a look, and they stand there again. */
 function comesOut(one: Scene): Scene {
   one.do({ type: 'job.look', car: one.car, by: 'cengiz', via: 'mechanic' });
-  while (!one.state.desk.due.some(({ day }) => day <= one.state.clock.day)) one.do({ type: 'clock.sleep' });
+  for (let nights = 0; !one.state.desk.due.some(({ day }) => day <= one.state.clock.day); nights++) {
+    assert.ok(nights < 9, `${one.who} never comes`);
+    one.do({ type: 'clock.sleep' });
+  }
   one.back();
   return one;
 }
 
-test('whoever finds out that nothing was done has the promise in mind', () => {
+test('whoever finds out that nothing was done has the promise in mind, and only a new part can be the old one', () => {
+  let takers = 0;
   for (const action of PROMISES) {
-    for (const who of ['hayri', 'bayram', 'gulizar']) {
-      const one = comesOut(paid(who, action));
-      assert.equal(one.find('comeback.part_not_changed')!.action, action, who);
+    for (const who of CUSTOMERS.filter((id) => demirkuyu.people[id]!.winks !== true && demirkuyu.people[id]!.poker !== true)) {
+      const has = paid(who, action);
+      // Some hear it standing beside it, and don't take it like that.
+      if (has.job.stage !== 'done') continue;
+      takers++;
+      const one = comesOut(has);
+      const [says, never] = action === 'replace' ? ['comeback.part_not_changed', 'comeback.not_done'] as const : ['comeback.not_done', 'comeback.part_not_changed'] as const;
+      assert.deepEqual([one.find(says)?.action, one.find(never)], [action, undefined], `${who}, ${action}`);
     }
   }
+  assert.ok(takers > 20, `only ${takers} have taken it`);
 });
 
 test('whoever finds a copy where you had said new knows that it is one', () => {
@@ -57,7 +69,7 @@ const lines = (line: LineId, fits: (facts: Record<string, unknown>) => boolean):
     choices(said(who, line, facts), about).all.map(({ bubbles }) => `${who}: ${bubbles.join(' ')}`))));
 
 test('no words for an old part and a new one where nobody had promised one', () => {
-  for (const line of ['comeback.part_not_changed', 'comeback.part_not_needed', 'arrive.heard', 'street.seref'] as const) {
+  for (const line of ['comeback.not_done', 'comeback.part_not_needed', 'arrive.heard', 'street.seref'] as const) {
     const all = lines(line, ({ action, what }) => action !== 'replace' && action !== null && (line.startsWith('comeback.') || what === 'unchanged' || what === 'needless'));
     assert.ok(all.length > 0);
     assert.deepEqual(all.filter((say) => /\b(old|new) (one|belt|pads|alternator|water pump|plug lead)|for a new|never got/.test(say)

@@ -12,6 +12,8 @@ export interface Spot extends Mark {
   readonly or?: string;
   /** Can't be seen from in here. Whoever goes there has gone. */
   readonly away?: true;
+  /** At the car in the pit, and nowhere if there is none. */
+  readonly car?: true;
 }
 
 const spot = (x: number, z: number, turn: number, more: Omit<Spot, 'at' | 'turn'> = {}): Spot => ({ at: [x, 0, z], turn, ...more });
@@ -20,7 +22,7 @@ const TABLE = {
   // ---- Sabri Usta's
   stool: MARKS['sabri.stool'],
   /** On his feet, a palm on the wing, across from you. */
-  'his wing': MARKS['sabri.wing'],
+  'his wing': { ...MARKS['sabri.wing'], car: true },
   'his bench': spot(2.35, -2.9, -90),
   /** The iron post that holds up the roof. It brings him the street. */
   post: spot(-2.2, 1.4, 90, { or: 'gate' }),
@@ -31,11 +33,11 @@ const TABLE = {
   spanners: spot(1.9, -5.4, -90),
 
   // ---- For whoever has come
-  'your side': { ...MARKS['owner.wing'], or: 'roof' },
-  roof: spot(-1.25, 0.4, -90, { or: 'gate' }),
-  passenger: spot(1.2, 0.3, 90, { or: 'roof' }),
-  tail: spot(0.9, 2.5, 20, { or: 'gate' }),
-  seat: spot(-0.36, 0.3, 0),
+  'your side': { ...MARKS['owner.wing'], or: 'roof', car: true },
+  roof: spot(-1.25, 0.4, -90, { or: 'gate', car: true }),
+  passenger: spot(1.2, 0.3, 90, { or: 'roof', car: true }),
+  tail: spot(0.9, 2.5, 20, { or: 'gate', car: true }),
+  seat: spot(-0.36, 0.3, 0, { car: true }),
   chair: spot(2.2, 2.3, 60, { or: 'tyres' }),
   tyres: { at: [-2.2, 0, 3.4], turn: -40, or: 'step' },
   step: spot(2.1, 5.2, 150, { room: 2 }),

@@ -241,7 +241,7 @@ export class Visits {
     this.bench.send({ type: 'job.shake', job: job.id, ...move });
     if (move.move === 'clap') return this.say('clap', `Your other hand comes down on top: ${move.on === 'theirs' ? theirs : middle ?? yours}.`, `You clap on ${move.on === 'theirs' ? theirs : middle ?? yours}.`);
     if (move.move === 'let go') return 'You let go of the hand.';
-    if (middle !== null) return 'You pull your hand out from under the other two.';
+    if (middle !== null) return move.move === 'give' ? 'You let yours sink, with the other two on top of it.' : 'You pull your hand out from under the other two.';
     return this.news.me(move.move === 'hold' ? `${yours}.` : `${job.shake.yours}, then.`);
   }
 
@@ -268,11 +268,14 @@ export class Visits {
     const back = this.here ? '' : `${this.back()}\n`;
     // A price was named, and nothing came of it. Now there is none.
     if (job.stage === 'talk' && job.claim !== null) bench.send({ type: 'job.claim', job: job.id, ...(job.claim.action === 'later' ? { slot: null, action: 'nothing' } : { slot: job.claim.slot, action: job.claim.action }), price: 0 });
-    const started = bench.running ? '' : this.hands.start();
-    const heard = this.senses.tell(bench.test<'listen'>({ kind: 'listen', from: 'front' }));
+    // Somebody who has heard that nothing is wrong with it is on their way home already, and gone before an engine has started.
+    const goes = job.homeIn !== undefined;
+    const started = goes || bench.running ? '' : this.hands.start();
+    const heard = goes ? '' : this.senses.tell(bench.test<'listen'>({ kind: 'listen', from: 'front' }));
     bench.book.spot = 'front';
     bench.send({ type: 'job.hand', job: job.id, say: sentence, ...(slot === null ? {} : { slot }) });
-    return `${back}${together(this.say('together', 'You start it together.', 'The two of you stand at the open bonnet.', `${this.name} bends over the engine beside you.`), started, heard)}\n${slot === null ? '' : `You point at ${bench.the(slot)}.\n`}${this.news.me(job.unfound === true ? you.UNFOUND : you.SAY[sentence])}`;
+    const both = goes ? '' : `${together(this.say('together', 'You start it together.', 'The two of you stand at the open bonnet.', `${this.name} bends over the engine beside you.`), started, heard)}\n`;
+    return `${back}${both}${slot === null ? '' : `You point at ${bench.the(slot)}.\n`}${this.news.me(job.unfound === true ? you.UNFOUND : you.SAY[sentence])}`;
   }
 
   /** You have looked, you don't know, and you say so. */

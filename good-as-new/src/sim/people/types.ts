@@ -91,6 +91,8 @@ export interface Character {
   boss?: PersonId;
   /** Somebody else drives it as well, or has a hand in it, so they can't swear to what was done to it. */
   shares?: boolean;
+  /** Can't say when it does that, but what they were doing the day it began. */
+  dates?: true;
   /** What they need the car for, one for each week and then from the beginning. Without any: every day. */
   needs?: readonly Need[];
 
@@ -232,8 +234,8 @@ export interface PeopleContent {
   strangers?: Strangers;
 }
 
-/** What you can ask them. */
-export type Ask = 'when' | 'since' | 'who' | 'smell' | 'did' | 'why';
+/** What you can ask them. `what`: what it does, and what has brought them back. */
+export type Ask = 'what' | 'when' | 'since' | 'who' | 'smell' | 'did' | 'why';
 
 /** What somebody needs their car for. `daily` is the only one that never ends. */
 export type Need = 'daily' | 'wedding' | 'trip' | 'sale';

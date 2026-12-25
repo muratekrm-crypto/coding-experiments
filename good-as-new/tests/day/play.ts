@@ -32,6 +32,8 @@ export interface Habit {
   shows?: boolean;
   /** What is done about a comeback. */
   deal(want: Want, old: Visit, tin: number): Amends;
+  /** Does the work before a price has been named. */
+  first?: boolean;
   /** Says "that was me": to whoever sits there again before they find out, and in the evening to one of those who were sent away. */
   ownsUp?: boolean;
 }
@@ -52,8 +54,22 @@ export interface Played {
   tools: number;
 }
 
+/** Where parts come from, for whoever has neighbours (`tests/trade/hands.ts`). Without them everything is simply there, for what the list says. */
+export interface Supplies {
+  /** Which grade is put on the bill, for whoever pays for this one without having to sit down. */
+  grade(own: Shop, job: Visit, slot: SlotId, pays: Grade): Grade;
+  /** What has to be in the tin for it. Nothing for what lies on the shelf. */
+  costs(own: Shop, slot: SlotId, grade: Grade): number;
+  /** Fetches one, if it can be paid. */
+  fetch(own: Shop, slot: SlotId, grade: Grade, car: CarId): boolean;
+  /** Hands that take what they need from the shelf. */
+  hands(own: Shop, car: CarId, hands: Game): Game;
+  evening(own: Shop): void;
+}
+
 export interface Playing {
   content?: Content;
+  supplies?: Supplies;
   /** Called with everything that happened, right after it did. */
   tell?: (event: GameEvent, game: Game) => void;
   /** Closes the game and opens it again at these moments. */
@@ -74,11 +90,14 @@ interface Life {
   tools: number;
   /** How each job is gone about. */
   ways: Map<number, Habit>;
+  supplies: Supplies | undefined;
 }
 
 const stateOf = ({ own }: Life) => own.game.state;
 
-function costOf({ own: { game: { content } } }: Life, slot: SlotId, grade: Grade = 'original'): number {
+function costOf({ own, supplies }: Life, slot: SlotId, grade: Grade = 'original'): number {
+  if (supplies !== undefined) return supplies.costs(own, slot, grade);
+  const { content } = own.game;
   const { kind } = content.cars['keklik']!.slots[slot]!;
   return content.prices!.kinds[kind]!.part[grade];
 }
@@ -91,7 +110,8 @@ function wayOf({ habit, roll, ways }: Life, { id }: Visit): Habit {
 }
 
 /** You buy it before you fit it. False if there isn't enough in the tin. */
-function buy(life: Life, slot: SlotId, grade: Grade = 'original'): boolean {
+function buy(life: Life, slot: SlotId, car: CarId, grade: Grade = 'original'): boolean {
+  if (life.supplies !== undefined) return life.supplies.fetch(life.own, slot, grade, car);
   const cost = costOf(life, slot, grade);
   if (stateOf(life).money < cost) return false;
   life.own.do({ type: 'money.move', amount: -cost, what: 'part' });
@@ -142,7 +162,8 @@ function claimFor(life: Life, job: Visit, found: readonly Found[]): Verdict {
   // A bottle in the boot. There is nothing wrong with the car, and that is what they hear.
   if (slot === null) return { slot, action, fair: prices!.look };
   // Whoever can't pay for the box from the factory hears that there is a cheaper one.
-  const cheap = GRADES.find((one) => fair(slot, action, one) <= 0.8 * purse) ?? 'used';
+  const pays = GRADES.find((one) => fair(slot, action, one) <= 0.8 * purse) ?? 'used';
+  const cheap = life.supplies?.grade(life.own, job, slot, pays) ?? pays;
   // Nobody who means it puts syrup on a bearing. Unless there is nothing in the tin to buy a new one with.
   const poor = costOf(life, slot, cheap) > stateOf(life).money;
   const does = action === 'replace' && habit.truth && (poor || (habit.work === 'patch' && !BEARINGS.includes(first.id))) ? 'mend' : action;
@@ -186,12 +207,19 @@ function talk(life: Life, job: Visit): void {
   if (habit.ownsUp === true) {
     for (const old of state.jobs.filter((one) => one.who === job.who && isOpenLie(one))) ownUp(life, old);
   }
-  const found = lookOver(at(own, car));
+  const mine = at(own, car);
+  const found = lookOver(life.supplies?.hands(own, car, mine) ?? mine);
   for (const kind of ['key', 'smell', 'dash'] as const) own.do({ type: 'car.test', car, by: 'you', test: { kind } });
   // Whoever bends over a part, sees nothing and wants to sell a new one all the same is taken for a liar.
   const [first] = found;
   if (first?.slot != null && first.shows !== null) own.do({ type: 'car.test', car, by: 'you', test: { kind: first.shows, slot: first.slot } });
   const { fair, action, ...what } = claimFor(life, job, found);
+  // Whoever hears that it is quiet has the better cards.
+  if (habit.first === true) {
+    // Nobody pays for the rest of it.
+    const grade = (slot: SlotId): Grade | undefined => (slot === what.slot ? what.grade : life.supplies?.grade(own, job, slot, 'copy'));
+    for (const one of found) if (one.slot === null || one.action !== 'replace' || buy(life, one.slot, car, grade(one.slot))) one.mend();
+  }
   own.do({ type: 'job.claim', job: id, action, ...what, price: Math.round((fair * habit.opening) / 5) * 5 });
   haggle(life, job);
 }
@@ -242,18 +270,19 @@ function serve(life: Life, job: Visit): void {
   const { own, roll } = life;
   const habit = wayOf(life, job);
   const { car, claim } = job;
-  const hands = fromTheShelf(at(own, car), claim);
+  const mine = at(own, car);
+  const hands = life.supplies?.hands(own, car, mine) ?? fromTheShelf(mine, claim);
   const done = () => jobOn(own.game, car).stage !== 'work';
   const honest = job.owed || habit.work === 'repair';
   if (!habit.truth && !job.owed) own.do({ type: 'job.near', job: job.id, who: job.who, here: false });
 
   // The wrong part first. It is a good part, and it has cost them good money.
-  if (claim?.action === 'replace' && !habit.pads && !lookOver(hands).some(({ slot }) => slot === claim.slot) && buy(life, claim.slot!)) renew(hands, claim.slot!);
+  if (claim?.action === 'replace' && !habit.pads && habit.first !== true && !lookOver(hands).some(({ slot }) => slot === claim.slot) && buy(life, claim.slot!, car)) renew(hands, claim.slot!);
   let holds = false;
   const mend = (all: readonly Found[], really: boolean): void => {
     for (const { slot, action, ...one } of all) {
       const free = slot === null || action !== 'replace';
-      if (free || ((really || (claim?.action === 'replace' && !habit.pads && slot === claim.slot)) && buy(life, slot, slot === claim?.slot ? claim.grade : 'original'))) one.mend();
+      if (free || ((really || (claim?.action === 'replace' && !habit.pads && slot === claim.slot)) && buy(life, slot, car, slot === claim?.slot ? claim.grade : 'original'))) one.mend();
       else {
         one.botch();
         holds = true;
@@ -269,6 +298,8 @@ function serve(life: Life, job: Visit): void {
   }
   if (roll.chance(habit.slips)) forget(life, car, claim?.slot ?? all[0]?.slot ?? null);
 
+  // Whoever has heard that nothing is wrong with it doesn't stay to watch, and the car is out of your hands.
+  if (done()) return;
   start(life, car);
   say(life, job, holds && habit.truth ? 'holds' : 'new');
   if (done()) return;
@@ -300,7 +331,7 @@ function promised(life: Life, job: Visit, hands: Game): void {
   for (const slot of owedBy(life, job)) {
     const since = hands.state.cars['car']!.log.some(({ act, on, by, day }) => act === 'part.fit' && on === slot && by === 'you' && day >= job.opened.day);
     if (!since) {
-      buy(life, slot);
+      buy(life, slot, job.car);
       renew(hands, slot);
     }
   }
@@ -372,15 +403,16 @@ function evening(life: Life): void {
     const angry = stateOf(life).jobs.filter((one) => one.outcome === 'found out' && isOpenLie(one));
     angry.sort((a, b) => a.paid - b.paid).some((old) => ownUp(life, old));
   }
-  if (life.tools < TOOLS && stateOf(life).money >= RESERVE + TOOL) {
+  if (life.supplies !== undefined) life.supplies.evening(own);
+  else if (life.tools < TOOLS && stateOf(life).money >= RESERVE + TOOL) {
     own.do({ type: 'money.move', amount: -TOOL, what: 'tool' });
     life.tools++;
   }
 }
 
-export function play(habit: Habit, seed: number, { content = demirkuyu, tell, reload, until = Infinity, start }: Playing = {}): Played {
+export function play(habit: Habit, seed: number, { content = demirkuyu, supplies, tell, reload, until = Infinity, start }: Playing = {}): Played {
   const heard = shop(seed, createGame(content, seed));
-  const life: Life = { own: heard, habit, roll: stream({ hands: seed }, 'hands'), tools: 0, ways: new Map() };
+  const life: Life = { own: heard, habit, roll: stream({ hands: seed }, 'hands'), tools: 0, ways: new Map(), supplies };
   const listen = (own: Shop): Shop => {
     if (tell === undefined) return own;
     const { drain } = own.game;

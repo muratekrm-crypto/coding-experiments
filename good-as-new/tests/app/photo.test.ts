@@ -41,14 +41,12 @@ describe('the photo on the folder', () => {
   test('it waits for a frame that has really been drawn', () => {
     const { seen, photo } = lab();
     photo.want(1);
-    assert.equal(photo.due(0.5), false);
     photo.frame(0.9, null);
-    assert.equal(photo.due(0.2), true);
     photo.frame(0.2, null);
     assert.equal(seen.drawn.length, 0);
-    assert.equal(photo.due(0), true);
     photo.frame(0, view);
-    assert.deepEqual([seen.drawn.length, photo.due(9)], [1, false]);
+    photo.frame(9, view);
+    assert.equal(seen.drawn.length, 1);
   });
 
   test('it shows the middle of the picture, never squeezed', () => {

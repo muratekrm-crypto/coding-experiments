@@ -133,7 +133,8 @@ describe('two arms', { skip }, () => {
       me.go(names[(i * 7) % names.length]!, 0.08 + 0.4 * ((i * 0.618) % 1));
       r.step(0.02 + 0.5 * ((i * 0.382) % 1));
     }
-    assert.ok(most < 0.075, `${most} m from one frame to the next`);
+    // At the far end of a handle a hand goes further than its ring.
+    assert.ok(most < 0.08, `${most} m from one frame to the next`);
   });
 
   test('a hand that lets go draws back, and the belt takes it along without a jump', async () => {

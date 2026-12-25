@@ -716,6 +716,10 @@ export const fikret: Stock = {
       "No. Today, or I'll take it as it is.",
     ] },
   ],
+  'claim.only_car': [
+    { if: { apart: true }, mood: 'cross', say: ["We've stopped, you and I. Screw her together.", "Don't talk, screw. I'm standing here.", 'Not for ten, not for a hundred. All of her, back in there.'] },
+    { if: { apart: false }, mood: 'cross', say: ["I've gone already. You just haven't seen it yet. #joke", 'No more numbers. The key.', 'Keep that one for the next man.'] },
+  ],
   'claim.waits': [
     { if: { stays: true }, say: [
       "Keep it, I'll be at Şeref's, and if a fare asks, I'm coming.",

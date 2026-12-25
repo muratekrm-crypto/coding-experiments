@@ -149,6 +149,7 @@ export const slice: Plan = {
       on: 1, room: 2, scenes: ['first light', 'the rod'],
       visits: [{ id: 'day 1, 1', ...hayri('morning', WRONG.slackBelt, 3, { sure: true }) }, { id: 'day 1, 2', ...fikret('noon', WRONG.crackedLead, 2, { sure: true }) }],
     },
+    // One of them has something to say about last week, and whoever comes last is the bride (docs/tasks/1.29f.md).
     { on: 8, room: 2, scenes: ['cloudburst'], visits: [] },
   ],
 };

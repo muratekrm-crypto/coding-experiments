@@ -5,11 +5,14 @@ import type { Saying } from '../people/tell.ts';
 import { TUNE } from '../people/tune.ts';
 import type { PersonId } from '../people/types.ts';
 import { complain, grumble, owe } from './amends.ts';
-import { costOf } from './bill.ts';
+import { costOf, lineFor } from './bill.ts';
 import { agree } from './deal.ts';
+import { leftAt } from './harm.ts';
 import { carOf, driverOf, isOwner, isShop, jobOf, kindOf, said, trustOf, who } from './inside.ts';
 import type { Here, JobCommand } from './inside.ts';
-import { asItCame } from './truth.ts';
+import type { CarRun } from '../car/run.ts';
+import { onsetOf } from './onset.ts';
+import { asItCame, open as unsettled } from './truth.ts';
 import type { Job } from './types.ts';
 import { fairPrice } from './worth.ts';
 
@@ -78,14 +81,30 @@ function sinceWhen(days: readonly number[], had: number | undefined, today: numb
 export function ask(game: Here, { job: id, ask: what }: On<'job.ask'>): void {
   const job = jobOf(game, id);
   if (job.stage === 'done') throw new Error(`Job ${id} is over`);
-  if (job.asked.length >= QUESTIONS) throw new Error('They have answered enough');
+  // What it does they say as often as you like.
+  if (what !== 'what' && job.asked.filter((one) => one !== 'what').length >= QUESTIONS) throw new Error('They have answered enough');
   const run = carOf(game, job)!;
   job.asked.push(what);
   game.emit({ type: 'job.asked', job: id, ask: what, minutes: TUNE.minutes.ask });
+  const about = what === 'what' ? cameAbout(game, job, run) : null;
+  if (about !== null) speak(game, job.who, about, id);
   speak(game, job.who, answer(who(game, job.who), what, {
-    signs: job.signs, since: job.since, car: run.car, spec: run.spec, opened: job.opened,
+    signs: job.signs, since: job.since, what: () => onsetOf(game, job, run), roll: game.rng('asked'), car: run.car, spec: run.spec, opened: job.opened,
     word: trustOf(game, job.who).word, owner: isOwner(game, job),
   }), id);
+}
+
+/** What has brought them back, or what they would still like to have a word about. Never only in how they say the rest. */
+function cameAbout(game: Here, job: Job, run: CarRun): Saying | null {
+  const { state } = game;
+  const old = job.back !== null ? jobOf(game, job.back)
+    : state.jobs.findLast((one) => one.who === job.who && one.id !== job.id && unsettled(one).some(({ what }) => what === 'dear'));
+  if (old === undefined) return null;
+  const { about, slot } = job.came ?? { about: job.back === null ? 'dear' as const : 'asked' as const, slot: old.claim?.slot ?? null };
+  return { line: 'answer.about', facts: {
+    about, part: kindOf(run, slot), action: (lineFor(old, slot) ?? old.claim)?.action ?? null, say: old.said?.say ?? null,
+    days: Math.max(1, state.clock.day - leftAt(old)!.day), denied: old.denied === true,
+  } };
 }
 
 export function tea(game: Here, { job: id }: On<'job.tea'>): void {

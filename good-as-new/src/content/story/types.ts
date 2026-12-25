@@ -3,7 +3,7 @@
  * where, and which thing in the world lets it go on. How to write one is in docs/story.md; what plays
  * them is `src/story/`.
  */
-import type { GameEvent, PersonId } from '../../sim/index.ts';
+import type { GameEvent, MaterialId, PersonId } from '../../sim/index.ts';
 import type { LineId, Sentence } from '../../sim/people/lines.ts';
 import type { SceneId, Weather } from '../words/index.ts';
 import type { ActId } from './acts.ts';
@@ -48,7 +48,9 @@ export type StageEvent =
   | { type: 'went'; who: PersonId }
   | { type: 'back'; who: PersonId }
   /** Weeks go by, and somebody you know with them: how that looks from in here. */
-  | { type: 'passes'; who: PersonId; how: 'limps' | 'towed' | 'pushed' | 'stands' };
+  | { type: 'passes'; who: PersonId; how: 'limps' | 'towed' | 'pushed' | 'stands' }
+  /** The clock has gone on by so many hours at once. It is this late now. */
+  | { type: 'hours'; passed: number; hour: number };
 
 export type StoryEvent = Exclude<GameEvent, { type: Hidden }> | YouEvent | StageEvent;
 export type EventName = StoryEvent['type'];
@@ -66,7 +68,7 @@ type Shape<E> = { readonly [K in Exclude<keyof E, 'type'>]?: Wanted<E[K]> };
 export type On = { [T in EventName]: { readonly on: T; readonly is?: Shape<Extract<StoryEvent, { type: T }>> } }[EventName];
 
 /** One of the four things you can say, over tape or not; more than the street takes; and what you do afterwards. */
-export type Deed = Sentence | 'tape' | 'new over tape' | 'dear' | 'own' | 'denied' | 'settled' | 'left';
+export type Deed = Sentence | 'tape' | 'new over tape' | 'dear' | 'own' | 'denied' | 'settled' | 'left' | 'unfound';
 
 /** `wait`: not long enough to say. `eased`: it did something, somebody saw to it, and now it doesn't any more. */
 export type Heard = 'none' | 'wait' | 'quiet' | 'chirps' | 'squeals' | 'whines' | 'limps' | 'eased';
@@ -97,6 +99,13 @@ export interface Facts {
   owner: PersonId | '';
   /** Can see your hands. */
   near: boolean;
+  /** Their car stays here tonight, and they have gone home without it. */
+  stays: boolean;
+  /** They want nothing more from you than their car, and stand there until it can go. */
+  only: boolean;
+  /** Whose car won't go by itself: it came that way and nobody has got it to run, or the last turn of the key brought nothing. */
+  towed: readonly PersonId[];
+  pushed: readonly PersonId[];
   back: boolean;
   tea: boolean;
   /** What whoever has come about your work has in their hand. */
@@ -114,6 +123,8 @@ export interface Facts {
   today: readonly Deed[];
   /** Parts that lie about instead of being in there. */
   cloth: number;
+  /** What you have mended something with today that wasn't made for it, and what whoever is back has brought back of it. */
+  stuff: readonly MaterialId[];
 
   engine: boolean;
   /** Seconds it has been running. */
@@ -130,9 +141,15 @@ export interface Facts {
   last: Heard;
   /** It has made a noise in this visit, somebody has had their hands in there, and now it doesn't. */
   relief: boolean;
+  /** You have done something to it since it last ran. */
+  worked: boolean;
 
   /** Where you are, as far as anybody looks. */
   you: 'engine' | 'wheel' | 'under' | 'bench' | 'door' | 'out' | 'chair' | 'office';
+  /** You have listened through the long rod, so nobody has to tell you that there is one. */
+  rod: boolean;
+  /** Places somebody stands or sits in. */
+  taken: readonly SpotId[];
   /** Seconds you haven't touched anything. */
   idle: number;
   /** Seconds nobody has opened their mouth. */
@@ -159,8 +176,8 @@ export type Cond =
   | { readonly here: Who }
   /** Whom this scene is about happens to be this one. */
   | { readonly role: Role; readonly of: PersonId | readonly PersonId[] }
-  /** This scene, or this act, has been played: ever, or within the last so many seconds. */
-  | { readonly played: string; readonly within?: number };
+  /** This scene, or this act, has been played: ever, within the last so many seconds, today, or on the last day you worked. */
+  | { readonly played: string; readonly within?: number; readonly day?: 'today' | 'before' };
 
 /** One row of the stock, or the first of several that is still fresh. A moment, never a sentence. */
 export type Says = SceneId | readonly SceneId[];

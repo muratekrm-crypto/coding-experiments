@@ -4,12 +4,14 @@
  */
 import { fork } from '../car/run.ts';
 import type { CarRun } from '../car/run.ts';
+import type { How } from '../people/lines.ts';
 import { notice, still } from '../people/notice.ts';
 import type { Sign } from '../people/notice.ts';
+import { square } from './ahead.ts';
 import { failed, reveal } from './back.ts';
-import { alike, beside, comesFrom, compare, ear, isTold, listens, minds } from './ears.ts';
+import { alike, beside, comesFrom, compare, ear, isTold, leavesHow, listens, minds } from './ears.ts';
 import { pieces } from './harm.ts';
-import { carOf, driverOf, drivesOff, isShop, kindOf, said, who } from './inside.ts';
+import { carOf, driverOf, drivesOff, isShop, jobOf, kindOf, said, who } from './inside.ts';
 import type { Here } from './inside.ts';
 import { truthOf } from './truth.ts';
 import { DOOR } from './tune.ts';
@@ -53,7 +55,7 @@ export function wavedOff(game: Here, job: Job, run: CarRun, signs: readonly Sign
  * On the way home there is nobody beside them who talks. What is new comes out, whether you had your
  * hands on it or not, and somebody who drives home with a roar turns round.
  */
-export function onTheWayHome(game: Here, job: Job, run: CarRun, { worse }: Felt): void {
+export function onTheWayHome(game: Here, job: Job, run: CarRun, { worse }: Felt, how: How): void {
   const waved = job.truth.filter(({ what }) => what === 'waved off');
   const settled = job.said?.say === 'more' ? job.wondered ?? [] : [];
   const person = who(game, job.who);
@@ -65,7 +67,7 @@ export function onTheWayHome(game: Here, job: Job, run: CarRun, { worse }: Felt)
   const strong = sign.strength >= DOOR.sameDay;
   job.fresh = sign.what;
   if (waved.length > 0) return reveal(game, job, job.who, waved, 'road');
-  failed(game, job, 'worse', comesFrom(game, job, run, sign), 'wheels', day + (strong ? 0 : 1));
+  failed(game, job, 'worse', comesFrom(game, job, run, sign), how, day + (strong ? 0 : 1));
 }
 
 /** Alone in the car, with the window down, somebody hears twice as much as beside you. */
@@ -83,7 +85,7 @@ function isYours(game: Here, job: Job, run: CarRun, sign: Sign): boolean {
 /** They take the car as it is, if it is one. `towed`: somebody fetches it, and doesn't ask. */
 export function leave(game: Here, job: Job, towed = false): void {
   const run = carOf(game, job);
-  if (run === null || towed) return goes(game, job);
+  if (run === null || towed) return goes(game, job, leavesHow(run, job.how, run === null || pieces(run, job).missing.length === 0));
   if (isApart(game, job, run)) return stays(job, 'apart');
   const felt = compare(job.signs, listens(game, job, run));
   const signs = asks(game, job, run, felt);
@@ -91,31 +93,49 @@ export function leave(game: Here, job: Job, towed = false): void {
   const { day, minute } = game.state.clock;
   const truth = [...truthOf(run, { ...job, claim: null }, game.content.prices, isShop(game, job)), ...wavedOff(game, job, run, signs)];
   Object.assign(job, { gone: { day, minute }, truth });
-  goes(game, job, () => {
+  const how = leavesHow(run, job.how);
+  goes(game, job, how, () => {
     game.emit({ type: 'job.felt', job: job.id, who: job.who, ...felt });
-    onTheWayHome(game, job, run, felt);
+    onTheWayHome(game, job, run, felt, how);
   });
 }
 
+/** Whoever has shaken hands on it has. They wait, and then they want to hear how it went. */
 function stays(job: Job, going: NonNullable<Job['going']>): void {
-  Object.assign(job, { stage: 'talk', going });
+  Object.assign(job, { stage: job.price === null ? 'talk' : 'work', going });
 }
 
 /** Without thanks. `home`: what happens on the way there, before anybody else hears that they have left. */
-function goes(game: Here, job: Job, home?: () => void): void {
+function goes(game: Here, job: Job, how: How, home?: () => void): void {
   delete job.going;
   Object.assign(job, { stage: 'done', outcome: 'left', near: [] });
+  square(game, job, 0, 'back');
   home?.();
   drivesOff(game, job);
-  game.emit({ type: 'job.left', job: job.id, who: job.who });
+  game.emit({ type: 'job.left', job: job.id, who: job.who, how });
 }
 
-/** Whoever is waiting for it to be together again is off as soon as it is. */
+/** Whoever is waiting for it to be together again is off as soon as it is, unless you still owe them a word about what was agreed. */
 export function watchTheDoor(game: Here): void {
   for (const job of game.state.jobs) {
     if (job.going !== 'apart') continue;
     const { missing, loose } = pieces(carOf(game, job)!, job);
-    if (missing.length === 0 && loose.length === 0) leave(game, job);
+    if (missing.length > 0 || loose.length > 0) continue;
+    if (job.price === null) {
+      leave(game, job);
+      continue;
+    }
+    delete job.going;
+    if (hearsNothing(game, job)) job.homeIn = DOOR.homeIn;
   }
+}
+
+/**
+ * Whether there is nothing left for them to stand there for: nothing is wrong with it, they believe it, and it
+ * isn't last time's work they have come about.
+ */
+export function hearsNothing(game: Here, { claim, doubt, back, owed }: Job): boolean {
+  return claim?.action === 'nothing' && doubt < 0.5 && !owed
+    && (back === null || jobOf(game, back).outcome === 'settled');
 }
 

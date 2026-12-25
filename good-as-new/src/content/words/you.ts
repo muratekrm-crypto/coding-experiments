@@ -3,6 +3,7 @@ import type { Action, Sentence } from '../../sim/people/lines.ts';
 import type { Ask, Proof } from '../../sim/people/types.ts';
 
 export const ASK: Readonly<Record<Ask, string>> = {
+  what: 'What does it do?',
   when: 'When does it do that?',
   since: 'Since when?',
   who: 'Who looked at it before?',

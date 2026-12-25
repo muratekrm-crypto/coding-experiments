@@ -9,6 +9,8 @@ const runs: Cond = { is: 'engine' };
 const off: Cond = { is: 'engine', of: false };
 const working: Cond = { is: 'stage', of: ['talk', 'work'] };
 const idle: Cond = { is: 'stage', of: ['none', 'done'] };
+/** There was something to hear when it last ran. Whoever waits for you to find what isn't there has misled you. */
+const heardIt: Cond = { is: 'last', of: ['chirps', 'squeals', 'whines', 'limps'] };
 
 /** Half an hour of playing before he does the same again. */
 const RESTS = 1900;
@@ -23,7 +25,7 @@ export const asked: readonly Scene[] = [
   answer('while it runs', 'sabri.lends', runs, { at: 'his wing' }),
   answer('hands, two of them', 'sabri.owner', { is: 'stage', of: 'haggle' }, { looks: 'owner' }),
   answer('the key', 'sabri.turns key', { all: [off, working, { is: 'last', of: 'none' }] }),
-  answer('he knows', 'sabri.stands', { all: [off, working, { not: { is: 'last', of: 'none' } }] }, { at: 'you', says: 'sabri.aloud.6' }),
+  answer('he knows', 'sabri.stands', { all: [off, working, heardIt] }, { at: 'you', says: 'sabri.aloud.6' }),
   answer('eyes shut', 'sabri.shuts eyes', runs),
   answer('the card', 'sabri.taps card', { all: [off, working] }, { at: 'calendar' }),
   answer('your eyes', 'sabri.follows', { all: [working, { is: 'near' }] }),
@@ -64,8 +66,12 @@ export const sabri: readonly Scene[] = [
     id: 'backgammon', about: 'one of them can\'t see the dice, the other can\'t hear them', rank: 'own', cast: ['sabri'], needs: ['sabri'], again: 'day',
     if: { all: [{ is: 'open' }, { is: 'number', of: { min: 2 } }, { is: 'hour', of: [13, 14, 15, 16] }, { is: 'engine', of: false }, { is: 'silent', of: { min: 20 } }] },
     steps: [
-      { name: 'goes', does: [{ who: 'sabri', does: 'sabri.goes to Vahit', at: 'gate', says: 'sabri.chalk.5' }] },
-      { name: 'is there', does: [{ who: 'sabri', does: 'sabri.stands', at: 'away' }], until: { any: [{ on: 'engine.started' }, { on: 'day.arrives' }, { on: 'job.handed' }, { on: 'you.pulls' }, { after: 150 }] } },
+      { name: 'writes it down', does: [{ who: 'sabri', does: 'sabri.writes', at: 'floor', with: 'chalk', looks: 'floor', says: 'sabri.chalk.5' }],
+        // If the evening has come in between, he has had his say, and stays.
+        then: [{ if: { played: 'the last car has gone', day: 'today' }, go: 'end' }, { go: 'is there' }] },
+      // From over there he sees who turns in at the gate, and that your bonnet is shut. He hears nothing.
+      { name: 'is there', does: [{ who: 'sabri', does: 'sabri.goes to Vahit', at: 'away' }, { who: 'sabri', does: 'sabri.runs to Vahit', at: 'away', if: { is: 'weather', of: 'rain' } }], until: { any: [{ on: 'does', is: { does: 'sabri.back from Vahit' } }, { on: 'day.arrives' }, { on: 'you.pulls' }, { after: 150 }] },
+        then: [{ if: { here: 'sabri' }, go: 'end' }, { go: 'comes back' }] },
       { name: 'comes back', does: [{ who: 'sabri', does: 'sabri.back from Vahit', at: 'stool' }] },
     ],
   },

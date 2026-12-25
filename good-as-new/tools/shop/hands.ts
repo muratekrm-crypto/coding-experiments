@@ -44,6 +44,8 @@ export class Hands {
   blocked({ on, why, stops }: Blocked): string {
     const { bench } = this;
     const slots = bench.spec.slots[on] !== undefined;
+    // It may as well be a tool or a tape: neither has a place on the car.
+    if (why === 'none') return slots ? this.say('gone', `${cap(bench.the(on))} isn't here any more.`, `You look for ${bench.the(on)}. It isn't here.`) : `There is no ${on} left.`;
     // Whatever hides one nut hides its neighbours.
     const what = slots ? bench.the(on) : why === 'covered' ? list(bench.boltList(bench.bolts(bench.spec.bolts[on]!.slot))) : bench.bolt(on);
     const them = list(stops.map((one) => (bench.spec.slots[one] === undefined ? bench.bolt(one) : bench.the(one))));

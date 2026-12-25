@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { demirkuyu } from '../../src/content/people/index.ts';
-import { loadGame } from '../../src/sim/index.ts';
+import { loadGame, VERSION } from '../../src/sim/index.ts';
 import type { SlotId } from '../../src/sim/index.ts';
 import { stanceOf } from '../../src/sim/job/worth.ts';
 import { compare } from '../../src/sim/job/ears.ts';
@@ -156,7 +156,9 @@ test('there is a cup of tea to be earned from somebody poor, and honestly', () =
 
 test('a game from before all this opens in the middle of the work, and goes on', () => {
   // Kept with the rules of before: tape nobody has found, somebody on the way back about it, and a car on the ramp.
-  const game = loadGame(demirkuyu, gunzipSync(readFileSync(new URL('../save/old/door.json.gz', import.meta.url))).toString());
+  const kept = JSON.parse(gunzipSync(readFileSync(new URL('../save/old/door.json.gz', import.meta.url))).toString()) as object;
+  // From one version to the next `src/app/save.ts` leads; nothing on that way is about people.
+  const game = loadGame(demirkuyu, JSON.stringify({ ...kept, v: VERSION }));
   const own = shop(1, game);
   const [tape, , here] = game.state.jobs;
   assert.deepEqual([here!.stage, tape!.truth.map(({ what }) => what)], ['work', ['patch']]);

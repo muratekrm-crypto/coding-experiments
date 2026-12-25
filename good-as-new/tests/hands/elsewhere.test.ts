@@ -204,23 +204,27 @@ describe('hands that are somewhere else', { skip }, () => {
     assert.ok(Math.min(...before) > 0.35);
     const mask = bay.cloth.geometry.getAttribute('mask');
     const black = () => Array.from({ length: mask.count }, (_, i) => mask.getW(i)).reduce((sum, one) => sum + one, 0);
-    const [clean, home] = [black(), bay.cloth.position.clone()];
+    const lies = () => [...bay.cloth.geometry.getAttribute('position').array];
+    const [clean, home] = [black(), lies()];
 
     const at = r.seen(bay.cloth.position.clone().setY(0.83));
     r.moveTo(at.x, at.y, 0.4);
     r.step(0.3);
     assert.ok(r.hands.wipes(r.player.pointer.ray()));
     r.hands.touch(r.hands.under(r.player.pointer.ray()));
-    let took = 0;
+    let [took, goes, folds] = [0, 0, 0];
     while (!work.notes.some(({ what }) => what === 'wiped') && took < 5) {
       r.step(FRAME);
       took += FRAME;
+      for (const [i, now] of lies().entries()) if (i % 3 === 1) folds = Math.max(folds, now - home[i]!);
+      else goes = Math.max(goes, Math.abs(now - home[i]!));
     }
+    assert.ok(goes > 0.015 && folds > 0.002, `under the hand the cloth goes along (${goes}) and throws folds (${folds})`);
     r.step(0.6);
     assert.ok(took > 0.8 && took + 0.6 < 3, `${took.toFixed(1)} s`);
     wears.forEach((wear, i) => assert.ok(dirt(wear) < before[i]! * 0.1, 'both are clean again'));
     assert.ok(black() > clean + 1, 'and the cloth is not');
-    assert.deepEqual(bay.cloth.position.toArray(), home.toArray(), 'which lies where it was');
+    assert.deepEqual(lies(), home, 'which lies where it was');
     belting.alternator.place = 'cloth';
     assert.equal(r.hands.wipes(r.player.pointer.ray()), false, 'not while something lies on it');
   });

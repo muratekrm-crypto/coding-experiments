@@ -98,7 +98,10 @@ export interface Kept {
 
 /** `MIGRATIONS[1]` turns a save of version 1 into one of version 2. They run one after the other. */
 export type Migrations = Readonly<Record<number, (kept: Kept) => void>>;
-export const MIGRATIONS: Migrations = {};
+export const MIGRATIONS: Migrations = {
+  /** The shop has a shelf now, and the street its counters. Whatever a save doesn't know yet begins like in a new game (`resume` in `src/sim/game.ts`), and what is in the cars stays there. */
+  1: () => {},
+};
 
 export interface SavesOptions {
   /** The state of the running game as JSON, or null if there is none. */
@@ -110,6 +113,8 @@ export interface SavesOptions {
   migrations?: Migrations;
   /** Best first. Memory comes after all of them by itself. */
   places?: readonly Place[];
+  /** Games that can't open each other's saves have drawers of different names. */
+  drawer?: string;
   /** The shortest time between two autosaves, and how long a place that didn't answer is left alone. In ms. */
   every?: number;
   rest?: number;
@@ -143,7 +148,6 @@ const CELLS = ['a', 'b', 'c', 'd'] as const;
 /** What to tell first if every place failed for another reason: what the player can do most about. */
 const GRAVITY: readonly Fault[] = ['full', 'slow', 'broken', 'blocked'];
 
-const keysOf = (slot: Slot) => CELLS.map((cell) => `${slot}/${cell}`);
 const byAge = (a: Cell, b: Cell) => b.head!.at - a.head!.at;
 const plain = (cell: Cell) => cell.is === 'whole' && !cell.shut;
 
@@ -161,6 +165,7 @@ export class Saves {
   readonly #version: number;
   readonly #migrations: Migrations;
   readonly #places: readonly Place[];
+  readonly #drawer: string;
   readonly #memory = new Memory();
   readonly #every: number;
   readonly #rest: number;
@@ -187,10 +192,15 @@ export class Saves {
   /** What was in the last autosave that is safe, so that closing a hidden page doesn't write it again. */
   #safe = '';
 
+  #keys(slot: Slot): string[] {
+    return CELLS.map((cell) => `${this.#drawer}${slot}/${cell}`);
+  }
+
   constructor(options: SavesOptions) {
     this.#game = options;
     this.#version = options.version ?? VERSION;
     this.#migrations = options.migrations ?? MIGRATIONS;
+    this.#drawer = options.drawer === undefined ? '' : `${options.drawer}/`;
     this.#places = options.places ?? [new Database(), new SmallStore()];
     this.#every = options.every ?? 5000;
     this.#rest = options.rest ?? 30_000;
@@ -311,7 +321,7 @@ export class Saves {
       let stuck: Fault | null = null;
       for (const place of [...this.#places, this.#memory]) {
         try {
-          await place.remove(keysOf(slot));
+          await place.remove(this.#keys(slot));
         } catch (error) {
           // Where nobody lets us in there is nothing to take away.
           if (faultOf(error) !== 'blocked') stuck = faultOf(error);
@@ -543,7 +553,7 @@ export class Saves {
     const small = this.#places.find((place) => place instanceof SmallStore);
     if (small instanceof SmallStore) {
       try {
-        const aim = this.#aim(this.#sort(small, 'auto', small.readNow(keysOf('auto'))), head);
+        const aim = this.#aim(this.#sort(small, 'auto', small.readNow(this.#keys('auto'))), head);
         if (aim !== null) {
           small.writeNow(aim.cell.key, seal(aim.head, draft.body));
           head = aim.head;
@@ -561,7 +571,7 @@ export class Saves {
   // -------------------------------------------------------------------------------------------
 
   #sort(place: Place, slot: Slot, texts: readonly (string | null)[]): Cell[] {
-    return keysOf(slot).map((key, i) => {
+    return this.#keys(slot).map((key, i) => {
       const text = texts[i] ?? null;
       const cell: Cell = { slot, key, place, is: 'missing', head: null, body: '', size: text?.length ?? 0, shut: false };
       if (text === null) return cell;
@@ -577,14 +587,14 @@ export class Saves {
   }
 
   async #cells(place: Place, slot: Slot): Promise<Cell[]> {
-    return this.#sort(place, slot, await place.read(keysOf(slot)));
+    return this.#sort(place, slot, await place.read(this.#keys(slot)));
   }
 
   /** All cells of these slots, wherever they are, and what kept us from seeing more. */
   async #gather(slots: readonly Slot[]): Promise<{ cells: Cell[]; fault: Fault | null }> {
     const cells: Cell[] = [];
     let fault: Fault | null = null;
-    const keys = slots.flatMap(keysOf);
+    const keys = slots.flatMap((slot) => this.#keys(slot));
     for (const place of [...this.#places, this.#memory]) {
       try {
         const texts = await place.read(keys);

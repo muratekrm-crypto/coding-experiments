@@ -32,6 +32,8 @@ export interface Shake {
     cost?: number | undefined;
     /** The most they would pay, and what they have on them. */
     limit: number;
+    /** You have done it already. The most they would have paid otherwise, what they could have lived with by now, and whether that was ever your number. */
+    before?: { limit: number; lives: number; ready: boolean };
     purse: number;
     lives: number;
     patience: number;
@@ -67,6 +69,8 @@ export interface Stance {
   /** What they think it is worth. */
   worth: number;
   limit: number;
+  /** What the limit was before they saw that it is done already. */
+  before?: number | undefined;
   purse: number;
   patience: number;
   bluff: number;
@@ -79,14 +83,15 @@ export const insults = (who: Character, price: number, { worth }: Stance): boole
 
 /** They take your hand and say their first number. */
 export function takeHand(who: Character, price: number, stance: Stance): Shake {
-  const { fair, cost = 0, limit, purse, patience, bluff, doubts } = stance;
+  const { fair, cost = 0, limit, before, purse, patience, bluff, doubts } = stance;
   const { starts, offers } = playOf(who);
   const lives = limit * starts;
   const shake: Shake = {
     count: 1, yours: price, theirs: Math.min(price, round(lives * offers * (1 - bluff))), opened: price, middle: null,
     tells: { grip: 'firm', brows: 'level', shoulders: 'level', feet: 'you' }, end: 'none', price: 0,
-    hidden: { fair, cost, limit, purse, lives, patience, bluff, doubts },
+    hidden: { fair, cost, limit, purse, lives, patience, bluff, doubts, ...(before === undefined ? {} : { before: { limit: before, lives: before * starts, ready: false } }) },
   };
+  wouldHave(who, shake);
   if (shake.theirs >= price) close(shake, price);
   else shake.tells = tellsOf(who, shake);
   return shake;
@@ -98,8 +103,19 @@ function close(shake: Shake, price: number): void {
 }
 
 /** Whether they could shake on this number. */
-function acceptable(who: Character, { opened, hidden }: Shake, price: number): boolean {
-  return price <= hidden.lives && price <= opened * (1 - playOf(who).beaten);
+function acceptable(who: Character, { opened, hidden }: Shake, price: number, lives = hidden.lives): boolean {
+  return price <= lives && price <= opened * (1 - playOf(who).beaten);
+}
+
+/** Remembers whether they would have shaken on your number by now, if it hadn't been done already. */
+function wouldHave(who: Character, shake: Shake): void {
+  const { hidden: { before }, yours } = shake;
+  if (before !== undefined) before.ready ||= acceptable(who, shake, yours, round(before.lives));
+}
+
+/** Up they come, a share of the way to the most they would pay. */
+function climb({ hidden }: Shake, share: number): void {
+  for (const one of hidden.before === undefined ? [hidden] : [hidden, hidden.before]) one.lives += (one.limit - one.lives) * share;
 }
 
 /** One more shake. What came of it is in `shake`. */
@@ -118,12 +134,12 @@ export function pump(who: Character, shake: Shake, act: Move): void {
     if (acceptable(who, shake, shake.yours)) return close(shake, shake.yours);
     hidden.patience -= refused;
   } else if (act.move === 'hold') {
-    hidden.lives += (hidden.limit - hidden.lives) * play.hold;
+    climb(shake, play.hold);
     // Pumping away at a price from another world tires twice as fast.
-    hidden.patience -= play.holding * (shake.yours > 1.5 * hidden.limit ? 2 : 1);
+    hidden.patience -= play.holding * (shake.yours > 1.5 * (hidden.before ?? hidden).limit ? 2 : 1);
   } else {
     shake.yours = Math.min(shake.yours, round(shake.yours * (1 - step)));
-    hidden.lives += (hidden.limit - hidden.lives) * play.give;
+    climb(shake, play.give);
     hidden.patience -= play.giving;
   }
   answer(who, shake);
@@ -134,9 +150,11 @@ export function showThem(who: Character, shake: Shake, strength: number): void {
   if (shake.end !== 'none' || shake.middle !== null) throw new Error('Too late to show anything');
   const { hidden } = shake;
   shake.count++;
-  const was = hidden.limit;
-  hidden.limit = Math.min(hidden.purse, was * (1 + shows * strength));
-  hidden.lives = Math.min(hidden.limit, hidden.lives * (hidden.limit / was) + Math.max(0, strength) * 0.5 * (hidden.limit - hidden.lives));
+  for (const one of hidden.before === undefined ? [hidden] : [hidden, hidden.before]) {
+    const was = one.limit;
+    one.limit = Math.min(hidden.purse, was * (1 + shows * strength));
+    one.lives = Math.min(one.limit, one.lives * (one.limit / was) + Math.max(0, strength) * 0.5 * (one.limit - one.lives));
+  }
   hidden.patience -= strength > 0 ? 0.3 : 1.5;
   if (strength < 0) hidden.doubts = true;
   else if (strength > 0.4) hidden.doubts = false;
@@ -145,8 +163,13 @@ export function showThem(who: Character, shake: Shake, strength: number): void {
 
 function answer(who: Character, shake: Shake): void {
   const { hidden } = shake;
+  wouldHave(who, shake);
   if (hidden.patience <= 0) {
-    shake.end = 'off';
+    // It is done, and they owe you something for it. Whoever would have shaken on that number before doesn't
+    // run away from it now. They have said their last one, that's all.
+    if (hidden.before?.ready !== true) shake.end = 'off';
+    else if (shake.theirs >= shake.yours) close(shake, shake.yours);
+    else shake.tells = tellsOf(who, shake);
     return;
   }
   // Their number trots behind what they could live with, and never quite catches up.
@@ -159,20 +182,22 @@ function answer(who: Character, shake: Shake): void {
 
 /**
  * "Let's find the middle." He knows what is fair, so shouting louder doesn't move him. And nobody has
- * ever heard of a middle that lies outside, or that has you paying for the part yourself.
+ * ever heard of a middle that lies outside, or that has you paying for the part yourself. What was done
+ * first is no business of his.
  */
 function callSeref(shake: Shake): void {
-  const { yours, theirs, hidden: { fair, cost = 0, limit, purse } } = shake;
+  const { yours, theirs, hidden: { fair, cost = 0, limit, before, purse } } = shake;
   const least = Math.max(theirs, yours > cost ? cost : 0);
   // They haven't got that much on them, and he knows it.
   if (least > purse) return;
   const between = clamp((yours + theirs) / 2, fair * (1 - seref), fair * (1 + seref));
-  shake.middle = clamp(round(clamp(between, least, Math.max(least, limit))), least, yours);
+  shake.middle = clamp(round(clamp(between, least, Math.max(least, before?.limit ?? limit))), least, yours);
 }
 
-/** Clap, and it is his number, unless you'd rather take theirs. Anything else, and three hands come apart. */
+/** Clap, or let yours sink with the two on top of it, and it is his number, unless you'd rather take theirs. Hold on to yours, and three hands come apart. */
 function answerSeref(shake: Shake, act: Move): void {
-  if (act.move === 'clap') close(shake, act.on === 'theirs' ? shake.theirs : shake.middle!);
+  if (act.move === 'clap' && act.on === 'theirs') close(shake, shake.theirs);
+  else if (act.move === 'clap' || act.move === 'give') close(shake, shake.middle!);
   else shake.end = 'off';
 }
 

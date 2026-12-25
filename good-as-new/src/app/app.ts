@@ -1,9 +1,9 @@
 /**
  * The frame the whole game lives in: letters and paper, loading, title and pause, settings that are
  * kept, sound that waits for the first click, saves, and a picture that may be lost and come back.
- * What is played inside it is a scene (`src/world/scenes/`), and nothing in here knows a bolt.
+ * What is played inside it is a scene (`scene.ts`), and nothing in here knows a bolt.
  *
- *     const app = new App(view, papers, loop);
+ *     const app = new App(view, papers, loop, wanted());
  *     await app.open();                      // from the first letter to the title
  */
 import { Vector3, setConsoleFunction } from 'three';
@@ -11,23 +11,19 @@ import { AudioGraph } from '../audio/graph.ts';
 import type { BusId, Spot } from '../audio/graph.ts';
 import { Foley } from '../audio/foley.ts';
 import type { FoleyEvent } from '../audio/foley.ts';
-import { FAREWELL, NOTICE, ONCE, TITLE, hour } from '../content/ui.ts';
+import { ONCE, TITLE } from '../content/ui.ts';
 import { Bindings } from '../input/bindings.ts';
 import { Input } from '../input/input.ts';
 import { DEFAULT_SETTINGS, readSettings } from '../input/settings.ts';
 import type { ControlSettings } from '../input/settings.ts';
 import { testing } from '../test/api.ts';
 import { Ui } from '../ui/index.ts';
-import { hex } from '../ui/look/colours.ts';
-import type { FarewellScreen } from '../ui/screens/farewell.ts';
+import { paperHow } from '../ui/settings.ts';
 import type { GameSettings } from '../ui/settings.ts';
 import { QUALITIES } from '../world/render/quality.ts';
 import type { QualityName } from '../world/render/quality.ts';
 import { Stage } from '../world/render/stage.ts';
-import { OneBolt } from '../world/scenes/onebolt.ts';
-import type { Stand } from '../world/scenes/onebolt.ts';
-import type { Hour } from '../world/scenes/onebolt/car.ts';
-import type { Farewell } from '../world/scenes/onebolt/leaving.ts';
+import { unseen } from '../world/render/unseen.ts';
 import { Computer, withoutCard } from './computer.ts';
 import { HandCursor } from './hand-cursor.ts';
 import { Diary } from './diary.ts';
@@ -37,6 +33,8 @@ import { noPicture } from './no-picture.ts';
 import { Photo } from './photo.ts';
 import { PaperSounds } from './paper-sounds.ts';
 import { Saves } from './save.ts';
+import type { Errands, Handle, Kind, Scene } from './scene.ts';
+import type { Asked } from './scenes.ts';
 import { Slate } from './slate.ts';
 import { Settings } from './storage.ts';
 
@@ -45,15 +43,13 @@ const WISHES: WebGLContextAttributes = {
   alpha: true, depth: false, stencil: false, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: false,
   powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false,
 };
-/** Seconds before a slip says that the bonnet is still up, by how the car runs, and until something is offered once more. */
-const OFFERS = { up: { well: 8, nearly: 14, badly: 40 }, again: 40 } as const;
 const WORLD: readonly Exclude<BusId, 'rod' | 'interface'>[] = ['engine', 'hands', 'street', 'voices', 'music'];
 
 /** The picture and everything in it. Lost and made anew as one. */
 interface Picture {
   readonly canvas: HTMLCanvasElement;
   readonly stage: Stage;
-  readonly scene: OneBolt;
+  readonly scene: Scene;
 }
 
 export interface Heard {
@@ -82,7 +78,7 @@ export class App {
   readonly #ahead = new Vector3();
   readonly #settings = new Settings();
   readonly #computer: Computer;
-  readonly #photo = new Photo();
+  readonly photo = new Photo();
   /** The game has been saved before there was a photo of it. */
   #plain = false;
   /** What the settings said about the quality when somebody last looked. */
@@ -100,20 +96,16 @@ export class App {
   #muted = false;
   /** The browser has let something be heard. */
   #awake = false;
-  /** What lies there on a slip, and seconds until it is offered once more. */
-  #offers: { how: Stand | null; up: number; give: number } = { how: null, up: 0, give: 0 };
-  /** How often each kind of farewell has been told: the next time there is another line for it. */
-  readonly #farewells = new Map<Farewell, number>();
-  /** The car that is on its way, as somebody hears it who has pulled the shutter down. */
-  #parting: { readonly screen: FarewellScreen; hurried: boolean; told: boolean; tea: number } | null = null;
+  /** What is played, and what that has to say on paper. */
+  readonly #asked: Asked;
+  #kind: Kind | null = null;
+  #errands: Errands | null = null;
+  /** What scripts hold it by, once there has been a picture. */
+  handle: Handle | null = null;
   /** Set by a script that has put the camera somewhere else. */
   watching = false;
-  /** Nobody looks at these frames. Only a script says so. */
-  unseen = false;
-  /** Draws a frame that somebody keeps a photo of. A script that has drawing switched off allows this one. */
-  keeps: (draw: () => void) => void = (draw) => draw();
 
-  constructor(view: HTMLElement, papers: HTMLElement, loop: Loop) {
+  constructor(view: HTMLElement, papers: HTMLElement, loop: Loop, asked: Asked) {
     // It mentions a lost context there, which the player is told on paper. What it warns of still gets through.
     setConsoleFunction((type, message, ...more) => {
       if (type !== 'log') console[type](message, ...more);
@@ -121,6 +113,7 @@ export class App {
     this.#view = view;
     this.#papers = papers;
     this.loop = loop;
+    this.#asked = asked;
     this.diary.watch(window);
     const settings = this.#settings;
     // Every build has files of other names, so this is one of its own.
@@ -132,9 +125,10 @@ export class App {
       take: () => (this.#playing ? this.picture?.scene.save() ?? null : null),
       give: (state) => this.picture!.scene.open(state),
       glance: () => this.picture!.scene.glance(),
-      picture: () => this.#photo.last,
+      picture: () => this.photo.last,
+      ...(asked.drawer !== undefined && { drawer: asked.drawer }),
     });
-    this.#photo.developed = () => {
+    this.photo.developed = () => {
       if (this.#plain && this.#playing) this.saves.autosave();
       this.#plain = false;
     };
@@ -151,11 +145,11 @@ export class App {
       more: LISTEN ? { text: TITLE.listen, do: () => location.assign('listen.html') } : null,
       game: {
         begin: () => {
-          this.#begin(0);
-          this.#play();
+          this.begin(0);
+          this.play();
           this.picture!.scene.greet();
         },
-        opened: () => this.#play(),
+        opened: () => this.play(),
         resumed: () => {},
         left: () => {
           this.#playing = false;
@@ -164,7 +158,7 @@ export class App {
           scene?.begin(scene.nth);
           scene?.stand(undefined);
         },
-        otherCar: () => this.picture?.scene.nth !== 0,
+        otherCar: () => this.picture?.scene.fresh === false,
       },
     });
     this.#slate = new Slate(this.ui.hints, bindings);
@@ -187,13 +181,8 @@ export class App {
       this.#follow();
       if (this.picture === null) return;
       const { stage, canvas } = this.picture;
-      // What nobody looks at isn't drawn, but there is a photo on the folder all the same.
-      const kept = this.#playing && this.#photo.due(dt);
-      const drawn = kept || !this.unseen;
-      if (kept) this.keeps(() => stage.draw(dt));
-      else if (drawn) stage.draw(dt);
-      else stage.pass(dt);
-      if (this.#playing) this.#photo.frame(dt, drawn ? canvas : null);
+      stage.draw(dt);
+      if (this.#playing) this.photo.frame(dt, unseen.on ? null : canvas);
     });
   }
 
@@ -251,18 +240,22 @@ export class App {
     if (this.#bare) stage.pace.scale = 0.5;
     const base = import.meta.env.DEV ? '/' : new URL(/* @vite-ignore */ '..', import.meta.url).href;
     const foley = new Foley(this.sound, testing ? { heard: (event, args) => void this.heard.push({ t: this.loop.time, event, args }) } : {});
-    const scene = await OneBolt.build({
+    this.#kind ??= await this.#asked.kind();
+    this.#errands ??= this.#kind.errands?.(this) ?? null;
+    if (testing) this.handle ??= this.#kind.handle(this);
+    const scene = await this.#kind.build({
       stage, input: this.input, controls: this.controls, sound: this.sound, foley, base,
       arrived: (share) => arrived(share * 0.86),
     });
     scene.done = () => {
       if (!this.#playing) return;
-      this.#plain ||= this.#photo.last === null;
+      this.#plain ||= this.photo.last === null;
       this.saves.autosave();
-      this.#photo.done();
+      this.photo.done();
     };
     scene.note = (text) => this.diary.note(text);
-    scene.hands.belting.calm = settings.calm;
+    scene.calm = settings.calm;
+    scene.sounds = paperHow(settings);
     this.picture = { canvas, stage, scene };
     this.#fit();
     // Programs are translated and the first picture is drawn while the shutter is still down.
@@ -272,7 +265,7 @@ export class App {
     const last = this.#settings.read('car');
     if (typeof last === 'number' && Number.isInteger(last) && last > 0) scene.begin(last);
     scene.stand(undefined);
-    scene.view(0);
+    scene.view(0, 0);
     await stage.prepare((share) => arrived(0.86 + 0.08 * share));
     stage.settle();
     arrived(0.95);
@@ -300,7 +293,7 @@ export class App {
     const { scene, stage } = this.picture!;
     this.#again = stage.quality;
     this.#veiled = true;
-    const kept = { state: scene.save(), place: scene.place() };
+    const kept = { nth: scene.nth, state: scene.save(), place: scene.place() };
     this.saves.autosave();
     this.picture = null;
     let gone = false;
@@ -312,7 +305,7 @@ export class App {
       if (canvas === null) return;
       void this.#load().then(() => {
         const fresh = this.picture!.scene;
-        fresh.nth = kept.place.nth;
+        fresh.begin(kept.nth);
         fresh.open(kept.state);
         fresh.stand(kept.place);
         this.ui.loaded();
@@ -341,115 +334,32 @@ export class App {
     return { place: dock ?? 'standing', x, z, yaw: yaw * 180 / Math.PI, day, minute };
   }
 
-  // ---- What the papers want -------------------------------------------------------------------------------
+  // ---- What the papers and errands want -------------------------------------------------------------------------------
 
-  #begin(nth: number, after?: Hour): void {
+  begin(nth: number): void {
     const { scene } = this.picture!;
-    scene.begin(nth, after);
+    scene.begin(nth);
     scene.stand(undefined);
     this.saves.begin();
   }
 
-  #play(): void {
+  play(): void {
     this.#playing = true;
     // At once: whoever closes the window before anything is saved finds this car under the title again.
     this.#settings.write('car', this.picture!.scene.nth);
     // Not before one stands upright in one's shop.
-    this.#photo.forget();
+    this.photo.forget();
     this.#plain = false;
-    this.#photo.want(2.5);
-    this.#parting = null;
-    this.#offers = { how: null, up: 0, give: 0 };
-    for (const slip of ['up', 'give']) this.ui.notices.take(slip);
+    this.photo.want(2.5);
+    this.#errands?.play();
   }
 
-  /**
-   * Two slips of paper. Whoever hasn't seen what Sabri does with his hand can read that the bonnet is
-   * up, and once it is down the car can be given back, mended or not. Nobody has to.
-   */
-  #offer(dt: number): void {
-    const { scene } = this.picture!;
-    const { notices } = this.ui;
-    const offers = this.#offers;
-    const lies = (code: string): boolean => notices.shown.some((slip) => slip.code === code);
-    const { waits } = scene;
-    if (waits === null || waits.how !== offers.how) {
-      Object.assign(offers, { how: waits?.how ?? null, up: 0 });
-      if (lies('up')) notices.take('up');
-    }
-    if (waits !== null && waits.long > offers.up + OFFERS.up[waits.how]) {
-      offers.up = waits.long + OFFERS.again;
-      notices.tell({ code: 'up', level: 'warn', text: ONCE.up[waits.how] }, [{ text: ONCE.down, do: () => scene.swing(true) }], NOTICE.later);
-    }
-    if (!scene.shut) {
-      offers.give = 0;
-      if (!scene.lid.shut && lies('give')) notices.take('give');
-    } else if (!lies('give')) {
-      offers.give -= dt;
-      if (offers.give > 0) return;
-      offers.give = OFFERS.again;
-      notices.tell({ code: 'give', level: 'warn', text: ONCE.give }, [{ text: ONCE.hand, do: () => this.#give() }], NOTICE.later);
-    }
-  }
-
-  /** Down with the shutter, and off goes the car. The next one stands there when it goes up again, or the same one. */
-  #give(): void {
-    const { scene } = this.picture!;
-    const { nth, again, hour: left, caller: { plate, paint } } = scene;
-    const after = async (goesOn: boolean): Promise<void> => {
-      if (this.#parting === null) return;
-      this.#parting = null;
-      if (scene.outcome!.back === null) scene.begin(nth + 1, left);
-      else scene.comesBack(goesOn);
-      scene.stand(undefined);
-      this.saves.begin();
-      if (goesOn) {
-        // The picture may just be getting simpler: that is done behind this very shutter. Nobody sees the last car again.
-        while (this.picture!.stage.changing) await breath(30);
-        this.#play();
-        void this.ui.parted('goes on');
-        scene.greet();
-        return;
-      }
-      // What is there tomorrow is the next car, or the one that has come back, and not the one that has just gone.
-      this.#photo.forget();
-      await this.#photo.now();
-      await this.saves.save('auto');
-      this.#playing = false;
-      await this.ui.parted('ends');
-    };
-    const screen = this.ui.farewell({
-      plate, out: hour(left.minute), paint: hex(paint), seed: nth * 7 + again,
-      hurry: () => void (this.#parting!.hurried = true), next: () => void after(true), enough: () => void after(false),
-    });
-    if (screen === null) return;
-    this.diary.note('given back');
-    scene.leave();
-    this.#parting = { screen, hurried: false, told: false, tea: 0 };
-  }
-
-  #part(dt: number): void {
-    const [parting, { scene }] = [this.#parting!, this.picture!];
-    const car = scene.away(dt, (going) => parting.screen.moves(going), parting.hurried);
-    const { outcome } = scene;
-    if (car === null || outcome === null) return;
-    if (!parting.told) {
-      parting.told = true;
-      const { how, paid, words, back } = outcome;
-      const [lines, before] = [FAREWELL.heard[how], this.#farewells.get(how) ?? 0];
-      this.#farewells.set(how, before + 1);
-      if (how === 'bolt') parting.screen.stayed();
-      parting.screen.ends({
-        line: lines[before % lines.length]!,
-        ...(paid > 0 && { thanks: { paid, words } }),
-        ...(back !== null && { back: hour(back.minute) }),
-      });
-      this.diary.note(`went ${how}`);
-    }
-    // Whoever hears nothing any more hears that somebody pours a second glass.
-    if (!car.gone || car.told !== 'quiet') return;
-    parting.tea += dt;
-    scene.tea(parting.tea);
+  /** Enough for today: what is there now is what the folder shows and what stands under the title. */
+  async rest(): Promise<void> {
+    this.photo.forget();
+    await this.photo.now();
+    await this.saves.save('auto');
+    this.#playing = false;
   }
 
   #changed(game: Readonly<GameSettings>): void {
@@ -459,7 +369,8 @@ export class App {
     const { picture } = this;
     if (picture === null) return;
     picture.scene.brightness = game.brightness;
-    picture.scene.hands.belting.calm = game.calm;
+    picture.scene.calm = game.calm;
+    picture.scene.sounds = paperHow(game);
     if (game.quality !== this.#chosen) {
       this.#chosen = game.quality;
       void picture.stage.setQuality(this.#wanted(game.quality));
@@ -496,7 +407,7 @@ export class App {
     const worked = await this.sound.unlock();
     if (worked) {
       this.ui.notices.take('mute');
-      if (!this.#awake) this.picture?.scene.radio.wake();
+      if (!this.#awake) this.picture?.scene.wake();
       this.#awake = true;
     }
     if (worked || this.#muted) return;
@@ -521,7 +432,7 @@ export class App {
     picture.scene.frame(ui.covered || picture.stage.changing ? 0 : dt);
     if (!input.pressed('pause')) return;
     ui.pause();
-    this.#photo.want();
+    this.photo.want();
   }
 
   #sim(dt: number): void {
@@ -529,19 +440,20 @@ export class App {
     const { picture, ui } = this;
     if (picture === null) return;
     // Behind the title the morning goes on without anybody. A pause stops it, and nothing happens unseen.
-    // A car that has been given back is on its way behind the shutter, whatever the picture is waiting for.
-    if (picture.stage.changing && this.#parting === null) {
+    // What goes on behind a screen of its own goes on, whatever the picture is waiting for.
+    const away = this.#errands?.away ?? false;
+    if (picture.stage.changing && !away) {
       this.#hush(dt, ui.covered && !this.#playing ? 0.45 : 0);
       return;
     }
     if (!ui.covered) {
       picture.scene.step(dt);
       this.#slate.step(dt, picture.scene);
-      this.#offer(dt);
-    } else if (this.#parting !== null) this.#part(dt);
+      this.#errands?.step(dt);
+    } else if (away) this.#errands!.behind(dt);
     else if (!this.#playing) picture.scene.idle(dt);
     // Under a half open shutter one hears the street a little, and a car that leaves is what one listens to.
-    this.#hush(dt, !ui.covered || this.#parting !== null ? 1 : this.#playing ? 0 : 0.45);
+    this.#hush(dt, !ui.covered || away ? 1 : this.#playing ? 0 : 0.45);
   }
 
   /** The world goes quiet behind a screen, and comes back with the shutter. */
@@ -586,6 +498,6 @@ async function drawn(gl: WebGL2RenderingContext): Promise<void> {
 }
 
 /** Lets the browser show what is there, also in a tab nobody looks at. */
-const breath = (long = 0): Promise<void> => new Promise((done) => {
+export const breath = (long = 0): Promise<void> => new Promise((done) => {
   setTimeout(done, long);
 });

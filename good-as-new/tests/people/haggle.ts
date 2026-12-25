@@ -4,6 +4,7 @@
  */
 import { people } from '../../src/content/people/index.ts';
 import type { Character, Hands, Limb, Move, PersonId } from '../../src/sim/index.ts';
+import { leaves } from '../../src/sim/job/already.ts';
 import { insults, pump, round, takeHand } from '../../src/sim/job/shake.ts';
 import { stanceOf } from '../../src/sim/job/worth.ts';
 import type { Today, View } from '../../src/sim/job/worth.ts';
@@ -47,13 +48,16 @@ export interface Ended {
   insulted: boolean;
 }
 
-export function haggle({ id, fair, today, view }: Case, opening: number, player: Player): Ended {
+/** `done`: it was mended before anybody had named a price. */
+export function haggle({ id, fair, today, view }: Case, opening: number, player: Player, done = false): Ended {
   const who = people[id]!;
   const price = round(fair * opening);
   const at = stanceOf(who, fair, today, view);
+  if (done && leaves(who) < 1) Object.assign(at, { before: at.limit, limit: at.limit * leaves(who) });
   const insulted = insults(who, price, at);
   if (insulted) {
     at.limit *= TUNE.shake.insulted.limit;
+    if (at.before !== undefined) at.before *= TUNE.shake.insulted.limit;
     at.patience *= TUNE.shake.insulted.patience;
   }
   const shake = takeHand(who, price, at);

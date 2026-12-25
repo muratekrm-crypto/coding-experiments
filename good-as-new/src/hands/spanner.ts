@@ -7,8 +7,11 @@
 import { Bone, BufferAttribute, BufferGeometry, Matrix4, Object3D, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three';
 import type { SceneMaterial } from '../world/render/materials.ts';
 
-/** Measured on the model: the middle of each ring, the way out of a bolt, and the middle of the handle. */
-const MODEL = { size: 13, thumb: [-0.122, -0.0032, -0.0356], little: [0.0901, -0.0032, 0.0393], out: [0.322, 0.413, -0.852], grip: [0, 0, 0.0003] } as const;
+/**
+ * Measured on the model: the middle of each ring, the way out of a bolt, and where the middle of the fist is. That is as
+ * far out as the handle goes: there the force is, and the bolt stays in sight. The little finger ends before the free ring.
+ */
+const MODEL = { size: 13, thumb: [-0.122, -0.0032, -0.0356], little: [0.0901, -0.0032, 0.0393], out: [0.322, 0.413, -0.852], grip: [0.026, 0, 0.0103] } as const;
 /** Where along the handle its bones are, on the model. */
 const JOINTS = [-0.105, -0.07, -0.035, 0, 0.035, 0.07];
 
@@ -25,9 +28,11 @@ export interface Ring {
 /** How much longer and thicker than the model the handle is. A 17 isn't a 13 seen from nearer. */
 const handleScale = (size: number) => Math.sqrt(size / MODEL.size);
 
-/** How far the handle lies above its rings, and over which part of the way from a ring it gets there, on the model. */
+/** How far the handle lies above the ring that works, and over which part of the way from there it gets up to that, on the model. */
 const OFFSET = 0.026;
 const NECK = [0.014, 0.052] as const;
+/** The free ring is nearly in line with the handle, because a hand lies right beside it: how far it is below that, and from where. */
+const FREE = { below: 0.006, neck: [0.01, 0.026] } as const;
 const OUT = new Vector3(...MODEL.out).normalize();
 
 const soft = (t: number) => t * t * (3 - 2 * t);
@@ -43,19 +48,69 @@ function shape(size: number, p: Vector3, normal: Vector3): void {
   away.addScaledVector(OUT, -away.dot(OUT));
   const far = away.length();
   const near = 1 - soft(share(far, [0.015, 0.035]));
-  const t = share(far, NECK);
+  const [offset, neck] = end === 'thumb' ? [OFFSET, NECK] : [FREE.below, FREE.neck];
+  const t = share(far, neck);
   p.multiplyScalar(h).lerp(middle.clone().multiplyScalar(h).add(p.clone().divideScalar(h).sub(middle).multiplyScalar(s)), near);
-  p.addScaledVector(OUT, OFFSET * h * soft(t));
-  const steep = (OFFSET * 6 * t * (1 - t)) / (NECK[1] - NECK[0]);
+  p.addScaledVector(OUT, (OFFSET - offset * (1 - soft(t))) * h);
+  const steep = (offset * 6 * t * (1 - t)) / (neck[1] - neck[0]);
   if (far > 1e-6) normal.applyAxisAngle(away.cross(OUT).normalize(), Math.atan(steep));
 }
 
 const rings = new Map<number, Ring>();
 
+/**
+ * A nut deep down is reached with a tube on it, and the ring spanner sits on the other end of that. Its number is
+ * that of the spanner and this on top, and the ring of such a tool is the end of the tube.
+ */
+export const LONG = 100;
+/** Metres of tube. */
+export const TUBE = 0.105;
+/** Screws and the clips of hoses are turned with a driver, that stands on them. */
+export const DRIVER = 200;
+/** The bar one gets behind an alternator. It stands on its tip like a driver, and is pulled over. */
+export const BAR = 250;
+/** What a whole hand turns, a cap, and what two fingers do: wing nuts and spring clips. */
+export const FINGERS = 300;
+export const PINCH = 400;
+/** What is in the fist. */
+export const sizeOf = (tool: number): number => (tool < DRIVER ? tool % LONG : 13);
+/** Whether it has a handle that is pulled round, or is turned on the spot. */
+export const levers = (tool: number): boolean => tool < DRIVER;
+
+/** Metres from the tip of a driver to the middle of the fist, and those of a wrist that count for a pull. */
+const DRIVES = { long: 0.176, bar: 0.285, lever: 0.05 } as const;
+/** The thumb is the end of the fist that its blade comes out of, and the forearm goes off to the side. */
+const DOWN = new Vector3(-0.9333, 0, -0.3593).normalize();
+/** A handle as thick as a driver's lies this much further from the palm than that of a spanner. */
+export const THICK = new Vector3(0, -0.0076, -0.002);
+/** The top of a cap between thumb and fingers, as seen from the wrist, and what `arm.ts` calls the middle of a fist. */
+export const CAP = new Vector3(-0.012, -0.058, -0.098);
+const MIDDLE = new Vector3(-0.0064, -0.0317, -0.089);
+/** What two fingers hold, seen from the wrist, and the way out of its thread when they do: across the line from pad to pad. */
+const HELD = { at: new Vector3(-0.03, -0.069, -0.11), out: new Vector3(-0.701, 0.516, 0.39).normalize() } as const;
+
+/** What is turned on the spot has no arc: `along` is where the forearm goes, and with it the hand turns about the thread. */
+function onTheSpot(tool: number): Ring {
+  const fore = new Vector3(0, 0, 1);
+  const level = (out: Vector3) => fore.addScaledVector(out, -fore.dot(out)).normalize();
+  if (tool >= PINCH) return { ring: HELD.at, grip: MIDDLE, lever: DRIVES.lever, frame: framed(level(HELD.out), HELD.out) };
+  if (tool >= FINGERS) return { ring: CAP, grip: MIDDLE, lever: DRIVES.lever, frame: framed(fore, new Vector3(0, 1, 0)) };
+  const out = DOWN.clone().negate();
+  return { ring: DOWN.clone().multiplyScalar(tool === BAR ? DRIVES.bar : DRIVES.long).add(THICK), grip: new Vector3(), lever: DRIVES.lever, frame: framed(level(out), out) };
+}
+
+const framed = (along: Vector3, out: Vector3): Quaternion => new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(along, out, along.clone().cross(out)));
+
 /** The working end is always the one by the thumb. */
 export function ringOf(size: number): Ring {
   let known = rings.get(size);
-  if (known === undefined) {
+  if (known === undefined && size >= DRIVER) {
+    rings.set(size, (known = onTheSpot(size)));
+  } else if (known === undefined && size > LONG) {
+    const own = ringOf(sizeOf(size));
+    known = { ...own, ring: own.ring.clone().addScaledVector(OUT, -TUBE) };
+    rings.set(size, known);
+  } else if (known === undefined) {
     const h = handleScale(size);
     const out = OUT;
     const ring = new Vector3(...MODEL.thumb).multiplyScalar(h);
@@ -63,7 +118,7 @@ export function ringOf(size: number): Ring {
     const along = grip.clone().sub(ring).addScaledVector(out, -grip.clone().sub(ring).dot(out));
     const lever = along.length();
     along.normalize();
-    known = { ring, grip, lever, frame: new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(along, out, along.clone().cross(out))) };
+    known = { ring, grip, lever, frame: framed(along, out) };
     rings.set(size, known);
   }
   return known;
@@ -123,8 +178,15 @@ export function shaped(size: number, p: Vector3): Vector3 {
   return p;
 }
 
+/** What a fist can hold and pull at. */
+export interface Tool {
+  readonly object: Object3D;
+  /** `share` of it is out of the fist, 0 to 1. */
+  hold(held: Held, share?: number): void;
+}
+
 /** The spanner of one size as something to look at. */
-export class Spanner {
+export class Spanner implements Tool {
   readonly object = new Object3D();
   readonly size: number;
   readonly #mesh: SkinnedMesh;
@@ -179,11 +241,10 @@ export class Spanner {
     return this.#mesh.geometry;
   }
 
-  /** `share` of it is out of the fist, 0 to 1. */
   hold(held: Held, share = 1): void {
     const { object } = this;
     placeSpanner(held, object.position, object.quaternion);
-    const { ring, grip, lever } = ringOf(held.size);
+    const { ring, grip, lever } = ringOf(sizeOf(held.size));
     object.position.add(point.copy(grip).multiplyScalar(1 - share).applyQuaternion(object.quaternion));
     object.scale.setScalar(Math.max(1e-3, share));
     this.#bones.forEach((bone, i) => {

@@ -4,7 +4,7 @@
  * metal.
  */
 import { Quaternion, Vector3 } from 'three';
-import { RIGHT } from './bay.ts';
+import { RIGHT } from './stand.ts';
 
 /** Metres. */
 export const FOREARM = 0.27;
