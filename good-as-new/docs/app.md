@@ -43,7 +43,7 @@ Write `src/world/scenes/shop/<yours>.ts` with a function `(shop) => Part` and ad
 - **Sounds one sees**: `seen.ts` has two lots of torn paper, one for whoever is in the bay, one for whoever runs within 14 m of you. They change cars and are never made while somebody plays. `shop.sounds` says who wants to see them and how large (`Scene.sounds`, set by the app from the settings).
 - **What the papers of the interface sound like**: `App.ui` tells `src/app/paper-sounds.ts`, which knows nothing of the shop.
 - **Patches**: `cars.bay?.view.part(slot)` is where to put one, `hear` tells when one is made.
-- **Weather**: set `shop.weather`; the light and the sound of the room follow. Drops are a part.
+- **Weather**: set `shop.weather`; the light and the sound of the room follow. Drops are a part. Each day brings its own (`forecast` in `shop/hour.ts`), also the nights that go by behind the shutter.
 - **Baked light**: `Room` makes the `Place` of the shop. That one call is what changes, and its `#shine` says what each lamp gives.
 
 ## What is loaded when
