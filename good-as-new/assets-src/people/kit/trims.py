@@ -60,7 +60,8 @@ class Cloth:
         return self.at((start + way * best) / CM, off)[0]
 
     def _corners(self, p, face):
-        ids = self.shape.corners[face * 3:face * 3 + 3]
+        first = self.shape.starts[face]
+        ids = self.shape.corners[first:first + self.shape.counts[face]]
         w = 1 / (np.linalg.norm(self.shape.v[ids] - p, axis=1) + 1e-6)
         return ids, w / w.sum()
 
