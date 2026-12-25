@@ -106,6 +106,8 @@ export interface KindSpec {
   lid?: boolean;
   /** Millimetres it can be rocked by hand once its bearing or joint has gone. */
   rocks?: number;
+  /** There to sit on or to look at: the car does without it, and nobody changes it unasked. */
+  comfort?: boolean;
 }
 
 export interface BoltSpec {

@@ -160,7 +160,8 @@ export function putRight(game: Here, car: CarId, by: Who, promised: readonly Slo
   const parts: SlotId[] = [];
   for (const slot of Object.keys(run.car.parts)) {
     const anew = promised.includes(slot);
-    if (slotSpec(run, slot).fixed === true || (!anew && badness(run, slot) === 0)) continue;
+    const { comfort = false } = run.kit.kinds[run.car.parts[slot]!.kind]!;
+    if (slotSpec(run, slot).fixed === true || (!anew && (comfort || badness(run, slot) === 0))) continue;
     if (mend(hands, slot, anew)) parts.push(slot);
   }
   // Whatever rolls about in there and doesn't belong.

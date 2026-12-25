@@ -16,8 +16,9 @@ test('nobody is forgotten, no day is empty or too full, and there are never thre
   assert.deepEqual(all.flatMap(troubles), []);
 });
 
-test('twenty days are 44 to 52 visits', () => {
-  for (const { name, seed, visits } of all) assert.ok(visits >= 44 && visits <= 52, `${name} ${seed}: ${visits}`);
+test('twenty days are 44 to 52 visits, and two more for those whose work comes back', () => {
+  // Forty careless lives had 46 to 53 (docs/days-logic.md).
+  for (const { name, seed, visits } of all) assert.ok(visits >= 44 && visits <= (name === 'careless' ? 54 : 52), `${name} ${seed}: ${visits}`);
 });
 
 test('whoever is honest sees a handful of people again, and has nearly enough in the end', () => {

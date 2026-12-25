@@ -2,7 +2,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { Girth } from './puppet-mesh.ts';
 import { GRIPS } from './puppet-poses.ts';
-import type { ArmGoal, GripName } from './puppet-poses.ts';
+import type { ArmGoal, Grip, GripName } from './puppet-poses.ts';
 import { way } from './puppet-rig.ts';
 import type { Joint, Rig, Side } from './puppet-rig.ts';
 
@@ -16,16 +16,19 @@ export class Arm {
   readonly side: Side;
   readonly #rig: Rig;
   readonly #girth: Girth;
+  readonly #legs: Girth;
   readonly #joints: Record<'arm' | 'fore' | 'hand', Joint>;
   readonly #restPole = new Vector3();
   readonly #fingers: readonly { joints: readonly [Joint, Joint]; hinge: readonly [Vector3, Vector3] }[];
   /** How far the arm is from the body as it was modelled, degrees. */
   readonly spread: number;
 
-  constructor(rig: Rig, girth: Girth, side: Side) {
+  /** `legs`: how thick trunk and legs are, each with what they wear. */
+  constructor(rig: Rig, girth: Girth, legs: Girth, side: Side) {
     this.side = side;
     this.#rig = rig;
     this.#girth = girth;
+    this.#legs = legs;
     const joint = (name: string) => rig.joint(`${name}_${side}`);
     this.#joints = { arm: joint('arm'), fore: joint('fore'), hand: joint('hand') };
     const [shoulder, elbow, wrist] = [this.#joints.arm.rest.at, this.#joints.fore.rest.at, this.#joints.hand.rest.at];
@@ -39,15 +42,16 @@ export class Arm {
   }
 
   /** Curls the fingers; several grips are mixed by their weights. */
-  grip(shares: ReadonlyMap<GripName, number>): void {
+  grip(shares: ReadonlyMap<GripName | Grip, number>): void {
+    const mixed = [...shares].map(([grip, share]) => [typeof grip === 'string' ? GRIPS[grip] as Grip : grip, share] as const);
     this.#fingers.forEach(({ joints, hinge }, f) => {
       for (const k of [0, 1] as const) {
         let angle = 0;
-        for (const [name, share] of shares) angle += (GRIPS[name][f] as readonly [number, number])[k] * share;
+        for (const [grip, share] of mixed) angle += (grip[f] as readonly [number, number])[k] * share;
         joints[k].turn.setFromAxisAngle(hinge[k], (angle * Math.PI) / 180);
       }
       let spread = 0;
-      for (const [name, share] of shares) spread += ((GRIPS[name] as readonly unknown[])[4] as number | undefined ?? 0) * share;
+      for (const [grip, share] of mixed) spread += (grip[4] ?? 0) * share;
       if (spread !== 0 && f > 0) joints[0].turn.multiply(q1.setFromAxisAngle(v1.set(0, 0, 1).applyQuaternion(joints[0].rest.turn), (way(this.side) * (f - 2) * spread * Math.PI) / 180));
     });
   }
@@ -71,6 +75,8 @@ export class Arm {
       else if (from === 'back') to.set(w * x * 0.01, y * 0.01, this.#girth.back(high) - base.rest.at.z + z * 0.01);
       else to.z -= this.#girth.front(high) + base.rest.at.z;
     } else if (from === 'head') to.z -= 0.11 * base.size;
+    // What is the front of a leg while he stands is what a hand lies on when he sits.
+    else if (from === 'knee') to.y += this.#legs.front(base.rest.at.y + 0.1) + base.rest.at.z;
     // Knees point wherever the legs do, everything else lies on the body and leans with it.
     if (from !== 'knee') to.applyQuaternion(base.world);
     return to.add(base.at);

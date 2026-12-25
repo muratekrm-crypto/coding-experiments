@@ -533,7 +533,8 @@ def lamps_and_plates(pack: Pack) -> None:
         for state, rubber in (('new', w['rubber']), ('worn', w['torn'])):
             hung(pack, f'is:{state}:wiper_{hand}', rubber, w['foot'], w['axis'], parent=node)
         pack.add(f'bolt:wiper_{hand}_nut', wheel.nut(0.007), at=w['foot'] + w['up'] * 0.0125, aim=w['up'], parent=node)
-    plate_ = bright.number_plate('91 KL 407')
+    # Nothing is written on them: every car has a number of its own, from the press (`plates`).
+    plate_ = bright.plate_sheet()
     front = pack.add('slot:plate_front', plate_, at=(0, 0.327, -1.905), aim='-z', up='y')
     spot, out = BOOT.at(0, BOOT.chart.down(0.632))
     back = pack.add('slot:plate_rear', plate_, at=spot + out * 0.0135, aim=out, up='y', parent='slot:boot_lid')

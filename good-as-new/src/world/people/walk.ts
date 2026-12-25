@@ -1,0 +1,356 @@
+/**
+ * Ways on foot: round what stands in the shop, round an open door, and round each other.
+ *
+ *     const ways = new Ways(FLOOR);
+ *     ways.meets(hayri, () => hayri.puppet.position);
+ *     ways.meets('you', () => player.position);
+ *     ways.block('door', { kind: 'wall', a: [-0.8, -0.54], b: [-1.42, -0.2] });   // null when it is shut again
+ *     new Person(mould, { around: { ways, … } });
+ *
+ * Whoever plans keeps an arm's length from things if there is room, and squeezes past if there
+ * isn't. People are no part of the first plan, because they will be somewhere else by then: `ahead`
+ * tells a walker who is in front of him right now. `Actor.walk` goes round whoever stands, and of
+ * two who meet one steps into a `nook` until the other has passed. You always go first.
+ */
+import { Box3, Vector3 } from 'three';
+import type { Object3D } from 'three';
+import { Floor } from '../camera/floor.ts';
+import type { FloorPlan, Solid } from '../camera/floor.ts';
+import type { Met, Paths } from './clips/actor.ts';
+import { Path, ahead, flat } from './puppet-moves.ts';
+
+const CELL = 0.1;
+/** From the middle of him to a thing: the least, and what he likes. */
+const TIGHT = 0.29;
+const EASY = 0.46;
+/** From the middle of him to the middle of somebody else. */
+const APART = 0.56;
+const TALL = 1.7;
+/** Farther than this nobody in the street walks in one go; a search that finds nothing has to end. */
+const MOST = 24_000;
+
+const at = (i: number): number => i * CELL;
+const cell = (x: number): number => Math.round(x / CELL);
+const key = (i: number, j: number): number => (i + 4096) * 8192 + (j + 4096);
+
+/** What is nearest comes out first. */
+class Queue {
+  readonly #of: { key: number; cost: number }[] = [];
+
+  get empty(): boolean {
+    return this.#of.length === 0;
+  }
+
+  push(item: { key: number; cost: number }): void {
+    const of = this.#of;
+    let i = of.push(item) - 1;
+    while (i > 0) {
+      const up = (i - 1) >> 1;
+      if (of[up]!.cost <= item.cost) break;
+      of[i] = of[up]!;
+      i = up;
+    }
+    of[i] = item;
+  }
+
+  pop(): number {
+    const of = this.#of;
+    const first = of[0]!;
+    const last = of.pop()!;
+    if (of.length > 0) {
+      let i = 0;
+      for (;;) {
+        let down = i * 2 + 1;
+        if (down >= of.length) break;
+        if (down + 1 < of.length && of[down + 1]!.cost < of[down]!.cost) down++;
+        if (of[down]!.cost >= last.cost) break;
+        of[i] = of[down]!;
+        i = down;
+      }
+      of[i] = last;
+    }
+    return first.key;
+  }
+}
+
+const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
+
+export class Ways implements Paths {
+  readonly #plan: FloorPlan;
+  readonly #blocks = new Map<string, Solid>();
+  readonly #people = new Map<unknown, () => Vector3 | null>();
+  /** What a step into a cell costs, for as long as nothing is moved. */
+  readonly #costs = new Map<number, number>();
+  #floor: Floor;
+
+  constructor(plan: FloorPlan) {
+    this.#plan = plan;
+    this.#floor = new Floor(plan);
+  }
+
+  /** Something that isn't always in the way: an open door, a car on another dock. */
+  block(name: string, solid: Solid | null): void {
+    if (solid === null) {
+      if (!this.#blocks.delete(name)) return;
+    } else this.#blocks.set(name, solid);
+    this.#costs.clear();
+    this.#floor = new Floor({ ...this.#plan, solids: [...this.#plan.solids, ...this.#blocks.values()] });
+  }
+
+  /** Somebody who stands or walks about here, and where; `null` while he is away. */
+  meets(who: unknown, where: () => Vector3 | null): void {
+    this.#people.set(who, where);
+  }
+
+  forget(who: unknown): void {
+    this.#people.delete(who);
+  }
+
+  /** Does a body of this size fit here? */
+  fits(x: number, z: number, radius = TIGHT): boolean {
+    const body = { x, z, vx: 0, vz: 0 };
+    this.#floor.move(body, 0, 0, 1 / 60, { radius, feet: this.#floor.height(x, z), tall: TALL });
+    return Math.hypot(body.x - x, body.z - z) < 1e-4;
+  }
+
+  /**
+   * Corners from here to there, or to as near as one gets. The last one is the place itself, unless
+   * somebody stands on it. `round`: also round everybody where he is now.
+   */
+  way(who: unknown, from: Vector3, to: Vector3, round = false): Vector3[] {
+    const all = this.#others(who);
+    const others = round ? all : all.filter((p) => flatly(p, to) < APART);
+    const goal = this.#nearest(to, others);
+    const start = this.#nearest(from, others);
+    const taken = others.some((p) => flatly(p, to) < APART);
+    const { cells, whole } = this.#search(start, goal, others);
+    const points = this.#pulled(cells, others).map(([x, z]) => new Vector3(x, 0, z));
+    // Whoever stands close to something first takes a step away from it; whoever is free just goes.
+    if (flatly(points[0] as Vector3, from) < CELL) points.shift();
+    if (whole && !taken) {
+      if (points.length > 0 && flatly(points.at(-1) as Vector3, to) < CELL * 1.5) points.pop();
+      points.push(to.clone().setY(0));
+    }
+    if (points.length === 0) points.push(from.clone().setY(0));
+    return this.#careful(from, points);
+  }
+
+  /** Is there nobody else on this place? */
+  free(who: unknown, place: Vector3): boolean {
+    return this.#others(who).every((p) => flatly(p, place) >= APART);
+  }
+
+  /** Who is in front of him on the next two metres, and how much room there is until then. */
+  ahead(who: unknown, from: Vector3, yaw: number): Met | null {
+    const way = ahead(yaw);
+    let met: Met | null = null;
+    let first = true;
+    for (const [other, where] of this.#people) {
+      if (other === who) {
+        first = false;
+        continue;
+      }
+      const p = where();
+      if (p === null) continue;
+      const [dx, dz] = [p.x - from.x, p.z - from.z];
+      const along = dx * way.x + dz * way.z;
+      const beside = Math.abs(dx * way.z - dz * way.x);
+      if (along < 0.05 || along > 2.4 || beside > APART * 0.86) continue;
+      const room = Math.hypot(dx, dz) - APART;
+      // Whoever came into the shop first goes first, and you before everybody.
+      if (met === null || room < met.room) met = { who: other, at: () => (where() ?? p).clone(), room, first: other === 'you' || first, stands: (other as { still?: boolean }).still === true };
+    }
+    return met;
+  }
+
+  /** Out of the way of somebody who comes from there: to that side where there is more room. */
+  nook(who: unknown, from: Vector3, comes: Vector3): Vector3 | null {
+    const line = from.clone().sub(comes).setY(0);
+    if (line.lengthSq() < 1e-6) return null;
+    line.normalize();
+    const others = this.#others(who);
+    const room = (side: 1 | -1): Vector3 | null => {
+      let best: Vector3 | null = null;
+      for (let far = 0.1; far < 0.64; far += 0.05) {
+        for (const back of [0, 0.2]) {
+          const spot = new Vector3(from.x - line.z * side * far + line.x * back, 0, from.z + line.x * side * far + line.z * back);
+          if (this.fits(spot.x, spot.z) && others.every((p) => flatly(p, spot) > APART)) best = spot;
+        }
+      }
+      return best;
+    };
+    const [a, b] = [room(1), room(-1)];
+    if (a === null || b === null) return a ?? b;
+    return flatly(a, from) >= flatly(b, from) ? a : b;
+  }
+
+  /** Where he steps when you come so close that he would have to be walked through; `null` while nobody does. */
+  aside(who: unknown, from: Vector3): Vector3 | null {
+    const others = this.#others(who);
+    const near = others.find((p) => flatly(p, from) < APART);
+    if (near === undefined) return null;
+    const away = from.clone().sub(near).setY(0);
+    if (away.lengthSq() < 1e-6) away.set(1, 0, 0);
+    away.normalize();
+    // Out of the way first, back only if there is nothing beside him.
+    for (const [left, back] of [[0.5, 0.25], [-0.5, 0.25], [0.35, 0.45], [-0.35, 0.45], [0, 0.55], [0.65, -0.1], [-0.65, -0.1]] as const) {
+      const spot = from.clone().addScaledVector(away, back).add(new Vector3(-away.z * left, 0, away.x * left));
+      if (this.fits(spot.x, spot.z) && others.every((p) => flatly(p, spot) >= APART)) return spot;
+    }
+    return null;
+  }
+
+  #others(who: unknown): Vector3[] {
+    const all: Vector3[] = [];
+    for (const [other, where] of this.#people) {
+      const p = other === who ? null : where();
+      if (p !== null) all.push(p);
+    }
+    return all;
+  }
+
+  #cost(i: number, j: number, others: readonly Vector3[]): number {
+    const k = key(i, j);
+    let cost = this.#costs.get(k);
+    if (cost === undefined) {
+      cost = !this.fits(at(i), at(j)) ? Infinity : this.fits(at(i), at(j), EASY) ? 1 : 2.4;
+      this.#costs.set(k, cost);
+    }
+    if (cost === Infinity) return cost;
+    for (const p of others) {
+      const far = Math.hypot(p.x - at(i), p.z - at(j));
+      if (far < APART) return Infinity;
+      if (far < APART + 0.25) cost += 1.5;
+    }
+    return cost;
+  }
+
+  /** The nearest cell where he can stand. */
+  #nearest({ x, z }: Vector3, others: readonly Vector3[]): readonly [number, number] {
+    const [i, j] = [cell(x), cell(z)];
+    let best: readonly [number, number] | null = null;
+    let least = Infinity;
+    for (let ring = 0; ring < 12; ring++) {
+      for (let a = -ring; a <= ring; a++) {
+        for (let b = -ring; b <= ring; b++) {
+          if (Math.max(Math.abs(a), Math.abs(b)) !== ring || this.#cost(i + a, j + b, others) === Infinity) continue;
+          const far = Math.hypot(at(i + a) - x, at(j + b) - z);
+          if (far < least) [least, best] = [far, [i + a, j + b]];
+        }
+      }
+      // A cell of the next ring can only be nearer by a corner of this one.
+      if (best !== null && least <= at(ring)) break;
+    }
+    return best ?? [i, j];
+  }
+
+  #search([i0, j0]: readonly [number, number], [i1, j1]: readonly [number, number], others: readonly Vector3[]): { cells: [number, number][]; whole: boolean } {
+    const guess = (i: number, j: number): number => {
+      const [a, b] = [Math.abs(i - i1), Math.abs(j - j1)];
+      return Math.max(a, b) + 0.414 * Math.min(a, b);
+    };
+    const [first, last] = [key(i0, j0), key(i1, j1)];
+    const known = new Map<number, { i: number; j: number; cost: number; from: number; done: boolean }>([[first, { i: i0, j: j0, cost: 0, from: -1, done: false }]]);
+    const back = (from: number): [number, number][] => {
+      const cells: [number, number][] = [];
+      for (let now = known.get(from); now !== undefined; now = known.get(now.from)) cells.push([now.i, now.j]);
+      return cells.reverse();
+    };
+    const queue = new Queue();
+    queue.push({ key: first, cost: guess(i0, j0) });
+    let [nearest, least] = [first, guess(i0, j0)];
+    while (!queue.empty && known.size < MOST) {
+      const k = queue.pop();
+      const here = known.get(k)!;
+      if (here.done) continue;
+      here.done = true;
+      if (k === last) return { cells: back(k), whole: true };
+      const far = guess(here.i, here.j);
+      if (far < least) [nearest, least] = [k, far];
+      for (const [a, b] of AROUND) {
+        const [i, j] = [here.i + a, here.j + b];
+        const step = this.#cost(i, j, others);
+        // Nobody squeezes through between two corners.
+        if (step === Infinity || (a !== 0 && b !== 0 && (this.#cost(here.i + a, here.j, others) === Infinity || this.#cost(here.i, here.j + b, others) === Infinity))) continue;
+        const cost = here.cost + step * (a !== 0 && b !== 0 ? 1.414 : 1);
+        const to = key(i, j);
+        const old = known.get(to);
+        if (old !== undefined && old.cost <= cost) continue;
+        known.set(to, { i, j, cost, from: k, done: false });
+        queue.push({ key: to, cost: cost + guess(i, j) });
+      }
+    }
+    return { cells: back(nearest), whole: false };
+  }
+
+  /** The same way without its small corners, as if somebody had pulled a string tight. */
+  #pulled(cells: readonly [number, number][], others: readonly Vector3[]): [number, number][] {
+    const costs = cells.map(([i, j]) => this.#cost(i, j, others));
+    const straight = (a: number, b: number): boolean => {
+      const [[i0, j0], [i1, j1]] = [cells[a]!, cells[b]!];
+      let worst = 1;
+      for (let n = a; n <= b; n++) worst = Math.max(worst, costs[n]!);
+      const pieces = Math.ceil(Math.hypot(i1 - i0, j1 - j0) * 2);
+      for (let n = 1; n < pieces; n++) if (this.#cost(Math.round(i0 + ((i1 - i0) * n) / pieces), Math.round(j0 + ((j1 - j0) * n) / pieces), others) > worst) return false;
+      return true;
+    };
+    const kept: [number, number][] = [];
+    for (let a = 0; ;) {
+      kept.push([at(cells[a]![0]), at(cells[a]![1])]);
+      if (a === cells.length - 1) return kept;
+      let b = cells.length - 1;
+      while (b > a + 1 && !straight(a, b)) b--;
+      a = b;
+    }
+  }
+
+  /** Corners are walked round, not on. Where that would lead through the edge of something, he turns more sharply. */
+  #careful(from: Vector3, points: Vector3[]): Vector3[] {
+    const line = [from.clone().setY(0), ...points];
+    const out: Vector3[] = [];
+    for (let i = 1; i < line.length; i++) {
+      const [a, q, b] = [line[i - 1]!, line[i]!, line[i + 1]];
+      if (b !== undefined && Math.min(flatly(q, a), flatly(q, b)) > 0.5) {
+        const path = new Path([a, q, b]);
+        let clear = true;
+        for (let far = 0; clear && far < path.length; far += CELL) {
+          const p = path.at(far);
+          clear = flatly(p, q) > 0.5 || this.fits(p.x, p.z, TIGHT - 0.06);
+        }
+        if (!clear) {
+          out.push(q.clone().lerp(a, 0.22 / flatly(q, a)), q, q.clone().lerp(b, 0.22 / flatly(q, b)));
+          continue;
+        }
+      }
+      out.push(q);
+    }
+    return out;
+  }
+}
+
+const flatly = (a: Vector3, b: Vector3): number => Math.hypot(a.x - b.x, a.z - b.z);
+
+/** What a car needs on the floor, standing at `x`, `z` with its nose to `yaw`. */
+export const carSolid = (x: number, z: number, yaw: number, [wide, long]: readonly [number, number] = [1.6, 4.05]): Solid =>
+  ({ kind: 'box', at: [x, z], size: [wide, long], turn: (yaw * Math.PI) / 180, from: 0.25, to: 2 });
+/** And what its open door takes away beside it: hinge and tip, from the middle of the car. */
+export const doorSolid = (x: number, z: number, yaw: number, hinge: readonly [number, number] = [-0.8, -0.54], tip: readonly [number, number] = [-1.46, -0.2]): Solid => {
+  const place = ([a, b]: readonly [number, number]): [number, number] => {
+    const p = flat(yaw, a, b);
+    return [x + p.x, z + p.z];
+  };
+  return { kind: 'wall', a: place(hinge), b: place(tip), thick: 0.06, from: 0.2, to: 1.5 };
+};
+
+/** Whatever was modelled as something one walks into: `solid` in docs/shop.md. The matrices have to be up to date. */
+export function solidsOf(things: Object3D): Solid[] {
+  const found: Solid[] = [];
+  things.traverse((thing) => {
+    const { solid } = thing.userData as { solid?: true | 'round' };
+    if (solid === undefined) return;
+    const { min, max } = new Box3().setFromObject(thing);
+    const [middle, height] = [[(min.x + max.x) / 2, (min.z + max.z) / 2] as const, { from: min.y, to: max.y }];
+    found.push(solid === 'round' ? { kind: 'circle', at: middle, r: (max.x - min.x + max.z - min.z) / 4, ...height } : { kind: 'box', at: middle, size: [max.x - min.x, max.z - min.z], ...height });
+  });
+  return found;
+}

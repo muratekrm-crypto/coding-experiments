@@ -57,7 +57,7 @@ test('no plan breaks what was fitted yesterday', () => {
   assert.ok(yard.state.cars['taxi']!.parts['points']!.wear < 0.1, 'burnt again after a day');
 });
 
-test('across the street they find burnt points, and a melon', () => {
+test('across the street they find burnt points, and a melon, and leave a torn seat to whoever sits on it', () => {
   const yard = new Yard(week([visit('fikret', 'taxi', { causes: ['boot_roller'] })], [])).begin();
   const job = yard.greet();
   const { parts, strangers } = yard.state.cars['taxi']!;
@@ -68,6 +68,7 @@ test('across the street they find burnt points, and a melon', () => {
   yard.do({ type: 'day.end' });
   assert.deepEqual(yard.heard('day.mended').at(-1)!.parts, ['points']);
   assert.deepEqual(yard.state.cars['taxi']!.strangers, []);
+  assert.ok(parts['seat_driver']!.wear > 0.7 && !parts['seat_driver']!.damage);
 });
 
 test('a car at home lives every night once, and by the clock as soon as somebody has a hand on it', () => {

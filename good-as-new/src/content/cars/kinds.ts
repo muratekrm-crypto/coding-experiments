@@ -133,8 +133,8 @@ export const kinds: Record<string, KindSpec> = {
   // Body
   panel: { name: 'panel', shows: { damage: 'bent', dirt: 'rusty' }, life: 900_000 },
   door: { name: 'door', shows: { damage: 'bent', dirt: 'rusty' }, life: 900_000 },
-  seat: { name: 'seat', shows: { wear: 'worn', damage: 'torn' }, life: 300_000 },
-  mat: { name: 'floor mat', shows: { wear: 'worn', damage: 'torn' }, life: 200_000 },
+  seat: { name: 'seat', shows: { wear: 'worn', damage: 'torn' }, life: 300_000, comfort: true },
+  mat: { name: 'floor mat', shows: { wear: 'worn', damage: 'torn' }, life: 200_000, comfort: true },
   plate: { name: 'number plate', shows: { damage: 'bent' }, life: 900_000 },
   wiper: { name: 'wiper', shows: { wear: 'perished' }, life: 30_000 },
   jack: { name: 'jack', shows: { dirt: 'rusty' }, life: 900_000 },

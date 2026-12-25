@@ -21,6 +21,7 @@ import type { PackNode } from '../render/pack.ts';
 import { SLOT_DEFAULTS } from '../render/vertex.ts';
 import type { Slots } from '../render/palette.ts';
 import type { QualityName } from '../render/quality.ts';
+import { CASTS } from '../render/shadows.ts';
 import { EXPRESSIONS, Face } from './face.ts';
 import type { Expression, Feeling, Temper } from './face.ts';
 import { Arm } from './puppet-arms.ts';
@@ -34,7 +35,7 @@ import { Legs } from './puppet-legs.ts';
 import { Moves } from './puppet-moves.ts';
 import type { Gait, Seat } from './puppet-moves.ts';
 import { POSES } from './puppet-poses.ts';
-import type { ArmGoal, GripName, Pose, PoseName } from './puppet-poses.ts';
+import type { ArmGoal, Grip, GripName, Pose, PoseName } from './puppet-poses.ts';
 import { Rig, SIDES, chance, turned, way } from './puppet-rig.ts';
 import type { Build, Side, Turn } from './puppet-rig.ts';
 import { coloured, skinOf, slotsIn } from './puppet-skin.ts';
@@ -65,6 +66,29 @@ export interface PuppetOptions {
   ground?: (x: number, z: number) => number;
   /** Something to add to the mesh, like loose wool: src/world/looks. Shown from close by only. */
   fuzz?: (mesh: SkinnedMesh<BufferGeometry, SceneMaterial>, seed: number) => Object3D | null;
+}
+
+/** A hand that is led: where it is, how much of it is that and not the pose, and what its fingers do. */
+export interface Led {
+  readonly goal: ArmGoal;
+  readonly share: number;
+  readonly fingers: Grip;
+}
+
+/**
+ * Whoever leads a puppet where poses aren't enough: `Person` in `act.ts`. He is asked in this order for
+ * every picture, and what he adds is for this picture only: the next step begins, and the next feeling
+ * sets out, as if he had never been there.
+ */
+export interface Lead {
+  /** Hips and feet are planned, and may be moved from there. */
+  carries(moves: Moves): void;
+  /** Back and shoulders are as walk, breath and poses have them; the head hasn't turned yet. */
+  leans(rig: Rig, poses: number): void;
+  /** What the face has come to. */
+  looks(now: Face['now']): void;
+  /** Asked when the trunk is where it will be. */
+  arm(side: Side): Led;
 }
 
 interface HeadProps extends Complexion {
@@ -105,6 +129,11 @@ export class Puppet extends Object3D {
   /** Twelve poses a second, as it is meant. Switch it on and he moves in every frame. */
   smooth = false;
   readonly mesh: SkinnedMesh<BufferGeometry, SceneMaterial>;
+  /** Who does more with him than poses do. */
+  lead: Lead | null = null;
+  /** How far from the bones his clothes are. */
+  readonly girth: Girth;
+  readonly arms: Readonly<Record<Side, Arm>>;
   readonly #sewn: Sewn;
   readonly #wears: (name: string) => boolean;
   readonly #plan: () => Moves;
@@ -115,7 +144,6 @@ export class Puppet extends Object3D {
   readonly skin: Skin;
   readonly #dress: ReturnType<Mould['dress']>;
   readonly #nodes: Object3D[];
-  readonly #arms: Record<Side, Arm>;
   readonly #arms0: number;
   readonly #idle: PoseName | null;
   readonly #feelings: NonNullable<PuppetOptions['feelings']>;
@@ -188,11 +216,12 @@ export class Puppet extends Object3D {
     }
 
     this.rig.build(build);
-    const trunk = new Set(['hips', 'waist', 'chest', 'seat_r', 'seat_l'].map((name) => this.rig.joint(name).node));
-    const girth = new Girth(this.#sewn, trunk);
-    this.#arms = { r: new Arm(this.rig, girth, 'r'), l: new Arm(this.rig, girth, 'l') };
+    const around = (...names: string[]) => new Girth(this.#sewn, new Set(names.map((name) => this.rig.joint(name).node)));
+    this.girth = around('hips', 'waist', 'chest', 'seat_r', 'seat_l');
+    const legs = around('thigh_r', 'thigh_l', 'knee_r', 'knee_l', 'shin_r', 'shin_l');
+    this.arms = { r: new Arm(this.rig, this.girth, legs, 'r'), l: new Arm(this.rig, this.girth, legs, 'l') };
     this.rig.rest();
-    this.#arms0 = Math.max(this.#arms.r.clear(arms), this.#arms.l.clear(arms));
+    this.#arms0 = Math.max(this.arms.r.clear(arms), this.arms.l.clear(arms));
     this.#legs = new Legs(this.rig);
     this.#head = new Head(this.rig, { r: this.#socket('r', ball), l: this.#socket('l', ball) });
     this.face = new Face(seed, temper);
@@ -323,7 +352,11 @@ export class Puppet extends Object3D {
     };
   }
 
-  /** A place in the palm to hang a thing on: its y runs through the fist, its -z away from the arm. */
+  /**
+   * A place in the palm to hang a thing on: its z goes to the fingertips of a flat hand, its -x to those of
+   * a closed one. Its y runs through the fist: up to the thumb in the left hand, and in the right one, which
+   * has the same axes and not mirrored ones, away from it. What has an upside is mirrored there: `clips/things.ts`.
+   */
   holder(side: Side): Object3D {
     const name = `held ${side}`;
     const hand = this.rig.joint(`hand_${side}`);
@@ -358,10 +391,29 @@ export class Puppet extends Object3D {
     }
   }
 
+  /** Time that nobody sees: he goes on, and isn't bent for it. */
+  skip(poses: number): void {
+    this.#goes(poses)();
+  }
+
+  /** Hips and feet. Gives back what takes away again what the lead has added. */
+  #goes(poses: number): () => void {
+    const { moves, lead } = this;
+    const { r, l } = moves.feet;
+    moves.advance(poses);
+    // Everything else is planned anew each time. A heel is where a step begins.
+    const [right, left] = [r.pitch, l.pitch];
+    lead?.carries(moves);
+    return () => {
+      r.pitch = right;
+      l.pitch = left;
+    };
+  }
+
   #compose(poses: number): void {
     const { moves } = this;
     this.#clock += poses;
-    moves.advance(poses);
+    const forget = this.#goes(poses);
     this.position.copy(moves.root);
     this.quaternion.setFromAxisAngle(UP, (moves.yaw * Math.PI) / 180);
     toLocal.copy(this.quaternion).invert();
@@ -369,6 +421,7 @@ export class Puppet extends Object3D {
       this.#far?.show(this.#asFar());
       this.updateMatrixWorld(true);
     } else this.#bend(poses);
+    forget();
   }
 
   /** Hands that have nothing to do go back to where they like to be, and come out when there is something. */
@@ -384,7 +437,7 @@ export class Puppet extends Object3D {
 
   /** Every bone, from the hips outwards. */
   #bend(poses: number): void {
-    const { rig, moves, face } = this;
+    const { rig, moves, face, lead } = this;
     if (this.#idle !== null) this.#rest(this.#idle);
     for (const [name, going] of this.#going) {
       going.now = settled(going, this.#clock);
@@ -392,7 +445,10 @@ export class Puppet extends Object3D {
     }
     rig.rest();
     this.#trunk();
+    lead?.leans(rig, poses);
     this.#head.turn(face, moves, this.#looks ? this.#target : null, toLocal, poses);
+    const felt = lead === null ? null : copied(face.now);
+    lead?.looks(face.now);
     for (const joint of rig.joints) if (TRUNK.has(joint.name)) rig.follow(joint);
     this.#legs.stand(moves, toLocal);
     for (const side of SIDES) this.#arm(side);
@@ -404,6 +460,7 @@ export class Puppet extends Object3D {
       this.#mouth = face.now.mouth;
       this.#sewn.show(this.#mouth);
     }
+    if (felt !== null) Object.assign(face.now, felt);
     this.updateMatrixWorld(true);
   }
 
@@ -440,14 +497,14 @@ export class Puppet extends Object3D {
 
   #arm(side: Side): void {
     const { rig, moves } = this;
-    const arm = this.#arms[side];
+    const arm = this.arms[side];
     rig.follow(rig.joint(`shoulder_${side}`));
     const { swing, bend } = moves.arms[side];
     // Whoever stands on one leg has the hip out on that side, and the hand goes round it.
     const aside = Math.max(0, way(side) * (rig.joint('hips').at.x - rig.joint('chest').at.x));
     arm.hang(this.#arms0 + aside * 120, swing, bend);
-    const grips = new Map<GripName, number>([['rest', 1]]);
-    const gripped = (name: GripName, share: number) => {
+    const grips = new Map<GripName | Grip, number>([['rest', 1]]);
+    const gripped = (name: GripName | Grip, share: number) => {
       for (const [other, had] of grips) grips.set(other, had * (1 - share));
       grips.set(name, (grips.get(name) ?? 0) + share);
     };
@@ -456,7 +513,8 @@ export class Puppet extends Object3D {
       arm.reach(arm.place(goal, this.#clock, v1), goal, share, along);
       if (goal.grip !== undefined) gripped(goal.grip, share);
     };
-    if (moves.hands > 0) put(POSES.on_knees.both, moves.hands, NOT_TURNED);
+    // Four fifths of the way is what `moves` calls sitting there; hands that lie, lie.
+    if (moves.hands > 0) put(POSES.on_knees.both, Math.min(1, moves.hands * 1.25), NOT_TURNED);
     for (const [name, { now }] of this.#going) {
       const pose: Pose = POSES[name];
       const goal = pose[side] ?? pose.both;
@@ -468,6 +526,11 @@ export class Puppet extends Object3D {
       going.now = settled(going, this.#clock);
       if (going.to === 0 && this.#clock - going.since >= going.over) this.#reaching[side] = null;
       else arm.reach(v1.copy(at).sub(moves.root).applyQuaternion(toLocal), goal, clamp(going.now, 0, 1), NOT_TURNED);
+    }
+    const led = this.lead?.arm(side);
+    if (led !== undefined) {
+      put(led.goal, led.share, chest);
+      gripped(led.fingers, 1);
     }
     const held = this.#grips[side];
     if (held !== null) gripped(held, 1);
@@ -492,8 +555,9 @@ export class Puppet extends Object3D {
 
   /** Lets him take his eight poses for the street, each as it looks in the middle of its time. */
   #mouldFar(): Far {
-    const [own, level, pose] = [this.#moves, this.#level, [...this.#going]];
+    const [own, level, pose, lead] = [this.#moves, this.#level, [...this.#going], this.lead];
     this.#going.clear();
+    this.lead = null;
     this.detail = Infinity;
     const far = new Far(this.mesh, this.mesh.material, (which) => {
       const moves = this.#moves = this.#plan();
@@ -507,6 +571,7 @@ export class Puppet extends Object3D {
       return moulded(this.mesh);
     });
     this.#moves = own;
+    this.lead = lead;
     for (const [name, going] of pose) this.#going.set(name, going);
     this.detail = level;
     this.#compose(0);
@@ -540,7 +605,11 @@ export class Puppet extends Object3D {
     while (level < levels.length - 1 && fits(level + 1, PIXELS_OFF[quality])) level++;
     this.detail = level;
     this.afar = far > (this.#afar ? NEAR_AGAIN : FAR_FROM);
-    for (const fuzz of this.#fuzz) fuzz.visible = level === 0 && quality !== 'low' && woolShows(perMetre);
+    for (const fuzz of this.#fuzz) {
+      fuzz.visible = level === 0 && quality !== 'low' && woolShows(perMetre);
+      // A shadow has no loose hair, and Hayri Bey's alone are nine times as many triangles as he is.
+      fuzz.layers.disable(CASTS);
+    }
   }
 
   get detail(): number {
@@ -571,6 +640,7 @@ export class Puppet extends Object3D {
   }
 }
 
+const copied = (now: Face['now']): Face['now'] => Object.fromEntries(Object.entries(now).map(([name, is]) => [name, Array.isArray(is) ? [...is] : is])) as unknown as Face['now'];
 const NOT_TURNED = new Quaternion();
 const TRUNK = new Set(['waist', 'chest', 'neck', 'head', 'shoulder_r', 'shoulder_l']);
 const TOUCHED = ['waist', 'chest', 'neck', 'head', 'arm_r', 'arm_l', 'fore_r', 'fore_l', 'hand_r', 'hand_l', 'index1_r', 'index1_l', 'middle1_r', 'middle1_l', 'ring1_r', 'ring1_l'] as const;

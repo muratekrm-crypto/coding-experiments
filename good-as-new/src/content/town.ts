@@ -22,8 +22,11 @@ const tired = (parts: Readonly<Record<SlotId, number>>): Cause => (car, roll) =>
 export const wear: Readonly<Record<string, Cause>> = {
   /** Four kilometres a day. Nothing is worn, and all the rubber is as old as the car. */
   'worn: cream': tired({ hose_top: 0.45, hose_heater: 0.5, belt: 0.35, silencer: 0.6 }),
-  /** Seventy thousand a year. */
-  'worn: taxi': tired({ points: 0.45, plug_1: 0.5, plug_2: 0.5, plug_3: 0.5, plug_4: 0.5, air_filter: 0.6, clutch: 0.5, pads_fl: 0.6, pads_fr: 0.6 }),
+  /** Seventy thousand a year, and somebody on every seat. */
+  'worn: taxi': tired({
+    points: 0.45, plug_1: 0.5, plug_2: 0.5, plug_3: 0.5, plug_4: 0.5, air_filter: 0.6, clutch: 0.5, pads_fl: 0.6, pads_fr: 0.6,
+    seat_driver: 0.85, seat_rear: 0.7, mat_driver: 0.85,
+  }),
   /** Two hundred kilos of melons. */
   'worn: pickup': tired({ clutch: 0.6, hose_top: 0.5, hose_bottom: 0.5, shoes_rl: 0.6, shoes_rr: 0.6, damper_rl: 0.6, damper_rr: 0.6 }),
   /** Put together from three others by a cousin. */
