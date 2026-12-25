@@ -65,10 +65,12 @@ const [NECK, DEEP] = [0.035, 0.12];
 const [ASIDE, PASSES] = [{ left: -0.03, right: 0.03 }, 0.26];
 /** Metres to its own side that a hand waits beside what the pointer is on. */
 const BY = 0.025;
+/** Metres from which one looks at what one does. Any nearer, and the dish is in the way. */
+const CLOSE = 0.6;
 /** Seconds between two times that somebody chews. */
 const CHEWS = 0.36;
 /** Metres from the eye to the mouth: down, and ahead. */
-const MOUTH = [0.12, 0.2] as const;
+const MOUTH = [0.165, 0.2] as const;
 
 const m = new Matrix4();
 
@@ -504,7 +506,7 @@ export class Patching implements Verb {
     const now = this.#at;
     if (now === null || now.ends !== null || this.#head === null) return;
     // One looks at what one does.
-    this.#head.wish(this.#head.closer(now.stroke.site.on(0, 0, 0), 0.52));
+    this.#head.wish(this.#head.closer(now.stroke.site.on(0, 0, 0), CLOSE));
   }
 
   step(dt: number): void {

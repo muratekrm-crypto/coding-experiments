@@ -330,6 +330,9 @@ const TWISTS = 3.2;
 /** Turns of a wire from which it is only a question of when, and what is left of it then. */
 const SNAPS = 4.6;
 
+/** Radians beside where one looks at which a knot still is seen well. */
+const KNOTS = 0.6;
+
 export class Tying extends Round {
   /** It has been round, and now both ends stand up. */
   ends = false;
@@ -365,6 +368,12 @@ export class Tying extends Round {
   #lets(): void {
     [this.down, this.rests] = [false, 0];
     if (!this.holds) return;
+    // Nobody ties a knot where they can't see it, so the ends come round to where one looks.
+    if (!this.ends && this.site.place !== 'link') {
+      const { site, u } = this;
+      const here = site.facing(u, site.toEye(site.middle(u)));
+      this.from = Math.round((here + clamp(turnTo(here, this.from / CIRCLE), -KNOTS, KNOTS)) * CIRCLE);
+    }
     this.ends = true;
     this.end ??= 8;
     this.changes++;
