@@ -11,7 +11,7 @@ You are one of several builders of **Good as New**, a first-person 3D game about
 3. **The contracts** in `architecture.md` and in your brief are fixed. If one is wrong, say so in the report, build the closest thing that keeps it, and explain.
 4. **Shared machine:** 4 cores, no graphics card, other builders working beside you.
    - Only what draws or bakes stands in a queue, and the tools do that by themselves: `tools/shot.mjs`, `tools/play.mjs`, `tools/budget.mjs`, and Blender that renders or bakes (`node tools/lib/lock.mjs -- …`). Two of these run at once, for everybody together. Collect several views into one run and do something else while you wait.
-   - A play (`tools/play.mjs`) with `--blind` takes no pictures, so it needs no place in the queue and starts at once. Find out blind whether the whole play goes through, as often as you like; then ask once for the pictures of everything.
+   - A play (`tools/play.mjs`) with `--blind` takes no pictures, so it needs no render slot and starts as soon as fewer than four others are at it. Find out blind whether the whole play goes through, as often as you like; then ask once for the pictures of everything.
    - Blender that only builds a model: `nice -n 5`, no queue. Long simulations: `nice -n 10`. One heavy process of your own at a time.
    - While you work, run the single test files you need. Keep commands under two minutes; longer ones go into the background and write into a file.
    - Before you hand over: `npm run types` and the tests of what you touched (`npm test -- tests/<folder> …`). The whole `npm run check` is the lead's, on several finished branches at once and in front of everybody, whatever your brief says about it.

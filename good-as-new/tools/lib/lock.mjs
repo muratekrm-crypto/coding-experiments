@@ -140,7 +140,7 @@ export function claim(path) {
 }
 
 /** Waits for a free slot. Returns the function that gives it back; leaving the process does as well. */
-export async function takeSlot(what, dir = PLACE, slots = SLOTS, { first = process.env.RENDER_FIRST === '1', sayEvery = SAY_EVERY_MS } = {}) {
+export async function takeSlot(what, dir = PLACE, slots = SLOTS, { first = process.env.RENDER_FIRST === '1', sayEvery = SAY_EVERY_MS, called = 'a render slot' } = {}) {
   mkdirSync(dir, { recursive: true });
   const mine = draw(dir, what, first, slots);
   const release = untilTheEnd(() => rmSync(join(dir, mine), { force: true }));
@@ -155,15 +155,22 @@ export async function takeSlot(what, dir = PLACE, slots = SLOTS, { first = proce
       const holders = ahead.slice(0, slots)
         .map(({ pid, what: doing, since }) => `${pid} (${doing}, ${Math.round((Date.now() - since) / 1000)} s)`);
       const queue = ahead.length > slots ? `, ${ahead.length - slots} more before me` : '';
-      console.error(`Waiting ${Math.round((Date.now() - began) / 1000)} s for a render slot, taken by ${holders.join(' and ')}${queue}`);
+      console.error(`Waiting ${Math.round((Date.now() - began) / 1000)} s for ${called}, taken by ${holders.join(' and ')}${queue}`);
     }
     await sleep(POLL_MS);
   }
   // Whoever waits wants to know for how long somebody has been at work, and not for how long they have waited.
   write(dir, mine, what);
-  if (said > 0 && said < Infinity) console.error(`Got a render slot after ${Math.round((Date.now() - began) / 1000)} s`);
+  if (said > 0 && said < Infinity) console.error(`Got ${called} after ${Math.round((Date.now() - began) / 1000)} s`);
   return release;
 }
+
+/** Browsers that take no pictures, at a time. Each needs more than a gigabyte with its program, and a machine that has none left ends one of them, whosever it is. */
+const BLIND = 4;
+
+/** A place for a play that takes no pictures. They have a queue of their own and never wait for those who draw. */
+export const takeBlindPlace = (what) =>
+  takeSlot(what, process.env.GAN_BLIND_DIR || '/tmp/gan-blind-lock', BLIND, { called: 'a place among the blind plays' });
 
 /**
  * A slot for a few seconds, at once. If both are taken, everything that whoever got theirs last has

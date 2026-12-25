@@ -43,10 +43,18 @@ export async function chapters(play, all) {
     await reload();
     await begin(play, 'Continue');
   }
+  /** Megabytes the page still needs when everything it has dropped is gone: a game of hours may not grow from day to day. */
+  const inspector = await page.context().newCDPSession(page);
+  const weighs = async () => {
+    await inspector.send('HeapProfiler.collectGarbage');
+    const { usedSize, backingStorageSize = 0 } = await inspector.send('Runtime.getHeapUsage');
+    return `${Math.round(usedSize / 2 ** 20)} MB of objects, ${Math.round(backingStorageSize / 2 ** 20)} MB of numbers`;
+  };
   for (const name of names.slice(at)) {
     console.log(`--- ${name}`);
     await all[name]();
     await step(0.5);
+    console.log(`after ${name}: ${await weighs()}`);
     await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
     await page.waitForTimeout(600);
     writeFileSync(join(folder, `${name}.json`), JSON.stringify(await drawer(null)));

@@ -4,6 +4,7 @@ import { getPriority, setPriority } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { pageOptions, readArgs, UsageError } from './lib/args.mjs';
+import { takeBlindPlace } from './lib/lock.mjs';
 import { main, openPage } from './lib/page.mjs';
 import { ExpectError, makePlayer } from './lib/player.mjs';
 
@@ -25,7 +26,7 @@ Options, which win over those in the script
   --full               full Chromium without granting pointer lock
   --sound              with a sound card, for whoever measures what comes out of it. As dear as the whole game
   --draw-all           draws every frame, not only those on pictures. Many times slower
-  --blind              takes no pictures, only says where they would be, and so waits for nobody
+  --blind              takes no pictures, only says where they would be, and so doesn't wait for a render slot
   --out <folder>       for pictures, default shots/<name of the script>
   --timeout <seconds>  for loading, default 60
 
@@ -47,10 +48,11 @@ await main(USAGE, async () => {
   const out = values.out ?? join('shots', basename(file).replace(/(\.play)?\.m?js$/, ''));
   mkdirSync(out, { recursive: true });
 
-  // Nobody has to wait for a blind one, so it leaves the processor to those who can't choose.
+  // Nobody waits for a blind one, so it leaves the processor to those who can't choose.
   if (options.blind && getPriority() === 0) setPriority(POLITE);
   // Without a picture in it a page needs no place among those who draw.
-  const session = await openPage(options, 'play', script.options?.draws === false || options.blind ? async () => () => {} : undefined);
+  const slot = script.options?.draws === false ? async () => () => {} : options.blind ? takeBlindPlace : undefined;
+  const session = await openPage(options, 'play', slot);
   const player = makePlayer(session, { out, options });
   const began = Date.now();
   try {

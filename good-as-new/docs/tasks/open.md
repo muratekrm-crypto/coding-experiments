@@ -89,3 +89,7 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | The pack `tools` is asked for twice (`src/world/scenes/shop/hands.ts`: once by the old `loadModel`, once by `shop.models`), and before one can press *New game* 28 MB have been asked for, people and radio included. The title needs a tenth of that | 1.30, with the old `src/hands/model.ts` |
 | `tests/cast/gaps.test.ts` (1.30c) takes seven minutes of a busy machine, `verbs/feel` and `verbs/arms` four each: whoever next changes one of them makes it cheaper, or half of it goes behind `--all` | 1.30c, 1.17 |
 | Somebody from the crowd has a wreath of white hair that looks like a knitted bandage from behind | 1.11b looks which head it is |
+| The small calendar on the back wall says 27 from the first day to the last, while the job card says 26 September (seen on 25 December) | 1.30: give its sheet the day of the game, as the plates have their numbers |
+| When somebody asks for the old part, the three labels lie across his face (`12-pays-old` of `visit.mjs`) | 1.30 |
+| A leaf of the calendar falls by itself while one reaches for "Tear off the day" | 1.30d, or 1.30 |
+| Whoever stands beside a car that is about to go is made to step aside by five centimetres, and leaves what he was doing for it. Since 25 December he takes it up again, if something was still to come after it (`#steps_aside` in `cast/performer.ts`); a rap, a nod or a sentence with a gesture is cut off as before | 1.30c, when it next touches `#lets_by` |

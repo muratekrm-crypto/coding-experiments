@@ -253,6 +253,25 @@ describe('render slots', () => {
     assert.deepEqual(readdirSync(dir), ['log']);
   });
 
+  test('plays that take no pictures have a queue of their own, four at a time', async () => {
+    const dir = folder('blind');
+    // @ts-expect-error A tool without types.
+    const { takeBlindPlace } = await import('../tools/lib/lock.mjs') as { takeBlindPlace: (what: string) => Promise<() => void> };
+    process.env.GAN_BLIND_DIR = dir;
+    try {
+      const four = await Promise.all([1, 2, 3, 4].map((n) => takeBlindPlace(`play ${n}`)));
+      let fifth = false;
+      const later = takeBlindPlace('play 5').then((release) => { fifth = true; return release; });
+      await new Promise((done) => setTimeout(done, 700));
+      assert.equal(fifth, false, 'a machine has only so much memory');
+      four.pop()!();
+      for (const release of [...four, await later]) release();
+      assert.deepEqual(readdirSync(dir), []);
+    } finally {
+      delete process.env.GAN_BLIND_DIR;
+    }
+  });
+
   test('the third waits, says for whom, and takes over from a killed owner', async () => {
     const dir = folder('killed');
     const owners = [hold(dir, 60_000), hold(dir, 60_000)];
