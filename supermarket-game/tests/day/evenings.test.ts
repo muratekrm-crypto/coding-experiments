@@ -141,7 +141,8 @@ describeOnce('everything on paper in the first three weeks', NEEDS, () => {
 
   it('two goods are next to each other only on one board with nothing between them', { timeout: LONG }, () => {
     let [beside, near] = [0, 0];
-    for (const evening of BOTS.flatMap(weekOf)) {
+    // On the second day of the last one the jam has moved to the rack beside that of the flour, with an empty space between.
+    for (const evening of [...BOTS.flatMap(weekOf), ...playEvenings('expert', 3, 2)]) {
       const { shop } = worldOf(evening);
       for (const line of evening.sheet.lines) {
         if (line.kind !== 'change') continue;

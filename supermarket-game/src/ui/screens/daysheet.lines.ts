@@ -197,13 +197,13 @@ function lineOf(world: World, change: SmallChange): ChangeLine {
   };
 }
 
-/** Whether both stand on one board with nothing between them; otherwise they are only near each other. */
+/** Whether both stand on one board of one piece with nothing between them; otherwise they are only near each other. */
 function isBeside(world: World, { products: [product], to: { piece, level, beside } }: SmallChange): boolean {
   const { shop } = world.state;
   const rows = shelvesOf(world).all.filter(({ place }) => place.piece === piece && place.level === level).map(({ row }) => row);
   return [...new Set(rows)].some(({ shelves }) => {
     // What is sold out keeps its place, and whatever has one stands between them.
-    const row = shelves.flatMap(({ place }) => slotAt(shop, place)?.product ?? []);
+    const row = shelves.filter(({ place }) => place.piece === piece).flatMap(({ place }) => slotAt(shop, place)?.product ?? []);
     return row.some((one, i) => one === product && [row[i - 1], row[i + 1]].some((next) => next !== undefined && products.get(next).group === beside));
   });
 }
