@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M1 "It makes a sound". M0 closed on 24 December (0.19) |
-| **Doing** | In worktrees: 1.05 inside the Keklik (second round), 1.12 how they move (third round: a stranger has to recognise the noises), 1.16 and 1.16b your hands on the real car, 1.19 paper sounds, the Scribbler and tea, 1.25f small rules that two strangers missed, 1.30a the director (second round), 1.30b the set: all of it in one place for the first time (it stands, and hands work in it). **The way to the slice comes before everything else:** 1.16, 1.05 into 1.30b, then 1.30c, then 1.30; 1.17 to 1.20, 1.26, 1.13 and the bride beside it. The processor is the narrow place, not the render slots |
+| **Doing** | In worktrees: 1.05 inside the Keklik (second round), 1.12 how they move (third round: a stranger has to recognise the noises), 1.16 and 1.16b your hands on the real car, 1.19 paper sounds, the Scribbler and tea, 1.25f small rules that two strangers missed, 1.30a the director (second round), 1.30b the set: all of it in one place for the first time (it stands, and hands work in it), 2.16 the trade in parts, because the slice needs it. **The way to the slice comes before everything else:** 1.16, 1.05 into 1.30b, then 1.30c, then 1.30; 1.17 to 1.20, 1.26, 1.13 and the bride beside it. The processor is the narrow place, not the render slots |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
 | **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December, 23:59 UTC, the one-bolt build of commit `be11b44f`: M0 as it was closed, now with the finished engine of 1.07 under the bonnet, and the listening room as `listen.html` inside it ("Only listen" on the title). How it is put there: [`publishing.md`](publishing.md) |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -247,7 +247,7 @@
 | 2.13 | 4 | Driving and what you learn from it | 2.12, 2.19 | todo |
 | 2.14 | 3 | Arrivals, parking, traffic, tow truck | 2.01 | todo |
 | 2.15 | 4 | Days: clock, visits, rent, siftah, return of cars, gossip (pulled forward: the slice lives by it) | 1.25 | done |
-| 2.16 | 4 | Parts, tools and favours: Nurten, Rıza, Vahit, the shelf (pulled forward: the slice needs it) | 2.15 | todo |
+| 2.16 | 4 | Parts, tools and favours: Nurten, Rıza, Vahit, the shelf (pulled forward: the slice needs it) | 2.15 | doing |
 | 2.17 | 5 | Zeyno watches, learns, does chores | 2.15 | todo |
 | 2.18 | 4 | The notebook: findings, rules, drawings | 2.17, 1.27 | todo |
 | 2.19 | 4 | The road as rules, and the last six causes of week 1 (sim only, may run beside M1) | 0.04 | done |
