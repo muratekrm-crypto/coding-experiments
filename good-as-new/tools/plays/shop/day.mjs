@@ -21,6 +21,16 @@ export default async (play) => {
     expect(done(await state()), `${what} within ${most} s: ${JSON.stringify(await state())}`);
   };
   const car = (now) => now.cars[0];
+  /** Somebody may stand before what one wants to take hold of. Then one waits until he has gone on, and not for ever. */
+  const takes = async (name) => {
+    let under = null;
+    for (let t = 0; t < 10 && under !== name; t += 0.25) {
+      await moveTo(name, 0.25);
+      ({ under } = await state());
+    }
+    expect(under === name, `the hand gets to the ${name}, and not to ${under}`);
+    await click(name);
+  };
   /** Closes the page as a player does, and goes on with the first line on the shutter. */
   const again = async () => {
     await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
@@ -89,7 +99,7 @@ export default async (play) => {
   // ---- Its bonnet goes up, and one sees what is under it ----
   await follow([[1.6, 1.2], [1.6, -1.25]]);
   await face(Math.PI / 2, -0.3);
-  await click('bonnet');
+  await takes('bonnet');
   await until('the bonnet is on its stay', (one) => car(one).doors.bonnet === 1, 6);
   await shot('8-bonnet');
   await again();
@@ -97,21 +107,26 @@ export default async (play) => {
   expect(car(now).doors.bonnet === 1 && now.dock === 'bay_front', `it is still up, and one leans in: ${now.dock}`);
   await key('KeyS');
   await step(1);
-  await click('bonnet');
+  await takes('bonnet');
   await until('the bonnet is shut', (one) => car(one).doors.bonnet === 0, 6);
 
   // ---- And off again ----
   await follow([[1.75, 1.2]]);
   await face(Math.PI / 2, 0.1);
-  await click('roof');
+  await takes('roof');
   // Nobody's car goes home without them.
   await shot('9-slapped');
   await until('he gets in', (one) => who(one, 'hayri')?.rides, 60);
   await until('it backs out', (one) => car(one)?.to === 'gone', 12);
   if (strips) await strip('10-out', 12, 0.6);
   else {
-    await step(6);
+    await until('it is under way', (one) => car(one).pose.z > 3, 12);
     await shot('10-out');
   }
+  now = await state();
+  const [{ pose }, him] = [car(now), who(now, 'hayri')];
+  expect(him.rides && Math.hypot(him.where[0] - pose.x, him.where[2] - pose.z) < 0.6, `and he sits in it: ${JSON.stringify([pose, him])}`);
   await until('it is gone', ({ cars }) => cars.every(({ id }) => id !== 'cream'), 40);
+  await step(1);
+  expect(who(await state(), 'hayri') === undefined, `and he with it: ${JSON.stringify((await state()).people)}`);
 };

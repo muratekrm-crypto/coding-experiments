@@ -30,6 +30,8 @@ export class LiveRoom implements Room {
   readonly ahead = new Vector3(0, 0, -1);
   /** Whose faces are known here: somebody can be looked at by name. */
   faces: (who: string) => Vector3 | null = () => null;
+  /** Who sits in his car. */
+  rides: (who: PersonId) => boolean = () => false;
   /** What somebody has done that is more than a sound. */
   told: (who: PersonId, what: string, much: number) => void = () => {};
   readonly #shop: Shop;
@@ -83,16 +85,16 @@ export class LiveRoom implements Room {
     }
   }
 
-  /** The car somebody has come with, wherever it is. */
+  /** The car somebody has come with, wherever it is. Whoever has been sent home has one as long as it is to be seen. */
   of(who: PersonId): Car | null {
     const { cars, game } = this.#shop;
-    const own = game.state.days.callers.findLast((one) => one.who === who && one.stage !== 'gone' && one.stage !== 'expected')?.car;
+    const own = game.state.days.callers.findLast((one) => one.who === who && one.stage !== 'expected')?.car;
     return own === undefined ? null : cars.get(own);
   }
 
-  /** Whoever hasn't come with one means the one that everybody stands round. */
+  /** Whoever hasn't come with one means the one that everybody stands round, but nobody drives off in that. */
   #means(who: PersonId): Car | null {
-    return this.of(who) ?? this.#shop.cars.bay;
+    return this.of(who) ?? (this.rides(who) ? null : this.#shop.cars.bay);
   }
 
   car(who: PersonId): Wheels | null {
