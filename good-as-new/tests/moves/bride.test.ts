@@ -128,6 +128,26 @@ test('her veil stays behind her face, however far she bends when she laughs', as
   assert.ok(most < 0.05, `${(most * 100).toFixed(0)} cm before the middle of her head`);
 });
 
+/** The glass of the two doors on her side while they stand open, as z = x·a + y·b + c, and how far out it goes. Measured on the car. */
+const PANES = { gets_out: [-0.491, 0.3, -1.152, -1.44], gets_in: [-0.491, 0.3, -1.152, -1.44], gets_out_behind: [-0.565, 0.306, -0.452, -1.3], gets_in_behind: [-0.565, 0.306, -0.452, -1.3] } as const;
+
+test('nobody gets out of a car through the glass of its door', async () => {
+  for (const name of ['bride', 'bride_father', 'sabri', 'hayri']) {
+    for (const [clip, [a, b, c, edge]] of Object.entries(PANES)) {
+      const corner = await Corner.open();
+      const who = await corner.comes(name);
+      begins(who, clip as ClipName, corner);
+      for (let i = 0; i < 200; i++) {
+        corner.pass();
+        const { x, y, z } = boneAt(who.puppet, 'head').add(new Vector3(0, 0.12, 0));
+        if ((clip.endsWith('behind') ? corner.rearNow : corner.doorNow) < 0.98 || x > -0.8 || x < edge || y > 1.5) continue;
+        const off = (z - a * x - b * y - c) / Math.hypot(a, b, 1);
+        assert.ok(off > 0.15, `${name}, ${clip}: his head is ${(off * 100).toFixed(0)} cm from the glass`);
+      }
+    }
+  }
+});
+
 test('a note that is taken off leaves two holes, and a hand that was shaken leaves a black one', async () => {
   const { corner, her } = await bride();
   const { puppet } = her;

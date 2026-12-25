@@ -163,7 +163,7 @@ def rose(r: float, colour: str, rng, craft='felt', n=13) -> Shape:
 def bow(net: Net, colour: str, front=False) -> Shape:
     """On the small of her back, tied by somebody who was in a hurry and then said: beautiful. And a small one in front:
     the red ribbon a father ties round his daughter on this day, and he has needed three goes at it."""
-    parts, size, a0, w0, t0, lies = [], *((0.55, 0.0, -1, -0.012, 2.6) if front else (1.0, 0.5, 1, 0.035, 1.6))
+    parts, size, a0, w0, t0, lies = [], *((0.55, 0.0, -1, -0.012, 3.7) if front else (1.0, 0.5, 1, 0.035, 1.6))
     at = lambda a, t, out: net.place(np.array(a0 - w0 * a * size), np.array(t0 + (t - 0.035) * size), np.array(lies + (out - 1.6) * size))
     for w in (1, -1):
         loop = [at(0, 0.035, 2.4), at(w * 0.075, 0.020, 2.6), at(w * 0.15, 0.045, 3.0), at(w * 0.158, 0.055, 5.2), at(w * 0.085, 0.030, 6.4), at(0, 0.035, 4.4)]
@@ -419,7 +419,7 @@ def _gathered(f, s: str) -> Shape:
 # --- money ------------------------------------------------------------------------------------------------------------------
 
 # x and height above her waist, how it hangs (degrees), its colour and what it is worth
-NOTES = ((5.6, 24.5, -8, 'plaster_green', '20'), (-6.4, 25.5, 10, 'pink', '10'), (-5.4, 13.6, -5, 'blue_pale', '100'), (6.8, 13.0, 7, 'paper_yellow', '50'), (6.4, -10.0, -12, 'pink', '10'), (-8.0, -12.5, 6, 'plaster_green', '20'))
+NOTES = ((5.6, 24.5, -8, 'plaster_green', '20'), (-6.4, 25.5, 10, 'pink', '10'), (-5.4, 13.6, -5, 'blue_pale', '100'), (6.8, 13.0, 7, 'paper_yellow', '50'), (11.5, -10.5, -12, 'pink', '10'), (-8.0, -12.5, 6, 'plaster_green', '20'))
 
 
 def note(on, x, y, lean, colour, worth) -> Shape:

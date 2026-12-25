@@ -67,7 +67,7 @@ const steps_over: Clip = clip(ALL, (a, { at = 'ahead', much = 0.5 }) => holding(
 // ---- Money
 
 /** Where the aunts have pinned it: from her waist, to her right, and up. The last one sits on her heart. */
-const PINNED: Readonly<Record<number, readonly [right: number, up: number]>> = { 1: [5.6, 20.5], 2: [-6.4, 21.5], 3: [-5.4, 9.6], 4: [6.8, 9], 5: [6.4, -13], 6: [-8, -15] };
+const PINNED: Readonly<Record<number, readonly [right: number, up: number]>> = { 1: [5.6, 20.5], 2: [-6.4, 21.5], 3: [-5.4, 9.6], 4: [6.8, 9], 5: [11.5, -13.5], 6: [-8, -15] };
 
 /**
  * One note, or `times` of them. She doesn't look at anybody while she does it. The pin goes between her lips,
