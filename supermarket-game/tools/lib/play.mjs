@@ -110,6 +110,7 @@ export function createPlayer(hand, folder) {
         film.next += film.every;
       }
     }
+    await page.evaluate(leaves, 20);
   }
   const mode = async () => (await hand.now()).mode;
 
@@ -267,10 +268,10 @@ export function createPlayer(hand, folder) {
     async customer([way = 'cash', things = '5']) {
       const wanted = { way: way === 'cash' ? 'round' : way, things: number(things, 'how many things'), nth: customers++ };
       const BUSY = 'somebody is being served already';
-      let went = await page.evaluate(comes, wanted);
-      // Whoever has paid says goodbye first.
+      let went = BUSY;
       for (let i = 0; i < 20 && went === BUSY; i++) {
-        await pass(0.25);
+        if (i > 0) await pass(0.25);
+        await page.evaluate(leaves, 0);
         went = await page.evaluate(comes, wanted);
       }
       if (went) throw new Error(went);
@@ -308,18 +309,24 @@ export function createPlayer(hand, folder) {
   };
 }
 
-/** Runs in the page. Whoever came like this before and has their bag makes room. */
+/**
+ * Runs in the page. Whoever came by `comes` has no mind that would take them home: `ticks` after their bag, or after they gave up,
+ * they are gone. Or they would stand at the counter for ever, and nobody else could come to it.
+ */
+export function leaves(ticks) {
+  const { events, state, do: act } = window.__sc;
+  if (window.lastOne === undefined) return;
+  const end = events().find(({ type, customer }) => (type === 'till.done' || type === 'till.abandoned') && customer === window.lastOne);
+  if (!end || state().tick < end.tick + ticks) return;
+  act({ type: 'body.remove', id: window.lastOne });
+  delete window.lastOne;
+}
+
+/** Runs in the page. */
 function comes({ way, things, nth }) {
   const { state, do: act } = window.__sc;
   const [till] = Object.values(state().tills);
   if (!till) return 'there is no counter';
-  const isDone = (id) => window.__sc.events().some(({ type, customer }) => type === 'till.done' && customer === id);
-  if (window.lastOne !== undefined && isDone(window.lastOne)) {
-    act({ type: 'body.remove', id: window.lastOne });
-    delete window.lastOne;
-    // The counter hears of it with the next tick.
-    return 'somebody is being served already';
-  }
   if (till.visits.length > 0) return 'somebody is being served already';
   const { x, z } = state().shop.furniture[till.id];
   const goods = Array.from({ length: things }, (_, i) => [
