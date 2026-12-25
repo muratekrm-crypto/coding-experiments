@@ -192,6 +192,8 @@ export class Cars {
   onGone: (id: CarId) => void = () => {};
   /** Has waited for somebody who stands in the way. */
   onWaits: (id: CarId) => void = () => {};
+  /** Whether somebody else than you is still right before it, when it is about to set off. */
+  isBefore: (id: CarId) => boolean = () => false;
   readonly #kit: CarsKit;
   readonly #traffic: Traffic;
   readonly #here = new Map<CarId, Car>();
@@ -206,6 +208,7 @@ export class Cars {
     this.#traffic = new Traffic(kit);
     this.#traffic.onStands = (id, spot) => this.onStands(id, spot);
     this.#traffic.onWaits = (id) => this.onWaits(id);
+    this.#traffic.isBefore = (id) => this.isBefore(id);
     this.#traffic.onGone = (id) => {
       this.take(id);
       this.onGone(id);

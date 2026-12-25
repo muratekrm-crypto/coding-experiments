@@ -127,6 +127,10 @@ export class Cast implements Part {
       shows: ({ who, text, seconds }) => kit.shows({ who, text, seconds, name: this.#called(who) }),
       din: () => Math.max(shop.air.pumping ? 0.5 : 0, this.director.facts.scream ? 1 : this.director.facts.loud ? 0.7 : this.director.facts.engine ? 0.3 : 0),
     });
+    shop.cars.isBefore = (id) => {
+      const lane = room.lane(id);
+      return lane !== null && this.troupe.before(lane);
+    };
     room.faces = (who) => this.troupe.face(who);
     room.rides = (who) => this.troupe.all.get(who)?.plays.now.rides === true;
     room.told = (who, what, much) => this.#does(who, what, much);

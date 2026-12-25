@@ -34,6 +34,10 @@ async function set(): Promise<Set> {
   const traffic = new Traffic({ game: () => game, feet: () => ({ x: CHAIN[0], z: CHAIN[2], y: 0 }), gap: () => 2.6 });
   traffic.onGone = (id) => traffic.drop(id);
   const lanes = new Lanes();
+  traffic.isBefore = (id) => {
+    const lane = lanes.of(traffic.all, null, new Set()).find(({ car, rolls }) => car === id && rolls);
+    return lane !== undefined && bare.troupe.before(lane);
+  };
   const story = { now: 1, bodies: {}, runs: [], mouth: { now: null } };
   let people: Directs['people'] = [];
   const pass = (seconds: number, seen: () => void = () => {}): void => {
@@ -58,12 +62,12 @@ async function set(): Promise<Set> {
   };
 }
 
-/** Whoever is in the outline of a car or the truck, and how often one has looked. */
+/** Whoever is in the outline of a car that rolls, or of the truck, and how often one has looked. */
 function rolls({ bare, traffic, pass }: Set, most: number): { hit: string[]; rolled: number } {
   const hit = new Map<string, string>();
   let rolled = 0;
   pass(most, () => {
-    const cars = [...traffic.all.map(({ pose }) => pose), ...(traffic.tow === null ? [] : [traffic.tow.pose])];
+    const cars = [...traffic.all.filter(({ going }) => going !== null).map(({ pose }) => pose), ...(traffic.tow === null ? [] : [traffic.tow.pose])];
     if (traffic.all.some(({ going }) => going !== null) || traffic.tow !== null) rolled++;
     for (const [who, { person: { puppet: { moves: { root } } } }] of bare.troupe.all) for (const car of cars) {
       if (under(car, root, ...OUTLINE) && !hit.has(who)) hit.set(who, `${who} at ${root.x.toFixed(2)} ${root.z.toFixed(2)}, the car at ${car.x.toFixed(2)} ${car.z.toFixed(2)}`);
