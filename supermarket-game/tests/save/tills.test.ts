@@ -4,7 +4,7 @@ import { products } from '../../src/data/index';
 import { usualClerk } from '../../src/data/tills';
 import { worthOf } from '../../src/shared/coins';
 import { hashState, loadSim } from '../../src/sim/kernel';
-import { servedAt, totalOf, type Stage, type TillState } from '../../src/sim/state/tills';
+import { servedAt, standAt, totalOf, type Stage, type TillState } from '../../src/sim/state/tills';
 import { nextMove } from '../../src/sim/till/clerk';
 import type { Sim, WorldState } from '../../src/sim/types';
 import { encode, encodeNow } from '../../src/save/codec';
@@ -28,7 +28,9 @@ function serve(sim: Sim): void {
   const till = tillOf(sim.state);
   const visit = till && servedAt(till);
   if (till && visit) {
-    stand(sim, visit.customer, 'customer');
+    const [body, place] = [sim.state.bodies[visit.customer]!, standAt(sim.state.shop.furniture[till.id]!, 'customer')];
+    // Whoever is put there again and again never stands still.
+    if (Math.hypot(body.x - place.x, body.z - place.z) > 0.1) stand(sim, visit.customer, 'customer');
     const move = nextMove(sim.state, till);
     if (move && till.operator === 0 && sim.state.tick % 5 === 0) sim.do(move);
   }

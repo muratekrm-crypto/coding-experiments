@@ -18,13 +18,19 @@ export interface Place {
   second: boolean;
 }
 
-/** Whether somebody else stands there or is about to. */
-export type Taken = (x: number, z: number) => boolean;
+/** Whether somebody else stands there or is about to, so that there is no room for somebody who looks that way, and whose hand gets as far as `reaches`. */
+export type Taken = (x: number, z: number, heading: number | null, reaches?: Point) => boolean;
 
 /** Metres between the edge of a shelf and the middle of whoever looks at it, where there is room. */
 const VIEWING = 0.45;
 /** To the side of a slot from which it can still be reached, best first. */
-const BESIDE = [0, 0.3, 0.6, 0.85];
+const BESIDE = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.85];
+/** Metres behind the usual place from which one still looks along a shelf, over the shoulder of somebody else. */
+export const LOOKS_OVER = 0.9;
+/** Beside a place from which one only looks, and behind it, if somebody else stands there: metres, best first. */
+const LOOKS_FROM = { beside: [0, 0.6, 0.75], behind: [0, 0.6, LOOKS_OVER] };
+/** What a metre to the side costs in metres to the back: from there one does not see all of the shelf. */
+const SIDE = 2;
 /** Metres between shelves below which somebody who stands there is in the way of two who meet, and what that costs. */
 const PASSAGE = 1.3;
 const IN_THE_WAY = 0.5;
@@ -72,8 +78,24 @@ export function findPlace(state: WorldState, floor: Floor, walker: Walker, at: P
   };
 
   switch (goal.to) {
-    case 'point':
-      return rightThere({ x: goal.x, z: goal.z, heading: goal.heading ?? null });
+    case 'point': {
+      const { x, z, heading = null, pass } = goal;
+      const own = rightThere({ x, z, heading });
+      if (typeof own !== 'object' || pass || heading === null || !taken(own.post.x, own.post.z, heading)) return own;
+      // One sees as much over the shoulder of those who look there already, and nearly as much from beside them.
+      const ahead = forward(heading);
+      let best = own;
+      let least = Infinity;
+      for (const behind of LOOKS_FROM.behind) {
+        for (const beside of LOOKS_FROM.beside.flatMap((far) => (far === 0 ? [0] : [far, -far]))) {
+          const spot = { x: x - ahead.x * behind + ahead.z * beside, z: z - ahead.z * behind - ahead.x * beside };
+          const price = SIDE * Math.abs(beside) + behind + 0.12 * exact.length(spot.x - at.x, spot.z - at.z);
+          if (price >= least || roomAt(floor, spot.x, spot.z) < needOf(walker.radius) || taken(spot.x, spot.z, heading) || !canGetTo(spot)) continue;
+          [best, least] = [{ post: { ...spot, heading }, second: false }, price];
+        }
+      }
+      return best;
+    }
     case 'slot': {
       const edge = slotEdge(state, goal.slot);
       return edge ? besideEdge(floor, walker, at, edge, BESIDE, taken, canGetTo) : 'gone';
@@ -110,7 +132,8 @@ export function findPlace(state: WorldState, floor: Floor, walker: Walker, at: P
         const step = forward(heading + turn);
         const place = { x: other.x + step.x * reach, z: other.z + step.z * reach };
         if (roomAt(floor, place.x, place.z) < needOf(walker.radius) || !canGetTo(place)) continue;
-        if (!taken(place.x, place.z)) return { post: { ...place, heading: headingTo(place, other) }, second: false };
+        const facing = headingTo(place, other);
+        if (!taken(place.x, place.z, facing)) return { post: { ...place, heading: facing }, second: false };
         isCrowded = true;
       }
       return isCrowded ? 'taken' : 'unreachable';
@@ -146,22 +169,23 @@ function besideEdge(
   let isCrowded = false;
   let cheapest = Infinity;
   const search = (list: number[], away: number, second: boolean): Place | null => {
-    let best: Point | null = null;
+    let best: Post | null = null;
     let least = Infinity;
     for (const offset of list.flatMap((far_) => (far_ === 0 ? [0] : [far_, -far_]))) {
       const spot = { x: edge.x + out.x * away + along.x * offset, z: edge.z + out.z * away + along.z * offset };
       if (roomAt(floor, spot.x, spot.z) < need - 0.01 || !canGetTo(spot)) continue;
-      // Rather at the end of a narrow aisle than in it.
-      if (taken(spot.x, spot.z)) {
+      const heading = mixHeading(facing, headingTo(spot, edge), 0.6);
+      if (taken(spot.x, spot.z, heading, second ? undefined : edge)) {
         isCrowded = true;
         continue;
       }
+      // Rather at the end of a narrow aisle than in it.
       const isInTheWay = freeTowards(floor, spot, out, 1) + away < PASSAGE || (second && isBeforePassage(floor, spot));
       const price = Math.abs(offset) + 0.12 * exact.length(spot.x - at.x, spot.z - at.z) + (isInTheWay ? (second ? WAITS_IN_THE_WAY : IN_THE_WAY) : 0);
-      if (price < least) [best, least] = [spot, price];
+      if (price < least) [best, least] = [{ ...spot, heading }, price];
     }
     cheapest = least;
-    return best && { post: { ...best, heading: mixHeading(facing, headingTo(best, edge), 0.6) }, second };
+    return best && { post: best, second };
   };
   const found = search(offsets, far, false);
   if (found) return found;

@@ -5,9 +5,9 @@ import { turnBetween } from '../../shared/heading';
 import { range } from '../../shared/rng';
 import { inHandsOfCustomer } from '../state/tills';
 import type { Goal, Post, Queue } from '../state/walking';
-import type { Floor } from './floor';
+import { isWide, type Floor } from './floor';
 import { lengthOf, lineAt, onLine, type Line } from './line';
-import type { Mover } from './mover';
+import { tipUp, type Mover } from './mover';
 import { settle } from './places';
 import type { Scene } from './scene';
 
@@ -18,11 +18,16 @@ const JOINS = 0.8;
 /** Metres and ticks somebody in line steps back for those who want to cross it. */
 const PASSAGE = 0.65;
 const OPENS = 35;
+/** Ticks in which the first one does not step back again: people who want past one after the other would keep it from the till. */
+const ONCE = 400;
 /** Metres from the next one at which somebody has left the front, and ticks after which nobody waits for that any more. */
 const LEAVES = { slim: 0.05, wide: 0.25 };
 const GOES_ANYWAY = 60;
 /** Metres per second at which somebody on foot is leaving, and one can follow them; so one can as soon as they have turned their back to the counter. */
 const WALKS = 0.2;
+/** Metres per second at which somebody stands, and metres from its place at which a pram in line has not got there. */
+const STANDS = 0.03;
+const AWAY = 0.1;
 /** Somebody in line closes up when so many metres are free: while the others move, and when all stand. */
 const MOVES = { going: 0.3, standing: 0.1 };
 
@@ -113,15 +118,19 @@ function isFrontFree({ movers, tick }: Scene, me: Mover, { points, facing }: Lin
 function behind(line: Line, far: number, before: Mover, me: Mover, gap: number): number {
   const post = before.walk?.post ?? before;
   const late = exact.length(post.x - before.x, post.z - before.z);
-  const next = far + (late > 0.08 ? late : 0) + before.radius + me.radius + gap;
+  const next = far + (late > 0.08 ? late : 0) + widthOf(before) + widthOf(me) + gap;
   // The second place is marked: nobody stands between it and the one who pays.
   return Math.max(next, line.far[1] as number);
 }
 
+/** Half as wide as somebody is once they stand there, although their pram may be tipped up just now. */
+const widthOf = ({ body, radius }: Mover) => body?.radius ?? radius;
+
 /** Wheels need more room than there is at the counter. */
 function placeInLine(floor: Floor, me: Mover, line: Line, far: number, place: number): Post {
   const post = onLine(line, Math.min(far, lengthOf(line)), place);
-  return me.wide ? { ...post, ...settle(floor, me.radius, post) } : post;
+  const radius = widthOf(me);
+  return isWide(radius) ? { ...post, ...settle(floor, radius, post) } : post;
 }
 
 /** Where somebody has to go who wants to join, and whether there is room at all; null if there is no such queue. */
@@ -161,9 +170,18 @@ export function openLine({ walking, tick, state, floor }: Scene, me: Mover): voi
   if (piece === null || !one || !me.walk) return;
   if (me.inLine > 1 && one.opens < tick) one.opens = tick + OPENS;
   const line = me.inLine === 0 && one.told > 0 ? lineAt(state, floor, piece) : null;
-  if (!line) return;
+  if (!line || (one.opens > 0 && tick < one.opens + ONCE)) return;
+  one.opens = tick;
   one.far = line.far[1] as number;
   me.walk.post = placeInLine(floor, me, line, one.far, 0);
+}
+
+/** A pram that stands in line and does not get to its place, for others in between, tips up: it takes no more room than its owner then. */
+export function tipInLine({ movers }: Scene): void {
+  for (const me of movers) {
+    const post = me.inLine >= 0 && me.wide && !me.going && me.speed < STANDS ? me.walk?.post : null;
+    if (post && exact.length(post.x - me.x, post.z - me.z) > AWAY) tipUp(me, Infinity);
+  }
 }
 
 /** Joins the queue when close to its end. */

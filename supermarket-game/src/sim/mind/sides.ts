@@ -7,6 +7,7 @@ import { heightsNow, isInSight, type World } from '../look/heights';
 import { shelvesOf, type Shelf } from '../look/shelves';
 import { keep, layFloor, needOf, roomAt, waysFor, type Floor, type Ways } from '../nav/floor';
 import { COLUMNS, GROUND, POINTS, STEP, nodeAt, pointOf } from '../nav/grid';
+import { LOOKS_OVER } from '../nav/places';
 import { METRE, findNearest, stepOn } from '../nav/search';
 import type { Body } from '../state/people';
 import { isStreetDoor } from './doors';
@@ -100,7 +101,7 @@ export function sidesBeside(world: World, id: number): ReadonlySet<number> {
 export function isBefore({ x, z }: Point, side: Side): boolean {
   const [dx, dz] = [x - side.x, z - side.z];
   const before = dx * side.out.x + dz * side.out.z;
-  return before > 0 && before < STEP_BACK[0] + 0.4 && Math.abs(dx * side.out.z - dz * side.out.x) < BESIDE + 0.5;
+  return before > 0 && before < STEP_BACK[0] + LOOKS_OVER + 0.1 && Math.abs(dx * side.out.z - dz * side.out.x) < BESIDE + 0.5;
 }
 
 /* ------------------------------------------------------------------ who fits where */

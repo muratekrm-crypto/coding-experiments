@@ -15,6 +15,8 @@ const SLOW_DOWN = 2.6;
 const TURN_STANDING = 3.6;
 const TURN_WALKING = 2.4;
 const TURN_UP = 18;
+/** How much of it one turns while taking small steps. */
+const SMALL_STEPS = 0.8;
 /** Metres per second of the small steps that go in any direction, and of the longer ones to the side with which a line closes up. */
 export const SHUFFLE = 0.45;
 export const CLOSE_UP = 0.75;
@@ -100,7 +102,7 @@ export function shuffle(
 
   legs.twist = 0;
   const error = heading === null ? 0 : turnBetween(me.heading, heading);
-  spin(legs, Math.abs(error) < 0.04 && Math.abs(legs.spin) < 0.2 ? 0 : error, TURN_STANDING * 0.8);
+  spin(legs, Math.abs(error) < 0.04 && Math.abs(legs.spin) < 0.2 ? 0 : error, TURN_STANDING * SMALL_STEPS);
   turnBody(me, legs, me.heading + legs.spin * DT, floor);
   const apart = stepApart(me);
   const isMoving = Math.sqrt(vx * vx + vz * vz) > 0.005 || apart.x !== 0 || apart.z !== 0;
@@ -147,7 +149,7 @@ export function climb(me: Mover, x: number, z: number, isLast: boolean, floor: F
   const vz = me.vz + ((dz / distance) * fast - me.vz) * part;
   legs.twist = 0;
   // For a step or two one does not turn round.
-  spin(legs, distance < 0.5 && isLast ? 0 : turnBetween(me.heading, exact.atan2(dx, dz)), TURN_STANDING);
+  spin(legs, distance < 0.5 && isLast ? 0 : turnBetween(me.heading, exact.atan2(dx, dz)), TURN_STANDING * SMALL_STEPS);
   turnBody(me, legs, me.heading + legs.spin * DT, floor);
   const { wall, near } = me;
   me.wall = -Infinity;

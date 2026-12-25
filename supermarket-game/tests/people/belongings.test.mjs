@@ -34,10 +34,19 @@ describe.each([['commuter_case', 1.6], ['pensioner_bag', 0.8], ['pensioner_stick
     }
   });
 
-  it('has it under the arm while the hand has a basket', () => {
+  it.runIf(look !== 'pensioner_stick')('has it under the arm while the hand has a basket', () => {
     const all = watch(look, 'legs', { speed, carries: 'basket' }, 8);
     for (const { lowest } of all) expect(lowest.y).toBeGreaterThan(0.6);
   });
+});
+
+it.each([['pensioner_stick', 'basket'], ['pensioner_stick', 'bag'], ['commuter_clocks', 'basket'], ['commuter_clocks', 'bag']])('the stick of %s points down while the hand has a %s, and sticks out nowhere', (look, carries) => {
+  for (const { lowest, points } of watch(look, 'legs', { speed: 0.8, carries }, 8)) {
+    const highest = points.reduce((a, b) => (b.y > a.y ? b : a));
+    expect(lowest.y).toBeGreaterThan(0.1);
+    // At most half as far to the side as it goes down.
+    expect(Math.hypot(lowest.x - highest.x, lowest.z - highest.z)).toBeLessThan(0.55 * (highest.y - lowest.y));
+  }
 });
 
 it('a stick stands where it was set, and is set anew only for a step or a turn', () => {

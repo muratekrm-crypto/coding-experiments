@@ -3,16 +3,16 @@ import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import { turnBetween } from '../../shared/heading';
 import { besideThem, goRound, isStraight } from '../nav/around';
-import { fileAside, goAside, isPast, makeRoom, takeAside, wayAside, type Step } from '../nav/aside';
+import { fileAside, giveRoom, goAside, isPast, makeRoom, takeAside, wayAside, type Step } from '../nav/aside';
 import { crossLine } from '../nav/crossing';
 import { useDoors } from '../nav/doors';
 import { footOf, layFloor, roomNear, waysFor, type Floor } from '../nav/floor';
 import { buildGrid } from '../nav/grid';
 import { CLOSE_UP, SHUFFLE, SQUEEZE, shuffle, walk as takeStep } from '../nav/legs';
-import { DT, face, introduce, takeMover, type Mover } from '../nav/mover';
+import { DT, face, introduce, load, PLAYER, takeMover, tipUp, wear, type Mover } from '../nav/mover';
 import { isAtGoal } from '../nav/places';
 import { choosePost, isBarred, isRouteFree, onRoute, planWay } from '../nav/plan';
-import { endOfQueue, joinQueue, keepQueues, openLine, queueGoal, reachPlace } from '../nav/queues';
+import { endOfQueue, joinQueue, keepQueues, openLine, queueGoal, reachPlace, tipInLine } from '../nav/queues';
 import { comeOut, keepComingOut, rescue } from '../nav/rescue';
 import { freeTowards } from '../nav/route';
 import type { Scene } from '../nav/scene';
@@ -155,7 +155,7 @@ function enter(c: SimContext): Scene {
   const movers: Mover[] = [];
   const byId = new Map<number, Mover>();
   if (!player.bot) {
-    const me = takeMover(0, 0, player.x, player.z, 0.28);
+    const me = takeMover(0, 0, player.x, player.z, PLAYER);
     const [vx, vz] = [(player.x - walking.player.x) / DT, (player.z - walking.player.z) / DT];
     // Further than anybody runs: the player was put there.
     if (vx * vx + vz * vz < 25) [me.vx, me.vz] = [vx, vz];
@@ -179,6 +179,8 @@ function enter(c: SimContext): Scene {
     me.vx = exact.sin(body.course) * body.speed;
     me.vz = exact.cos(body.course) * body.speed;
     me.going = walk.route.length > 0;
+    load(me, body.hands.left?.kind === 'basket', floor.grid.doors);
+    if (me.going) wear(me, state.tick - walk.trouble.since, state.tick - walk.trouble.begin);
     const { gesture } = body;
     me.still = walk.out !== null || (gesture !== null && gesture.duration !== null && ['reach', 'put', 'pay', 'kneel'].includes(gesture.kind));
     walk.post ??= { x: body.x, z: body.z, heading: null };
@@ -186,6 +188,7 @@ function enter(c: SimContext): Scene {
     byId.set(body.id, me);
   }
   introduce(movers);
+  for (const me of movers) if (me.wide && me.walk && me.going) tipUp(me, state.tick - me.walk.trouble.begin);
   for (const id in walking.walks) if (!byId.has(Number(id))) delete walking.walks[id];
   return { c, state, walking, floor, isNew: walking.floor !== floor.key, movers, byId, tick: state.tick };
 }
@@ -354,8 +357,8 @@ function settleDown(scene: Scene, me: Mover): void {
   if (walk.there || !goal) return;
   // Whoever it wants to talk to has walked on.
   if (goal.to === 'body' && hasGoalMoved(scene, walk, me)) return;
-  // Waits for a better place, and looks again now and then.
-  if (walk.second) {
+  // Waits for a better place, and looks again now and then. So does whoever came to where a line ended a moment ago: only in line one has arrived.
+  if (walk.second || queueGoal(goal) !== null) {
     walk.look = tick + 10;
     return;
   }
@@ -374,6 +377,7 @@ function stand(scene: Scene, me: Mover): void {
     return;
   }
   const push = me.inLine >= 0 ? { x: 0, z: 0 } : makeRoom(me, post, scene.floor);
+  if (me.inLine < 0 && push.x === 0 && push.z === 0) Object.assign(push, giveRoom(me, post, scene.floor));
   const isPushed = push.x !== 0 || push.z !== 0;
   const stands = shuffle(me, post.x + push.x, post.z + push.z, post.heading, scene.floor, isPushed ? 0.015 : 0.05, me.inLine >= 0 && !me.wide ? CLOSE_UP : SHUFFLE);
   if (stands && me.inLine >= 0) reachPlace(scene, me);
@@ -603,6 +607,7 @@ export const movement: SimSystem = {
     // However they came there: whoever is off the floor is led back to it at once.
     for (const me of movers) if (me.walk && !me.walk.out && me.foot < 0) rescue(scene, me);
     keepQueues(scene);
+    tipInLine(scene);
     for (const me of movers) {
       const { walk } = me;
       if (!walk) continue;

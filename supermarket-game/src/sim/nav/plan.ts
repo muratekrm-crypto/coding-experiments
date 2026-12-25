@@ -1,17 +1,20 @@
 /** Finds the place somebody wants to go to and the way there, round the people who stand about. */
 import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
-import type { Post, Walk } from '../state/walking';
+import type { Body } from '../state/people';
+import type { Goal, Post, Walk } from '../state/walking';
 import { footOf, roomNear, waysBetween, type Floor, type Ways } from './floor';
 import { COLUMNS, ROWS, STEP, TOWN, columnOf, rowOf } from './grid';
-import { abreast, type Mover } from './mover';
-import { findPlace, type NoPlace, type Taken } from './places';
+import { abreast, fitTogether, goesAcross, type Mover, type Stand } from './mover';
+import { findPlace, type NoPlace, type Place, type Taken } from './places';
 import { drawRoute, freeTowards } from './route';
 import type { Scene } from './scene';
 import { METRE, findWay, priceOfLine, type Crowd } from './search';
 
 /** Metres of detour somebody is worth who stands in the way: for people on foot, for wheels, in a queue, and after getting stuck. */
 const DETOUR = { slim: 4.5, wide: 7, line: 7, stuck: 14 };
+/** Metres of air round somebody who stands that a way would rather leave free. */
+const AROUND = 0.2;
 /** Metres of the way one looks ahead for people who stand on it. */
 const LOOKS = 3;
 /** Metres from which on one sees that all places are taken. */
@@ -23,23 +26,37 @@ const KEEPS = 1.25;
 /** People further away will have moved by the time one gets there. */
 const SEES = 9;
 
-/** Somebody else stands there, or is on the way there. */
-export function takenFor({ movers }: Scene, me: Mover): Taken {
-  return (x, z) =>
-    movers.some((it) => {
-      if (it === me) return false;
-      const least = me.radius + it.radius - 0.03;
-      if (exact.square(it.x - x) + exact.square(it.z - z) < least * least && !it.going) return true;
+/** Somebody else stands there, or is on the way there. If it is not `loose`, elbows and baskets have room as well, and nobody has to reach past anybody. */
+export function takenFor({ movers }: Scene, { id, radius, laden }: Mover, isLoose = false): Taken {
+  return (x, z, heading, reaches) => {
+    const mine = { x, z, heading, radius, laden };
+    const isInTheWay = (other: Stand) => (isLoose ? isClose(mine, other) : !fitTogether(mine, other) || (reaches !== undefined && goesAcross(mine, reaches, other)));
+    return movers.some((it) => {
+      if (it.id === id) return false;
+      if (!it.going && isInTheWay(it)) return true;
       const post = it.walk?.post;
-      return post ? exact.square(post.x - x) + exact.square(post.z - z) < least * least : false;
+      return post ? isInTheWay({ x: post.x, z: post.z, heading: post.heading, radius: it.radius, laden: it.laden }) : false;
     });
+  };
+}
+
+/** Metres by which arms and coats give way where it is crowded. */
+const GIVES = 0.03;
+const isClose = (a: Stand, b: Stand) => exact.square(a.x - b.x) + exact.square(a.z - b.z) < exact.square(a.radius + b.radius - GIVES);
+
+/** The best place for this goal that has room for all somebody has with them, or else any that is free. */
+function findRoomy(scene: Scene, me: Mover, body: Body, goal: Goal): Place | NoPlace {
+  const place = findPlace(scene.state, scene.floor, body, me, goal, takenFor(scene, me));
+  if (typeof place === 'object' ? !place.second : place !== 'taken') return place;
+  const closer = findPlace(scene.state, scene.floor, body, me, goal, takenFor(scene, me, true));
+  return typeof closer === 'object' && (typeof place !== 'object' || !closer.second) ? closer : place;
 }
 
 /** Chooses the place for the goal of this mover. Null if that worked, or else why not. */
 export function choosePost(scene: Scene, me: Mover): NoPlace | null {
   const { walk, body } = me;
   if (!walk?.goal || !body) return 'gone';
-  let place = findPlace(scene.state, scene.floor, body, me, walk.goal, takenFor(scene, me));
+  let place = findRoomy(scene, me, body, walk.goal);
   if (place === 'taken') {
     // From far away one cannot know: goes there and sees.
     const there = findPlace(scene.state, scene.floor, body, me, walk.goal, () => false);
@@ -73,12 +90,12 @@ export function chooseOther(scene: Scene, me: Mover): boolean {
   const { x, z, heading } = usual.post;
   const taken = takenFor(scene, me);
   const isElsewhere = (post: Point) => exact.length(post.x - last.x, post.z - last.z) > ELSEWHERE;
-  const place = findPlace(scene.state, scene.floor, body, me, goal, (px, pz) => !isElsewhere({ x: px, z: pz }) || taken(px, pz));
+  const place = findPlace(scene.state, scene.floor, body, me, goal, (px, pz, facing, reaches) => !isElsewhere({ x: px, z: pz }) || taken(px, pz, facing, reaches));
   let post = typeof place === 'object' && isElsewhere(place.post) ? place.post : null;
   for (let turn = 0; turn < 8 && !post; turn++) {
     const angle = (turn * Math.PI) / 4;
     const beside = { x: x + exact.sin(angle) * BESIDE, z: z + exact.cos(angle) * BESIDE, heading };
-    if (roomNear(scene.floor, beside.x, beside.z) >= me.need && footOf(scene.floor, ways, beside, me.wall) >= 0 && !taken(beside.x, beside.z)) post = beside;
+    if (roomNear(scene.floor, beside.x, beside.z) >= me.need && footOf(scene.floor, ways, beside, me.wall) >= 0 && !taken(beside.x, beside.z, heading)) post = beside;
   }
   if (!post) return false;
   walk.route = [];
@@ -131,7 +148,8 @@ export function crowdFor(movers: Mover[], me: Mover, isStuck: boolean): Crowd {
     const distance = exact.length(it.x - me.x, it.z - me.z);
     if (distance > SEES || (it.going && it.speed > 0.2 && !(isStuck && distance < 2))) continue;
     const worth = isStuck ? DETOUR.stuck : me.wide ? DETOUR.wide : it.inLine >= 0 ? DETOUR.line : DETOUR.slim;
-    addPerson(crowd, it, me.radius + it.radius, (worth * METRE) / 4);
+    // In a line and in a door there is just room enough for one to go through.
+    addPerson(crowd, it, me.radius + it.radius + (it.inLine >= 0 || it.air === 0 ? 0 : AROUND), (worth * METRE) / 4);
   }
   return crowd;
 }

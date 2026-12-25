@@ -6,7 +6,7 @@ import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import type { Walk } from '../state/walking';
 import { awayFromWalls, roomNear, type Floor } from './floor';
-import { abreast, type Mover } from './mover';
+import { abreast, airOf, type Mover } from './mover';
 import { onRoute } from './plan';
 import { freeTowards } from './route';
 
@@ -68,15 +68,17 @@ function passBy(me: Mover, walk: Walk, it: Mover, floor: Floor): boolean {
   const least = abreast(me, it, x, z) - TURNED;
   const roomOn = (sign: 1 | -1) => narrowest(floor, it, right, sign, near + 0.6) - me.wall - SPARE;
   const rooms = { right: roomOn(1), left: roomOn(-1) };
-  const wanted = near + COMFORT;
+  const wanted = near + Math.max(COMFORT, airOf(me, it));
   // Stays on the side where the route is, but only if one can get past there.
-  const isFree = { right: rooms.right > least - SPARE, left: rooms.left > least - SPARE };
+  // The player gives way with nothing: not with a coat either.
+  const enough = it.id === 0 ? least + 2 * SPARE : least - SPARE;
+  const isFree = { right: rooms.right > enough, left: rooms.left > enough };
   const prefers = isFree.right && isFree.left ? (beside >= 0 ? KEEPS : -KEEPS) + beside * CROSSES : 0;
   const isRight = Math.min(wanted, rooms.right) + prefers >= Math.min(wanted, rooms.left);
   const room = isRight ? rooms.right : rooms.left;
   me.round = it;
   me.side = isRight ? 1 : -1;
-  me.roundTight = room < wanted;
+  me.roundTight = room < near + COMFORT;
   if (forwards < 1) [me.tx, me.tz] = [x, z];
   const shift = me.side * Math.max(least * 0.6, Math.min(wanted, room));
   // Near enough to that already.

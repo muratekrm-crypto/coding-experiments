@@ -40,13 +40,15 @@ export interface Crowd {
   shoppers: number;
   /** How many of them push a pram or sit in a wheelchair: 0 to 1. */
   wide: number;
+  /** How many carry a basket: 0 to 1. */
+  baskets: number;
   passers: number;
   staff: number;
   /** Ticks between two changes of the layout, or 0. */
   rebuild: number;
 }
 
-const USUAL: Crowd = { shoppers: 40, wide: 0, passers: 6, staff: 4, rebuild: 0 };
+const USUAL: Crowd = { shoppers: 40, wide: 0, baskets: 0, passers: 6, staff: 4, rebuild: 0 };
 const ENDS: Exit[] = ['left', 'right', 'side'];
 
 /** Takes the place of the minds. */
@@ -101,6 +103,7 @@ function enter(c: SimContext): void {
   const at = c.state.tick < 200 ? somewhere(c, isWide ? 0.5 : 0.3) : exitPoint(pick(rng, ENDS));
   if (!at || Object.values(c.state.bodies).some(({ x, z }) => Math.hypot(at.x - x, at.z - z) < 1.1)) return;
   const body = person(c, 'shopper', at.x, at.z, isWide);
+  if (crowd.baskets > 0 && chance(rng, crowd.baskets)) body.hands.left = { kind: 'basket', goods: [] };
   people[body.id] = { id: body.id, shelves: int(rng, 4, 10), next: c.state.tick, stage: 'shelves' };
 }
 

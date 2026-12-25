@@ -6,6 +6,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import { turnBetween } from '../../shared/heading';
 import type { Body, Gesture } from '../../sim/state/people';
 import { Acts, type Act, type Point } from './acts';
+import { Room } from './apart';
 import { Attention, type Aim } from './attention';
 import { Belonging } from './belongings';
 import type { Clip, Figure, Person, Side } from './cast';
@@ -18,6 +19,7 @@ import { hopAt, lacksTo, reachOf, type Reach } from './hop';
 import { newFooting, type Kit } from './kit';
 import { chance, mannerOf, type Manner } from './manner';
 import { SIDES, soft, type Footing } from './puppet';
+import { goSoftly, type Moving } from './softly';
 import { newRoot, TICK, Track, type Plan, type Root } from './track';
 
 /** The longest step in which feet are moved, in seconds. */
@@ -43,6 +45,8 @@ const SLOW = 0.4;
 const TWIST = 0.6;
 /** The walk that most people have a part of. */
 const ORDINARY = 'walk_easy';
+/** The hands are before the body for so many seconds more than it takes to squeeze past somebody, and go there and back so quickly: rounds per second times 2π. */
+const THIN = { holds: 0.7, quick: 6.5 };
 /** Seconds that a nod takes. */
 const NOD = 0.55;
 /** Radians and seconds of one shake of the head, and how bad the mood looks meanwhile. */
@@ -74,6 +78,8 @@ export class Actor {
   readonly gaze = new Gaze();
   readonly attention = new Attention();
   readonly hands = new Hands();
+  /** How much room it takes up, and who else is close by: apart.ts moves it a little for them. */
+  readonly room = new Room();
   /** What it always has with it. */
   private readonly belonging: Belonging | null;
   /** Only a child hops for what is too high: how far it can reach, and when it is how high up. */
@@ -125,8 +131,9 @@ export class Actor {
   /** Metres per second squared, forwards and to the left, smoothed. */
   private readonly push = { ahead: 0, aside: 0 };
   private wonder = 0;
-  /** How much it makes itself thin, 0 to 1, and seconds since it began to nod. */
-  private thin = 0;
+  /** How much it makes itself thin, 0 to 1, seconds since it had to, and seconds since it began to nod. */
+  private readonly thin: Moving = { is: 0, goes: 0 };
+  private squeezed = Infinity;
   private nodded = 9;
   private shaken = 0;
   /** When a hand last had something to do. */
@@ -148,6 +155,7 @@ export class Actor {
     this.belonging = this.person.held ? new Belonging(this.person.held) : null;
     const { shoulder, arm } = reachOf(kit.cast, this.figure);
     this.hands.reach = { shoulder: shoulder * size, arm: arm * size };
+    Object.assign(this.hands, { room: this.room, size });
     this.reach = this.person.kind === 'schoolchild' ? { shoulder, arm } : null;
     if (this.reach) this.hands.short = this.hands.reach;
     this.manner = mannerOf(body.id, body.person ?? body.look);
@@ -156,11 +164,12 @@ export class Actor {
       dt: 0, home: this.home, leads: null, slow: this.manner.slow, long: this.manner.long, stride: kit.stride(who, this.person.walk),
       ahead: (seconds, target) => {
         this.track.read(this.ago + this.lag - seconds, target);
+        const { shift } = this.room;
         // Feet think in the measures of the person.
-        target.x /= size;
-        target.z /= size;
-        target.vx /= size;
-        target.vz /= size;
+        target.x = (target.x + shift.x) / size;
+        target.z = (target.z + shift.z) / size;
+        target.vx = (target.vx + shift.vx) / size;
+        target.vz = (target.vz + shift.vz) / size;
         return target;
       },
     };
@@ -181,7 +190,8 @@ export class Actor {
     this.gaze.reset();
     this.face.reset(this.manner);
     this.attention.reset(body.heading);
-    this.wonder = this.push.ahead = this.push.aside = this.thin = 0;
+    this.wonder = this.push.ahead = this.push.aside = this.thin.is = this.thin.goes = 0;
+    this.squeezed = Infinity;
     this.nodded = 9;
     this.worked = -9;
     this.mood = body.mood;
@@ -191,6 +201,7 @@ export class Actor {
     this.holds = holdsProduct(body) ? 1 : 0;
     this.weighs = 0;
     this.hands.reset();
+    this.room.reset();
     this.hands.load.reset(body, this.now);
     this.belonging?.reset(this.needsLeft());
     this.hop.high = 0;
@@ -270,7 +281,9 @@ export class Actor {
     this.belonging?.update(dt, this.needsLeft());
     this.mood = near(this.mood, body.mood, 0.6);
     this.wonder = Math.max(0, this.wonder - dt);
-    this.thin = near(this.thin, body.gait === 'squeeze' ? 1 : 0, body.gait === 'squeeze' ? 0.13 : 0.2);
+    // Once somebody has taken the hands before the body for others, they stay there until all are past.
+    this.squeezed = body.gait === 'squeeze' ? 0 : this.squeezed + dt;
+    goSoftly(this.thin, this.squeezed < THIN.holds ? 1 : 0, dt, THIN.quick);
     this.nodded += dt;
 
     const parts = Math.max(1, Math.ceil(dt / LONGEST - 1e-6));
@@ -419,6 +432,7 @@ export class Actor {
     root.heading += this.behind;
     // Down from the kerb in one step's time, not at once.
     const [x, z] = [root.x * size, root.z * size];
+    this.room.goes(root, size, this.going.ahead, this.behind);
     this.floor = (this.floorAt(x, z) + this.floorAt(x - 0.12, z) + this.floorAt(x + 0.12, z) + this.floorAt(x, z - 0.12) + this.floorAt(x, z + 0.12)) / 5;
     place.makeRotationY(root.heading).setPosition(x, this.floor + Math.max(0, hopAt(this.now - hop.at, hop.high)) * size, z);
     if (size !== 1) place.scale(v1.setScalar(size));
@@ -660,8 +674,9 @@ export class Actor {
     const follows = Math.max(0, -attention.eyePitch) * 0.55;
     puppet.moveFace(Math.max(face.lid, Math.min(0.6, face.lid + follows)), Math.max(face.lid, Math.min(0.6, face.lid + follows)), face.browLeft, face.browRight, face.frown, face.jaw);
     puppet.finish(target, at);
+    this.room.see(puppet, this.figure.coat, target, at, size, this.hasBagOn || (this.hasBasketOn && this.hasBasket > 0.5) ? this.hands.basket : null, this.hasBagOn, belonging?.long ?? 0);
     // The first time the arm with the basket is where it is without a coat.
-    if (hasBasket > 0.01 && this.hands.measure(this.figure.coat, target, at, walking)) this.pose(target, at);
+    if (this.hasBasketOn && this.hasBasket > 0.01 && this.hands.measure(this.figure.coat, target, at, walking)) this.pose(target, at);
   }
 
   /** Skirts and coats follow the legs as they are now, whatever a clip has thought of. */
@@ -733,7 +748,7 @@ export class Actor {
 
   /** How much the arms have to do besides swinging: 0 to 1. */
   private busy(): number {
-    let most = Math.max(this.hasCarton, this.thin, this.holds);
+    let most = Math.max(this.hasCarton, this.thin.is, this.holds);
     for (const act of this.acts.list) if (act.mask !== 'head') most = Math.max(most, Acts.share(act, this.now));
     return most;
   }
@@ -741,7 +756,7 @@ export class Actor {
   /** Whoever squeezes past somebody takes the hands in front of the body. */
   private makeThin(): void {
     const { thin, hasCarton, hasBasket, kit: { puppet } } = this;
-    const much = thin * (1 - hasCarton);
+    const much = Math.min(1, thin.is) * (1 - hasCarton);
     if (much < 0.01) return;
     const chest = puppet.body.places[puppet.index.spine_01 as number] as Vector3;
     const wide = this.figure.scale[puppet.index.spine_02 as number] as Vector3;

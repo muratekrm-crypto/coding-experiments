@@ -131,7 +131,7 @@ describe('the customers of a morning', () => {
       },
     };
     const show = follow(served);
-    show.skip(2400);
+    show.skip(2000);
     const last = new Map();
     const seen = new Set();
     let fastest = 0;

@@ -90,7 +90,7 @@ Two counts differ if the distance for each person is 1.6 times (looks) or 2 time
 
 - **Day 1** earns ƒ20 to ƒ28 if the player only empties cartons. That is a strong lesson for day 2, and perhaps a poor first evening.
 - **Week eight** was played with stand-ins for the groups that have no products yet: ƒ11 for each of 150 people, 70 to 75 % of the list found, one in ten things missed because the purse was empty. To be looked at again with the real goods.
-- **Prams in a long line.** On a Sunday with ten people in line two prams can wedge each other beside the low shelf until somebody loses patience: about one evening in five hundred. That is a matter of walking, not of minds.
+- **Prams in a long line** no longer wedge each other for good. They did on Sundays with ten people in line, in the dead end behind the low shelf: its way out is a metre wide, two or three prams wanted in and one out, and none of them could turn. A pram that has not got a metre further for four seconds now tips up on its back wheels and is no wider than its parent until it is through (`tipUp` in `src/sim/nav/mover.ts`, `tests/sim/nav-room.test.ts`). Where a careless keeper puts a piece of furniture into the line before the till it is still tight: whoever is first is kept from the counter for some seconds there, for more than half a minute on one of 504 days.
 - **Too low** is still what most people say in all three kinds of shop, also in the expert's (8 % of the list): with forty products something has to stand below.
 - **Schoolchildren** bring ƒ1.50 each and fill the shop twice a day. Their number (`share`) is chosen by feeling.
 

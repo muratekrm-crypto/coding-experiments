@@ -4,13 +4,13 @@
  */
 import * as exact from '../../shared/exact';
 import { roomNear, type Floor } from './floor';
-import { abreast, type Mover } from './mover';
+import { abreast, airOf, type Mover } from './mover';
 import { freeTowards } from './route';
 
 /** Seconds one looks ahead. */
 const AHEAD = 2.6;
 /** Metres of air people like to have between them. */
-const COMFORT = 0.12;
+const COMFORT = 0.05;
 /** Metres one saves by turning the shoulders. */
 const TURNED = 0.06;
 /** The price of going closer than that. */
@@ -134,7 +134,9 @@ function lookAround(me: Mover, floor: Floor): number {
     if (isSameWay && x * (me.tx + it.tx) + z * (me.tz + it.tz) < (it.id > me.id ? 0.01 : -0.01)) continue;
 
     const meets = it.going && it.want > 0.05 && it.tx * me.tx + it.tz * me.tz < -0.3;
-    let keep = near + COMFORT;
+    const air = airOf(me, it);
+    let keep = near + air + COMFORT;
+    let least = abreast(me, it, me.tx, me.tz) + 0.015 + air;
     let narrow = false;
     let passes: 1 | -1 = 1;
     if (it === me.round) {
@@ -152,14 +154,15 @@ function lookAround(me: Mover, floor: Floor): number {
       const there = meets ? { x: me.x + x / 2, z: me.z + z / 2 } : it;
       // More room than that is as good as any, so nobody has to look further.
       const edges = me.wall + it.wall + 2 * SPARE;
-      const enough = near + 0.2 + edges;
+      const enough = near + Math.max(0.2, air + COMFORT) + edges;
       const onRight = freeTowards(floor, there, right, 1, enough);
       const onLeft = onRight < enough ? freeTowards(floor, there, right, -1, enough) : 0;
       const room = onRight + onLeft - edges;
       if (onRight + onLeft < enough) {
-        const least = abreast(me, it, me.tx, me.tz) - TURNED;
-        keep = Math.min(keep, Math.max(least + 0.01, room));
-        narrow = room < near + 0.2 && room > least - SPARE && x * me.tx + z * me.tz > -0.3 && (meets || !it.going || it.speed < 0.15);
+        const slim = abreast(me, it, me.tx, me.tz) - TURNED;
+        keep = Math.min(keep, Math.max(slim + 0.01, room));
+        least = Math.min(least, Math.max(slim + TURNED + 0.015, room - 0.02));
+        narrow = room < near + 0.2 && room > slim - SPARE && x * me.tx + z * me.tz > -0.3 && (meets || !it.going || it.speed < 0.15);
         if (narrow) {
           const beside = x * right.x + z * right.z;
           passes = meets ? (beside > 0.2 ? -1 : 1) : onRight > onLeft ? 1 : -1;
@@ -179,7 +182,7 @@ function lookAround(me: Mover, floor: Floor): number {
     other.z = z;
     other.vx = it.vx;
     other.vz = it.vz;
-    other.least = Math.min(keep, abreast(me, it, me.tx, me.tz) + 0.015);
+    other.least = Math.min(keep, least);
     other.keep = keep;
     other.meets = meets;
     other.narrow = narrow;
@@ -302,12 +305,12 @@ function squeezeBy(me: Mover, { x, z, meets, passes, mover }: Other, floor: Floo
   if (most < 0.25) me.blocker = mover.id;
 }
 
-/** Free metres in front of somebody who is so far ahead and beside; `least` beside one is past. */
-function gapTo(me: Mover, it: Mover, forwards: number, beside: number, least: number): number {
-  return Math.max(0, forwards - (me.radius + it.radius) * Math.sqrt(Math.max(0, 1 - exact.square(beside / least))) - 0.02);
+/** Free metres in front of somebody who is so far ahead and beside; `least` beside one is past. `air` more are left between them. */
+function gapTo(me: Mover, it: Mover, forwards: number, beside: number, least: number, air = 0): number {
+  return Math.max(0, forwards - (me.radius + it.radius + air) * Math.sqrt(Math.max(0, 1 - exact.square(beside / least))) - 0.02);
 }
 
-/** Never faster than one can stop behind whoever is right in front. */
+/** Never faster than one can stop behind whoever is right in front, and not on their heels. */
 function holdBack(me: Mover, count: number, floor: Floor): void {
   for (let i = 0; i < count; i++) {
     const { x, z, vx, vz, mover, narrow } = others[i] as Other;
@@ -320,7 +323,7 @@ function holdBack(me: Mover, count: number, floor: Floor): void {
     const least = abreast(me, mover, me.gx, me.gz);
     const beside = Math.abs(x * me.gz - z * me.gx);
     if (beside >= least) continue;
-    const gap = gapTo(me, mover, forwards, beside, least);
+    const gap = gapTo(me, mover, forwards, beside, least, airOf(me, mover));
     const along = Math.max(0, vx * me.gx + vz * me.gz);
     const most = along + Math.sqrt(2 * BRAKE * gap);
     if (most < me.go) {

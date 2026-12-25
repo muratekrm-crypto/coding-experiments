@@ -2,9 +2,10 @@
  * Offers `ctx.view.people`: everybody of the simulation, on the screen. Reads the bodies after every tick and moves what
  * is drawn between two ticks; changes nothing in the world.
  */
-import { Matrix4 } from 'three';
+import { Matrix4, type Vector3 } from 'three';
 import type { Ctx, Module } from '../../app';
 import { furniture, materials, street } from '../../data/index';
+import { roomNear } from '../../sim/nav/floor';
 import type { Body } from '../../sim/state/people';
 import { findSlot, frontOf, type Piece } from '../../sim/state/shop';
 import { visitOf } from '../../sim/state/tills';
@@ -33,6 +34,14 @@ const KERB = 0.12;
 export function floorAt(x: number, z: number): number {
   const { cobbles: [from, to], sideStreet: [left, right] } = street;
   return (z > from && z < to) || (z <= from && x > left && x < right) ? -KERB : 0;
+}
+
+/** Metres from the player to an eye that is still theirs: they lean over the counter. */
+const LEANS = 1.2;
+
+/** Where the player is in this picture; null as long as one looks from somewhere else. */
+function playerIn({ sim: { state: { player } }, view: { eye: { position } } }: Ctx): Vector3 | null {
+  return !player.bot && position.y < 2.2 && Math.hypot(position.x - player.x, position.z - player.z) < LEANS ? position : null;
 }
 
 export function createPeople({ bodies }: PeopleOptions = {}): Module {
@@ -118,7 +127,7 @@ export function createPeople({ bodies }: PeopleOptions = {}): Module {
       loosenBelongings(pack);
       shapes = createShapes(['position', 'normal', 'uv', 'mat', 'joints', 'weights']);
       shapes.add(pack);
-      const made = createCrowd(ctx.view, createKit(createCast(pack)), shapes, floorAt);
+      const made = createCrowd(ctx.view, createKit(createCast(pack)), shapes, floorAt, { freeAt: (x, z) => roomNear(ctx.sim.derived.walkFloor, x, z), player: () => playerIn(ctx) });
       crowd = made;
       ctx.view.people = {
         has: (id) => made.actors.has(id),

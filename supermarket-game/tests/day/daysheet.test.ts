@@ -27,7 +27,7 @@ const changesOn = (sheet: Sheet) => sheet.lines.filter((line): line is ChangeLin
 
 /** Dot's shop as one finds it, one day in which nobody touches a thing, and then the tea goes from the floor to the eyes. */
 function twoDays(change: (sim: Sim) => void): { sim: Sim; first: Sheet; second: Sheet } {
-  const sim = createSim({ seed: 3, bot: true });
+  const sim = createSim({ seed: 1, bot: true });
   playDay(sim);
   const first = sheetNow(sim);
   must(sim, { type: 'day.end' });

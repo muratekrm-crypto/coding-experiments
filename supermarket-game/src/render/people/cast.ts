@@ -7,7 +7,7 @@ import type { KindId } from '../../data/kinds';
 import type { Ink, MaterialName } from '../../data/types';
 import type { Pack } from '../pack';
 import type { SolidsMeta } from '../solids/shapes';
-import type { Held } from './belongings';
+import { hasCrook, type Held } from './belongings';
 import { readCoat, type Coat } from './coat';
 
 type Triple = [x: number, y: number, z: number];
@@ -147,12 +147,12 @@ export function createCast({ blocks, meta }: Pack<PeopleMeta>): Cast {
   const turns = addUp(blocks.turns as Int16Array, meta.clips);
   const mesh = blocks as { position: Float32Array; joints: Uint8Array; weights: Uint8Array };
   const isBody = meta.rig.joints.map((name) => !ARM.test(name));
-  // What is tucked under the arm meanwhile, behind the two joints of the eyes: belongings.ts.
-  isBody[meta.rig.joints.length + 2] = true;
+  // What is tucked under the arm meanwhile, behind the two joints of the eyes. What hangs over the arm goes where that goes: belongings.ts.
+  const own = meta.rig.joints.length + 2;
   const figures = Object.fromEntries(Object.entries(meta.people).map(([id, person]) => {
     const worn = person.parts.flatMap(({ shape }) => meta.meshes[shape]?.lods[0]?.v ?? []);
     const spans = Array.from({ length: worn.length / 2 }, (_, k) => [worn[k * 2], worn[k * 2 + 1]] as [number, number]);
-    return [id, { ...readFigure(meta.rig, bodies, person), coat: readCoat(mesh, spans, (joint) => isBody[joint] === true) }];
+    return [id, { ...readFigure(meta.rig, bodies, person), coat: readCoat(mesh, spans, (joint) => (joint === own ? !hasCrook(person.held?.part) : isBody[joint] === true)) }];
   }));
   return { ...meta, onHead: readHeads(mesh, meta), turns, hips, roots, figures };
 }

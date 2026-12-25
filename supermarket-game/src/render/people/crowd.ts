@@ -12,6 +12,7 @@ import { createBatch, type Batch } from '../solids/batch';
 import type { Shapes } from '../solids/shapes';
 import type { View } from '../view';
 import { Actor } from './actor';
+import { keepApart, Room } from './apart';
 import { createCarry } from './carry';
 import type { Brows, Voice } from './face';
 import type { Surroundings } from './gaze';
@@ -25,6 +26,8 @@ const ROOM = 64;
 const SELDOM = [11, 17, 24] as const;
 /** Metres around the eye within which everybody is where they should be, in sight or not. */
 const CLOSE = 2;
+/** Seconds after which one looks again who is in whose way. */
+const LOOKS = 0.03;
 /** Sockets others ask for: they are kept from the last pose, because the puppet is somebody else by then. */
 const SOCKETS = ['remark', 'crown', 'glasses', 'grip_l', 'grip_r'] as const;
 /** Whoever wears a look may be this much shorter or taller than the person it was made for. */
@@ -59,7 +62,16 @@ export interface Crowd {
   dispose(): void;
 }
 
-export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: number, z: number) => number): Crowd {
+/** What else there is where they walk. */
+export interface Place {
+  /** Metres from here to the nearest thing on the floor, or a wall. */
+  freeAt(x: number, z: number): number;
+  /** Where the player stands in this picture, or null if one looks from somewhere else. */
+  player(): Readonly<{ x: number; z: number }> | null;
+}
+const NOWHERE: Place = { freeAt: () => Infinity, player: () => null };
+
+export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: number, z: number) => number, { freeAt, player }: Place = NOWHERE): Crowd {
   const { materials, world, casters, passes, marks, feet, touch, eye } = view;
   const { cast, puppet } = kit;
   const size = puppet.rows * 12;
@@ -70,6 +82,12 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
   const actors = new Map<number, Actor>();
   const carry = createCarry(view);
   const free: number[] = [];
+  /** Whoever is moved in this picture, and the room each of them takes up. */
+  const moved: Shown[] = [];
+  const rooms: Room[] = [];
+  const mine = new Room();
+  let last = 0;
+  let looked = 0;
   let rows = 0;
   let pictures = 0;
   /** Whose eyes one looks through. */
@@ -175,22 +193,34 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
       pictures++;
       matrix.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
       frustum.setFromProjectionMatrix(matrix);
-      let isMoved = false;
+      const now = (tick + alpha) * TICK;
+      moved.length = rooms.length = 0;
       for (const [id, one] of shown) {
+        rooms.push(one.actor.room);
         const { actor } = one;
         const { root, size: tall } = actor;
         sphere.center.set(root.x * tall, 0.9 + actor.floor, root.z * tall);
         const far = sphere.center.distanceTo(eye.position);
         // Whoever nobody sees still walks, but takes long steps in time, unless one can walk into them.
         const every = far < CLOSE || frustum.intersectsSphere(sphere) ? 1 + SELDOM.filter((limit) => far > limit).length : 6;
-        const late = (tick + alpha) * TICK - actor.time;
+        const late = now - actor.time;
         if ((pictures + id) % every !== 0 && late < 0.25) continue;
         actor.move(tick, alpha);
-        draw(one);
-        touch(root.z * tall, 1.2);
-        isMoved = true;
+        moved.push(one);
       }
-      if (isMoved) uJoints.value.needsUpdate = true;
+      const dt = Math.min(0.25, Math.max(0, now - last));
+      const me = player();
+      if (me) rooms.push(mine.isPlayer(me, dt));
+      looked += dt;
+      const isTime = looked >= LOOKS || dt === 0;
+      if (isTime) looked = 0;
+      keepApart(rooms, dt, freeAt, isTime);
+      last = now;
+      for (const one of moved) {
+        draw(one);
+        touch(one.actor.root.z * one.actor.size, 1.2);
+      }
+      if (moved.length > 0) uJoints.value.needsUpdate = true;
     },
     highlight(id, isOn) {
       const one = shown.get(id);

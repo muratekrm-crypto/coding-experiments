@@ -18,9 +18,10 @@ const BEFORE = {
 };
 /**
  * Part by which they may differ. What the careless one takes hangs on where things happen to be put down: twelve seeds tell
- * it to a seventh and no better.
+ * it to a seventh and no better. How many find something there scatters by 2.5 % (one standard deviation of twelve seeds).
  */
-const mayDiffer = (who, key) => (who === 'careless' && key === 'takings' ? 0.15 : 0.03);
+const CARELESS = { customers: 0.03, buyers: 0.05, takings: 0.15 };
+const mayDiffer = (who, key) => (who === 'careless' ? CARELESS[key] : 0.03);
 
 describeOnce('quiet hours', [...SIM, 'tools/bots', 'src/game/move', 'src/render/goods/pace.ts', 'tests/tools/quiet.test.mjs'], () => {
   let runs;

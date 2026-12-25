@@ -79,6 +79,12 @@ export function walk(me: Walker, wish: Point, dt: number, floor: Floor, people: 
   const go = { x: wished.x + (me.vx - wished.x) * mean, z: wished.z + (me.vz - wished.z) * mean };
   me.vx = wished.x + (me.vx - wished.x) * left;
   me.vz = wished.z + (me.vz - wished.z) * left;
+  if (people.length > 0) {
+    const speed = { x: me.vx, z: me.vz };
+    stopBefore(me, go, people);
+    stopBefore(me, speed, people);
+    [me.vx, me.vz] = [speed.x, speed.z];
+  }
 
   const [fromX, fromZ] = [me.x, me.z];
   const legs = Math.max(1, Math.ceil((exact.length(go.x, go.z) * dt) / LEG));
@@ -219,9 +225,13 @@ function roundCorner(me: Point, wished: Point, heading: Point, side: Point, spee
   wished.z += side.z * sign * (help - Math.max(0, has));
 }
 
-/** Nearer than this one does not get to the middle of somebody; after pressing for a while a little nearer. */
-const CLOSE = 0.42;
-const CLOSEST = 0.24;
+/**
+ * Nearer than this one does not get to the middle of somebody; after pressing for a while a little nearer, but no face is
+ * before the eye even then. And `through` two who do not move at all one gets in the end: nobody can lock one in.
+ */
+const CLOSE = { usual: 0.46, pressed: 0.36, through: 0.24 };
+/** How many metres per second one still goes towards somebody for each metre that is left. */
+const BRAKES = 14;
 
 /** People give way like people: one gets slower against them, and past them at the side. */
 function passPeople(me: Walker, wished: Point, people: readonly Someone[]): void {
@@ -233,7 +243,7 @@ function passPeople(me: Walker, wished: Point, people: readonly Someone[]): void
     const [nx, nz] = [dx / far, dz / far];
     const into = -(wished.x * nx + wished.z * nz);
     if (into <= 0) continue;
-    const least = Math.min(reach - 0.06, CLOSE + (CLOSEST - CLOSE) * smooth(0.4, 1.1, me.pressed));
+    const least = leastTo(radius, me.pressed);
     const deep = Math.min(1, (reach - far) / (reach - least));
     const lost = into * deep;
     // To the side on which one passes already; when straight ahead, to one's own right like everybody in the shop.
@@ -242,6 +252,24 @@ function passPeople(me: Walker, wished: Point, people: readonly Someone[]): void
     const round = Math.min(lost * 0.8, exact.length(wished.x, wished.z));
     wished.x += nx * lost + nz * sign * round;
     wished.z += nz * lost - nx * sign * round;
+  }
+}
+
+function leastTo(radius: number, pressed: number): number {
+  const { usual, pressed: closer, through } = CLOSE;
+  return Math.min(RADIUS + radius - 0.06, usual + (closer - usual) * smooth(0.4, 1.1, pressed) + (through - closer) * smooth(1.5, 2, pressed));
+}
+
+/** Who walks fast does not end up in the middle of somebody for it. Past them one stays as fast as one is. */
+function stopBefore(me: Walker, speed: Point, people: readonly Someone[]): void {
+  for (const { x, z, radius } of people) {
+    const [dx, dz] = [me.x - x, me.z - z];
+    const far = Math.max(1e-6, Math.sqrt(dx * dx + dz * dz));
+    const [nx, nz] = [dx / far, dz / far];
+    const over = -(speed.x * nx + speed.z * nz) - Math.max(0, far - leastTo(radius, me.pressed)) * BRAKES;
+    if (over <= 0) continue;
+    speed.x += nx * over;
+    speed.z += nz * over;
   }
 }
 

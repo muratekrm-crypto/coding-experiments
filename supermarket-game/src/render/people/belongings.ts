@@ -1,7 +1,8 @@
 /**
  * What somebody always has with them and holds in the left hand: a briefcase, a handbag, a walking stick, an umbrella. When the hand is
- * needed for a basket or a bag, it goes under the arm. art/people/belongings.py makes these things as they hang from the
- * grip, y up and z ahead; here they get a joint of their own, behind the eyes.
+ * needed for a basket or a bag, it goes under the arm; what has a crook hangs over a level forearm instead.
+ * art/people/belongings.py makes these things as they hang from the grip, y up and z ahead; here they get a joint of their own,
+ * behind the eyes.
  */
 import { Quaternion, Vector3 } from 'three';
 import type { PeopleMeta } from './cast';
@@ -24,9 +25,14 @@ interface Tucked {
 const TUCKED: Record<Held, Tucked> = {
   briefcase: { at: [0.068, 0.2, -0.05], turn: [0.1, 0, 0.1], room: 0.2 },
   handbag: { at: [0.074, 0.24, -0.03], turn: [0.06, 0, 0.12], room: 0.24 },
-  stick: { at: [0.04, 0.14, 0.24], turn: [1.2, 0.06, 0], room: 0.07 },
-  umbrella: { at: [0.045, 0.13, 0.2], turn: [1.25, 0.06, 0], room: 0.09 },
+  stick: { at: [0.05, 0.12, 0.04], turn: [0.42, 0, 0.12], room: 0.07 },
+  umbrella: { at: [0.055, 0.11, 0.03], turn: [0.42, 0, 0.12], room: 0.09 },
 };
+/**
+ * Over the forearm: metres from the elbow towards the hand, behind a basket that hangs there, and from the middle of the arm to
+ * the top of the crook. `steep`: metres that a forearm goes down per metre when it begins to lose the crook, and when it has lost it.
+ */
+const HOOKS = { from: -0.02, over: 0.04, steep: [0.5, 0.8] } as const;
 /** From the joint of the chest to the ribs, clothes included (metres, usual width). */
 const RIBS = { wide: 0.152, clothes: 0.03 };
 /** Seconds until it is under the arm, or in the hand again. */
@@ -58,10 +64,12 @@ export function loosenBelongings({ blocks, meta }: Pack<PeopleMeta>): void {
   }
 }
 
+export const hasCrook = (kind: Held | undefined) => kind === 'stick' || kind === 'umbrella';
+
 export class Belonging {
   readonly kind: Held;
   /** Metres from the grip to its other end. */
-  private readonly long: number;
+  readonly long: number;
   /** 0 in the hand, 1 under the arm. */
   private tucked = 0;
   /** The foot of a stick on the floor of the room; where it came from, how far its own step is, and how high it is. */
@@ -160,9 +168,26 @@ export class Belonging {
     const { x: wide, y: high } = figure.scale[chest] as Vector3;
     const turn = turns[chest] as Quaternion;
     v2.set(RIBS.wide * wide + RIBS.clothes + out, up * high, ahead).applyQuaternion(turn).add(places[chest] as Vector3);
-    q1.setFromAxisAngle(LEFT, pitch).multiply(q2.setFromAxisAngle(UP, yaw)).multiply(q2.setFromAxisAngle(AHEAD, roll)).premultiply(turn);
+    const hangsOver = hasCrook(kind);
+    q1.setFromAxisAngle(LEFT, pitch).multiply(q2.setFromAxisAngle(UP, yaw)).multiply(q2.setFromAxisAngle(AHEAD, roll));
+    // Something long points down however deep the back bends, and does not swing up behind it.
+    q1.premultiply(hangsOver ? q2.set(0, turn.y, 0, turn.w).normalize() : turn);
+    if (hangsOver) this.hook(puppet, v2, q1);
     held.at.lerp(v2, 1 - inHand);
     held.turn.slerp(q1, 1 - inHand);
+  }
+
+  /** From under the arm to where the crook hangs over the forearm, straight down on the outside, as long as that is level. */
+  private hook({ arms, body: { places } }: Puppet, at: Vector3, turn: Quaternion): void {
+    const elbow = places[arms.l.lower] as Vector3;
+    v3.copy(places[arms.l.hand] as Vector3).sub(elbow).normalize();
+    const [level, steep] = HOOKS.steep;
+    const share = 1 - soft(Math.min(1, Math.max(0, (-v3.y - level) / (steep - level))));
+    if (share <= 0) return;
+    turn.slerp(q2.setFromAxisAngle(UP, Math.atan2(v3.x, v3.z) + Math.PI / 2), share);
+    v3.multiplyScalar(HOOKS.from).add(elbow);
+    v3.y += HOOKS.over;
+    at.lerp(v3, share);
   }
 }
 

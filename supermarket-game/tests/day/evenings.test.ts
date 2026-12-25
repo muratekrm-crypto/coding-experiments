@@ -16,7 +16,7 @@ import { describeOnce, SIM } from '../lib/once.mjs';
 const NEEDS = [...SIM, 'src/game/day', 'src/ui/screens', 'src/ui/money.tsx', 'tools/bots', 'tests/day/evenings.test.ts'];
 const BOTS = ['careless', 'average', 'expert'] as const;
 /** Their shops are different enough that most of what she has written is said in them. */
-const SEEDS = { careless: 2, average: 1, expert: 1 } as const;
+const SEEDS = { careless: 12, average: 2, expert: 1 } as const;
 const DAYS = 21;
 const LONG = 600_000;
 
@@ -91,10 +91,13 @@ describeOnce('everything on paper in the first three weeks', NEEDS, () => {
     playEvenings('careless', 2, 3, { changes: { hesitates: 99, writes: 0 }, mark: onlyPeas }),
     playEvenings('expert', 4, 16, { changes: { hesitates: 99 } }),
     playEvenings('careless', 1, 2, { changes: { wanders: 1, away: 90 } }),
-    playEvenings('expert', 3, 3, { changes: { markup: 25 } }),
+    playEvenings('expert', 1, 2, { changes: { markup: 25 } }),
     playEvenings('expert', 1, 2, { changes: { markup: -15 } }),
     playEvenings('careless', 1, 7, { cash: 3000 }),
-    playEvenings('careless', 3, 15),
+    playEvenings('average', 1, 5),
+    playEvenings('careless', 6, 9),
+    playEvenings('careless', 9, 11),
+    playEvenings('careless', 7, 21),
   ].flat();
 
   it('nothing Dot has written is longer than twelve words, and all of it is said on some day', { timeout: LONG }, () => {

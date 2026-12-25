@@ -5,11 +5,13 @@
  */
 import { Matrix4, Quaternion, Vector3, Vector4 } from 'three';
 import type { Act, Point } from './acts';
+import type { Room, Spot } from './apart';
 import { Outline, type Coat } from './coat';
 import { BAG, BASKET, type Size } from './contents';
 import { farOver, tallOver, type Reach } from './hop';
 import { heldLike, Load, type Item, type VesselKind } from './load';
 import { soft, type Puppet } from './puppet';
+import { goSoftly, type Moving } from './softly';
 import { closedOn, gripOn, ORDINARY, type Counter, type Thing } from './things';
 import { HOLDS, PEN, pointing, signature } from './tips';
 
@@ -232,9 +234,55 @@ const UNDER = { fingers: new Vector3(-0.2, 0.05, 0.98), palm: new Vector3(-0.25,
 const ROOMY = {
   ways: [-0.6, -0.3, 0, 0.3, 0.6, 0.9, 1.2].flatMap((out) => [0, 0.25, 0.5, 0.8, 1.2].flatMap((ahead) => [0, 0.3, 0.7].map((aside) => [out, ahead, aside] as const))),
   stands: [0.5, 1.2, 0.9], walks: [0.9, 0.6, 1.2], inside: 900, spare: 0.015,
-  /** Seconds after which it looks again how far that is, and in which it does it. */
-  looks: 0.045, soon: 0.06,
+  /** Seconds after which it looks again how far that is, and how quickly it does it: rounds per second times 2π. */
+  looks: 0.045, quick: 30,
 } as const;
+/**
+ * The same for others: where the basket is in the way of somebody, one makes room for them once, and stays like that until
+ * they are gone. It may come round before the belly, too, or hang from the hand beside the leg.
+ */
+const CROWDED = {
+  /** From the hand: how far ahead (metres), and what one minds of it standing and walking. Seconds without anything to do for this hand until one does it, and in which the basket goes down there or up again. */
+  hangs: [0, 0.2, -0.2], stands: 1.2, walks: 0.95, idles: 1, lowers: 1, back: 0.05,
+  ways: [-1.4, -1, -0.6, -0.3, 0, 0.3, 0.6, 0.9, 1.2].flatMap((out) => [0, 0.25, 0.5, 0.8].flatMap((ahead) => [0, 0.3].map((aside) => [out, ahead, aside] as const))),
+  /** How much one minds a metre of the basket in somebody else, squared, or of the hand, and to change over from one way to another; and so little of it that one stays as one is. */
+  inside: 8000, hand: 16000, changes: 0.25, little: 1.5,
+  /** Seconds for which one stays like that at least, for which nobody would be in the way any more until one stops, and after which one looks for a better way again; that has to be so much better, a part of it. */
+  holds: 1, waits: 0.6, asks: 0.1, better: 0.4,
+  /** An arm that makes room begins softly and ends softly, and goes no faster than one lifts a basket out of the way: rounds per second times 2π, and radians per second. */
+  quick: 9, fastest: 2,
+} as const;
+/** Where a basket could hang, how the arm is turned for that, or how far ahead it hangs from the hand; and where the hand is then. */
+interface Way extends Place {
+  out: number;
+  ahead: number;
+  aside: number;
+  readonly hand: Place;
+}
+type Place = { -readonly [K in keyof Spot]: Spot[K] };
+const newWay = (): Way => ({ out: 0, ahead: 0, aside: 0, x: 0, z: 0, sin: 0, cos: 1, low: 0, hand: { x: 0, z: 0, sin: 0, cos: 1, low: 0 } });
+const [alone, best, hung, tried] = [newWay(), newWay(), newWay(), newWay()] as const;
+// Many times in every picture: one number after the other is far quicker than all at once.
+function lay(place: Place, x: number, z: number, sin: number, cos: number, low: number): void {
+  place.x = x;
+  place.z = z;
+  place.sin = sin;
+  place.cos = cos;
+  place.low = low;
+}
+function keep(way: Way, { out, ahead, aside, x, z, sin, cos, low, hand }: Way): void {
+  way.out = out;
+  way.ahead = ahead;
+  way.aside = aside;
+  lay(way, x, z, sin, cos, low);
+  lay(way.hand, hand.x, hand.z, 0, 1, hand.low);
+}
+/** How much one minds that others have a basket in them that hangs there, or the hand that holds it. */
+const mindedAt = (others: Room, way: Way) => CROWDED.inside * others.goesInto(way) ** 2 + CROWDED.hand * others.goesInto(way.hand, FINGERS) ** 2;
+/** Half as thick as a hand is with its fingers (metres). */
+const FINGERS = 0.08;
+/** Metres that the foot of what hangs from a hand goes ahead when `hangs` says a metre. */
+const SWINGS_BY = 1.1;
 /** Seconds in which an empty basket goes from the arm down into the hand. */
 const LOWERS = 0.4;
 /** Metres from the middle of the body to what hangs beside the leg, for hips of usual width, and half as thick as that is. */
@@ -264,6 +312,9 @@ export class Hands {
   short: Reach | null = null;
   /** How high this arm reaches, whoever it is. */
   reach: Reach | null = null;
+  /** Who stands close by, and the size of the person. */
+  room: Room | null = null;
+  size = 1;
   /** In the room: what is held is measured against these. */
   readonly right = new Matrix4();
   readonly left = new Matrix4();
@@ -291,23 +342,29 @@ export class Hands {
   private isWoodThere = false;
   private minds = 0;
   private readonly lifted = { by: 0, aside: 0, at: 0, y: 0 };
-  /** The basket stands there meanwhile: whether it should, how far it is on its way, and how far the left hand has gone from its handles to its rim. */
   /** Whoever is served has no more use for an empty basket: it hangs from the hand, 0 to 1, below the edge of the counter. */
   low = 0;
   private lowers = false;
+  /** To make room it hangs from the hand as well: whether it should, how far ahead of the shoulder, seconds since this hand had to do something, and whether some of that is still to be seen. */
+  private readonly sinks = { is: false, ahead: { is: 0, goes: 0 }, wanted: 0, idle: 0, hangs: false };
+  /** Whether the arm makes room for somebody, seconds since it has decided that, or that it need not any more, since when it would not have to, and since it looked for a better way. */
+  private readonly yields = { is: false, since: Infinity, free: 0, asked: 0 };
+  /** Where the basket goes since then. */
+  private readonly taken = newWay();
   /** It is no longer the customer's, but not out of sight yet. */
   isLowering = false;
+  /** The basket stands there meanwhile: whether it should, how far it is on its way, and how far the left hand has gone from its handles to its rim. */
   private readonly rest = { isWanted: false, part: 0, held: 0, place: new Matrix4(), rim: new Vector3() };
   /** How far the hand is on its way back to the basket before anybody has said what comes next. */
   private ready = 0;
   /** How far the coat goes, and how the arm with the basket makes room for it. */
   private readonly outline = new Outline();
-  private readonly roomy = { is: new Vector3(), wanted: new Vector3(), passed: 0, looked: Infinity, isMeasured: false, walks: 0, arm: [new Quaternion(), new Quaternion(), new Quaternion()] };
-  /** How the basket hangs from straight down, forwards and to the left, and how fast that changes. */
+  private readonly roomy = { is: new Vector3(), goes: new Vector3(), wanted: new Vector3(), shoulder: new Vector3(), arm: new Vector3(), forearm: new Vector3(), passed: 0, looked: Infinity, isMeasured: false, walks: 0, kept: [new Quaternion(), new Quaternion(), new Quaternion()] };
   private fetch: Fetch | null = null;
   private passing: Passing | null = null;
   /** The basket is back on the stack, although the state has it on the arm until they are out of the door. */
   private isBare = false;
+  /** How the basket hangs from straight down, forwards and to the left, and how fast that changes. */
   private readonly swing = { ahead: 0, aside: 0, goesAhead: 0, goesAside: 0 };
 
   reset(): void {
@@ -321,8 +378,11 @@ export class Hands {
     this.wood = null;
     this.minds = 0;
     this.low = 0;
+    this.roomy.goes.set(0, 0, 0);
     Object.assign(this.roomy, { passed: Infinity, looked: Infinity, isMeasured: false });
     this.lowers = this.isLowering = false;
+    Object.assign(this.sinks, { is: false, ahead: { is: 0, goes: 0 }, wanted: 0, idle: 0, hangs: false });
+    Object.assign(this.yields, { is: false, since: Infinity, free: 0 });
     Object.assign(this.rest, { isWanted: false, part: 0, held: 0 });
     Object.assign(this.swing, { ahead: 0, aside: 0, goesAhead: 0, goesAside: 0 });
   }
@@ -559,11 +619,20 @@ export class Hands {
     this.helps.passed += dt;
     this.roomy.passed += dt;
     this.roomy.looked += dt;
+    this.yields.since += dt;
+    this.yields.free += dt;
+    this.yields.asked += dt;
     this.minds = Math.min(1, Math.max(0, this.minds + (this.isWoodThere ? dt : -dt) / EDGE.soon));
     rest.held = Math.min(1, Math.max(0, rest.held + (rest.isWanted && rest.part >= 1 ? dt : -dt) / 0.25));
     rest.part = Math.min(1, Math.max(0, rest.part + (rest.isWanted ? dt : rest.held > 0 ? 0 : -dt) / FETCHES));
+    const { sinks } = this;
+    const isBusy = passing !== null || this.fetch !== null || this.isWoodThere || rest.part > 0 || this.ready > 0 || load.in('right') !== null || errands.some(({ kind, ends }) => now < ends && (kind === 'take' || kind === 'give' || kind === 'stow'));
+    sinks.idle = isBusy ? 0 : sinks.idle + dt;
+    if (isBusy) sinks.is = false;
+    goSoftly(sinks.ahead, sinks.is ? sinks.wanted : 0, dt, CROWDED.quick);
     // From the counter straight into the hand, and not onto the arm first.
-    this.low = Math.min(1, Math.max(0, this.low + (this.lowers && rest.held <= 0 ? dt : -dt) / LOWERS));
+    this.low = Math.min(1, Math.max(0, this.low + ((this.lowers || sinks.is) && rest.held <= 0 ? dt : -dt) / (this.lowers ? LOWERS : CROWDED.lowers)));
+    sinks.hangs = !this.lowers && this.low > 0 && (sinks.is || sinks.hangs);
     const { quick, calm } = SWING;
     for (let more = dt; more > 1e-6; more -= 1 / 60) {
       const step = Math.min(more, 1 / 60);
@@ -584,13 +653,15 @@ export class Hands {
     if (this.over > 0) this.bow(puppet, soft(this.over));
     if (onArm > 0.01) this.unbend(puppet, onArm);
     /** Whether the arm goes along when the back leans for the other hand, with the basket that hangs on it. */
-    const goesAlong = onArm > 0.01 && inHand <= 0.01 && (hanging === 'basket' || this.passing !== null) && !this.fetch && this.passing?.side !== 'l' && this.rest.part <= 0;
+    const goesAlong = onArm > 0.01 && (inHand <= 0.01 || this.sinks.hangs) && (hanging === 'basket' || this.passing !== null) && !this.fetch && this.passing?.side !== 'l' && this.rest.part <= 0;
     // Behind a counter that is as high as they are nobody sees the coat of the small ones, and an arm that comes forward is before the face.
     const roomy = soft(onArm) * (this.short ? 1 - this.minds : 1);
     if (onArm > 0.01) {
       this.keepArm(puppet);
       this.makeRoom(puppet, roomy, !goesAlong);
     }
+    else if (hanging === 'basket' && this.low >= 1) this.findRoom(puppet);
+    else if (hanging === 'bag' && inHand >= 1) this.swingAside();
     if (inHand > 0.01) this.hangDown(puppet, inHand);
     if (onArm > 0.01 && this.minds > 0) this.underChin(puppet, onArm * this.minds);
     if (hanging) this.hang(puppet, place, heading, hanging);
@@ -614,6 +685,7 @@ export class Hands {
     if (goesAlong) {
       this.keepArm(puppet, soft(onArm));
       this.makeRoom(puppet, roomy, true);
+      if (inHand > 0.01) this.hangDown(puppet, inHand);
       if (hanging) this.hang(puppet, place, heading, hanging);
     }
     if (passing && hanging === 'basket') this.hangFrom(puppet, passing, place, now);
@@ -1283,49 +1355,167 @@ export class Hands {
   private keepArm(puppet: Puppet, again = 0): void {
     const { arms: { l: { upper, lower, hand: wrist } }, body: { turns } } = puppet;
     for (const [k, joint] of [upper, lower, wrist].entries()) {
-      const [is, was] = [turns[joint] as Quaternion, this.roomy.arm[k] as Quaternion];
+      const [is, was] = [turns[joint] as Quaternion, this.roomy.kept[k] as Quaternion];
       if (again > 0) puppet.turnAll(joint, q2.copy(is).invert().premultiply(was).slerp(NO_TURN, 1 - again));
       else was.copy(is);
     }
   }
 
+  /** Where the basket hangs, now that one knows how far the coat goes and who is close by. */
+  private findRoom(puppet: Puppet): void {
+    const { roomy, room, sinks, yields } = this;
+    if (!roomy.isMeasured) return;
+    roomy.isMeasured = false;
+    const others = room !== null && room.count > 0 ? room : null;
+    this.findWay(ROOMY.ways, null, alone);
+    const isFree = !others || mindedAt(others, alone) < CROWDED.little;
+    if (!isFree) yields.free = 0;
+    if (!yields.is) {
+      if (isFree || yields.since < CROWDED.waits) this.take(alone);
+      else this.makeWay(puppet, others, Infinity);
+      return;
+    }
+    // The way there takes a while: everybody reckons with where it is going to be.
+    others?.plan(this.taken);
+    if (yields.since < CROWDED.holds) return;
+    if (yields.free > CROWDED.waits) {
+      sinks.is = false;
+      Object.assign(yields, { is: false, since: 0 });
+      this.take(alone);
+      return;
+    }
+    if (!others) return;
+    const minded = mindedAt(others, this.taken);
+    if (minded <= CROWDED.little || yields.asked < CROWDED.asks) return;
+    yields.asked = 0;
+    this.makeWay(puppet, others, minded * CROWDED.better);
+  }
+
+  /** Holds it out of the way of others, once and for all of this meeting, if there is a way that one minds less than so much. */
+  private makeWay(puppet: Puppet, others: Room, least: number): void {
+    const { sinks, yields } = this;
+    const onArm = this.findWay(CROWDED.ways, others, best);
+    const inHand = sinks.idle > CROWDED.idles ? this.findSide(others, this.besideLeg(puppet), CROWDED.stands * (1 - this.roomy.walks) + CROWDED.walks * this.roomy.walks) : Infinity;
+    if (Math.min(onArm, inHand) >= least) return;
+    Object.assign(yields, { is: true, since: 0, free: 0 });
+    sinks.is = inHand < onArm;
+    if (sinks.is) this.hangsAt(others);
+    else this.take(best);
+  }
+
+  private take(way: Way): void {
+    keep(this.taken, way);
+    this.roomy.wanted.set(way.out, way.ahead, way.aside);
+    this.room?.plan(way);
+  }
+
+  /** The best one of these ways to hold it on the arm, and how much one minds it. */
+  private findWay(ways: typeof ROOMY.ways, others: Room | null, found: Way): number {
+    const { outline, roomy: { wanted, walks, shoulder, arm, forearm }, size } = this;
+    const part = Math.min(0.98, HANGS.from / forearm.length());
+    const [byOut, byAhead, byAside] = ROOMY.stands.map((cost, k) => cost * (1 - walks) + (ROOMY.walks[k] as number) * walks) as [number, number, number];
+    let least = Infinity;
+    for (const [out, ahead, aside] of ways) {
+      let cost = byOut * out * out + byAhead * ahead * ahead + byAside * aside * aside;
+      if (others) cost += CROWDED.changes * ((out - wanted.x) ** 2 + (ahead - wanted.y) ** 2 + (aside - wanted.z) ** 2);
+      if (cost >= least) continue;
+      turnArm(out, ahead, aside);
+      way.copy(forearm).applyQuaternion(q2);
+      v1.copy(arm).applyQuaternion(q1).add(shoulder).addScaledVector(way, part);
+      const foot = v1.y + HANGS.thick - HANG;
+      outline.between(foot, foot + BASKET.h);
+      const facing = Math.atan2(way.x, way.z);
+      const lacks = Math.max(0, ROOMY.spare - outline.roomFor(v1.x, v1.z, facing, BASKET.w / 2, BASKET.d / 2));
+      cost += lacks * lacks * ROOMY.inside;
+      if (cost >= least) continue;
+      tried.out = out;
+      tried.ahead = ahead;
+      tried.aside = aside;
+      lay(tried, v1.x * size, v1.z * size, Math.sin(facing), Math.cos(facing), foot * size);
+      v1.addScaledVector(way, 1 - part);
+      lay(tried.hand, v1.x * size, v1.z * size, 0, 1, (v1.y - FINGERS) * size);
+      if (others) cost += mindedAt(others, tried);
+      if (cost >= least) continue;
+      least = cost;
+      keep(found, tried);
+    }
+    return least;
+  }
+
+  /** Where a basket hangs from the hand of a straight arm, as far out as the knee will push it. */
+  private besideLeg(puppet: Puppet): Spot {
+    const { roomy: { shoulder, arm, forearm }, size } = this;
+    const { body: { places }, index, wide } = puppet;
+    const x = Math.max(shoulder.x + 0.05, HIPS_OUT * wide.x + THICK, (places[index.calf_l as number] as Vector3).x + KNEE * wide.x + BASKET.d / 2);
+    return { x: x * size, z: shoulder.z * size, sin: 1, cos: 0, low: (shoulder.y - arm.length() - forearm.length() - CROWDED.back - HANG) * size };
+  }
+
+  /** How far ahead of there it is least in the way: how much one minds that, and `hung` is where it hangs then. */
+  private findSide(others: Room, { x, z, sin, cos, low }: Spot, begins: number): number {
+    let least = Infinity;
+    for (const ahead of CROWDED.hangs) {
+      tried.ahead = ahead;
+      lay(tried, x, z + ahead * SWINGS_BY * this.size, sin, cos, low);
+      lay(tried.hand, x, z + ahead * this.size, 0, 1, low + HANG);
+      const cost = begins + ahead * ahead * 4 + mindedAt(others, tried);
+      if (cost >= least) continue;
+      least = cost;
+      keep(hung, tried);
+    }
+    return least;
+  }
+
+  private hangsAt(others: Room): void {
+    keep(this.taken, hung);
+    this.sinks.wanted = hung.ahead;
+    others.plan(hung);
+  }
+
+  /** A bag in the hand goes a little ahead or behind, out of the way of whoever comes past, and stays there until they are gone. */
+  private swingAside(): void {
+    const { room, roomy, sinks, yields, size } = this;
+    if (!room || roomy.looked < ROOMY.looks) return;
+    roomy.looked = 0;
+    if (yields.is && yields.since < CROWDED.holds) return;
+    if (room.count === 0 || !room.hasBasket) {
+      yields.is = sinks.is = false;
+      return;
+    }
+    const { x, z, sin, cos, low } = room.basket;
+    this.findSide(room, { x, z: z - sinks.ahead.is * SWINGS_BY * size, sin, cos, low }, 0);
+    if (hung.ahead === (sinks.is ? sinks.wanted : 0)) return;
+    Object.assign(yields, { is: true, since: 0 });
+    sinks.is = hung.ahead !== 0;
+    this.hangsAt(room);
+  }
+
   /** What hangs on the forearm hangs outside of the coat: the arm goes as far from the body as that needs. If it `minds`, it looks how far that is, else it is where it was. */
   private makeRoom(puppet: Puppet, amount: number, minds: boolean): void {
-    const { outline, roomy } = this;
-    const { is, wanted, walks } = roomy;
+    const { roomy } = this;
+    const { is, wanted } = roomy;
     const { upper, lower, hand: wrist } = puppet.arms.l;
     const { places } = puppet.body;
-    const shoulder = places[upper] as Vector3;
-    const [arm, forearm] = [v2.copy(places[lower] as Vector3).sub(shoulder), v3.copy(places[wrist] as Vector3).sub(places[lower] as Vector3)];
-    const part = Math.min(0.98, HANGS.from / forearm.length());
-    const turns = (out: number, ahead: number, aside: number) => {
-      q1.setFromAxisAngle(AHEAD, aside).multiply(q2.setFromAxisAngle(LEFT, -ahead));
-      q2.setFromAxisAngle(UP, out);
-    };
-    if (minds && roomy.isMeasured) {
-      roomy.isMeasured = false;
-      let least = Infinity;
-      const [byOut, byAhead, byAside] = ROOMY.stands.map((cost, k) => cost * (1 - walks) + (ROOMY.walks[k] as number) * walks) as [number, number, number];
-      for (const [out, ahead, aside] of ROOMY.ways) {
-        const cost = byOut * out * out + byAhead * ahead * ahead + byAside * aside * aside;
-        if (cost >= least) continue;
-        turns(out, ahead, aside);
-        way.copy(forearm).applyQuaternion(q2);
-        v1.copy(arm).applyQuaternion(q1).add(shoulder).addScaledVector(way, part);
-        const foot = v1.y + HANGS.thick - HANG;
-        outline.between(foot, foot + BASKET.h);
-        const lacks = Math.max(0, ROOMY.spare - outline.roomFor(v1.x, v1.z, Math.atan2(way.x, way.z), BASKET.w / 2, BASKET.d / 2));
-        const all = cost + lacks * lacks * ROOMY.inside;
-        if (all >= least) continue;
-        least = all;
-        wanted.set(out, ahead, aside);
-      }
-    }
+    const { arm, forearm } = roomy;
+    roomy.shoulder.copy(places[upper] as Vector3);
+    arm.copy(places[lower] as Vector3).sub(roomy.shoulder);
+    forearm.copy(places[wrist] as Vector3).sub(places[lower] as Vector3);
+    if (minds) this.findRoom(puppet);
     if (minds && roomy.looked < Infinity) {
-      is.lerp(wanted, 1 - Math.exp(-roomy.passed / ROOMY.soon));
+      const { goes, passed } = roomy;
+      const makesWay = this.yields.is || this.yields.since < CROWDED.holds;
+      v3.copy(is);
+      for (const axis of ['x', 'y', 'z'] as const) {
+        axisOf.is = is[axis];
+        axisOf.goes = goes[axis];
+        goSoftly(axisOf, wanted[axis], passed, makesWay ? CROWDED.quick : ROOMY.quick);
+        is[axis] = axisOf.is;
+        goes[axis] = axisOf.goes;
+      }
+      const speed = goes.length();
+      if (makesWay && speed > CROWDED.fastest) is.copy(v3).addScaledVector(goes.multiplyScalar(CROWDED.fastest / speed), passed);
       roomy.passed = 0;
     }
-    turns(is.x * amount, is.y * amount, is.z * amount);
+    turnArm(is.x * amount, is.y * amount, is.z * amount);
     q3.copy(q1).invert().premultiply(q2);
     puppet.turnAll(upper, q1);
     puppet.turnAll(lower, q3);
@@ -1350,7 +1540,7 @@ export class Hands {
     const shoulder = places[upper] as Vector3;
     const swings = Math.max(-0.12, Math.min(0.12, ((places[wrist] as Vector3).z - shoulder.z) * 0.3));
     const { x: wide } = puppet.wide;
-    way.set(Math.max(0.05, HIPS_OUT * wide + THICK - shoulder.x), -0.52, 0.02 + swings).normalize();
+    way.set(Math.max(0.05, HIPS_OUT * wide + THICK - shoulder.x), -0.52, 0.02 + swings + this.sinks.ahead.is).normalize();
     puppet.handTurn('l', fingers.set(0.04, -1, 0.06), palm.set(-1, 0, 0), turn);
     goal.copy(shoulder).addScaledVector(way, 0.9);
     const short = puppet.missing('l', goal, turn);
@@ -1405,6 +1595,12 @@ export class Hands {
   }
 }
 
+/** The upper arm turned like that is `q1`, and the forearm `q2`. */
+function turnArm(out: number, ahead: number, aside: number): void {
+  q1.setFromAxisAngle(AHEAD, aside).multiply(q2.setFromAxisAngle(LEFT, -ahead));
+  q2.setFromAxisAngle(UP, out);
+}
+
 /** Turns a part of the back, but not where the head looks. */
 function turnBy(puppet: Puppet, joint: number, by: Quaternion): void {
   puppet.turnAll(joint, by);
@@ -1450,6 +1646,7 @@ const UP = new Vector3(0, 1, 0);
 const LEFT = new Vector3(1, 0, 0);
 const AHEAD = new Vector3(0, 0, 1);
 const ONE = new Vector3(1, 1, 1);
+const axisOf: Moving = { is: 0, goes: 0 };
 const [v1, v2, v3, goal, outward, way, fingers, palm, elbow, from, is, ends] = Array.from({ length: 12 }, () => new Vector3()) as [Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3];
 const [q1, q2, q3, turn, usually, turnBack, thumbUp] = Array.from({ length: 7 }, () => new Quaternion()) as [Quaternion, Quaternion, Quaternion, Quaternion, Quaternion, Quaternion, Quaternion];
 const v4 = new Vector4();

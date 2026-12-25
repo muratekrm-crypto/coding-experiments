@@ -1,9 +1,9 @@
 /** Making way: standing people step closer to their shelf, and where only one fits through, the other goes back. */
 import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
-import type { Floor } from './floor';
+import { roomNear, type Floor } from './floor';
 import { pointOf } from './grid';
-import { abreast, type Mover } from './mover';
+import { abreast, spaceOf, type Mover } from './mover';
 import { addPerson, crowdFor, onRoute } from './plan';
 import { drawRoute, freeTowards } from './route';
 import type { Scene } from './scene';
@@ -47,13 +47,40 @@ export function makeRoom(me: Mover, post: Point, floor: Floor): Point {
     const sign = rooms[0] < rooms[1] ? 1 : -1;
     // Only somebody who is in the way: not across the other side of a wide aisle.
     if (Math.abs(x * right.x + z * right.z) > me.radius + it.radius + 0.5) continue;
-    const missing = it.wall + abreast(it, me, it.dx, it.dz) + 0.05 - Math.max(...rooms);
+    const missing = it.wall + abreast(it, me, it.dx, it.dz) + it.air + me.air - Math.max(...rooms);
     if (missing <= most) continue;
     most = Math.min(missing, STEP_ASIDE, Math.max(0, Math.min(...rooms) - me.wall - 0.02));
     push.x = right.x * sign * most;
     push.z = right.z * sign * most;
   }
   return push;
+}
+
+/**
+ * Half a step away from those who are so close that elbows and baskets touch, for somebody who stands and has room to do
+ * it. Two who stand do half of it each.
+ */
+export function giveRoom(me: Mover, post: Point, floor: Floor): Point {
+  const push = { x: 0, z: 0 };
+  if (me.still) return push;
+  for (const it of me.near) {
+    const x = post.x - it.x;
+    const z = post.z - it.z;
+    const far = Math.max(1e-6, exact.length(x, z));
+    if (far > NOTICES) continue;
+    const missing = spaceOf(it, x / far, z / far) + spaceOf(me, -x / far, -z / far) - far;
+    if (missing <= 0.02) continue;
+    const part = (it.still ? 1 : 0.5) * missing / far;
+    push.x += x * part;
+    push.z += z * part;
+  }
+  const far = exact.length(push.x, push.z);
+  if (far === 0) return push;
+  const most = Math.min(1, STEP_ASIDE / far);
+  for (const part of [most, most * 0.6, most * 0.3]) {
+    if (roomNear(floor, post.x + push.x * part, post.z + push.z * part) >= me.wall) return { x: push.x * part, z: push.z * part };
+  }
+  return { x: 0, z: 0 };
 }
 
 /** Sends `me` out of the way of `other`. False if there is nowhere to go, and then the other one has to give way. */

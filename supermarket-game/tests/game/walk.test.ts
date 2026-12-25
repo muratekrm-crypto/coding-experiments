@@ -225,6 +225,15 @@ describe('people', () => {
     }
   });
 
+  it('however fast one walks into somebody, no face comes before the eye', () => {
+    for (const speed of [SPEED.walk, SPEED.hurry]) {
+      for (const fps of [30, 60, 144]) {
+        const { path } = go(slice(), { x: 4.5, z: -1 }, towards(180, speed), 1.4, { people: [somebody], fps });
+        expect(Math.min(...path.map(({ x, z }) => Math.hypot(x - somebody.x, z - somebody.z))), `${speed} ${fps}`).toBeGreaterThan(0.35);
+      }
+    }
+  });
+
   it('nobody can lock one in: with pressure one gets through a narrow aisle', () => {
     const floor = slice();
     const wall: Someone[] = [{ x: 0.5, z: -3, radius: 0.25 }, { x: 1, z: -3, radius: 0.25 }];

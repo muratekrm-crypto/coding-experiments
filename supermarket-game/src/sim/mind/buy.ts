@@ -12,6 +12,7 @@ import type { Body, GestureKind } from '../state/people';
 import { departmentOf, faceOf as tagFace, priceOf } from '../state/prices';
 import { findSlot, frontOf, unitAt } from '../state/shop';
 import { spentBy, type Aim, type Need, type Shopper } from '../state/shoppers';
+import { goesAcross } from '../nav/mover';
 import { slotAt } from '../state/displays';
 import { count } from '../systems/stats';
 import { stopWalking, turnTo, walkTo } from '../systems/movement';
@@ -60,6 +61,13 @@ function isTaken({ state }: SimContext, { id }: Body, { x, z, outX, outZ }: Shel
   return Object.values(state.bodies).some((other) => other.id !== id && exact.length(other.x - x - outX * STANDS, other.z - z - outZ * STANDS) < other.radius + STANDS / 2);
 }
 
+/** An arm would have to go past somebody who stands before the shelf, and perhaps there is a better place for it. Whoever has walked up to it already has the best there is. */
+function isBehind({ state }: SimContext, body: Body, shelf: Shelf): boolean {
+  const walk = state.walking.walks[body.id];
+  if (walk?.there && walk.goal?.to === 'slot' && walk.goal.slot === shelf.place.id) return false;
+  return Object.values(state.bodies).some((other) => other !== body && other.speed < 0.1 && goesAcross(body, shelf, other));
+}
+
 /** Goes up to a slot, for something on the list (`need`) or not (−1). */
 export function goFor(c: SimContext, shopper: Shopper, body: Body, { slot, product, need, because }: Omit<Aim, 'units'>): void {
   const wanted = shopper.needs[need];
@@ -79,7 +87,7 @@ function walkUp(c: SimContext, shopper: Shopper): void {
 
 /** The hand goes out, or else the feet: what is out of reach takes a step or two, and there another look. */
 function getHold(c: SimContext, shopper: Shopper, body: Body, { shelf }: Offer): void {
-  if (isInReach(body, shelf)) reach(c, shopper, body, 'reaches');
+  if (isInReach(body, shelf) && !isBehind(c, body, shelf)) reach(c, shopper, body, 'reaches');
   else walkUp(c, shopper);
 }
 

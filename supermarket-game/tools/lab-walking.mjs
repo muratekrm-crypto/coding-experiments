@@ -4,21 +4,22 @@
  *   node tools/lab-walking.mjs --seeds 1-8 --ticks 4400
  *   node tools/lab-walking.mjs --preset full_shop --shoppers 25 --wide 0.1 --rebuild 200 --list
  *
- * `--wide` is the share of prams and wheelchairs, `--rebuild` the ticks between two changes of the layout, `--list`
- * names everybody who got stuck, touched somebody or gave up. A day has 4,400 ticks; that takes about ten seconds.
+ * `--wide` is the share of prams and wheelchairs, `--baskets` that of people with a basket, `--rebuild` the ticks between
+ * two changes of the layout, `--list` names everybody who got stuck, touched somebody or gave up. A day has 4,400 ticks;
+ * that takes about ten seconds.
  */
 import { parseArgs } from 'node:util';
 import { importGame } from './lib/sim.mjs';
 
 const text = (value) => ({ type: 'string', default: value });
 const { values } = parseArgs({
-  options: { seeds: text('1-4'), ticks: text('1500'), shoppers: text('40'), wide: text('0'), rebuild: text('0'), preset: { type: 'string' }, list: { type: 'boolean' } },
+  options: { seeds: text('1-4'), ticks: text('1500'), shoppers: text('40'), wide: text('0'), baskets: text('0'), rebuild: text('0'), preset: { type: 'string' }, list: { type: 'boolean' } },
 });
 const seeds = values.seeds.split(',').flatMap((part) => {
   const [from, to = from] = part.split('-').map(Number);
   return Array.from({ length: to - from + 1 }, (_, i) => from + i);
 });
-const crowd = { shoppers: Number(values.shoppers), wide: Number(values.wide), rebuild: Number(values.rebuild) };
+const crowd = { shoppers: Number(values.shoppers), wide: Number(values.wide), baskets: Number(values.baskets), rebuild: Number(values.rebuild) };
 
 const { startCrowd, watch } = await importGame('tests/sim/walk-lab.ts');
 const reports = seeds.map((seed) => ({ seed, ...watch(startCrowd(crowd, seed, values.preset), Number(values.ticks), () => performance.now()) }));
