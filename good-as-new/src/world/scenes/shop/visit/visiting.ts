@@ -5,6 +5,7 @@
  *
  * Whoever builds the real thing takes the place of `shakes`, `brings` or `heard`, and nothing else changes.
  */
+import type { Vector3 } from 'three';
 import { NOD } from '../../../../content/ui.ts';
 import { OWN, SHAKE, SHOW } from '../../../../content/words/you.ts';
 import { fairPrice } from '../../../../sim/index.ts';
@@ -21,6 +22,8 @@ import { Evening } from './evening.ts';
 import type { KeptEvening } from './evening.ts';
 import { actionsFor, costOf, goodbyesFor, headOf, linesOf, nameOf, questionsFor } from './papers.ts';
 import type { Papers } from './papers.ts';
+import { Glance } from './glance.ts';
+import { Hours } from './hours.ts';
 import { Pointing } from './pointing.ts';
 import { Talk } from './talk.ts';
 
@@ -75,12 +78,14 @@ interface KeptVisit {
 
 /** Revolutions a minute of an engine that runs, and seconds one listens to it, or waits for it to start. */
 const [RUNS, LISTENS, STARTS] = [300, 2.4, 5] as const;
+/** And seconds more, for somebody who has come from the other end of the shop. */
+const WALKS = 4;
 /** Seconds before what somebody holds out to you is before your eyes: they are still talking. */
 const HOLDS_OUT = 1.3;
 /** And before one notices that somebody who has thanked you is still standing there. */
 const THANKS = 1.2;
 /** Metres. One speaks to somebody across a car, and to nobody who has gone away. */
-const [SPEAKS, GONE] = [4.4, 5.2] as const;
+const GONE = 5.2;
 
 /** Seconds between two looks at what a finger is on: a whole car is a lot of metal to ask in every frame. */
 const ASKS = 0.1;
@@ -89,6 +94,8 @@ export class Visiting implements Part {
   readonly talk: Talk;
   readonly pointing: Pointing;
   readonly evening: Evening;
+  readonly #glance: Glance;
+  readonly #hours: Hours;
   readonly #shop: Shop;
   readonly #papers: Papers;
   #lying: Lying | null = null;
@@ -112,6 +119,8 @@ export class Visiting implements Part {
     this.talk = new Talk(() => shop.game);
     this.pointing = new Pointing(shop, () => this.card());
     this.evening = new Evening(shop, papers, (is, { answer, close }, then = () => {}) => this.#lays({ kept: { is, job: null }, close }, answer, then));
+    this.#glance = new Glance(shop.player, shop.stage.camera);
+    this.#hours = new Hours(() => shop.game);
     this.pointing.meant = (slot) => this.#means(slot);
     shop.meant = (name, ray) => {
       const lying = this.#lying;
@@ -213,6 +222,8 @@ export class Visiting implements Part {
     lying?.close();
   }
 
+  readonly #faceOf = (who: PersonId) => (): Vector3 | null => this.#cast?.troupe.face(who) ?? null;
+
   /** The side on which nobody's face is. */
   #side(who: PersonId): 'left' | 'right' {
     const face = this.#cast?.troupe.face(who);
@@ -241,6 +252,7 @@ export class Visiting implements Part {
       const { action, price, grade } = said;
       if (action === 'later') return this.talk.later(visit);
       this.talk.claim(visit, { slot: action === 'nothing' ? null : kept.slot ?? null, action, price: price ?? 0, ...(grade !== undefined && { grade }) });
+      if (this.talk.wants(visit) === 'hand') this.#glance.at(this.#faceOf(visit.who));
     });
     if (pointed !== null) part(pointed);
     if (filled !== null) card.fill(filled);
@@ -360,7 +372,10 @@ export class Visiting implements Part {
     if (this.#runs) giving.heard += dt;
     // One that won't start has said what there is to say about it.
     if (giving.heard < LISTENS && (giving.heard > 0 || giving.for < STARTS)) return;
+    // Whoever is still on his way to the wing has no side yet that a paper could keep clear of.
+    if (!this.#glance.stands && giving.for < STARTS + WALKS) return;
     this.#giving = null;
+    this.#glance.beside(this.#faceOf(visit.who));
     this.#says(visit);
   }
 
@@ -403,6 +418,7 @@ export class Visiting implements Part {
 
   hear(event: GameEvent): void {
     this.evening.hear(event);
+    this.#hours.hear(event);
     switch (event.type) {
       case 'job.agreed': return this.#agreed(this.talk.visit(event.job)!);
       // They say why, and then there is work to do again.
@@ -441,7 +457,10 @@ export class Visiting implements Part {
   }
 
   step(dt: number): void {
+    const visit = this.#here;
     this.#finger.asks -= dt;
+    this.#glance.step(dt, visit === null ? null : this.#faceOf(visit.who)());
+    this.#hours.step(dt);
     if (this.#again !== null) this.#comesBack(this.#again);
     this.#holdsOut(dt);
     this.#thanked(dt);
@@ -451,7 +470,6 @@ export class Visiting implements Part {
     if (this.#stops > 0 && (this.#stops -= dt) <= 0) this.#quiet();
     const { kept } = this.#lying ?? {};
     if (kept != null && kept.job !== null && (this.talk.visit(kept.job) === null || this.#left(kept))) this.#away();
-    for (const { stage, near, who } of this.#shop.game.state.jobs) if (stage !== 'done' && near.includes(who)) this.#shop.things.reaches(who, SPEAKS);
     this.evening.step(dt);
     this.pointing.on = this.#lying?.part !== undefined && (kept!.is === 'card' || this.#lying.points!());
   }
@@ -472,7 +490,9 @@ export class Visiting implements Part {
     if (what !== this.#held.what) this.#held = { what, for: 0, away: false };
     if (what === '' || this.#held.away || this.#lying !== null) return;
     this.#held.for += dt;
-    if (this.#held.for < HOLDS_OUT) return;
+    // They come first, and hold it out then.
+    if (this.#held.for < HOLDS_OUT || (!this.#glance.stands && this.#held.for < HOLDS_OUT + WALKS)) return;
+    this.#glance.at(this.#faceOf(visit!.who));
     if (wish === 'hand') this.shakes(visit!);
     else this.#old(visit!);
   }

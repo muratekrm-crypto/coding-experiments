@@ -127,7 +127,7 @@ export function stand(game: () => Game, desk = new Desk()) {
     day: { passes: true, kept: { coming: [], leaving: [] }, give() {} }, chain,
     room: { small: { find: () => pad } },
     hands: { verbs, parts: { bring: (slot: SlotId, grade: Grade) => brought.push({ slot, grade }) }, get on() { return bay(); } },
-    player: { input: { pressed: () => false }, pointer: { locked: false, mode: 'look', at: { x: 0, y: 0 }, ray: () => new Ray(new Vector3(), new Vector3(0, 0, -1)) }, rig: { eye: new Vector3(), dock: null, way: null } },
+    player: { input: { pressed: () => false }, pointer: { locked: false, mode: 'look', at: { x: 0, y: 0 }, ray: () => new Ray(new Vector3(), new Vector3(0, 0, -1)) }, rig: { eye: new Vector3(), dock: null, way: null }, leave: () => {} },
     part: () => undefined, done() {}, note() {},
   } as unknown as Shop;
   const visit = new Visiting(shop, desk.papers);

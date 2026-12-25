@@ -19,6 +19,9 @@ const PULL = 0.2;
 /** Seconds in the dark before the calendar is there, before the next leaf goes by itself, and how long one falls. */
 const [DARK, LEAF, FALLS] = [5, 7, 0.35] as const;
 
+/** Seconds behind the last shutter in which somebody outside may still have something to say. */
+const LISTENS = 30;
+
 /** Metres from where you stood when you looked at something on the wall. */
 const AWAY = 0.6;
 
@@ -35,6 +38,8 @@ export class Evening {
   #goal = 0;
   #pulled = 0;
   #saw: number | null = null;
+  /** Seconds behind the last shutter. */
+  #dark = 0;
   /** Seconds until the next leaf, in the weeks between two days. */
   #next = 0;
   /** You stand before the calendar and only look. Whoever goes on has seen it. */
@@ -57,9 +62,14 @@ export class Evening {
     return this.#shop.game.state.days;
   }
 
-  /** It was the last day there is, and the shutter is down. */
+  /** It was the last day there is, the shutter is down, and out there everything has been said. */
   get over(): boolean {
-    return this.#days.stage === 'over';
+    return this.#days.stage === 'over' && this.#dark > LISTENS;
+  }
+
+  /** The story has no more to tell. */
+  curtain(): void {
+    this.#dark = Infinity;
   }
 
   #leafOf(day: number): Leaf {
@@ -130,6 +140,7 @@ export class Evening {
     if (stage === 'open' && this.#pulled > PULL) this.#nobodyWaits();
     const { eye } = this.#shop.player.rig;
     if (this.#looks !== null && Math.hypot(eye.x - this.#looks.x, eye.z - this.#looks.z) > AWAY) this.#looks.close();
+    this.#dark = stage === 'over' ? this.#dark + dt : 0;
     if (stage === 'gap') this.#passes(dt);
     else if (this.#leaf !== null) this.#leaf.tear();
   }

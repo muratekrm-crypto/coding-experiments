@@ -159,6 +159,21 @@ export function hands(play) {
     }
     await until('the shutter is up', ({ gap }) => gap > 2.3, 5);
   };
+  /** Down it goes. The last bit it comes by itself. */
+  const toTheChain = async () => {
+    await follow([[1.45, 3.9]]);
+    const { at } = await state();
+    await face(Math.atan2(at.x - 1.69, at.z - 4.75), 0);
+  };
+  const closes = async () => {
+    await toTheChain();
+    for (let i = 0; i < 6 && (await state()).goal > 0.05; i++) {
+      await uses('chain');
+      await step(0.7);
+    }
+    await until('the day is over', ({ stage }) => stage !== 'open', 60);
+    await until('the shutter is down', ({ gap }) => gap < 0.02, 12);
+  };
   /** Closes the page as a player does, and goes on with the first line on the shutter. */
   const again = async () => {
     await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
@@ -178,6 +193,13 @@ export function hands(play) {
     await step(0.2);
     await release();
     await step(0.5);
+  };
+  /** Whoever has just shaken a hand looks at a face, and bends down again. */
+  const leansIn = async () => {
+    await face(Math.PI, -0.45);
+    await uses('engine');
+    await until('one leans in', ({ dock, hands: { here } }) => dock === 'bay_front' && here, 8);
+    await step(0.6);
   };
   const lifts = async () => {
     await uses('bonnet');
@@ -257,7 +279,14 @@ export function hands(play) {
     await until('both have listened', lies('says'), 9);
     if (pictures[0] !== undefined) await play.shot(pictures[0]);
     await picks(words);
-    await until('they pay', (now) => job(now, name).stage === 'done', 6);
+    // Whoever has paid for a new one may want to see the old one first.
+    const asked = await until('they pay, or hold out a hand', (now) => job(now, name).stage === 'done' || lies('old')(now), 9);
+    if (lies('old')(asked)) {
+      await step(1);
+      await play.shot(`${pictures[1] ?? name}-old`);
+      await picks('Give them this');
+      await until('and then they pay', (now) => job(now, name).stage === 'done', 9);
+    }
     await step(1.5);
     if (pictures[1] !== undefined) await play.shot(pictures[1]);
     const now = await state();
@@ -272,5 +301,5 @@ export function hands(play) {
     await face(Math.PI / 2, 0.1);
   };
 
-  return { ...legged, until, goes, uses, takes, looksAt, talksTo, reads, picks, lies, opens, again, turn, pulls, lifts, shuts, tightens, toTheNose, toTheRoof, agrees, slaps, claims, pullsOff, putsOn, comes, givesBack, gan };
+  return { ...legged, until, goes, uses, takes, looksAt, talksTo, reads, picks, lies, toTheChain, opens, closes, again, turn, pulls, lifts, leansIn, shuts, tightens, toTheNose, toTheRoof, agrees, slaps, claims, pullsOff, putsOn, comes, givesBack, gan };
 }

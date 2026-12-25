@@ -116,7 +116,17 @@ test('on the second Monday it is over', () => {
   assert.equal(game.state.days.quiet, true, 'everybody has been here');
   assert.equal(here.visit.evening.over, false);
   game.dispatch({ type: 'day.end' });
+  waits(5);
+  assert.equal(here.visit.evening.over, false, 'somebody outside still has something to say');
+  here.visit.evening.curtain();
   waits(0.2);
+  assert.equal(here.visit.evening.over, true);
+});
+
+test('and it ends as well if nobody outside says a word', () => {
+  const { game, here, waits } = evening();
+  game.state.days.stage = 'over';
+  waits(40);
   assert.equal(here.visit.evening.over, true);
 });
 

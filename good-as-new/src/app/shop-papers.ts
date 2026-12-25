@@ -5,8 +5,8 @@ import type { Visiting } from '../world/scenes/shop/visit/visiting.ts';
 import type { App } from './app.ts';
 import type { Errands } from './scene.ts';
 
-/** Seconds after the last shutter: the street goes dark, somebody clears his throat outside, and that was it. */
-const [SAYS, ENDS] = [11, 18] as const;
+/** Seconds after the last word: a line, and then the shutter with the name on it. */
+const [SAYS, ENDS] = [2, 9] as const;
 
 export class ShopPapers implements Errands {
   readonly #app: App;

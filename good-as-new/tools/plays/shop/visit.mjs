@@ -13,7 +13,7 @@ export const options = { page: 'index.html', query: 'scene=shop&quality=low', si
 
 export default async (play) => {
   const { state, step, key, shot, expect } = play;
-  const { until, talksTo, lies, opens, lifts, shuts, tightens, toTheNose, follow, face, agrees, claims, comes, givesBack, pullsOff, putsOn } = hands(play);
+  const { until, talksTo, lies, opens, closes, picks, toTheChain, lifts, leansIn, shuts, tightens, toTheNose, follow, face, agrees, claims, comes, givesBack, pullsOff, putsOn } = hands(play);
 
   await chapters(play, {
     /** The shutter goes up, and he pushes it in. */
@@ -43,6 +43,7 @@ export default async (play) => {
       await shot('5-agreed');
     },
     hayri: async () => {
+      await leansIn();
       await tightens();
       await key('KeyQ');
       await shuts();
@@ -61,13 +62,42 @@ export default async (play) => {
       await face(Math.PI);
       await lifts();
       await claims('lead_2', 'lead_2', 'It needs a new one', { picture: '8-lead' });
-      await agrees('fikret');
+      await agrees('fikret', '9-hand');
+      await leansIn();
       await until('it is brought', ({ hands: { lies: all } }) => all.includes('new:lead_2'), 3);
       await pullsOff('lead_2');
-      await shot('9-both');
+      await shot('10-both');
       await putsOn('lead_2');
       await shuts();
-      expect(await givesBack('fikret', 'taxi', 'Good as new', ['10-says']) > 0, 'he pays');
+      expect(await givesBack('fikret', 'taxi', 'Good as new', ['11-says', '12-pays']) > 0, 'he pays');
+    },
+    /** Nobody else is expected, and the chain is where it was in the morning. */
+    evening: async () => {
+      await follow([[1.7, 1.2], [1.7, 2.8]]);
+      await until('nobody else comes', ({ callers }) => callers.every(({ stage }) => stage === 'gone' || stage === 'in'), 30);
+      await shot('13-evening');
+      await closes();
+      expect((await state()).stage === 'gap', 'and now it is night');
+    },
+    /** One leaf by hand. The others go by themselves while one looks at them. */
+    night: async () => {
+      await until('the calendar is there', lies('leaves'), 12);
+      await step(0.6);
+      await shot('14-leaf');
+      const { clock: { day } } = await state();
+      await picks('Tear off the day');
+      await until('it is the day after', ({ clock }) => clock.day === day + 1, 3);
+      await until('a week has gone by', ({ stage }) => stage !== 'gap', 120);
+      await shot('15-dark');
+    },
+    /** And up again. */
+    monday: async () => {
+      await toTheChain();
+      await opens();
+      const now = await until('it is the second morning', ({ stage, day }) => stage === 'open' && day === 2, 6);
+      await step(3);
+      await shot('16-monday');
+      expect(now.clock.day === 8, `a Monday later: ${JSON.stringify(now.clock)}`);
     },
   });
 };
