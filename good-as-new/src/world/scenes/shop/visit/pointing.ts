@@ -33,6 +33,7 @@ export class Pointing {
   readonly #takeDown: () => void;
   readonly #ray = new Raycaster(undefined, undefined, 0, REACH);
   #on = false;
+  #car: { readonly view: CarView; readonly pieces: readonly Mesh[] } | null = null;
 
   /** `takes`: the pad comes off its nail. */
   constructor(shop: Shop, takes: () => void) {
@@ -95,12 +96,10 @@ export class Pointing {
     ray.far = REACH;
     // A car has two million triangles. The balls they lie in are asked first, and nothing behind the nearest hit at all.
     const near: { mesh: Mesh; from: number }[] = [];
-    view.root.traverse((mesh) => {
-      if (!(mesh instanceof Mesh) || SHOWN_LATER.test(mesh.name)) return;
-      if (mesh.geometry.boundingSphere === null) mesh.geometry.computeBoundingSphere();
-      const { center, radius } = ball.copy(mesh.geometry.boundingSphere).applyMatrix4(mesh.matrixWorld);
+    for (const mesh of this.#piecesOf(view)) {
+      const { center, radius } = ball.copy(mesh.geometry.boundingSphere!).applyMatrix4(mesh.matrixWorld);
       if (ray.ray.distanceSqToPoint(center) <= radius * radius) near.push({ mesh, from: ray.ray.closestPointToPoint(center, spot).distanceTo(origin) - radius });
-    });
+    }
     let met: { slot: SlotId | null; far: number } | null = null;
     for (const { mesh, from } of near.sort((a, b) => a.from - b.from)) {
       if (from > ray.far) break;
@@ -112,6 +111,21 @@ export class Pointing {
       for (const { distance } of hits) if (distance < ray.far) [met, ray.far] = [{ slot, far: distance }, distance];
     }
     return met === null || met.slot === null ? null : { slot: met.slot, far: met.far };
+  }
+
+  /** All that a car is put together from. What is off it is still in there. */
+  #piecesOf(view: CarView): readonly Mesh[] {
+    if (this.#car?.view === view) return this.#car.pieces;
+    const pieces: Mesh[] = [];
+    view.root.traverse((mesh) => {
+      if (!(mesh instanceof Mesh) || SHOWN_LATER.test(mesh.name)) return;
+      // With both of them known three asks no triangle of anything the ray goes past.
+      mesh.geometry.computeBoundingSphere();
+      mesh.geometry.computeBoundingBox();
+      pieces.push(mesh);
+    });
+    this.#car = { view, pieces };
+    return pieces;
   }
 
   stop(): void {
