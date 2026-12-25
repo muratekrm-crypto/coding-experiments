@@ -144,7 +144,8 @@ export class Water {
   /** Red-hot, and cooler with every metre. */
   spark(at: P, vx: number, vy: number, vz: number, left: number): void {
     const one = this.#new(at, vx, vy, vz, 0.0011, 'glow_orange', GLOWING, left);
-    one.glow = 46;
+    // Any brighter and the film makes white of it.
+    one.glow = 10;
     one.drag = 1.1;
   }
 
