@@ -222,7 +222,8 @@ export class Performer {
     }
     if (!person.busy) this.#goes();
     else {
-      person.ends();
+      // Whatever it is, first he gets out of the way of the car.
+      if (!this.#gives_way()) person.ends();
       this.#stage('ends');
     }
   }
@@ -371,7 +372,7 @@ export class Performer {
     }
     switch (now.stage) {
       case 'ends':
-        if (person.busy && now.time < ENDS) break;
+        if (person.busy && (now.time < ENDS || this.#gives_way())) break;
         this.#goes();
         break;
       case 'gets':
@@ -526,11 +527,18 @@ export class Performer {
     this.#looked = Math.max(0, this.#looked - dt);
     if (this.#looked > 0 || person.doing.some((clip) => clip === 'lets_pass' || clip === 'pushes') || !(room.rolls(who, at, SOON) || room.crossed(who, at, CLOSE))) return false;
     const spot = room.ways.nearest(person, at, (x, z) => !room.crossed(who, new Vector3(x, 0, z)));
-    this.#looked = AGAIN;
-    if (spot === null) return false;
+    if (spot === null) {
+      this.#looked = AGAIN;
+      return false;
+    }
     person.do('lets_pass', { at: [spot.x, FACE, spot.z], how: ROLLS });
     now.off = 0;
     return true;
+  }
+
+  /** He is in the middle of it. */
+  #gives_way(): boolean {
+    return this.person.doing.includes('lets_pass') && this.#room.rolls(this.who, this.at, SOON);
   }
 
   /** By how many degrees he would have to turn to have it before him. */

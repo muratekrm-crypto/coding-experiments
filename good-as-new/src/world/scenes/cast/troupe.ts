@@ -19,6 +19,8 @@ import { Performer } from './performer.ts';
 import type { PerformerNow } from './performer.ts';
 import type { PersonNow } from '../../people/act.ts';
 import { seedOf } from './people.ts';
+import { before } from './lanes.ts';
+import type { Lane } from './lanes.ts';
 import type { Room } from './room.ts';
 import { goesOn } from './speech.ts';
 import type { Caption, Mouth } from './speech.ts';
@@ -78,6 +80,9 @@ interface One extends Actress {
   leaves: boolean;
 }
 
+/** What one does with a car that rolls. */
+const WITH_IT: ReadonlySet<string> = new Set(['pushes', 'gets_in', 'gets_out']);
+
 export class Troupe {
   readonly all = new Map<PersonId, One>();
   /** Whoever sits at a wheel although nobody has said a word about them yet, or any more. */
@@ -99,6 +104,11 @@ export class Troupe {
     if (one === undefined) return null;
     const { rig, moves } = one.person.puppet;
     return rig.joint('head').at.clone().applyAxisAngle(UP, moves.yaw / DEG).add(moves.root);
+  }
+
+  /** Is somebody before a car that is about to set off? Whoever sits in it or pushes it is where he belongs. */
+  before(lane: Lane): boolean {
+    return [...this.all.values()].some(({ person, plays }) => !plays.now.rides && !person.puppet.moves.sits && !person.doing.some((clip) => WITH_IT.has(clip)) && before(lane, person.puppet.moves.root));
   }
 
   /** Before the director counts on: whoever isn't done holds the clock. */
