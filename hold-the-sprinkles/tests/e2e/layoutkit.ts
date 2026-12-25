@@ -25,6 +25,8 @@ export const MATRIX: readonly (readonly [number, number])[] = [
 
 /** The display at its fullest (fullHud) shows at least this many pieces: where there is no room for them, the hint waits and the debt, the rate panel and the performance lines give way. */
 export const FULLEST = 14;
+/** What gives way to nothing: seen in every look at the display at its fullest, at each of the MATRIX sizes. */
+export const ALWAYS_UP = ['counter', 'rail', 'wages', 'stars', 'tool', 'stat', 'pouch', 'prompt', 'fork', 'clock', 'reticle', 'piece'];
 
 /** A fresh shift in `lang`, the clock frozen, the text size set, then `stage` run in the page (h is the hooks). */
 export async function staged(page: Page, stage: string, opts: { lang?: Locale; textScale?: number; preset?: string; photos?: boolean } = {}): Promise<void> {
@@ -165,13 +167,14 @@ export function hudWords(loc: Locale): HudWords {
   const item = longest(loc, named(/^cat\.[a-zA-Z0-9.]+\.name$/));
   const wide = widest(loc);
   const hopper = HOPPER.toLocaleString(loc === 'tr' ? 'tr' : 'en');
+  const point = loc === 'tr' ? ',' : '.';
   return {
     // the hint line names its keys in plain words, a prompt on caps; the button that uses a tool is a gamepad's in a hint
     hint: longest(loc, HINT_KEYS, { ...wide, key: 'G', use: 'RT', name: longest(loc, named(/^party\.[a-zA-Z0-9]+\.name$/)) }),
     prompt: longest(loc, PROMPT_KEYS, { ...wide, key: capped('E'), use: capped(tIn(loc, 'key.lmb')), back: capped('E'), name: longest(loc, named(/^music\.[a-z]+$/)) }),
-    stat: tIn(loc, 'hud.stat', { item, v: '13.6 cm' }),
+    stat: tIn(loc, 'hud.stat', { item, v: `13${point}6 cm` }),
     piece: longest(loc, named(/^piece\./)),
-    fund: tIn(loc, 'party.next', { money: '$999.9K' }),
+    fund: tIn(loc, 'party.next', { money: `$999${point}9K` }),
     fork: longest(loc, named(/^fork\.(none|faint|warm|warmer|hot|candy)$/)),
     tool: wide.tool!,
     pouch: longest(loc, ['hud.pouch', 'hud.hopper', 'hud.hooked']),

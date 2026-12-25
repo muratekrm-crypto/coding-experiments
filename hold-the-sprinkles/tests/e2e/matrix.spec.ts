@@ -22,7 +22,7 @@ import type { Page } from '@playwright/test';
 import { ENDING_SHOW } from '../../src/content/ending.ts';
 import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { expect, fullDisk, layoutProblems, test, windowAt } from './fixtures.ts';
-import { AT_THE_PASS, FULLEST, LATE, MATRIX, SCREENS, focusInView, fullHud, hudLook, hudWords, smallText, staged } from './layoutkit.ts';
+import { ALWAYS_UP, AT_THE_PASS, FULLEST, LATE, MATRIX, SCREENS, focusInView, fullHud, hudLook, hudWords, smallText, staged } from './layoutkit.ts';
 import { CELLS, FIXTURE_CELLS, MATRIX_LANGS, type Cell, type MatrixLang } from './matrixcells.ts';
 import { AXIS, PAD, plugInPad } from './pad.ts';
 import { LAST_ONE, PLUCK } from './stage.ts';
@@ -116,6 +116,9 @@ class Matrix {
       problems.push(...look.problems);
       const pieces = Object.keys(look.boxes).length;
       if (pieces < FULLEST) problems.push(`only ${pieces} pieces of the display seen: it is not at its fullest`);
+      // (a count lets one that should be there go missing behind two that need not)
+      const missing = ALWAYS_UP.filter((p) => !(p in look.boxes));
+      if (missing.length > 0) problems.push(`not up: ${missing.join(', ')}`);
     }
     if (device === 'pad') problems.push(...(await focusInView(page)));
     const dir = `${OUT}/${size}/${lang}-${device}`;
@@ -362,6 +365,9 @@ async function afterFullHud(page: Page): Promise<void> {
   await page.evaluate(() => {
     for (const e of document.querySelectorAll<HTMLElement>('.plaque-card, .find-card, .hud-banner, .stat-flash, .hud-slip'))
       for (const p of ['opacity', 'transform', 'clip-path', 'box-shadow']) e.style.removeProperty(p);
+    // fullHud puts the stat up by hand, without the display's own clock that takes it down: it goes here, or it would
+    // not flash again
+    document.querySelector('.stat-flash')!.classList.remove('show');
   });
 }
 
@@ -420,8 +426,10 @@ test.describe('the screenshot matrix: every screen and every fixture moment, at 
       for (const [w, h] of MATRIX) {
         await windowAt(page, w, h);
         await afterFullHud(page);
-        await fullHud(page, words, false);
+        // the world at this size first: a frame of the game after it would put away what play does not hold up (the
+        // fork's gauge, with no fork in the hand)
         await draw(page);
+        await fullHud(page, words, false);
         await m.take('hud', lang, 'kbm');
         await fullHud(page, words, true);
         await m.take('hud-banner', lang, 'kbm');

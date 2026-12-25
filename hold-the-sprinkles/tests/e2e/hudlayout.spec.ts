@@ -18,7 +18,7 @@ import { SPAWN } from '../../src/content/pass.ts';
 import { t, tIn, type Locale } from '../../src/i18n/index.ts';
 import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { expect, layoutProblems, test, windowAt } from './fixtures.ts';
-import { FULLEST, LATE, fitHud, fullHud, hudLook, hudWords, settle, smallText, staged } from './layoutkit.ts';
+import { ALWAYS_UP, FULLEST, LATE, fitHud, fullHud, hudLook, hudWords, settle, smallText, staged } from './layoutkit.ts';
 
 // The world is painted only when a picture is taken (paint.ts): what is measured is the display's boxes and words.
 test.use({ paint: 'looked at' });
@@ -45,6 +45,11 @@ async function fullest(page: Page, name: string, lang: Locale = 'en', textScale 
     // stat, the pouch, the prompt, the fork, the clock, the reticle and its name, and where there is room the hint
     // (it waits under a banner in a short display), the debt, the rate panel and the performance lines
     expect(Object.keys(look.boxes).length, 'pieces seen').toBeGreaterThanOrEqual(least);
+    // a count lets a piece go missing behind another, so those that give way to nothing are asked for by name; but in a
+    // short window a banner prints in the tickets' place, and in two columns the stat stands for the tool card and the
+    // fork's gauge (the narrow windows' own test below)
+    const missing = ALWAYS_UP.filter((p) => !(p in look.boxes) && !(p === 'rail' && 'banner' in look.boxes));
+    if (least === FULLEST) expect(missing, `${name}${banner ? ' with a banner' : ''}: not up`).toEqual([]);
     expect(await layoutProblems(page), `${name}${banner ? ' with a banner' : ''}`).toEqual([]);
     // body text 16 px and nothing under 12 px, times the text size (CMF-031, CMF-030)
     expect((await smallText(page, '.hud', textScale)).problems, `${name}${banner ? ' with a banner' : ''}`).toEqual([]);

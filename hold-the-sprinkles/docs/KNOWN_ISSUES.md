@@ -214,10 +214,6 @@ long drip (D553).
   and instance data about 13 times faster when written straight into the array (TECH-033).
 - **No one has run the browser tests with everything painted.** Since D472 a test paints only what it looks at;
   `HTS_PAINT=always` paints every frame, and the suite has not been run that way.
-- **One line of the display is looked at in small windows only:** what a purchase changed, which flashes
-  over the tool card for two seconds. The screenshot matrix puts it up at 1280 x 720, its first size, and
-  not again at the five larger ones; `tests/e2e/hudlayout.spec.ts` holds it at 1280 x 800 and in smaller
-  windows, where it has the least room.
 - **Two runs of the first fifteen minutes with real key presses and the same code differ by up to 2%** in
   sprinkles plucked, and why is not known (D148). The test allows 20%.
 - **`vitest list` cannot list four test files** (`tests/rules/finds-placement-a.test.ts` to `-d`), though

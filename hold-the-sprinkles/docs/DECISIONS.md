@@ -9254,3 +9254,22 @@ Numbered, newest last. One or two sentences of reasoning each.
     row of theirs turns done when the goal is built and the full check has passed with it.
   - *Rejected:* leaving the rows open, for then nothing could ever say that the game itself is finished; and
     building them before the exit, which the brief rules out.
+- **D559. The looks at the display ask for each piece by name (M7, 2026-12-25; VER-037, UI-004; adds to D461
+  and D557).**
+  - *What was found.* Two pieces were missing from some of the final run's pictures of the heads-up display
+    at its fullest, and no check had said so: each look counted its pieces (at least 14, D461) and did not
+    name them. The line that says what a purchase changed stood at 1280 x 720 only, the first size: the
+    staging left its class on it, so its animation did not run again at the next. The dowsing fork's gauge
+    stood in no picture without a banner: the world was drawn after the staging, and a frame of the game
+    puts the gauge away while no fork is in the hand.
+  - *What.* `ALWAYS_UP` in `tests/e2e/layoutkit.ts` names the twelve pieces that give way to nothing. The
+    matrix asks for each of them in all 36 of the display's cells, and `tests/e2e/hudlayout.spec.ts` at the
+    other text sizes and in small windows, but for the tickets where a short window prints a milestone's
+    banner in their place. The staging takes the line down between two sizes, and draws the world before it
+    puts the pieces up.
+  - *Shown to work.* With the check alone, 11 of the 12 English cells failed and said what they lacked. With
+    the staging mended all 36 pass, and so do the layout tests. With both pieces up nothing meets anything
+    at any size: the game needed no change.
+  - The staging also wrote two figures with a point in Turkish (13.6 cm, $999.9K) where the game writes a
+    comma. It goes by the language now.
+  - *Rejected:* a higher count, for how many pieces fit differs with the size, the banner and the language.

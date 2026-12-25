@@ -1050,8 +1050,13 @@ the work does not wait for the answer.
   lay in the tests (D557). Found while the second ran, and put right in the documents: the casual player is
   not ahead of every kind of crew in every half hour (the ants lead in 5 of 1,726, on donuts 33 and 44:
   KNOWN_ISSUES section 5, PIL-003); twelve rows of the ledger and one time in PLAYTEST were from the tables
-  before D538; the matrix's cells show a purchase's line at one size only (below). The kept screenshot
-  matrix is this run's, and `docs/FINAL_REPORT.md` is the message as it went out.
+  before D538; the matrix's cells showed a purchase's line at one size only (mended since, D559). The kept
+  screenshot matrix is this run's, and `docs/FINAL_REPORT.md` is the message as it went out.
+- After the exit, 2026-12-25 (main session): the looks at the display ask for each piece by name (D559;
+  three test files, no code of the game), and the display's kept pictures and the 18 contact sheets are
+  taken anew with a purchase's line and the fork's gauge up. S-1 (the trial shift) and S-2 (the desktop
+  wrapper) run side by side from the exit's commit; then S-3 (the photo mode), then S-4 (the second order)
+  alone, with a demo after it.
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): the graphics pass the
   user asked for (D468). Merged: M7-20 (the diner as a real room and its light), M7-21 (the tools in the
   hand and the Pass), M7-28 (the ride down a tube), M7-22 (glaze, candy, shadows, the donut from afar),
@@ -2257,10 +2262,6 @@ maintainer meets while working on it.
 - `tests/e2e/perks.spec.ts`'s milestones test is the longest of its file (D438), and on a machine loaded
   with two suites more some long tests run out of their limits: they pass by themselves (D525).
 - `vitest list` cannot collect the sharded find tests, which register in a loop; `vitest run` is fine.
-- The matrix's cells of the display at its fullest show a purchase's line over the tool card at 1280 x 720
-  only: `afterFullHud` in `tests/e2e/matrix.spec.ts` leaves the class `show` on `.stat-flash`, so its
-  animation does not run again at the next size (KNOWN_ISSUES, section 4). To mend first, with a check that
-  every such cell shows it.
 - The layout test of the display at 150% in 1280 x 720 failed once ("stat meets fork") and passed every
   later run; a late font is suspected, not proven, and the test waits for the fonts (D453).
 - With the post pass on, the canvas holds an edge-smoothing buffer of its own, which serves only the tool in

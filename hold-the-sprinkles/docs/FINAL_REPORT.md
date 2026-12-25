@@ -41,7 +41,8 @@ npm run verify
 
 `check` is the quick gate (about 12 minutes here), `verify` every layer (2 h 30 min here, on four cores with
 next to nothing beside it). The last `verify` ran on 2026-12-25 in a fresh clone of commit d123aa30, after
-`npm ci`. Only documents and pictures were committed after it.
+`npm ci`. Only documents and pictures were committed after it when this report went out (003b4df7); what has
+come since is in `docs/PROGRESS.md`.
 
 ```
 verify: PASS  (14/14 steps, 8986 s)
@@ -217,3 +218,5 @@ ancak bu doğrulamadan sonra izin verdiği ekler ve henüz yoklar. Bilinen küç
 - Senden iki şey: demo sende akıcı mı ve başlık menüsünün altındaki satır hangi grafik ayarını yazıyor
   (gerçek bir bilgisayardan gelen ilk ölçü bu olur); bir de "Emeği geçenler" sayfasındaki boş yere hangi
   adın yazılacağı.
+
+Demo sende akıcı çalışıyor mu?
