@@ -391,10 +391,15 @@ export class Performer {
     // Somebody was listening to the engine when you said something. The answer is for you.
     const answers = speaks && asked?.looks === 'engine' && asked.since !== now.says!.since;
     const about = asked === null ? null : answers ? 'you' : asked.looks;
-    const looks = looksAt(now.eyes, dt, { about, own: SIDES.includes(person.things.where('hat') as never) ? 'hat' : null, speaker, stirs, speaks, looks: eyesOf(this.who), luck: this.#luck });
-    person.look(looks === null ? null : aim(looks));
+    now.eyes.to = looksAt(now.eyes, dt, { about, own: SIDES.includes(person.things.where('hat') as never) ? 'hat' : null, speaker, stirs, speaks, looks: eyesOf(this.who), luck: this.#luck });
+    this.#looks();
     person.pass(dt);
     if (now.rides) person.puppet.carried();
+  }
+
+  #looks(): void {
+    const { to } = this.now.eyes;
+    this.person.look(to == null ? null : aim(to));
   }
 
   #stuck(dt: number): boolean {
@@ -531,8 +536,10 @@ export class Performer {
   }
 
   load({ now, person }: { now: PerformerNow; person: PersonNow }): void {
-    this.person.load(person);
     this.now = structuredClone(now);
+    // His head is where his eyes are, from the first picture on.
+    this.#looks();
+    this.person.load(person);
     this.#luck = this.#from(now.luck);
     this.now.luck = now.luck;
     // A voice can't begin in the middle of a word: he says this piece once more.

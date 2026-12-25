@@ -113,14 +113,16 @@ export class Watch {
         else if (flat(ball, was) > SLIDES) this.#says(who, `a foot slides, ${doing}`, flat(ball, was));
         if (moves.seated < 0.05 && !rides && ball.y < -SINKS) this.#says(who, `sinks, ${doing}`, -ball.y);
       }
+      // Her father stands where the back seat is until he gets a seat in it (task 1.30e: this line goes then).
+      if (asked?.at === 'back seat') continue;
       if (moves.sits || rides) continue;
       const inside = bare.ways.fits(moves.root.x, moves.root.z, SLIM);
       // Whoever leans on something, or is half in a car, touches it.
       const touches = person.doing.some((clip) => TOUCHES.has(clip));
       const stuck = this.#lasts(known, 'in', !inside && person.still && !touches, BRUSH);
       if (stuck > 0) this.#says(who, `stands in something, ${doing}`, stuck);
-      for (const [other, { person: { puppet: { moves: theirs }, still } }] of bare.troupe.all) {
-        if (other <= who || theirs.sits) continue;
+      for (const [other, { person: { puppet: { moves: theirs }, still }, plays: { now: { asked: wants } } }] of bare.troupe.all) {
+        if (other <= who || theirs.sits || wants?.at === 'back seat') continue;
         const both = this.#lasts(known, other, flat(moves.root, theirs.root) < (still && person.still ? APART : PAST), BRUSH);
         if (both > 0) this.#says(who, `stands in ${other}, ${doing}`, both);
       }
