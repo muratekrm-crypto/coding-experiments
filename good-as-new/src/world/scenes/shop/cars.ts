@@ -39,6 +39,8 @@ const SEATS: Readonly<Record<Seat, readonly [number, number, number]>> = {
   driver: [-0.34, 0.5, 0.2], passenger: [0.34, 0.5, 0.2], rear_left: [-0.34, 0.46, 0.84], rear_right: [0.34, 0.46, 0.84],
 };
 
+/** What it keeps away from the floor. */
+const DARKENS = { at: [0, 0.6, 0.05], half: [0.36, 0, 1.44], radius: 0.46, strength: 0.96 } as const;
 /** Metres before the bend, and seconds from one tick of the relay to the next but one. */
 const INDICATES = 5;
 const BLINK = 0.74;
@@ -59,6 +61,8 @@ export class Car {
   signals: Signals;
   /** Takes it out of the part of the world it stands in. One that rolls is in none, and always drawn. */
   goesOut: (() => void) | null = null;
+  /** Takes away the dark beneath it. */
+  lightens: (() => void) | null = null;
   /** Where people sit in it, looking ahead. The seats sway with the car. */
   readonly seats: Readonly<Record<Seat, Object3D>>;
   readonly #sprung: Object3D;
@@ -136,6 +140,7 @@ export class Car {
   goes(): void {
     this.voice.stop();
     this.goesOut?.();
+    this.lightens?.();
     for (const who of this.#loads) this.view.load(who, null);
     for (const { node, rest } of this.#wheels) node.quaternion.copy(rest);
   }
@@ -303,6 +308,7 @@ export class Cars {
     view.sync(run.car);
     this.#views!.plate(view, run.car.plate);
     this.#here.set(id, car);
+    car.lightens = this.#kit.stage.shades.add({ object: view.root, ...DARKENS });
     this.#moves(car);
     return car;
   }

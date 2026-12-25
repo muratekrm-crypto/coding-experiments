@@ -49,6 +49,7 @@ export class Truck {
       return { node, rest: node.quaternion.clone(), front: name.startsWith('f') };
     });
     kit.stage.join(model);
+    kit.stage.shades.add({ object: model, at: [0, 0.72, 0], half: [0.4, 0, 1.65], radius: 0.5, strength: 0.96 });
     model.visible = false;
   }
 

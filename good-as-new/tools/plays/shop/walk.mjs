@@ -7,8 +7,8 @@ import { begin, legs } from './walker.mjs';
 
 export const options = { page: 'index.html', query: 'scene=shop&quality=low', size: '800x500' };
 
-/** The bay and the office, the dark bay, the apron. */
-const ROOMS = [[-2.6, 2.9, -7.4, 5.3], [-6.1, -2.6, -2.2, 5.3], [-6.3, 3.2, 5, 8.8]];
+/** The bay and the office, the dark bay, between the posts, the apron. */
+const ROOMS = [[-2.6, 2.9, -7.4, 5.3], [-6.1, -2.6, -2.2, 5.3], [-3.1, -2.1, -2.2, 5.3], [-6.3, 3.2, 5, 8.8]];
 
 const TOUR = {
   bench: [[1.1, 2], [1.75, 0.1], [1.75, -1.2]],
