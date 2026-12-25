@@ -311,3 +311,18 @@ test('whoever has bent over it for a minute and doesn\'t know what to say it wit
   assert.equal(desk.top?.name, 'verdict');
   assert.ok(desk.known.has('card') && desk.slate === null, 'and now one knows');
 });
+
+test('whoever has gone for a walk is called back by two slaps, and nothing is said before they stand there', () => {
+  const life = arrives();
+  const { visit, desk, cast } = life.here;
+  life.do({ type: 'job.claim', job: life.job.id, slot: null, action: 'later', price: 0 });
+  life.do({ type: 'job.near', job: life.job.id, who: 'hayri', here: false });
+  cast.here = false;
+  visit.slaps();
+  assert.ok(life.job.near.includes('hayri'), 'he has heard it');
+  life.waits(7);
+  assert.equal(desk.top, null, 'there is nobody to say it to');
+  cast.here = true;
+  life.waits(1);
+  assert.equal(desk.top?.name, 'say');
+});

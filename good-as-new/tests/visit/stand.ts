@@ -134,8 +134,8 @@ export function stand(game: () => Game, desk = new Desk()) {
   const turns: { who: PersonId }[] = [];
   /** Who speaks, where the head of whoever has come is, where they have put their notebook, and what they have been told by you. */
   const cast = {
-    speaker: null as PersonId | null, head: null as Vector3 | null, book: null as Vector3 | null, told: [] as YouEvent[],
-    troupe: { face: () => cast.head?.clone() ?? null, all: { get: () => ({ person: { things: { where: () => (cast.book === null ? 'worn' : 'left'), at: () => cast.book } } }) } }, does(event: YouEvent) { cast.told.push(event); }, asks: () => false, director: { hasMore: (who: string) => turns.some((one) => one.who === who) },
+    here: true, speaker: null as PersonId | null, head: null as Vector3 | null, book: null as Vector3 | null, told: [] as YouEvent[],
+    troupe: { face: () => cast.head?.clone() ?? null, all: { has: () => cast.here, get: () => ({ person: { things: { where: () => (cast.book === null ? 'worn' : 'left'), at: () => cast.book } } }) } }, does(event: YouEvent) { cast.told.push(event); }, asks: () => false, director: { hasMore: (who: string) => turns.some((one) => one.who === who) },
   };
   const brought: { slot: SlotId; grade: Grade }[] = [];
   const verbs = { tool: null as string | null, work: { here: false }, add() {}, take(tool: string | null) { verbs.tool = tool; } };
