@@ -99,6 +99,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
   /** A turn of the head that somebody asked for: how much of it, and how far it is. */
   let turning: { heading: number; pitch: number; seconds: number; passed: number; moved: number } | null = null;
   let stillFor = 0;
+  let mouseStillFor = 0;
   let isSeated = false;
   const lean = { x: 0, y: 0, z: 0 };
   let devices: Devices = noDevices({} as Ctx, () => undefined, () => undefined);
@@ -199,6 +200,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     if (isFree) lesson.drags(Math.hypot(rolled.right, rolled.down));
     const keys = (input.isDown('turn_right') ? 1 : 0) - (input.isDown('turn_left') ? 1 : 0);
     stillFor = isLooking || keys !== 0 ? 0 : stillFor + dt;
+    mouseStillFor = moved.right !== 0 || moved.down !== 0 ? 0 : mouseStillFor + dt;
     turnHead(dt, isLooking ? Math.abs(moved.right) + Math.abs(moved.down) : keys === 0 ? 0 : Infinity);
     // Nothing slides away from under a hand that is at work near the edge, or about to be.
     const isAtWork = isSeated && !lens?.isUp;
@@ -468,6 +470,8 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     shutDoorFor: (then) => door.shutFor(ctx, then),
     get isAtSign() { return door.isTurning; },
     get stillFor() { return stillFor; },
+    get mouseStillFor() { return mouseStillFor; },
+    get ray() { return rayNow(); },
     lean: ({ x, y, z }) => void Object.assign(lean, { x, y, z }),
     seat: (is) => void (isSeated = is),
   };

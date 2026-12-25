@@ -98,7 +98,7 @@ export function addTillVerbs(verbs: Verbs, { serving, practice, come }: Parts): 
     press: (ctx) => void ctx.player.act({ type: 'till.leave' }),
   };
 
-  const sweep = (_: Ctx, target: Target | null, grip: Grip) => serving.sweep(target, grip);
+  const sweep = (_: Ctx, target: Target | null, grip: Grip) => serving.sweep(target, grip, true);
 
   const scan: Verb<'ware'> = {
     id: 'till.scan', on: 'ware', by: 'take', chain: 'serve',
@@ -114,21 +114,24 @@ export function addTillVerbs(verbs: Verbs, { serving, practice, come }: Parts): 
     press: (_, { place }) => serving.weighing.press(place),
   };
 
-  /** Wherever one points: nobody has to aim to serve. */
-  const goOn = (by: 'take' | 'hand_over'): Verb<'anywhere'> => ({
-    id: `till.next.${by}`, on: 'anywhere', by, says: 'Next', shown: 'never', chain: 'serve',
-    when: isWorking,
-    press(ctx, target, grip) {
-      if (stage() === 'goods' || grip.seconds > 0) {
-        sweep(ctx, by === 'take' ? target : null, grip);
-        return;
-      }
-      grip.wait = GOES_ON;
-      if (by === 'hand_over') serving.handOver();
-      else serving.next();
-    },
-    hold: (ctx, target, grip) => sweep(ctx, by === 'take' ? target : null, grip),
-  });
+  /** Wherever one points: nobody has to aim to serve. A key means whatever comes next, and only the mouse what lies in its way. */
+  const goOn = (by: 'take' | 'hand_over'): Verb<'anywhere'> => {
+    const isMouse = by === 'take';
+    const goesOn = (_: Ctx, target: Target | null, grip: Grip) => serving.sweep(isMouse ? target : null, grip, isMouse);
+    return {
+      id: `till.next.${by}`, on: 'anywhere', by, says: 'Next', shown: 'never', chain: 'serve',
+      when: isWorking, hold: goesOn,
+      press(ctx, target, grip) {
+        if (stage() === 'goods' || grip.seconds > 0) {
+          goesOn(ctx, target, grip);
+          return;
+        }
+        grip.wait = GOES_ON;
+        if (by === 'hand_over') serving.handOver();
+        else serving.next();
+      },
+    };
+  };
 
   /** Again and again while it is held, after a moment. */
   const again = (act: () => void) => ({

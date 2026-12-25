@@ -7,6 +7,7 @@ import type { Lens } from './glasses/glasses';
 import type { ActionId } from './input/actions';
 import type { PointerMode } from './input/pointer';
 import type { Aimed } from './interact/aim';
+import type { Ray } from './interact/ray';
 import type { Spot3, Things } from './interact/things';
 import type { Verbs, Why } from './interact/verbs';
 
@@ -59,6 +60,10 @@ export interface Player {
   readonly isAtSign: boolean;
   /** Seconds since the player turned the head themselves. */
   readonly stillFor: number;
+  /** Seconds since the mouse was moved, whether it turns the head or a free cursor only points with it. */
+  readonly mouseStillFor: number;
+  /** From the eye through the middle of the picture, or through a free cursor. */
+  readonly ray: Ray;
   /** The head is so many metres away from where it would be over the feet, until something else is said: leaning over a counter. */
   lean(by: Spot3): void;
   /**

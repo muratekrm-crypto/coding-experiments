@@ -105,7 +105,7 @@ export interface ReadyBox extends AimBox {
   seen: number;
 }
 
-const ready = (box: AimBox): ReadyBox => ({ ...box, sin: Math.sin(box.heading), cos: Math.cos(box.heading), seen: 0 });
+export const ready = (box: AimBox): ReadyBox => ({ ...box, sin: Math.sin(box.heading), cos: Math.cos(box.heading), seen: 0 });
 
 /** Boxes by the square metres of floor they lie over, for quick answers. */
 interface Tiles {

@@ -13,6 +13,7 @@ import { partly } from '../player';
 import type { Counter } from './counter';
 import { PICTURES } from './pictures';
 import type { Work } from './seat';
+import { createStroke } from './stroke';
 import { createTyping, type Typing } from './typing';
 import { createWeighing, type Weighing } from './weighing';
 
@@ -29,8 +30,8 @@ export interface Serving {
   readonly weighing: Weighing;
   /** The next right thing, as far as nobody has to think about it: goods over the glass, the card, a hand with the right change. */
   next(): void;
-  /** Goods one points at, or all that come while the button is held. */
-  sweep(target: Target | null, grip: Grip): void;
+  /** Goods one points at, or all that come while the button is held. `points`: it is a button of the mouse, and so what lies in its way is meant. */
+  sweep(target: Target | null, grip: Grip, points: boolean): void;
   /** One of the keys from 1 to 0: money, a figure where a price is typed, or a picture while something lies on the scale. */
   key(place: number): void;
   give(piece: Money): void;
@@ -76,6 +77,9 @@ export function createServing(ctx: Ctx, counters: ReadonlyMap<number, Counter>, 
   /** The press that is being held, the same object until it goes up. Its seconds do not tell: there are pictures without time. */
   let held: Grip | null = null;
   let hasSwept = false;
+  const stroke = createStroke(ctx);
+  /** Goods the hand has come across, by their number: it takes them one after the other, also when the button is up again. */
+  const crossed: number[] = [];
   let eighth = 0;
   let tapped = 0;
 
@@ -128,6 +132,23 @@ export function createServing(ctx: Ctx, counters: ReadonlyMap<number, Counter>, 
     if (torn) return typing.begin(id);
     if (isLoose(thing)) return weighing.begin(thing) || askForPicture();
     return act({ type: 'till.scan', unit: id });
+  }
+
+  const onBelt = (unit: number): OnBelt | undefined => serving.till?.belt.find(({ id }) => id === unit);
+  /** What has to be typed or weighed is worth a press of its own. */
+  const isPlain = (thing: OnBelt | null | undefined): thing is OnBelt => Boolean(thing && !thing.torn && !isLoose(thing));
+
+  function ringSwept(thing: OnBelt): void {
+    if (!ring(thing) || hasSwept) return;
+    hasSwept = true;
+    swept();
+  }
+
+  function takeCrossed(): void {
+    while (crossed.length > 0 && since >= SWEEP.apart) {
+      const thing = onBelt(crossed.shift() as number);
+      if (isPlain(thing)) ringSwept(thing);
+    }
   }
 
   /** The keys light up. Which of them it is only whoever stands there can say. */
@@ -214,13 +235,14 @@ export function createServing(ctx: Ctx, counters: ReadonlyMap<number, Counter>, 
     next() {
       if (!takesDown(serving.next) && !goOn()) wait({ does: 'next' });
     },
-    sweep(target, grip) {
+    sweep(target, grip, points) {
       const { visit, till } = serving;
       const isNew = grip !== held;
       held = grip;
       if (!visit || !till || visit.stage !== 'goods' || (isNew ? takesDown(serving.next) : hasGlasses())) return;
-      const aimed = target?.kind === 'ware' ? till.belt.find(({ id }) => id === target.unit) : undefined;
+      const aimed = target?.kind === 'ware' ? onBelt(target.unit) : undefined;
       if (isNew) {
+        stroke.begins();
         hasSwept = false;
         // A price that is being typed comes first, wherever one presses.
         if (aimed && typing.unit === null) ring(aimed);
@@ -229,13 +251,13 @@ export function createServing(ctx: Ctx, counters: ReadonlyMap<number, Counter>, 
         return;
       }
       if (typing.unit !== null) return;
-      const isMoved = aimed !== undefined && ctx.player.stillFor < SWEEP.still && since >= SWEEP.apart;
-      if (!isMoved && !isOnBeat()) return;
+      if (points && ctx.player.mouseStillFor < SWEEP.still) {
+        for (const unit of stroke.across(aimed?.id)) if (isPlain(onBelt(unit)) && !crossed.includes(unit)) crossed.push(unit);
+      } else stroke.begins();
+      if (crossed.length > 0) return takeCrossed();
+      if (!isOnBeat()) return;
       const thing = aimed ?? first();
-      // What has to be typed or weighed, and what goes back, is worth a press of its own.
-      if (!thing || thing.torn || isLoose(thing) || !ring(thing) || hasSwept) return;
-      hasSwept = true;
-      swept();
+      if (isPlain(thing)) ringSwept(thing);
     },
     key(place) {
       if (takesDown(() => serving.key(place))) return;
@@ -277,10 +299,12 @@ export function createServing(ctx: Ctx, counters: ReadonlyMap<number, Counter>, 
       typing.frame();
       weighing.frame();
       if (!till) {
-        wishes.length = 0;
+        wishes.length = crossed.length = 0;
         lever = null;
         return;
       }
+      if (visit?.stage !== 'goods' || typing.unit !== null || hasGlasses()) crossed.length = 0;
+      else takeCrossed();
       if (visit?.stage === 'laid' && lever !== null && (lever -= dt) <= 0) pullLever();
       if (visit?.stage === 'signed') act({ type: 'till.tearSlip' });
       for (const one of wishes) one.left -= dt;
@@ -290,7 +314,7 @@ export function createServing(ctx: Ctx, counters: ReadonlyMap<number, Counter>, 
       pause = WISHES.apart;
     },
     forget() {
-      wishes.length = 0;
+      wishes.length = crossed.length = 0;
       lever = null;
       typing.forget();
       weighing.forget();

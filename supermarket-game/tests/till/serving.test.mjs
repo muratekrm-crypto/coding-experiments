@@ -237,6 +237,53 @@ describeOnce('serving', NEEDS, () => {
     expect(heading - shop.player.pose.heading).toBeGreaterThan(0.5);
   });
 
+  it.each(['free', 'locked'])('one quick stroke takes everything it crosses, and nothing of whoever comes next: %s', async (mode) => {
+    const shop = await openTill();
+    shop.mode = mode;
+    shop.visitor(SEVEN.slice(0, 4), { way: 'round' });
+    shop.visitor(SEVEN.slice(4, 7), { way: 'round' }, 'queue');
+    shop.until('all of it on the belt', () => shop.till.belt.length === 7);
+    shop.run(0.8);
+    const stroke = shop.till.belt.map(({ unit: { product } }) => [...shop.units].find((one) => one.product === product && one.kind === 'till').at.clone());
+    const rung = () => shop.visit.rung.map(({ unit }) => unit.product);
+    const reach = (at) => {
+      if (mode === 'free') return shop.pointAt(at);
+      return shop.lookAt(at.x, at.y, at.z);
+    };
+    reach(stroke[0]);
+    shop.down('MouseLeft');
+    shop.frame();
+    // A twentieth of a second for each thing: with a mouse that is a flick of the wrist.
+    for (let i = 1; i < stroke.length; i++) {
+      for (let k = 1; k <= 3; k++) {
+        shop.moveTo(stroke[i - 1].clone().lerp(stroke[i], k / 3));
+        shop.frame();
+      }
+      if (i === 3) expect(rung().length, 'the hand cannot be as quick as that').toBeLessThan(4);
+    }
+    shop.up('MouseLeft');
+    shop.run(1);
+    expect(rung().toSorted()).toEqual(SEVEN.slice(0, 4).toSorted());
+    expect(shop.till.belt).toHaveLength(3);
+    expect(shop.cues).not.toContain('refuse');
+  });
+
+  it('a held key takes one thing after the other, wherever the mouse goes meanwhile', async () => {
+    const shop = await openTill();
+    shop.mode = 'free';
+    shop.visitor(SEVEN.slice(0, 5), { way: 'round' });
+    shop.until('all of it on the belt', () => shop.till.belt.length === 5);
+    shop.run(0.8);
+    const inOrder = shop.till.belt.toSorted((a, b) => a.at - b.at).map(({ unit }) => unit.product);
+    const last = [...shop.units].find((one) => one.product === inOrder.at(-1) && one.kind === 'till').at.clone();
+    shop.pointAt(last);
+    shop.down('Space');
+    let n = 0;
+    shop.run(1.6, () => shop.moveTo({ x: last.x + Math.sin(n++) * 0.02, y: last.y, z: last.z }));
+    shop.up('Space');
+    expect(shop.visit.rung.map(({ unit }) => unit.product)).toEqual(inOrder);
+  });
+
   it('works with a free cursor and nothing else, although the open hand is in front of the drawer', async () => {
     const shop = await openTill();
     shop.mode = 'free';

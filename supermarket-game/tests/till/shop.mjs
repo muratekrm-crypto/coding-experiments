@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { DataArrayTexture, PerspectiveCamera, Quaternion, Scene, Vector3 } from 'three';
 import { vi } from 'vitest';
 import { createGlasses } from '../../src/game/glasses/module.ts';
+import { PER_PIXEL } from '../../src/game/input/look.ts';
 import { createCheckout } from '../../src/game/till/module.ts';
 import { createFeet } from '../../src/render/feet.ts';
 import { createFurniture } from '../../src/render/furniture.ts';
@@ -24,6 +25,7 @@ import { createSolids } from '../../src/render/solids/solids.ts';
 import { createAlphabet } from '../../src/render/writing/alphabet.ts';
 import { createLines } from '../../src/render/writing/lines.ts';
 import { PIECES, smallestChange } from '../../src/shared/coins.ts';
+import { turnBetween } from '../../src/shared/heading.ts';
 import { missingChange, operatedBy, servedAt, standAt } from '../../src/sim/state/tills.ts';
 import { readPack } from '../../tools/lib/pack.mjs';
 import { SIZE, startLab } from '../game/lab.ts';
@@ -187,6 +189,18 @@ export async function openTill({ preset = 'slice', stands = true, fps = 60, arou
         lab.cursor((size.width * (1 + spot.x)) / 2, (size.height * (1 - spot.y)) / 2);
         shop.run(0.05);
       }
+    },
+    /** The mouse goes there in one picture: the cursor, or the view with it. */
+    moveTo(place) {
+      if (lab.mode === 'free') {
+        spot.copy(place).project(eye);
+        lab.cursor((size.width * (1 + spot.x)) / 2, (size.height * (1 - spot.y)) / 2);
+        return;
+      }
+      const { pose } = lab.player;
+      spot.copy(place).sub(eye.position);
+      const [heading, pitch] = [Math.atan2(spot.x, spot.z), Math.atan2(spot.y, Math.hypot(spot.x, spot.z))];
+      lab.move(turnBetween(heading, pose.heading) / PER_PIXEL, (pose.pitch - pitch) / PER_PIXEL);
     },
     /** How many things of each name there are at the counter. */
     counts() {
