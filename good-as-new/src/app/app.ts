@@ -22,6 +22,7 @@ import type { GameSettings } from '../ui/settings.ts';
 import { QUALITIES } from '../world/render/quality.ts';
 import type { QualityName } from '../world/render/quality.ts';
 import { Stage } from '../world/render/stage.ts';
+import { unseen } from '../world/render/unseen.ts';
 import { Computer, withoutCard } from './computer.ts';
 import { HandCursor } from './hand-cursor.ts';
 import { Diary } from './diary.ts';
@@ -102,10 +103,6 @@ export class App {
   handle: Handle | null = null;
   /** Set by a script that has put the camera somewhere else. */
   watching = false;
-  /** Nobody looks at these frames. Only a script says so. */
-  unseen = false;
-  /** Draws a frame that somebody keeps a photo of. A script that has drawing switched off allows this one. */
-  keeps: (draw: () => void) => void = (draw) => draw();
 
   constructor(view: HTMLElement, papers: HTMLElement, loop: Loop, asked: Asked) {
     // It mentions a lost context there, which the player is told on paper. What it warns of still gets through.
@@ -183,13 +180,8 @@ export class App {
       this.#follow();
       if (this.picture === null) return;
       const { stage, canvas } = this.picture;
-      // What nobody looks at isn't drawn, but there is a photo on the folder all the same.
-      const kept = this.#playing && this.photo.due(dt);
-      const drawn = kept || !this.unseen;
-      if (kept) this.keeps(() => stage.draw(dt));
-      else if (drawn) stage.draw(dt);
-      else stage.pass(dt);
-      if (this.#playing) this.photo.frame(dt, drawn ? canvas : null);
+      stage.draw(dt);
+      if (this.#playing) this.photo.frame(dt, unseen.on ? null : canvas);
     });
   }
 

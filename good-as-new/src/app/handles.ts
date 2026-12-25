@@ -9,18 +9,6 @@ import type { App } from './app.ts';
 export function handles(app: App): void {
   if (!testing) return;
   const { loop } = app;
-  // Frames nobody looks at don't have to be made ready for drawing either, which is most of their time.
-  const api = window.__gan!;
-  const { draw } = api;
-  api.draw = (on) => {
-    app.unseen = !on;
-    draw(on);
-  };
-  app.keeps = (one) => {
-    draw(true);
-    one();
-    draw(!app.unseen);
-  };
   const picture = () => {
     if (app.picture === null) throw new Error('There is no picture right now');
     return app.picture;
