@@ -9,28 +9,39 @@ import type { Foley } from '../audio/foley.ts';
 import type { Stage } from '../world/render/stage.ts';
 import { armPose, elbowTo, handleIn, reachBare, reachWith, rollAt, wristBend } from './arm.ts';
 import type { ArmPose } from './arm.ts';
-import { AHEAD, EYE, RIGHT, leanBy } from './bay.ts';
+import { leanBy } from './bay.ts';
 import { Carried, Wobble, clamp } from './ease.ts';
 import { HAND } from './feel.ts';
-import { OPEN, fist } from './holds.ts';
+import { OPEN, holding } from './holds.ts';
 import type { Goal } from './job.ts';
 import type { LivingHand } from './living.ts';
-import { gripOf, ringFrom } from './spanner.ts';
-import type { Tris } from './tris.ts';
-import type { Held, Spanner } from './spanner.ts';
+import { FINGERS, gripOf, levers, ringFrom } from './spanner.ts';
+import { AHEAD, DEEP, RIGHT, STAND, whereverIStand } from './stand.ts';
+import type { Metal } from './tris.ts';
+import type { Held, Tool } from './spanner.ts';
 
 export type Side = 'left' | 'right';
 
 const UP = new Vector3(0, 1, 0);
-const NOSE = new Vector3(...EYE.at);
+const NOSE = new Vector3();
 /** One's own shoulder: beside the eye and below it. Everything an arm does begins there, or it is somebody else's. */
-const SHOULDER = NOSE.clone().addScaledVector(RIGHT, 0.2).add(new Vector3(0, -0.26, -0.03));
+const SHOULDER = new Vector3();
 /** What sees the sleeve get slimmer on its way past. */
 const LOOK = { at: NOSE, ahead: AHEAD } as const;
 
 /** Where there is room to pass, upwards or past the outside, and how far a way may have to bow there. Not towards the eye: it would fill the picture. */
-const ROOMS = [[1, 0], [1, 0.8], [1, -0.6]].map(([up, aside]) => UP.clone().multiplyScalar(up!).addScaledVector(RIGHT, aside!).normalize());
-const BOWS = [0, 0.04, 0.08, 0.12].flatMap((much) => (much === 0 ? [new Vector3()] : ROOMS.map((room) => room.clone().multiplyScalar(much))));
+const ROOMS = [[1, 0], [1, 0.8], [1, -0.6]] as const;
+const BOWS = [{ much: 0, up: 0, aside: 0, way: new Vector3() }, ...[0.04, 0.08, 0.12].flatMap((much) => ROOMS.map(([up, aside]) => ({ much, up, aside, way: new Vector3() })))];
+/** What a left arm is seen in: it stands upright in front of the nose. */
+export const MIRROR = new Matrix4();
+whereverIStand(() => {
+  NOSE.set(...STAND.at);
+  SHOULDER.copy(NOSE).addScaledVector(RIGHT, 0.2).addScaledVector(UP, -0.26).addScaledVector(DEEP, -0.03);
+  for (const { much, up, aside, way } of BOWS) way.copy(UP).multiplyScalar(up).addScaledVector(RIGHT, aside).setLength(much);
+  const { x, z } = RIGHT;
+  const far = 2 * NOSE.dot(RIGHT);
+  MIRROR.set(1 - 2 * x * x, 0, -2 * x * z, far * x, 0, 1, 0, 0, -2 * x * z, 0, 1 - 2 * z * z, far * z, 0, 0, 0, 1);
+});
 const NEAR_EYE = 0.58;
 /** Fist and ring of a hand with a spanner, wrist, palm and finger tips of a bare one, each seen from what `carried` speaks of. */
 const FEELS = {
@@ -60,7 +71,7 @@ export class Limb {
   readonly carried = new Carried();
   /** As a right hand would be. `seen` has it as it is. */
   readonly pose = armPose();
-  readonly spanners: ReadonlyMap<number, Spanner>;
+  readonly spanners: ReadonlyMap<number, Tool>;
   readonly hand: LivingHand;
   /** Between the ring and the hand. */
   readonly bend = new Wobble();
@@ -68,10 +79,9 @@ export class Limb {
   size: number | null = 13;
   /** What the hand is on its way to, to notice when that changes. */
   to = '';
-  readonly #metal: Tris;
+  readonly #metal: Metal;
   readonly #foley: Foley;
   readonly #caught: (size: number) => void;
-  readonly #mirror = new Matrix4();
   /** The same arm as it is in the shop. */
   readonly #own = armPose();
   /** Everything that is drawn of it. */
@@ -91,7 +101,7 @@ export class Limb {
   /** Spanner being changed for another: 0 to 1. */
   #swap: { to: number | null; t: number } | null = null;
 
-  constructor(side: Side, hand: LivingHand, spanners: ReadonlyMap<number, Spanner>, stage: Stage, metal: Tris, foley: Foley, caught: (size: number) => void) {
+  constructor(side: Side, hand: LivingHand, spanners: ReadonlyMap<number, Tool>, stage: Stage, metal: Metal, foley: Foley, caught: (size: number) => void) {
     this.side = side;
     this.hand = hand;
     this.spanners = spanners;
@@ -103,11 +113,6 @@ export class Limb {
     // Its bones are where the work is. What moves the arm as a whole comes on top of that.
     hand.mesh.bindMode = 'detached';
     this.#drawn.add(hand.mesh, ...[...spanners.values()].map(({ object }) => object));
-    if (side === 'left') {
-      const { x, z } = RIGHT;
-      const far = 2 * NOSE.dot(RIGHT);
-      this.#mirror.set(1 - 2 * x * x, 0, -2 * x * z, far * x, 0, 1, 0, 0, -2 * x * z, 0, 1 - 2 * z * z, far * z, 0, 0, 0, 1);
-    }
     stage.join(this.#drawn);
     this.show(false, new Matrix4());
   }
@@ -132,15 +137,15 @@ export class Limb {
   /** A place, or a way, as a right hand would have it, and the same way back. */
   mirror(at: Vector3, way = false): Vector3 {
     if (this.side === 'right') return at;
-    return way ? at.transformDirection(this.#mirror) : at.applyMatrix4(this.#mirror);
+    return way ? at.transformDirection(MIRROR) : at.applyMatrix4(MIRROR);
   }
 
   /** Where a hand is, passed through the mirror. The same way goes back again. */
   #across(at: Vector3, turned: Quaternion): void {
     if (this.side === 'right') return;
-    const along = new Vector3(1, 0, 0).applyQuaternion(turned).transformDirection(this.#mirror);
-    const out = new Vector3(0, 1, 0).applyQuaternion(turned).transformDirection(this.#mirror);
-    at.applyMatrix4(this.#mirror);
+    const along = new Vector3(1, 0, 0).applyQuaternion(turned).transformDirection(MIRROR);
+    const out = new Vector3(0, 1, 0).applyQuaternion(turned).transformDirection(MIRROR);
+    at.applyMatrix4(MIRROR);
     turned.copy(frameOf(along, out));
   }
 
@@ -152,11 +157,13 @@ export class Limb {
   /** The same as it is in the shop, for a bare hand that has to come from there. */
   root(lean: Vector3): Vector3 {
     const at = SHOULDER.clone().add(lean);
-    return this.side === 'left' ? at.applyMatrix4(this.#mirror) : at;
+    return this.side === 'left' ? at.applyMatrix4(MIRROR) : at;
   }
 
   /** The most comfortable way to put the fist round a handle there. */
   rollFor({ at, out, along, lean, elbow }: Pick<Goal, 'at' | 'out' | 'along' | 'lean' | 'elbow'>, size: number): number {
+    // What is turned on the spot is held one way only: the arc has the turn in it.
+    if (!levers(size)) return 0;
     const [p, turned] = [at.clone(), frameOf(along, out)];
     this.#across(p, turned);
     const [handle, grip] = [new Vector3(), new Quaternion()];
@@ -263,17 +270,17 @@ export class Limb {
     const next = this.#swap === null ? this.size : this.#swap.to;
     // Fingers are ahead of what they are going to hold: they close for a spanner that is still to come, and let go of one before it is gone.
     if (next === null) hand.hold((to.hold ?? OPEN).grip, (to.hold ?? OPEN).round);
-    else hand.hold(fist(roll).grip, fist(roll).round);
+    else hand.hold(holding(next, roll).grip, holding(next, roll).round);
     hand.closed = next === null && !to.bare ? 0 : to.closed - loosened;
     hand.step(dt);
     const own = this.#own;
     for (const [mine, theirs] of [[own.wrist, pose.wrist], [own.elbow, pose.elbow], [own.shoulder, pose.shoulder]] as const) {
       mine.copy(theirs);
-      if (this.side === 'left') mine.applyMatrix4(this.#mirror);
+      if (this.side === 'left') mine.applyMatrix4(MIRROR);
     }
     own.hand.copy(pose.hand);
     if (this.side === 'left') {
-      const [back, fore] = [new Vector3(0, 1, 0), new Vector3(0, 0, 1)].map((way) => way.applyQuaternion(pose.hand).transformDirection(this.#mirror)) as [Vector3, Vector3];
+      const [back, fore] = [new Vector3(0, 1, 0), new Vector3(0, 0, 1)].map((way) => way.applyQuaternion(pose.hand).transformDirection(MIRROR)) as [Vector3, Vector3];
       own.hand.setFromRotationMatrix(new Matrix4().makeBasis(back.clone().cross(fore), back, fore));
     }
     hand.place(own, LOOK);
@@ -293,7 +300,7 @@ export class Limb {
   /** Where wrist and elbow are, for tests. */
   get seen(): { wrist: Vector3; elbow: Vector3; bend: { up: number; side: number } } {
     const [wrist, elbow] = [this.pose.wrist.clone(), this.pose.elbow.clone()];
-    if (this.side === 'left') for (const each of [wrist, elbow]) each.applyMatrix4(this.#mirror);
+    if (this.side === 'left') for (const each of [wrist, elbow]) each.applyMatrix4(MIRROR);
     return { wrist, elbow, bend: wristBend(this.pose) };
   }
 
@@ -306,8 +313,8 @@ export class Limb {
   #findRoom({ at, turned }: { at: Vector3; turned: Quaternion }, still: boolean, leaves: Vector3, comes: Vector3): void {
     const feels = FEELS[this.size === null ? 'bare' : 'tool'];
     let best = Infinity;
-    let much: Vector3 = BOWS[0]!;
-    for (const bow of BOWS) {
+    let much: Vector3 = BOWS[0]!.way;
+    for (const { much: far, way: bow } of BOWS) {
       const [out, back] = [still ? leaves.clone().add(bow) : leaves, comes.clone().add(bow)];
       const ways = feels.map((): Vector3[] => []);
       for (const place of this.carried.ahead(at, turned, out, back, 12)) {
@@ -316,7 +323,7 @@ export class Limb {
       // Both ends are at metal, because that's where the work is.
       const hits = ways.reduce((sum, way) => sum + way.filter((here, i) => i > 1 && i < 12 && this.#metal.crosses(way[i - 1]!, here)).length, 0);
       // A bow that comes close to the eye fills the picture, which is worse than a finger in the metal for a moment.
-      const near = bow !== BOWS[0] && ways.some((way) => way.some((here) => here.distanceTo(NOSE) < NEAR_EYE));
+      const near = far > 0 && ways.some((way) => way.some((here) => here.distanceTo(NOSE) < NEAR_EYE));
       if (hits < best && !near) [best, much] = [hits, bow];
       if (best === 0) break;
     }
@@ -364,7 +371,7 @@ export class Limb {
     if (swap.t < 1) return swap.t;
     this.#swap = null;
     if (this.size !== null) {
-      this.#foley.knock('steel', 0.12, this.seen.wrist.toArray());
+      if (this.size < FINGERS) this.#foley.knock('steel', 0.12, this.seen.wrist.toArray());
       this.#caught(this.size);
     }
     return 0;

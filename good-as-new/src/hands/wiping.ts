@@ -2,25 +2,31 @@
 import { Vector3 } from 'three';
 import type { BufferAttribute } from 'three';
 import { palmAt } from './arm.ts';
-import type { Bay } from './bay.ts';
+import type { Bench } from './bay.ts';
 import { wash } from './days.ts';
 import { soft } from './ease.ts';
 import { RAG, SCRUNCH } from './holds.ts';
 import type { Goal, Job } from './job.ts';
+import { Rag } from './rag.ts';
 import { reachFor } from './reach.ts';
 import { PLACES } from './skin.ts';
 import type { Wear } from './skin.ts';
+import { asSeen } from './stand.ts';
 import type { Work } from './work.ts';
 
 /** The way the back of the hand faces that lies on it. */
-const BACK = new Vector3(-0.15, 0.95, 0.3).normalize();
+const BACK = asSeen(...new Vector3(-0.15, 0.95, 0.3).normalize().toArray());
 /** Seconds: nobody waits longer for the hand to be there, one stroke, how many there are, and pulling a fold through the fingers. */
 const LATE = 0.6;
 const STROKE = 0.2;
 const STROKES = 5;
 const PULLS = 0.42;
-/** Metres: how far a stroke goes to either side, how far the cloth comes along, and how far the fold does. */
-const [FAR, DRAGS, FOLD] = [0.026, 0.0035, 0.05];
+/** Metres: how far a stroke goes to either side, and how far a fold comes along. */
+const [FAR, FOLD] = [0.026, 0.05];
+/** Share of a stroke the cloth goes along, before the hand slides on it. */
+const DRAGS = 0.8;
+/** Share of the pull after which the fold slips out of the fingers. */
+const SLIPS = 0.55;
 /** Metres round the middle of it all where the cloth gets blacker, and by how much at most. */
 const STAIN = { wide: 0.05, much: 0.3 } as const;
 
@@ -29,12 +35,12 @@ const dirty = ({ oil, soot }: Wear): number => PLACES.reduce((sum, place) => sum
 export class Wiping implements Job {
   readonly side = 'right';
   readonly #work: Work;
-  readonly #bay: Bay;
+  readonly #bay: Bench;
   readonly #at: Vector3;
   readonly #lean: Vector3;
   readonly #elbow: number;
   readonly #fore: Vector3;
-  readonly #home: Vector3;
+  readonly #rag: Rag;
   #time = 0;
   #on = false;
   #strokes = 0;
@@ -42,14 +48,14 @@ export class Wiping implements Job {
   constructor(work: Work, at: Vector3) {
     this.#work = work;
     this.#bay = work.bay;
-    this.#home = this.#bay.cloth.position.clone();
     this.#at = at.clone();
+    this.#rag = new Rag(this.#bay.cloth, at);
     const { lean, elbow, fore } = reachFor(this.#at, SCRUNCH, BACK, work.limbs.right.shoulder(), work.bay.tris);
     [this.#lean, this.#elbow, this.#fore] = [lean, elbow, fore];
   }
 
   leave(): void {
-    this.#bay.cloth.position.copy(this.#home);
+    this.#rag.rest();
   }
 
   #rubs(well: number): void {
@@ -97,20 +103,19 @@ export class Wiping implements Job {
     }
     // A fold of it, and the fingers are pulled through.
     const share = (t - all) / PULLS;
-    this.#put(into, FOLD * soft(share), 0.012 * soft(share), share < 0.75 ? 1 : 0.4);
+    this.#put(into, FOLD * soft(share), 0.012 * soft(share), share < 0.75 ? 1 : 0.4, 1 - soft((share - SLIPS) / (1 - SLIPS)));
     if (share < 1) return true;
     this.leave();
     return false;
   }
 
-  /** `along` towards the arm, `up` off the cloth. */
-  #put(into: Goal, along: number, up: number, closed: number): void {
+  /** `along` towards the arm, `up` off the cloth, which `goes` along by that share. */
+  #put(into: Goal, along: number, up: number, closed: number, goes = DRAGS): void {
     const flat = this.#fore.clone().setY(0).normalize().multiplyScalar(along);
     palmAt(this.#at.clone().add(flat).add(new Vector3(0, up + 0.018, 0)), SCRUNCH, BACK, this.#fore, into);
     into.lean.copy(this.#lean);
     into.clear.set(0, 0.06, 0);
     Object.assign(into, { where: this.#on ? 'hold cloth' : 'near', hold: RAG, closed, elbow: this.#elbow });
-    // It comes along a little, and stays where it was.
-    if (this.#on) this.#bay.cloth.position.copy(this.#home).addScaledVector(flat, DRAGS / FAR);
+    if (this.#on) this.#rag.drag(flat.multiplyScalar(goes), up * goes);
   }
 }

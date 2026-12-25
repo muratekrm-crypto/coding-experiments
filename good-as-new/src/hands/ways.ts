@@ -22,8 +22,8 @@ export const WAYS: readonly WayName[] = ['pull', 'turn'];
 
 /** Share of the height of the picture within which a cursor means a bolt. */
 const NEAR = 0.05;
-/** The same where the bolt sits on something else a hand could take hold of. */
-export const NEAR_CROWDED = 0.034;
+/** The same where the bolt sits on something a hand could take hold of, and beside something it has nothing to do with. */
+export const CROWDED = { own: 0.034, other: 0.02 } as const;
 /** The same while the ring is still over that bolt: what one sees is what one means. */
 const NEAR_READY = 0.075;
 /** A line is never as exact as a click. */
@@ -36,6 +36,10 @@ const ROUND = 0.07;
 
 export class Ways {
   way: WayName = 'pull';
+  /** How near a ray has to come to a bolt where it is on something a hand could take, too, in shares of the height of the picture. */
+  crowded: (ray: Ray) => ((bolt: Bolt) => number) | null = () => null;
+  /** Whether a line goes on from one to the other, or only passes over it. */
+  alike: (first: Bolt, other: Bolt) => boolean = () => true;
   readonly #player: Player;
   readonly #work: Work;
   /** Presses something else has a better claim to. */
@@ -50,28 +54,35 @@ export class Ways {
     this.#listenTurn();
   }
 
+  /** Somebody has pressed on a bolt and not let go. */
+  get holding(): boolean {
+    return this.#holding;
+  }
+
   /** The bolt a ray means, if any. */
-  under(ray: Ray, near = NEAR): Bolt | null {
+  under(ray: Ray, near: number | null = null, like: Bolt | null = null): Bolt | null {
+    const crowd = near === null ? this.crowded(ray) : null;
     const { pointer } = this.#player;
     const at = pointer.screen(ray.origin.clone().addScaledVector(ray.direction, 1))!;
     let best: Bolt | null = null;
-    let least = near * pointer.size.y;
+    let least = Infinity;
     for (const bolt of this.#work.bolts) {
-      if (this.#work.away(bolt)) continue;
+      if (like !== null && !this.alike(like, bolt)) continue;
       const seen = pointer.screen(bolt.ring(0));
       if (seen === null) continue;
       const far = seen.distanceTo(at);
-      if (far < least) [best, least] = [bolt, far];
+      const most = near ?? crowd?.(bolt) ?? NEAR;
+      if (far < Math.min(least, most * pointer.size.y) && !this.#work.hides(bolt) && !this.#work.away(bolt)) [best, least] = [bolt, far];
     }
     return best;
   }
 
   /** What a press there takes hold of: what the ray means, what the hand is over at that moment, or one that lies in the dish. */
-  #pressed(ray: Ray): Bolt | null {
+  meant(ray: Ray): Bolt | null {
     const { over, dish, bolts, away } = this.#work;
     const meant = this.under(ray) ?? (over !== null && this.under(ray, NEAR_READY) === over ? over : null);
     if (meant !== null) return meant;
-    const lying = bolts.filter((bolt) => bolt.where === 'loose' && dish.things.has(bolt.loose) && !away(bolt) && ray.distanceToPoint(bolt.at) < 0.02);
+    const lying = bolts.filter((bolt) => bolt.where === 'loose' && (bolt.astray || dish.things.has(bolt.loose)) && ray.distanceToPoint(bolt.at) < 0.02 && !away(bolt));
     return lying.sort((a, b) => ray.distanceToPoint(a.at) - ray.distanceToPoint(b.at))[0] ?? null;
   }
 
@@ -101,7 +112,7 @@ export class Ways {
 
   #bolt(press: Press, way: WayName): Bolt | null {
     if (this.way !== way || press.mode !== 'hand' || this.#taken(press)) return null;
-    return this.#pressed(press.ray);
+    return this.meant(press.ray);
   }
 
   #listenPull(): void {
@@ -119,7 +130,7 @@ export class Ways {
         bolt = this.#bolt(press, 'pull');
         if (bolt === null) return null;
         [last, speed, then, line] = [0, 0, 0, null];
-        opens = this.#work.done >= LINE.after;
+        opens = this.#work.known(bolt) >= LINE.after;
         lying = this.#lies(bolt, press);
         this.#hold(bolt, lying);
         // What one sees of a way is what counts of it, however slanted it lies. Otherwise two thumbs of mouse would be three of pull.
@@ -131,7 +142,7 @@ export class Ways {
       },
       move: ({ moved, t }) => {
         if (bolt === null || moved === null) return;
-        if (opens && this.#drawOn((line ??= new Line(bolt, way, lying)), t, moved)) return;
+        if (opens && this.#drawOn(bolt, (line ??= new Line(bolt, way, lying, this.#work.known(bolt) >= LINE.nips)), t, moved)) return;
         const far = moved.length();
         const right = far < 1e-6 ? 0 : moved.dot(way) / far;
         // Nobody pulls quite straight. Within a wide fan the whole pull counts.
@@ -148,12 +159,12 @@ export class Ways {
   }
 
   /** Whether the cursor is past pulling, and draws a line over other bolts. */
-  #drawOn(line: Line, t: number, moved: Vector3): boolean {
+  #drawOn(first: Bolt, line: Line, t: number, moved: Vector3): boolean {
     const before = line.going;
-    const next = line.draw(t, moved, this.under(this.#player.pointer.ray(), NEAR_LINE));
+    const next = line.draw(t, moved, this.under(this.#player.pointer.ray(), NEAR_LINE, first));
     if (line.sense === null || !line.going) return false;
     if (!before) this.#work.goOn(line.sense);
-    for (const bolt of next) this.#work.order({ bolt, sense: line.sense });
+    for (const bolt of next) this.#work.order({ bolt, sense: line.sense, nips: line.nips });
     return true;
   }
 

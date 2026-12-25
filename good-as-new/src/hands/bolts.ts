@@ -14,6 +14,8 @@ import { Thread } from './thread.ts';
 export type Where = 'hole' | 'rising' | 'ring' | 'loose' | 'entering';
 
 const UP = new Vector3(0, 1, 0);
+/** From here on a bolt sits on its seat, and nobody sees whether it is tight. */
+const SITS = 0.85;
 const one = new Vector3(1, 1, 1);
 
 export class Bolt {
@@ -31,8 +33,18 @@ export class Bolt {
   readonly #hangs = new Wobble();
   /** From 0 to 1: how far it has run out on its last threads. */
   #last = 0;
+  /** How tight it looks. What a hand has just done to it shows a moment later. */
+  #looks = 1;
   /** The dish has heard it once. */
   rang = false;
+  /** Seconds a hand has something to do with it yet. After that it is a bolt like any other, and whoever draws the car may draw it. */
+  awake = 0;
+  /** Nobody knows where it is. The next one comes out of a tin. */
+  lost = false;
+  /** It has missed the dish and is somewhere in the car. */
+  astray = false;
+  /** Degrees by which the handle has to stand otherwise than over the dish, to get at it there. */
+  aside = 0;
   #time = 0;
   #lasts = 1;
   #from = 0;
@@ -51,6 +63,11 @@ export class Bolt {
 
   /** How tight it will be when it has run in: finger tight, or more if a line runs it down. */
   seats: number = TURN.seated;
+
+  /** Whether it is where the hands have put it, or has something about it that only they know. */
+  get ours(): boolean {
+    return (!this.lost || this.astray) && (this.where !== 'hole' || this.awake > 0 || this.gives !== 0 || this.thread.stripped);
+  }
 
   /** In its hole or on its way in. */
   get in(): boolean {
@@ -74,7 +91,12 @@ export class Bolt {
 
   /** Middle of a ring that lies on the bare hole, `above` metres over it. */
   rim(above: number, into = new Vector3()): Vector3 {
-    return this.ring(above - Math.max(0, this.part.head / 2 - this.#thick), into);
+    return this.ring(above - Math.max(0, this.#sits - this.#thick), into);
+  }
+
+  /** How high the ring is when it sits. It is thicker than most heads. */
+  get #sits(): number {
+    return this.part.sits ?? Math.max(this.part.head / 2, this.#thick);
   }
 
   /** Half of how thick the ring of its spanner is. It stands on what the head stands on. */
@@ -84,7 +106,18 @@ export class Bolt {
 
   /** Metres it stands off what it holds because it is on its last threads. */
   get #stands(): number {
-    return this.in || this.where === 'rising' ? LAST.out * this.#last : 0;
+    if (!this.in && this.where !== 'rising') return 0;
+    return this.part.comes === undefined ? LAST.out * this.#last : this.part.comes * this.#out;
+  }
+
+  /** The share of its way out it has behind it, by how tight it looks. */
+  get #out(): number {
+    return clamp(1 - this.#looks / SITS, 0, 1);
+  }
+
+  /** Turns it has made on the way there. */
+  get #unscrewed(): number {
+    return this.part.comes === undefined ? this.#last * LAST.turns : this.#out * (this.part.winds ?? LAST.shown);
   }
 
   /** Only on its last threads by now: the next pull takes it off. */
@@ -94,10 +127,9 @@ export class Bolt {
 
   /** Middle of the ring when the spanner sits on it, `drawn` metres out. */
   ring(drawn: number, into = new Vector3()): Vector3 {
-    const { hole, head } = this.part;
+    const { hole } = this.part;
     hole.updateWorldMatrix(true, false);
-    // The ring is thicker than most heads.
-    return into.set(0, Math.max(head / 2, this.#thick) + Math.max(drawn, this.#stands), 0).applyMatrix4(hole.matrixWorld);
+    return into.set(0, this.#sits + Math.max(drawn, this.#stands), 0).applyMatrix4(hole.matrixWorld);
   }
 
   rise(seconds: number): void {
@@ -132,6 +164,8 @@ export class Bolt {
   /** The ring has it. */
   take(dish: Dish): void {
     dish.things.delete(this.loose);
+    this.astray = false;
+    this.aside = 0;
     this.where = 'ring';
     this.#leave();
   }
@@ -162,9 +196,12 @@ export class Bolt {
   }
 
   /** As it was found: in its hole, however tight, or in the dish at `at`. */
-  recall(turn: number, stripped: boolean, dish: Dish, at: Vector3): void {
+  recall(turn: number, stripped: boolean, dish: Dish, at: Vector3 | null): void {
     const { thread, loose } = this;
     dish.things.delete(loose);
+    this.awake = this.aside = 0;
+    this.astray = false;
+    this.lost = at === null;
     Object.assign(thread, { turn, stripped, load: 0 });
     this.seats = TURN.seated;
     [this.angle, this.drawn] = [0, 0];
@@ -172,7 +209,16 @@ export class Bolt {
     [this.#hangs.value, this.#hangs.velocity] = [stripped ? 1 : 0, 0];
     this.where = turn > 0 ? 'hole' : 'loose';
     this.#last = this.hangs ? 1 : 0;
-    if (turn > 0) return;
+    this.#looks = turn;
+    if (turn > 0 || at === null) return;
+    this.lies(dish, at);
+  }
+
+  /** In the dish at `at`, seen from its middle, and as if it had lain there for long. */
+  lies(dish: Dish, at: Vector3): void {
+    const { loose } = this;
+    this.lost = this.astray = false;
+    this.aside = 0;
     loose.put(at, new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2));
     loose.velocity.set(0, 0, 0);
     loose.spin.set(0, 0, 0);
@@ -200,7 +246,7 @@ export class Bolt {
     if (t < 1) return null;
     this.where = 'hole';
     this.drawn = 0;
-    this.thread.turn = this.seats;
+    this.thread.turn = this.#looks = this.seats;
     this.thread.stripped = false;
     this.thread.load = 0;
     return 'seated';
@@ -223,7 +269,10 @@ export class Bolt {
 
   /** Puts what one sees where it is. `ring` is the frame of the spanner's ring, +y out. */
   place(dt: number, ring: { at: Vector3; turned: Quaternion }, base: Vector3): void {
-    const { object, hole, head } = this.part;
+    const { object, hole } = this.part;
+    this.awake = Math.max(0, this.awake - dt);
+    // The car draws those that sit in it by itself.
+    if ((this.lost && !this.astray) || (this.part.comes !== undefined && !this.ours)) return;
     if (!this.in) {
       this.part.curl.visible = false;
       [this.#hangs.value, this.#hangs.velocity] = [0, 0];
@@ -235,7 +284,7 @@ export class Bolt {
     }
     if (this.where === 'ring') {
       object.quaternion.copy(ring.turned);
-      object.position.set(0, -head / 2, 0).applyQuaternion(ring.turned).add(ring.at);
+      object.position.set(0, -(this.part.sits ?? this.part.head / 2), 0).applyQuaternion(ring.turned).add(ring.at);
       this.#arrive(dt);
       return;
     }
@@ -246,9 +295,10 @@ export class Bolt {
     // On its way out it goes on from there. In between it has turned by halves, which nobody sees on six sides.
     if (this.where !== 'rising') this.#last = clamp(this.#last + (this.hangs ? dt : -dt) / LAST.long, 0, 1);
     else if (this.drawn >= this.#stands) this.#last = 0;
+    if (this.where === 'hole') this.#looks += (this.thread.turn - this.#looks) * (1 - Math.exp(-dt / LAST.shows));
     this.part.curl.visible = gone;
     this.part.curl.scale.setScalar(clamp(hangs, 0.01, 1));
-    const turned = new Quaternion().setFromAxisAngle(UP, this.angle + twitch + this.#last * LAST.turns * Math.PI * 2)
+    const turned = new Quaternion().setFromAxisAngle(UP, this.angle + twitch + this.#unscrewed * Math.PI * 2)
       .premultiply(new Quaternion().slerp(this.part.crooked, Math.max(hangs, this.#last * LAST.crooked)));
     new Matrix4().compose(new Vector3(0, Math.max(this.drawn, this.#stands) + GONE.out * hangs, 0), turned, one)
       .premultiply(hole.matrixWorld).decompose(object.position, object.quaternion, new Vector3());
