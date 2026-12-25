@@ -178,9 +178,9 @@ export const bride: readonly Scene[] = [
 
   // ---- Six o'clock --------------------------------------------------------------------------------
   {
-    // Whoever has a hand on the chain already, or somebody else's car over the pit.
+    // Whoever has a hand on the chain already, or somebody else's car over the pit. But she can't come past before she has gone.
     id: 'from far off', about: 'she has said six', rank: 'start', cast: ['street'], again: 'day',
-    if: { all: [{ is: 'open' }, coming, { not: { played: 'street.hooting', day: 'today' } }, { not: { is: 'stage', of: 'haggle' } }, { any: [{ is: 'pulls', of: { min: 1 } }, { is: 'hour', of: { min: 18 } }] }] },
+    if: { all: [{ is: 'open' }, coming, { not: { here: 'bride' } }, { not: { played: 'street.hooting', day: 'today' } }, { not: { is: 'stage', of: 'haggle' } }, { any: [{ is: 'pulls', of: { min: 1 } }, { is: 'hour', of: { min: 18 } }] }] },
     steps: [{ name: 'hoots', does: [{ who: 'street', does: 'street.hooting' }] }],
   },
   {

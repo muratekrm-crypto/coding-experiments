@@ -28,6 +28,11 @@ export class Other {
     return this.#shop.part('cast') as Cast | undefined;
   }
 
+  /** Whether one could see them: whoever is out for a walk is nobody's opposite number. */
+  isHere(who: PersonId): boolean {
+    return this.cast?.troupe.all.has(who) ?? true;
+  }
+
   readonly face = (who: PersonId) => (): Vector3 | null => this.cast?.troupe.face(who) ?? null;
 
   /** The side on which nobody's face is. */

@@ -22,6 +22,8 @@
 
 - **One paper at a time**, and none opens by itself unless somebody holds it out to you: a hand, a wish for the old part.
 - **You see who you talk to.** One straightens up and looks at them (`glance.ts`); if they are more than two steps away, or the car hides them down to the chin (down to the belt while they haggle), they come over first; the paper lies on the other side. Until there is money in your hand they look at you.
+- **Whoever is called over is watched coming.** One looks at them, and one's eyes go along until they stand there, unless one moves the mouse or walks (`glance.ts`). Round a car it takes them up to ten seconds, and nobody waits that long with their face to a roof.
+- **Nobody says it to an empty shop.** Whoever is out for a walk hears the two slaps on the roof and comes in, and the sentences lie there when they stand beside you.
 - **Nobody answers a number that hasn't been said yet.** A paper that somebody holds out waits until they have got round to it. So that this doesn't take long, only what belongs to the number is said between the card and the handshake (`belongs` in `src/story/mouth.ts`): whatever else is on their mind comes when hands have been shaken, and nobody else begins with anything of their own because you happened to look that way.
 - **What was said is said, what was only held is held again.** `keep` writes down which paper lies there and what was pointed at, ticked and priced on it. `stand` lays it there again.
 

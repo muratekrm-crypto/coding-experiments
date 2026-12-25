@@ -106,6 +106,24 @@ test('the shutter can come down at noon without the day being over', () => {
   assert.equal(game.state.days.stage, 'open');
 });
 
+test('and at five it is over if the only car in there stays the night', () => {
+  const game = createGame({ ...demirkuyu, plan: slice }, 1);
+  const { live, day, here, shutter } = set(game);
+  shutter(1);
+  live(6);
+  day.give('cream');
+  live(8);
+  assert.deepEqual([...here], [['taxi', 'bay']]);
+  game.dispatch({ type: 'clock.wait', minutes: 17 * 60 + 10 - game.state.clock.minute });
+  live(1);
+  shutter(0);
+  live(2);
+  assert.equal(game.state.days.stage, 'open', 'he stands there, and wants to go home with it');
+  game.state.days.callers.find(({ who }) => who === 'fikret')!.stays = true;
+  live(2);
+  assert.notEqual(game.state.days.stage, 'open', 'and now he has left you the key');
+});
+
 test('by the side door comes exactly who was asked for, with exactly that', () => {
   const content = { ...demirkuyu, plan: slice };
   for (const [cause, who, car] of [['belt_slack', 'hayri', 'cream'], ['lead_cracked', 'adem', 'minibus'], ['none', 'perihan', 'deluxe']] as const) {

@@ -15,6 +15,11 @@ const [CLEAR, EDGE] = [0.55, 0.85] as const;
 /** Whoever doesn't get farther than that, metres, for so many seconds, has stopped. */
 const [SWAYS, STOPS] = [0.15, 0.5] as const;
 
+/** One goes along with whoever comes over: for so many seconds at most, from so many degrees off the middle on, and so much of it in a second. */
+const [FOLLOWS, OFF, SOFT] = [12, MathUtils.degToRad(8), 3.5] as const;
+/** Radians and metres. Somebody who moves the mouse or walks looks where they want to. */
+const [TURNED, WALKED] = [0.003, 0.03] as const;
+
 const eased = (t: number): number => t * t * (3 - 2 * t);
 /** The short way round. */
 const round = (angle: number): number => Math.atan2(Math.sin(angle), Math.cos(angle));
@@ -23,20 +28,23 @@ export class Glance {
   readonly #player: Player;
   readonly #camera: PerspectiveCamera;
   #turns: { readonly face: Face; readonly beside: number | null; for: number } | null = null;
+  #follows: { readonly face: Face; for: number; yaw: number; pitch: number; readonly eye: Vector3 } | null = null;
   #stood = { at: new Vector3(Infinity, 0, 0), for: 0 };
 
   constructor(player: Player, camera: PerspectiveCamera) {
     [this.#player, this.#camera] = [player, camera];
   }
 
-  /** Once. Where one looks after that is one's own business. */
+  /** And goes along with them while they come over. Whoever looks somewhere else then does so: that is one's own business. */
   at(face: Face): void {
     this.#player.leave();
+    this.#follows = null;
     this.#turns = { face, beside: null, for: 0 };
   }
 
   /** So far to the side that a paper has room, on the side where they are already. */
   beside(face: Face): void {
+    this.#follows = null;
     const at = face();
     if (at === null || this.#player.rig.dock !== null) return;
     const { x, z } = at.clone().project(this.#camera);
@@ -62,6 +70,26 @@ export class Glance {
     if (other !== null && Math.hypot(other.x - before.x, other.z - before.z) > SWAYS) this.#stood = { at: other.clone(), for: 0 };
     else this.#stood.for += dt;
     this.#turn(dt);
+    this.#goesAlong(dt);
+  }
+
+  #goesAlong(dt: number): void {
+    const follows = this.#follows;
+    const at = follows?.face() ?? null;
+    if (follows === null || at === null) return;
+    const { rig } = this.#player;
+    // Straightening up isn't walking.
+    if (rig.way !== null) follows.eye.copy(rig.eye);
+    const own = Math.abs(rig.look.yaw - follows.yaw) + Math.abs(rig.look.pitch - follows.pitch) > TURNED || Math.hypot(rig.eye.x - follows.eye.x, rig.eye.z - follows.eye.z) > WALKED;
+    if (own || (follows.for += dt) > FOLLOWS) {
+      this.#follows = null;
+      return;
+    }
+    const [x, y, z] = [at.x - rig.eye.x, at.y - rig.eye.y, at.z - rig.eye.z];
+    const share = 1 - Math.exp(-SOFT * dt);
+    const rest = (off: number): number => (off - MathUtils.clamp(off, -OFF, OFF)) * share;
+    rig.turn(rest(round(Math.atan2(-x, -z) - rig.yaw)), rest(Math.atan2(y, Math.hypot(x, z)) - rig.pitch));
+    [follows.yaw, follows.pitch] = [rig.look.yaw, rig.look.pitch];
   }
 
   #turn(dt: number): void {
@@ -76,6 +104,8 @@ export class Glance {
     const aside = turns.beside === null ? 0 : Math.atan(turns.beside * Math.tan(MathUtils.degToRad(fov / 2)) * aspect);
     rig.turn(round(Math.atan2(-x, -z) + aside - rig.yaw) * share, turns.beside === null ? (Math.atan2(y, Math.hypot(x, z)) - rig.pitch) * share : 0);
     turns.for += dt;
-    if (turns.for >= TAKES) this.#turns = null;
+    if (turns.for < TAKES) return;
+    this.#turns = null;
+    if (turns.beside === null) this.#follows = { face: turns.face, for: 0, yaw: rig.look.yaw, pitch: rig.look.pitch, eye: rig.eye.clone() };
   }
 }

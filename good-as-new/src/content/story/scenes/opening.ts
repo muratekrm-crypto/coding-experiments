@@ -27,6 +27,8 @@ export const opening: readonly Scene[] = [
     instead: ['arrive.first'],
     meanwhile: [
       { when: pulls(3), go: 'up' },
+      // Or in one go, and then nobody has counted.
+      { when: { all: [{ on: 'day.began' }, { not: { played: 'shop.up' } }] }, go: 'up' },
       // Let go before anybody has said a word about the key: then nobody says it to an empty bay.
       { when: { any: [{ on: 'job.handed' }, { on: 'job.left' }] }, go: 'end' },
       // Whoever knocks from in here is heard out there, and he is the last person who would knock back.

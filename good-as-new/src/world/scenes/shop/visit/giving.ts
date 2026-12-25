@@ -47,6 +47,8 @@ export interface Round {
 const [RUNS, LISTENS, STARTS] = [300, 2.4, 5] as const;
 /** And seconds more, for somebody who has come from the other end of the shop. */
 const WALKS = 4;
+/** And at most so many until somebody who was out for a walk has come in at the gate. */
+const FETCHED = 15;
 /** Seconds they look at the old part before you say it again. */
 const LOOKS = 1.3;
 
@@ -68,13 +70,14 @@ export class Giving {
 
   /** Both of you listen first. */
   begins(visit: Visit): void {
-    const { table, other } = this.#round;
+    const { table, talk, other } = this.#round;
     if (this.#listening?.job === visit.id || table.lying?.kept.is === 'says') return;
     table.away();
     this.#stops = 0;
     this.#listening = { job: visit.id, for: 0, heard: 0 };
-    // He can come over while both listen.
-    other.calls(visit.who);
+    talk.fetch(visit);
+    // He can come over while both listen, and one sees him come.
+    if (other.calls(visit.who)) other.glance.at(other.face(visit.who));
   }
 
   get #runs(): boolean {
@@ -101,6 +104,8 @@ export class Giving {
     if (this.#runs) listening.heard += dt;
     // One that won't start has said what there is to say about it.
     if (listening.heard < LISTENS && (listening.heard > 0 || listening.for < STARTS)) return;
+    // Nobody says it to an empty shop.
+    if (visit.near.includes(visit.who) && !other.isHere(visit.who) && listening.for < FETCHED) return;
     // Whoever is still on his way to the wing has no side yet that a paper could keep clear of.
     if ((!other.glance.stands && listening.for < STARTS + WALKS) || !other.meets(dt, visit.who)) return;
     this.#listening = null;

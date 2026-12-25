@@ -108,3 +108,19 @@ describe('a bride in number fourteen', () => {
     assert.ok(seen.stage.game.state.jobs.at(-1)!.near.length === 0);
   });
 });
+
+it('a hand on the chain while she is still getting in: first she drives off, and only then does one hear them come', () => {
+  const stage = new Stage(5, undefined, wedding('sun'));
+  stage.begin();
+  for (let i = 0; stage.game.state.days.number < 2; i++) stage.do(i < 3 || i % 2 === 0 ? PULLS : 'wait');
+  for (const line of [...TINS, ...TAPE]) stage.do(line);
+  const { game } = stage;
+  const from = stage.log.length;
+  game.dispatch({ type: 'job.hand', job: game.state.jobs.at(-1)!.id, say: 'holds' });
+  // In the shop itself the rules run all the time, and know at once that she is on her way.
+  game.tick(1 / 60);
+  stage.you({ type: 'you.pulls' });
+  stage.pass(150);
+  const told = stage.log.slice(from).flatMap(({ beat }) => (beat.type === 'act' ? [beat.does] : []));
+  inOrder({ stage, told }, 'bride.folds in', 'bride.off', 'street.hooting');
+});

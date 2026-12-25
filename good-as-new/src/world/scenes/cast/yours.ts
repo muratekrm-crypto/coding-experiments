@@ -67,7 +67,9 @@ export class Yours {
     const { chain, player: { rig }, cars, game } = this.#shop;
     const said = this.#said.splice(0);
     this.#clock += dt;
-    this.#pulled += Math.abs(chain.goal - now.goal);
+    // The day begins before the shutter is right up, and whoever pulls it the last bit isn't shutting anything.
+    const up = chain.goal - now.goal;
+    this.#pulled += game.state.days.stage === 'open' ? Math.max(0, -up) : Math.abs(up);
     now.goal = chain.goal;
     for (; this.#pulled > PULL * 0.8; this.#pulled = Math.max(0, this.#pulled - PULL)) said.push({ type: 'you.pulls' });
     const { eye } = rig;
