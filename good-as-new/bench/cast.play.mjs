@@ -43,7 +43,7 @@ export default async ({ options: { query, size, scale }, gan, shot, state, log, 
     log(`${at.toFixed(1)} ${story.scenes.join('+')} | ${people.map(({ who, act, at: spot, stage, doing, where, yaw }) => `${who}: ${act} @${spot} ${stage} [${doing}] ${where} ${yaw}`).join(' | ')}`);
   }
   const sheet = join(out, `${show}.png`);
-  await contactSheet(pictures, { out: sheet, size: size.split('x').map(Number), columns: Number(asked.get('cols') ?? 4) });
+  await contactSheet(pictures, { out: sheet, size: size, columns: Number(asked.get('cols') ?? 4) });
   log(sheet);
   expect(pictures.length > 0, 'there is something to see');
 };

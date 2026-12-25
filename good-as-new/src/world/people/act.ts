@@ -525,6 +525,7 @@ export class Person implements Stage {
     this.#act(poses);
     this.puppet.look(this.#lookAt());
     this.puppet.pass(poses / RATE);
+    this.things.settle(poses, this.puppet.moves.drive);
   }
 
   /** Everything but the picture. */

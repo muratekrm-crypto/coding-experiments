@@ -14,7 +14,7 @@ import { between, yawOf } from '../../people/puppet-moves.ts';
 import { chance } from '../../people/puppet-rig.ts';
 import { eyesOf, freshEyes, looksAt } from './eyes.ts';
 import type { EyesNow } from './eyes.ts';
-import { GOES_ITSELF, HOLDS, ITSELF, ON_FEET, SHOCKS, aim, movementOf } from './movement.ts';
+import { GOES_ITSELF, HOLDS, ITSELF, ON_FEET, aim, isFirst, movementOf } from './movement.ts';
 import { REACH } from './reach.ts';
 import type { Room } from './room.ts';
 import { standAt, towards } from './spots.ts';
@@ -158,7 +158,7 @@ export class Performer {
       now.goal = goal;
       return;
     }
-    if (SHOCKS.has(like) && !person.puppet.moves.sits) {
+    if (isFirst(asked.does) && !person.puppet.moves.sits) {
       this.#does();
       return;
     }
@@ -227,7 +227,8 @@ export class Performer {
 
   #does(): void {
     const { does, at, with: thing, looks } = this.now.asked!;
-    const movement = movementOf(does, at, thing, looks);
+    // What is done before the way is done where that begins.
+    const movement = movementOf(does, isFirst(does) && !this.now.did ? this.now.from ?? at : at, thing, looks);
     if (movement?.clip === 'gets_in') this.now.rides = false;
     if (movement !== null && !(movement.clip === 'sits' && this.person.puppet.moves.sits)) this.person.do(movement.clip, movement.args);
     this.#stage('does');
@@ -296,7 +297,7 @@ export class Performer {
     const { now } = this;
     this.#stage('rests');
     if (ACTS[now.asked!.does].like === 'gets_in') now.rides = true;
-    if (!SHOCKS.has(ACTS[now.asked!.does].like) || now.did) return;
+    if (!isFirst(now.asked!.does) || now.did) return;
     now.did = true;
     this.#goes();
   }

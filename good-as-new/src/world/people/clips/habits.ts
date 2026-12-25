@@ -583,7 +583,7 @@ const no_watch: Clip = clip(HANDS, function* (a) {
   a.mien({ brows: [0.6, 0.2], lids: [0.1, 0.1] }, { over: 3 });
   yield 5;
   // One finger on the bare place, twice: here it was.
-  a.hand(rubs, { on: () => a.where(`hand ${wrist}`).add(flat(a.puppet.moves.yaw, to(rubs) * -0.025, -0.02)).add(new Vector3(0, 0.1, 0)), fingers: [-0.8, -0.6, 0], palm: [-0.5, -0.8, 0], elbow: [1, -0.2, 0.1], grip: 'point' }, { over: 6 });
+  a.hand(rubs, { on: () => a.where(`hand ${wrist}`).add(flat(a.puppet.moves.yaw, to(rubs) * -0.025, -0.02)).add(new Vector3(0, 0.1, 0)), fingers: [-0.75, -0.55, 0.35], palm: [-0.5, -0.8, 0], elbow: [0.7, -1, -0.3], grip: 'point' }, { over: 6, arc: 0.03 });
   yield 7;
   for (let i = 0; i < 2; i++) {
     a.nudge(rubs, [0, 3, 0, 0, -14, 0], { over: 2 });
@@ -689,7 +689,7 @@ const tyre: Clip = clip(ALL, function* (a) {
     yield 7;
     back(5);
     yield 7;
-    a.plant(foot, before(0.2, 0.1), { over: 2, high: 3, yaw, heel: -16 });
+    a.plant(foot, before(0.225, 0.1), { over: 2, high: 3, yaw, heel: -16 });
     a.bend({ hips: [5, to(foot) * 9, 0], waist: [5, 0, 0], chest: [3, to(foot) * -5, 0], shift: [0, 1, -3] }, { over: 2, how: 'quick' });
     yield 2;
     a.hit({ shift: [0, 1.5, -3], head: [-6, 0, 0], chest: [-3, 0, 0], shoulders: [2, 2, 0], lids: [-0.6, -0.6] });
@@ -701,7 +701,7 @@ const tyre: Clip = clip(ALL, function* (a) {
     a.bend({ head: [2, 0, to(foot) * -9] }, { over: 5 });
     back(4);
     yield 6;
-    a.plant(foot, before(0.15, 0.13), { over: 2, high: 3, yaw, heel: -38 });
+    a.plant(foot, before(0.205, 0.13), { over: 2, high: 3, yaw, heel: -38 });
     a.bend({ hips: [6, to(foot) * 6, 0], waist: [6, 0, 0], chest: [4, 0, 0], shift: [0, 0, -4] }, { over: 2.4, how: 'quick' });
     yield 2;
     a.hit({ shift: [0, 1, 3], head: [-5, 0, 0], chest: [-2, 0, 0] });

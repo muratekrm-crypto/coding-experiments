@@ -26,7 +26,7 @@ export const KEKLIK: CarPlaces = {
     'car.engine': [0, 0.66, -1.35], 'car.key': [-0.2, 0.8, -0.27], 'car.wheel': [-0.34, 0.85, -0.2], 'car.dash': [-0.3, 0.92, -0.42], 'car.beside_me': [0.3, 0.44, 0.2], 'car.mirror': [-1.0, 0.95, -0.5],
     /** Where one stands to get in, and where whoever doesn't get in stands to turn the key. */
     'car.beside': [-1.18, 0, 0.12], 'car.in_door': [-1.06, 0, -0.03],
-    'car.handle': [-0.84, 0.87, 0.12], 'car.door_top': [-1.36, 1.35, -0.25], 'car.roof': [-0.53, 1.5, 0.12], 'car.sill': [-0.78, 0.3, -0.1], 'car.window': [-0.8, 0.95, 0.0], 'car.rail': [-0.62, 1.365, 0.1], 'car.ceiling': [-0.34, 1.455, 0.1], 'car.crank': [-0.74, 0.7, -0.08],
+    'car.handle': [-0.84, 0.87, 0.12], 'car.door_top': [-1.36, 1.35, -0.25], 'car.roof': [-0.58, 1.455, 0.12], 'car.roof r': [0.58, 1.455, 0.12], 'car.sill': [-0.78, 0.3, -0.1], 'car.window': [-0.8, 0.95, 0.0], 'car.rail': [-0.62, 1.365, 0.1], 'car.ceiling': [-0.34, 1.455, 0.1], 'car.crank': [-0.74, 0.7, -0.08],
     'car.wing l': [-0.7, 0.9, -1.25], 'car.wing r': [0.7, 0.9, -1.25], 'car.edge l': [-0.62, 0.89, -1.35], 'car.edge r': [0.62, 0.89, -1.35],
     'car.grille': [0, 0.72, -1.93], 'car.bonnet': [0, 0.95, -1.2], 'car.boot': [0, 0.92, 1.65], 'car.tail': [0, 0.8, 2.03], 'car.nose': [0, 0.86, -1.9],
     /** Behind the edge of the door, so that it can swing past; and the edge itself while it stands open. */
@@ -41,6 +41,7 @@ export const KEKLIK: CarPlaces = {
     'car.seat': { at: [-0.34, 0.4, 0.2], yaw: 0 }, 'car.edge': { at: [-0.6, 0.41, 0.13], yaw: 90 },
     /** Not to sit on: here one stands with a hip against the wing. */
     'car.lean l': { at: [-1.08, 0.9, -1.15], yaw: 90 }, 'car.lean r': { at: [1.08, 0.9, -1.15], yaw: -90 },
+    'car.lean door': { at: [-1.13, 0.9, 0.62], yaw: 90 }, 'car.lean door r': { at: [1.13, 0.9, 0.62], yaw: -90 }, 'car.lean tail': { at: [0.45, 0.8, 2.36], yaw: 180 },
   },
 };
 

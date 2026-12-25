@@ -11,6 +11,7 @@ import type { Actor, At, Clip, Script } from './actor.ts';
 import { puts_on, takes_off } from './hat.ts';
 import type { Spot, Where } from './spots.ts';
 import { GLASS_HIGH, ROUND } from './things.ts';
+import type { ThingName } from './things.ts';
 
 // ---- Small things that many clips need
 
@@ -72,6 +73,19 @@ export const at_wheel = (a: Actor, side: 'r' | 'l') => {
   return { on: a.where('car.wheel').add(out), fingers: [-0.35, 0.65, 0.7], palm: [-0.8, -0.3, 0.5], elbow: [side === 'l' ? 0.3 : 0.8, -1, -0.1], grip: 'hold' } as const;
 };
 
+/** What somebody has with him is held as one holds it while one goes or stands about with it. */
+const carried = (at: Spot['at'], fingers: Spot['fingers'], palm: Spot['palm'], grip: Spot['grip'], elbow: Spot['elbow'] = [0.8, -0.9, -0.4]): Spot => ({ from: 'chest', at, fingers, palm, grip, elbow } as Spot);
+const CARRIED: Readonly<Partial<Record<ThingName, Spot>>> = {
+  tea: carried([8, -14, 21], [-0.55, 0.1, 0.85], [-0.8, 0.1, -0.5], 'glass'),
+  lid: carried([8, -14, 21], [-0.55, 0.1, 0.85], [-0.8, 0.1, -0.5], 'hold'),
+  thermos: carried([9, -15, 17], [-0.6, 0.1, 0.8], [-0.8, 0.1, -0.6], 'hold'),
+  tray: carried([17, -4, 18], [-0.1, -0.1, 1], [-1, 0, 0], 'hold', [0.7, -0.9, -0.3]),
+  newspaper: { from: 'side', at: [5, -8, 5], fingers: [0, -0.9, 0.45], palm: [-1, 0, 0], elbow: [0.6, 0, -1], grip: 'hold' },
+  rod: { from: 'side', at: [5, -8, 6], fingers: [0, -0.6, 0.8], palm: [-1, 0, 0], elbow: [0.6, 0, -1], grip: 'fist' },
+  broom: carried([24, -8, 14], [-0.2, 0, 1], [-1, 0, 0], 'fist'),
+  spanner: { from: 'side', at: [5, -8, 5], fingers: [0, -0.7, 0.7], palm: [-1, 0, 0], elbow: [0.6, 0, -1], grip: 'fist' },
+};
+
 const drives = (a: Actor): boolean => a.puppet.moves.sits && a.knows('car.wheel') && seatOf(a, 'car.seat').at.clone().setY(0).distanceTo(a.puppet.moves.root.clone().setY(0)) < 0.15;
 
 /** Whoever has nothing to do. It is what is left when all others have gone. */
@@ -97,7 +111,13 @@ const stands: Clip = clip(ALL, function* (a) {
     const own: Hands = goes && !STROLLS.has(hands) ? 'goes' : hands;
     const felt: Hands = mood === undefined ? own : holds === null ? mood : a.stage.feels === 'hurt' || a.stage.feels === 'tired' ? 'clutches' : goes ? 'swings_one' : 'hip_and_hat';
     const now = drives(a) ? 'drives' : moves.sits ? 'sits' : felt;
-    if (now !== was) {
+    const full = (['r', 'l'] as const).flatMap((side) => {
+      const thing = a.stage.things.in(side);
+      const how = thing === null ? undefined : CARRIED[thing];
+      return how === undefined ? [] : [{ side, thing, how }];
+    });
+    const all = [now, ...full.map(({ side, thing }) => `${side} ${thing}`)].join();
+    if (all !== was) {
       if (now === 'drives') for (const side of ['r', 'l'] as const) a.hand(side, at_wheel(a, side), { over: 9 });
       else if (now === 'sits' || now === 'goes') a.calm(8);
       else if (now === 'clutches') for (const side of ['r', 'l'] as const) a.hand(side, clutched(side), { over: 9 });
@@ -107,7 +127,8 @@ const stands: Clip = clip(ALL, function* (a) {
         a.hand(side, POSES.brim[side] as Where, { over: 9 });
         if (now === 'hip_and_hat') a.hand(other(side), 'hip', { over: 8 });
       } else a.pose(now, { over: 9 });
-      was = now;
+      for (const { side, how } of full) a.hand(side, how, { over: 7 });
+      was = all;
     }
     if (idle.stays < 0 && now === hands) [idle.home, idle.stays] = [a.pick(homes), a.between(160, 520)];
     if (idle.looks < 0) [idle.at, idle.looks] = [moves.drive > 0.3 ? 'ahead' : a.pick(sights), a.between(12, 60) * a.manner.stare];
@@ -709,6 +730,8 @@ const in_rain: Clip = clip(ALL, function* (a) {
     huddles();
   };
   a.foot(two, { out: -5 }, { over: 6 });
+  // Round him, and not through him: it may have been behind his back.
+  if (a.free(one)) a.hand(one, HOLDS_SHUT, { over: 10 });
   yield* asks();
   yield 12;
   while (a.on) {
