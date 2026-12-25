@@ -36,9 +36,11 @@ export interface Cover {
 export const COVERS = 6;
 
 /** How many threads there are at most, and how many crowns stand on the ground. */
-const [NEARS, FARS, CROWNS] = [190, 700, 210];
+const [NEARS, FARS, CROWNS] = [330, 1500, 420];
 /** The four kinds of thread, as the program below knows them: near rain, far rain, drops off an edge, strings off an edge. */
 const [NEAR, FAR, DROPS, STRING] = [0, 1, 2, 3] as const;
+/** Metres that corrugated iron stands above the line from its one edge to the other. */
+const WAVY = 0.06;
 /** From how high above the ground it is drawn. */
 const HIGH = 8;
 
@@ -67,7 +69,8 @@ void main() {
   float kind = origin.w;
   vec3 clear = vec3(0.93, 0.97, 1.0);
   if (kind < 1.5) {
-    if (seed.w > uMuch) { none(); return; }
+    // Twice as many for the last third: a cloudburst greys out the other side of the street.
+    if (seed.w > uMuch * uMuch) { none(); return; }
     bool far = kind > 0.5;
     vec2 wide = far ? vec2(34.0, 13.0) : vec2(8.5, 6.5), middle = far ? uMiddle.zw : uMiddle.xy;
     float pace = 7.2 + 1.6 * seed.z, fallen = uFall * pace + seed.y * ${HIGH.toFixed(1)} * 7.0;
@@ -81,6 +84,8 @@ void main() {
     vec3 run = normalize(vec3(uGust.x, -1.0, uGust.y));
     // Few of them and thick enough to be picked up, or it is a grey veil and nobody sees that it rains.
     float span = (far ? 0.62 : 0.34) * (0.6 + 0.9 * seed.z), r = far ? 0.0066 : 0.0042;
+    // Right before the eye it would be a pole.
+    r *= smoothstep(0.7, 2.2, distance(p, cameraPosition));
     thread(p, r, p - run * span, r * 0.8, run, run, 1.0, ${FOIL}.0, seed.x * 7.0, clear);
     return;
   }
@@ -149,7 +154,7 @@ void main() {
   // On twos like everything that somebody has cut and put there: it stands up, opens and falls over.
   float pose = floor(uFall * 12.0) + floor(seed.x * POSES * 7.0), time = floor(pose / POSES), k = pose - time * POSES;
   float n = time + seed.x * 511.0;
-  bool there = k < 4.0 && seed.y < uMuch;
+  bool there = k < 4.0 && seed.y < (origin.w < 0.5 ? uMuch * uMuch : uMuch);
   vec2 wide = vec2(9.0, 7.0), at = vec2(luck(n), luck(n + 0.37)) * wide;
   vec3 p = vec3(0.0);
   p.xz = origin.w > 0.5 ? origin.xz + vec2(luck(n) - 0.5, luck(n + 0.5) - 0.5) * 0.08 : uMiddle.xy + mod(at - uMiddle.xy, wide) - wide * 0.5;
@@ -163,11 +168,11 @@ void main() {
   }
   for (int i = 0; i < ${COVERS} && origin.w < 0.5; i++) if (all(greaterThan(p.xz, uCover[i].xy)) && all(lessThan(p.xz, uCover[i].zw))) there = false;
   if (!there) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
-  float big = (origin.w == 1.0 ? 2.1 : 1.6) * (0.7 + 0.6 * luck(n + 0.71));
+  float big = (origin.w == 1.0 ? 2.3 : 1.8) * (0.7 + 0.6 * luck(n + 0.71));
   float open = k < 0.5 ? 0.007 : k < 1.5 ? 0.013 : k < 2.5 ? 0.019 : 0.024, high = k < 0.5 ? 0.012 : k < 1.5 ? 0.026 : k < 2.5 ? 0.017 : 0.005;
   float turn = luck(n + 0.13) * 6.28, tip = position.y, jag = 0.55 + 0.9 * luck(position.z + n);
   vec2 way = vec2(cos(position.x + turn), sin(position.x + turn));
-  float out_ = open * big * (0.75 + 0.45 * tip * jag);
+  float out_ = open * big * (0.75 + 0.75 * tip * jag);
   vec3 q = p + vec3(way.x * out_, high * big * tip * jag, way.y * out_);
   vNormal = normalize(vec3(way.x, 0.35, way.y));
   vHigh = tip;
@@ -183,9 +188,9 @@ void main() {
   vec3 eye = normalize(cameraPosition - vPos), n = normalize(vNormal);
   if (dot(n, eye) < 0.0) n = -n;
   float f = 0.05 + 0.95 * fresnel(dot(n, eye));
-  vec3 light = surroundings(vPos, reflect(-eye, n), 0.10, vLit.z) * (0.25 + f) + surroundings(vPos, refract(-eye, n, 0.75), 0.2, vLit.z) * 0.35;
-  light += vec3(vRed.w, vGreen.w, vBlue.w) * 0.35 * vHigh;
-  float cover = (0.30 + 0.45 * vHigh + 0.25 * f);
+  // Cut out of the same foil as what falls: it has to stand out from the ground it stands on.
+  vec3 light = surroundings(vPos, reflect(-eye, n), 0.12, vLit.z) * (0.45 + 0.5 * f) + vec3(vRed.w, vGreen.w, vBlue.w) * (0.35 + 0.95 * vHigh);
+  float cover = 0.45 + 0.45 * vHigh;
   oColour = vec4(shown(light) * cover, cover);
 }
 `;
@@ -265,7 +270,7 @@ export class Rain {
       const spots = Math.min(40, Math.round(Math.abs((b[0] - a[0]) * (b[2] - a[2])) * 4));
       for (let i = 0; i < spots; i++) {
         const down = luck(i, 14);
-        hits.push(a[0] + (b[0] - a[0]) * (i + 0.5) / spots, a[1] + (b[1] - a[1]) * down, a[2] + (b[2] - a[2]) * down, 2, luck(i, 15));
+        hits.push(a[0] + (b[0] - a[0]) * (i + 0.5) / spots, a[1] + (b[1] - a[1]) * down + WAVY, a[2] + (b[2] - a[2]) * down, 2, luck(i, 15));
       }
     }
     car.forEach((at, i) => hits.push(...at, 3, i / car.length));

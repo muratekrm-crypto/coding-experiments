@@ -22,7 +22,7 @@ void main() {
   vDown = normalize(mat3(modelMatrix) * back[1]);
   vPlain = normalize(mat3(modelMatrix) * back[2]);
   lightUp(p.xyz, 0.1);
-  gl_Position = projectionMatrix * viewMatrix * vec4(p.xyz + vPlain * 0.002, 1.0);
+  gl_Position = projectionMatrix * viewMatrix * vec4(p.xyz + vPlain * 0.003 * (dot(vPlain, cameraPosition - p.xyz) > 0.0 ? 1.0 : -1.0), 1.0);
 }
 `;
 
@@ -97,9 +97,11 @@ void main() {
   vec3 eye = normalize(cameraPosition - vPos);
   float ago = wiped(vPane), high = 0.0;
   vec2 lean = vec2(0.0);
-  drops(vPane, 0.0085, ago, 0.0, high, lean);
-  drops(vPane + 0.004, 0.017, ago, 7.0, high, lean);
-  drops(vPane + 0.011, 0.034, ago, 19.0, high, lean);
+  // On a roof they lie flat, get as wide as coins and are looked at from further away.
+  float wide = mix(2.6, 1.0, uSteep);
+  drops(vPane, 0.0085 * wide, ago, 0.0, high, lean);
+  drops(vPane + 0.004, 0.017 * wide, ago, 7.0, high, lean);
+  drops(vPane + 0.011, 0.034 * wide, ago, 19.0, high, lean);
   runs(vPane, ago, high, lean);
   // What the rubber leaves is a film that is gone at once.
   float smear = ago < 0.35 ? (0.35 - ago) * 0.5 * smoothstep(0.3, 0.7, texture(uCraft, vec3(length(vPane) * 9.0, 0.3, uGrimeLayer)).r) : 0.0;
@@ -115,6 +117,10 @@ void main() {
   // Its lower rim holds the light, its upper one the dark of the sky turned round.
   c.rgb += vec3(vRed.w, vGreen.w, vBlue.w) * smoothstep(0.2, 0.9, lean.y) * 0.30;
   c.a = max(c.a, 0.55 * smoothstep(0.55, 1.0, length(lean)));
+  // Before a bright sky a drop is a dark ring round a bright spot.
+  float ring = smoothstep(0.35, 0.95, length(lean));
+  c.rgb *= mix(1.0, 0.30, ring);
+  c.a = max(c.a, 0.18 + 0.5 * ring);
   oColour = vec4(shown(c.rgb), c.a);
 }
 `;

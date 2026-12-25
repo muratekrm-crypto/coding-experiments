@@ -218,7 +218,7 @@ Surface readSurface(vec3 pos, vec3 eye, vec3 plain, vec2 uv, vec3 tint, float sh
     float film = max(oil, water);
     // Wet stone is darker, and its colour is deeper than a shadow would make it.
     colour = mix(colour, colour * colour / (max(colour.r, max(colour.g, colour.b)) + 1e-3), 0.45 * water);
-    colour *= mix(vec3(1.0), mix(vec3((1.0 - c.soak) * 0.62), vec3(0.42, 0.33, 0.25), oil * 0.8), film);
+    colour *= mix(vec3(1.0), mix(vec3((1.0 - c.soak) * 0.48), vec3(0.42, 0.33, 0.25), oil * 0.8), film);
     rough = mix(rough, 0.34, film * 0.8);
     float skin = max(oil * 0.85, max(pool, water * mix(0.7, 0.95, runs)));
     c.coatRough = mix(c.coatRough, mix(mix(0.17, 0.10, runs), 0.035, max(pool, oil * 0.6)), step(coat, skin));

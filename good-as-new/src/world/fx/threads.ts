@@ -152,7 +152,9 @@ vec4 threadColour() {
       float far;
       light += lampLight(vPos, way, far) * vLit.y * (0.2 + pow(max(dot(flat_, normalize(way + eye)), 0.0), 20.0) * 3.0);
     }
-    return vec4(shown(light * vStain) * fills * 0.8, fills * 0.8);
+    // Its dark side is what one sees of it before a bright wall, its bright side before a dark gate.
+    light *= mix(0.30, 1.15, smoothstep(0.15, 0.75, abs(cos(turn)))) * mix(0.35, 1.0, smoothstep(-1.0, -0.15, q.x));
+    return vec4(shown(light * vStain) * fills * 0.88, fills * 0.88);
   }
   if (madeOf == ${CRUMB}) {
     vec3 light = fromVolume(n);
@@ -174,6 +176,8 @@ vec4 threadColour() {
     return vec4(shown(light) * fills, (0.06 + 0.5 * rim * rim * rim) * fills);
   }
   vec4 c = resin(n, eye, vStain, 0.20 + 0.45 * (1.0 - deep));
+  // Water before a bright wall is dark at its rims.
+  c.rgb *= mix(0.55, 1.0, smoothstep(0.20, 0.75, deep));
   // Finer than a pixel only its glints are left, so rain far away is drawn in light.
   return vec4(shown(c.rgb) * fills, c.a * fills);
 }
